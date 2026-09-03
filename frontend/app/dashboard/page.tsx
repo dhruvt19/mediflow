@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/lib/session";
@@ -42,6 +43,20 @@ export default async function DashboardPage() {
           administrative workflows.
         </p>
         <RoleActions role={user.role} />
+      </section>
+
+      <section className="card">
+        <h2>Manual clinical workflow</h2>
+        <p>
+          Patient &rarr; Encounter &rarr; Intake &rarr; Clinical document &rarr; Review &rarr;
+          Finalize/Reject &rarr; Audit trail.
+        </p>
+        <div className="card-grid">
+          {user.role === "admin" && <Link href="/dashboard/patients">Patients</Link>}
+          <Link href="/dashboard/encounters">Encounters</Link>
+          <Link href="/dashboard/appointments">Appointments</Link>
+          {user.role === "admin" && <Link href="/dashboard/audit">Audit trail</Link>}
+        </div>
       </section>
     </main>
   );

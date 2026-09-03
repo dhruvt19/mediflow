@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import os
 import uuid
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 
 import pytest
 from dotenv import load_dotenv
@@ -85,6 +85,38 @@ def db_session() -> Generator[Session, None, None]:
         session.close()
         outer_transaction.rollback()
         connection.close()
+
+
+@pytest.fixture
+def raw_session_factory() -> Generator[Callable[[], Session], None, None]:
+    """Factory for brand-new sessions, each bound to its own fresh
+    connection, that really COMMIT to the test database — unlike
+    ``db_session``/``client``, which share one connection wrapped in an
+    outer transaction that is only ever rolled back at teardown.
+
+    Needed for concurrency tests (Phase 2 spec Section 25): a single
+    ``Session``/connection cannot exhibit real row-locking contention with
+    itself, so any test that needs two genuinely independent database
+    transactions racing against the same committed row(s) must use this
+    instead of the shared ``db_session`` fixture. Callers are responsible
+    for any cleanup of rows they commit, since these are real, durable
+    writes for the remainder of the test session (the schema-wide
+    ``Base.metadata.drop_all`` in ``_apply_schema`` cleans up at the very
+    end regardless).
+    """
+
+    sessions: list[Session] = []
+
+    def _factory() -> Session:
+        session = TestingSessionLocal()
+        sessions.append(session)
+        return session
+
+    yield _factory
+
+    for session in sessions:
+        session.rollback()
+        session.close()
 
 
 @pytest.fixture

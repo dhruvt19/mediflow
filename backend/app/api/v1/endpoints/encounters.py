@@ -1,0 +1,107 @@
+"""Encounter endpoints.
+
+RBAC (Phase 2 plan, Section 8 confirmed decision): admins create encounters
+and may view/list any of them; doctors may only view/act on encounters
+where they are ``assigned_doctor_id`` (enforced in ``EncounterService``).
+"""
+
+from __future__ import annotations
+
+import uuid
+
+from fastapi import APIRouter, Depends, status
+
+from app.api.v1.idempotency_helper import run_idempotent
+from app.dependencies.idempotency import get_idempotency_key
+from app.dependencies.rbac import require_admin, require_any_role
+from app.dependencies.services import get_encounter_service, get_idempotency_service
+from app.models.enums import EncounterStatus
+from app.models.user import User
+from app.schemas.encounter import EncounterCreate, EncounterPublic, EncounterStatusUpdate
+from app.schemas.pagination import Page, PaginationParams, pagination_params
+from app.services.encounter_service import EncounterService
+from app.services.idempotency_service import IdempotencyService
+
+router = APIRouter(prefix="/encounters", tags=["encounters"])
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_encounter(
+    payload: EncounterCreate,
+    current_user: User = Depends(require_admin),
+    encounter_service: EncounterService = Depends(get_encounter_service),
+    idempotency_service: IdempotencyService = Depends(get_idempotency_service),
+    idempotency_key: str | None = Depends(get_idempotency_key),
+):
+    def _operation() -> tuple[int, dict]:
+        encounter = encounter_service.create_encounter(payload, current_user=current_user)
+        body = EncounterPublic.model_validate(encounter).model_dump(mode="json")
+        return status.HTTP_201_CREATED, body
+
+    return run_idempotent(
+        idempotency_service,
+        idempotency_key=idempotency_key,
+        endpoint="POST /api/v1/encounters",
+        payload=payload.model_dump(mode="json"),
+        operation=_operation,
+    )
+
+
+@router.get("", response_model=Page[EncounterPublic])
+def list_encounters(
+    patient_id: uuid.UUID | None = None,
+    doctor_id: uuid.UUID | None = None,
+    status_filter: EncounterStatus | None = None,
+    pagination: PaginationParams = Depends(pagination_params),
+    current_user: User = Depends(require_any_role),
+    encounter_service: EncounterService = Depends(get_encounter_service),
+) -> Page[EncounterPublic]:
+    items, total = encounter_service.list_encounters(
+        limit=pagination.limit,
+        offset=pagination.offset,
+        current_user=current_user,
+        patient_id=patient_id,
+        doctor_id=doctor_id,
+        status=status_filter,
+    )
+    return Page(
+        items=[EncounterPublic.model_validate(item) for item in items],
+        total=total,
+        limit=pagination.limit,
+        offset=pagination.offset,
+    )
+
+
+@router.get("/{encounter_id}", response_model=EncounterPublic)
+def get_encounter(
+    encounter_id: uuid.UUID,
+    current_user: User = Depends(require_any_role),
+    encounter_service: EncounterService = Depends(get_encounter_service),
+) -> EncounterPublic:
+    encounter = encounter_service.get_scoped_encounter(encounter_id, current_user=current_user)
+    return EncounterPublic.model_validate(encounter)
+
+
+@router.patch("/{encounter_id}/status")
+def update_encounter_status(
+    encounter_id: uuid.UUID,
+    payload: EncounterStatusUpdate,
+    current_user: User = Depends(require_any_role),
+    encounter_service: EncounterService = Depends(get_encounter_service),
+    idempotency_service: IdempotencyService = Depends(get_idempotency_service),
+    idempotency_key: str | None = Depends(get_idempotency_key),
+):
+    def _operation() -> tuple[int, dict]:
+        encounter = encounter_service.transition_status(
+            encounter_id, payload.status, current_user=current_user
+        )
+        body = EncounterPublic.model_validate(encounter).model_dump(mode="json")
+        return status.HTTP_200_OK, body
+
+    return run_idempotent(
+        idempotency_service,
+        idempotency_key=idempotency_key,
+        endpoint=f"PATCH /api/v1/encounters/{encounter_id}/status",
+        payload=payload.model_dump(mode="json"),
+        operation=_operation,
+    )

@@ -8,8 +8,48 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.dependencies.db import get_db
+from app.services.appointment_service import AppointmentService
+from app.services.audit_service import AuditService
 from app.services.auth_service import AuthService
+from app.services.clinical_document_service import ClinicalDocumentService
+from app.services.encounter_service import EncounterService
+from app.services.idempotency_service import IdempotencyService
+from app.services.intake_service import IntakeService
+from app.services.patient_service import PatientService
+from app.services.user_service import UserService
 
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
     return AuthService(db)
+
+
+def get_patient_service(db: Session = Depends(get_db)) -> PatientService:
+    return PatientService(db)
+
+
+def get_encounter_service(db: Session = Depends(get_db)) -> EncounterService:
+    return EncounterService(db)
+
+
+def get_intake_service(db: Session = Depends(get_db)) -> IntakeService:
+    return IntakeService(db)
+
+
+def get_clinical_document_service(db: Session = Depends(get_db)) -> ClinicalDocumentService:
+    return ClinicalDocumentService(db)
+
+
+def get_appointment_service(db: Session = Depends(get_db)) -> AppointmentService:
+    return AppointmentService(db)
+
+
+def get_audit_service(db: Session = Depends(get_db)) -> AuditService:
+    return AuditService(db)
+
+
+def get_idempotency_service(db: Session = Depends(get_db)) -> IdempotencyService:
+    return IdempotencyService(db)
+
+
+def get_user_service(db: Session = Depends(get_db)) -> UserService:
+    return UserService(db)

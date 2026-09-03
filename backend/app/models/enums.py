@@ -1,7 +1,7 @@
 """Constrained domain value types shared by models and schemas.
 
-Kept separate from ``app.models.user`` so that API schemas can import the
-same enum without depending on the persistence layer.
+Kept separate from the model modules so that API schemas can import the
+same enums without depending on the persistence layer.
 """
 
 from __future__ import annotations
@@ -10,11 +10,113 @@ from enum import Enum
 
 
 class UserRole(str, Enum):
-    """The set of roles supported in Phase 1.
+    """The set of roles supported by MediFlow.
 
-    Additional roles (e.g. nurse, receptionist) will be introduced in later
-    phases only if the roadmap document explicitly requires them.
+    Exactly two roles exist: ``doctor`` and ``admin``. Additional roles
+    (e.g. nurse, receptionist) will be introduced in later phases only if
+    the roadmap document explicitly requires them.
     """
 
     DOCTOR = "doctor"
     ADMIN = "admin"
+
+
+class EncounterStatus(str, Enum):
+    """Lifecycle of a patient encounter (visit).
+
+    Transitions enforced server-side by ``EncounterService``:
+        scheduled -> in_progress -> completed
+        scheduled -> cancelled
+        in_progress -> cancelled
+    ``completed`` and ``cancelled`` are terminal.
+    """
+
+    SCHEDULED = "scheduled"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+class IntakeValidationStatus(str, Enum):
+    """Whether a manually-entered intake record has all required fields."""
+
+    COMPLETE = "complete"
+    INCOMPLETE = "incomplete"
+
+
+class ClinicalDocumentType(str, Enum):
+    """Supported manual clinical document types (Phase 2: manually authored)."""
+
+    SOAP_NOTE = "soap_note"
+    CONSULTATION_SUMMARY = "consultation_summary"
+    REFERRAL_LETTER = "referral_letter"
+
+
+class ClinicalDocumentStatus(str, Enum):
+    """Canonical clinical-document lifecycle.
+
+    Valid transitions (enforced by ``ClinicalDocumentService``):
+        drafted        -> pending_review
+        pending_review -> finalized
+        pending_review -> rejected
+        rejected       -> drafted   (confirmed: unlimited, no cap in Phase 2)
+    ``finalized`` is terminal. There is no separate ``approved`` state —
+    approval is recorded as an audit event; ``finalized`` is the resulting
+    document state (see Phase 2 spec Section 10).
+    """
+
+    DRAFTED = "drafted"
+    PENDING_REVIEW = "pending_review"
+    FINALIZED = "finalized"
+    REJECTED = "rejected"
+
+
+class AppointmentStatus(str, Enum):
+    """Lifecycle of an appointment.
+
+    Transitions: scheduled -> completed, scheduled -> cancelled.
+    ``completed`` and ``cancelled`` are terminal.
+    """
+
+    SCHEDULED = "scheduled"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+class AuditOutcome(str, Enum):
+    """Outcome recorded on an audit event."""
+
+    SUCCESS = "success"
+    FAILURE = "failure"
+
+
+class AuditAction(str, Enum):
+    """Stable, machine-readable audit action identifiers.
+
+    Using an enum (rather than free-form strings) prevents typos/duplicated
+    magic strings from creeping into audit metadata across services.
+    """
+
+    PATIENT_CREATED = "patient.created"
+    PATIENT_UPDATED = "patient.updated"
+    PATIENT_ACCESS_DENIED = "patient.access_denied"
+
+    ENCOUNTER_CREATED = "encounter.created"
+    ENCOUNTER_UPDATED = "encounter.updated"
+    ENCOUNTER_STATUS_CHANGED = "encounter.status_changed"
+    ENCOUNTER_ACCESS_DENIED = "encounter.access_denied"
+
+    INTAKE_RECORD_CREATED = "intake_record.created"
+    INTAKE_RECORD_UPDATED = "intake_record.updated"
+
+    CLINICAL_DOCUMENT_CREATED = "clinical_document.created"
+    CLINICAL_DOCUMENT_UPDATED = "clinical_document.updated"
+    CLINICAL_DOCUMENT_SUBMITTED = "clinical_document.submitted_for_review"
+    CLINICAL_DOCUMENT_FINALIZED = "clinical_document.finalized"
+    CLINICAL_DOCUMENT_REJECTED = "clinical_document.rejected"
+    CLINICAL_DOCUMENT_REOPENED = "clinical_document.reopened"
+
+    APPOINTMENT_CREATED = "appointment.created"
+    APPOINTMENT_UPDATED = "appointment.updated"
+    APPOINTMENT_CANCELLED = "appointment.cancelled"
+    APPOINTMENT_COMPLETED = "appointment.completed"

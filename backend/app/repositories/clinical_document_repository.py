@@ -1,0 +1,116 @@
+"""Data-access operations for the ``ClinicalDocument`` entity.
+
+``apply_transition``/``update_content`` use an optimistic-concurrency
+``UPDATE ... WHERE id = :id AND version = :expected_version`` — the number
+of matched rows tells the caller (``ClinicalDocumentService``) whether the
+write actually landed or lost a race to a concurrent transition.
+"""
+
+from __future__ import annotations
+
+import uuid
+
+from sqlalchemy import func, select, update
+from sqlalchemy.orm import Session
+
+from app.models.clinical_document import ClinicalDocument
+from app.models.enums import ClinicalDocumentStatus, ClinicalDocumentType
+
+
+class ClinicalDocumentRepository:
+    """Repository for ``ClinicalDocument`` persistence operations."""
+
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def get_by_id(self, document_id: uuid.UUID) -> ClinicalDocument | None:
+        return self._session.get(ClinicalDocument, document_id)
+
+    def create(
+        self,
+        *,
+        encounter_id: uuid.UUID,
+        document_type: ClinicalDocumentType,
+        content: str,
+        authored_by_id: uuid.UUID,
+    ) -> ClinicalDocument:
+        document = ClinicalDocument(
+            encounter_id=encounter_id,
+            document_type=document_type,
+            content=content,
+            authored_by_id=authored_by_id,
+            status=ClinicalDocumentStatus.DRAFTED,
+            version=1,
+        )
+        self._session.add(document)
+        self._session.flush()
+        self._session.refresh(document)
+        return document
+
+    def update_content(
+        self, document: ClinicalDocument, *, content: str, expected_version: int
+    ) -> bool:
+        """Update content while in ``drafted`` status. Returns ``True`` if
+        the optimistic-concurrency check matched and the row was updated."""
+
+        statement = (
+            update(ClinicalDocument)
+            .where(
+                ClinicalDocument.id == document.id,
+                ClinicalDocument.version == expected_version,
+            )
+            .values(content=content, version=ClinicalDocument.version + 1)
+        )
+        result = self._session.execute(statement)
+        self._session.flush()
+        return result.rowcount == 1
+
+    def apply_transition(
+        self,
+        document: ClinicalDocument,
+        *,
+        new_status: ClinicalDocumentStatus,
+        expected_version: int,
+        reviewed_by_id: uuid.UUID | None = None,
+        rejection_reason: str | None = None,
+    ) -> bool:
+        """Atomically move ``document`` to ``new_status`` iff its version
+        still matches ``expected_version``. Returns ``True`` on success,
+        ``False`` if a concurrent transition already changed the version
+        (the caller must translate this into a 409 Conflict)."""
+
+        values: dict[str, object] = {
+            "status": new_status,
+            "version": ClinicalDocument.version + 1,
+            "rejection_reason": rejection_reason,
+        }
+        if reviewed_by_id is not None:
+            values["reviewed_by_id"] = reviewed_by_id
+
+        statement = (
+            update(ClinicalDocument)
+            .where(
+                ClinicalDocument.id == document.id,
+                ClinicalDocument.version == expected_version,
+            )
+            .values(**values)
+        )
+        result = self._session.execute(statement)
+        self._session.flush()
+        return result.rowcount == 1
+
+    def list_for_encounter(
+        self, encounter_id: uuid.UUID, *, limit: int, offset: int
+    ) -> tuple[list[ClinicalDocument], int]:
+        statement = select(ClinicalDocument).where(ClinicalDocument.encounter_id == encounter_id)
+        count_statement = (
+            select(func.count())
+            .select_from(ClinicalDocument)
+            .where(ClinicalDocument.encounter_id == encounter_id)
+        )
+        total = self._session.execute(count_statement).scalar_one()
+        statement = (
+            statement.order_by(ClinicalDocument.created_at.desc()).limit(limit).offset(offset)
+        )
+        items = list(self._session.execute(statement).scalars().all())
+        return items, total

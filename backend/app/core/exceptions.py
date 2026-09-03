@@ -94,6 +94,151 @@ class UserNotFoundError(AppError):
         super().__init__(message)
 
 
+# --- Phase 2: not-found errors -------------------------------------------
+#
+# IMPORTANT (confirmed Phase 2 decision, Section 19): these are also raised
+# when a resource *exists* but the caller is not authorized to see it via
+# ownership/assignment scoping (the classic IDOR case) — never a distinct
+# "403 you can't see this" response, so an attacker cannot distinguish
+# "does not exist" from "exists but isn't yours" by response shape alone.
+# ``PermissionDeniedError`` (403, above) is reserved for the different case
+# of a role that can *never* perform an action regardless of ownership
+# (e.g. an admin calling a doctor-only finalize endpoint).
+
+
+class PatientNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "patient_not_found"
+
+    def __init__(self, message: str = "Patient not found.") -> None:
+        super().__init__(message)
+
+
+class EncounterNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "encounter_not_found"
+
+    def __init__(self, message: str = "Encounter not found.") -> None:
+        super().__init__(message)
+
+
+class IntakeRecordNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "intake_record_not_found"
+
+    def __init__(self, message: str = "Intake record not found.") -> None:
+        super().__init__(message)
+
+
+class ClinicalDocumentNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "clinical_document_not_found"
+
+    def __init__(self, message: str = "Clinical document not found.") -> None:
+        super().__init__(message)
+
+
+class AppointmentNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "appointment_not_found"
+
+    def __init__(self, message: str = "Appointment not found.") -> None:
+        super().__init__(message)
+
+
+# --- Phase 2: business-rule / state errors --------------------------------
+
+
+class InvalidStateTransitionError(AppError):
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "invalid_state_transition"
+
+    def __init__(self, message: str = "This state transition is not allowed.") -> None:
+        super().__init__(message)
+
+
+class ConcurrentModificationError(AppError):
+    """Raised when an optimistic-concurrency (version) check fails.
+
+    Signals that another request modified the resource in between the
+    caller reading it and attempting to write — the caller must re-fetch
+    and retry rather than the write silently overwriting a concurrent
+    change (see Phase 2 spec Section 11).
+    """
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "concurrent_modification"
+
+    def __init__(
+        self, message: str = "This resource was modified by another request. Please retry."
+    ) -> None:
+        super().__init__(message)
+
+
+class AppointmentOverlapError(AppError):
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "appointment_overlap"
+
+    def __init__(
+        self, message: str = "This doctor already has an appointment during that time."
+    ) -> None:
+        super().__init__(message)
+
+
+class InvalidSchedulingDataError(AppError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_scheduling_data"
+
+    def __init__(self, message: str = "The provided scheduling data is invalid.") -> None:
+        super().__init__(message)
+
+
+class InvalidEncounterReferenceError(AppError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_encounter_reference"
+
+    def __init__(self, message: str = "The referenced encounter is invalid.") -> None:
+        super().__init__(message)
+
+
+class RejectionReasonRequiredError(AppError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "rejection_reason_required"
+
+    def __init__(self, message: str = "A non-empty rejection reason is required.") -> None:
+        super().__init__(message)
+
+
+class IdempotencyKeyReplayInProgressError(AppError):
+    """A concurrent request with the same idempotency key is still in
+    flight — the original hasn't committed a response yet."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "idempotency_key_replay_in_progress"
+
+    def __init__(
+        self,
+        message: str = (
+            "A request with this idempotency key is already being processed. Please retry."
+        ),
+    ) -> None:
+        super().__init__(message)
+
+
+class IdempotencyKeyReusedError(AppError):
+    """The same idempotency key was reused for a different request payload
+    on the same endpoint."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "idempotency_key_reused"
+
+    def __init__(
+        self,
+        message: str = "This idempotency key was already used with a different request.",
+    ) -> None:
+        super().__init__(message)
+
+
 def _correlation_id_from(request) -> str:
     return getattr(request.state, "correlation_id", "unknown")
 
@@ -117,13 +262,22 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(request, exc: RequestValidationError) -> JSONResponse:  # noqa: ANN001
+        # Pydantic v2 error dicts can carry a `ctx.error` entry holding the
+        # raw exception instance raised by a custom validator (e.g. a
+        # `field_validator` that does `raise ValueError(...)`) — that
+        # instance is not JSON-serializable, so it must be stripped before
+        # this response is rendered, or FastAPI/Starlette would raise a
+        # second, unhandled `TypeError` while building the 422 response.
+        sanitized_errors = [
+            {key: value for key, value in error.items() if key != "ctx"} for error in exc.errors()
+        ]
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content=ErrorResponse(
                 error_code="validation_error",
                 message="The request contains invalid data.",
                 correlation_id=_correlation_id_from(request),
-                details=exc.errors(),
+                details=sanitized_errors,
             ).model_dump(),
         )
 
