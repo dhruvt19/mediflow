@@ -1,0 +1,89 @@
+"""Centralized, typed application configuration.
+
+All environment-driven values used anywhere in the application must be read
+from a :class:`Settings` instance (via :func:`get_settings`), never directly
+via ``os.getenv`` in business logic. This keeps configuration in one place,
+type-checked, and easy to override in tests.
+"""
+
+from __future__ import annotations
+
+from enum import Enum
+from functools import lru_cache
+from typing import Annotated
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+class Environment(str, Enum):
+    """Deployment environment the application is running in."""
+
+    DEVELOPMENT = "development"
+    TEST = "test"
+    STAGING = "staging"
+    PRODUCTION = "production"
+
+
+class Settings(BaseSettings):
+    """Application settings sourced from environment variables / .env file.
+
+    Values here MUST NOT contain real secrets by default — production
+    secrets are supplied exclusively through the environment.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    # --- Application ---
+    app_env: Environment = Environment.DEVELOPMENT
+    app_name: str = "MediFlow"
+    log_level: str = "INFO"
+
+    # --- Database ---
+    database_url: str = Field(
+        default="postgresql+psycopg://mediflow:change-me@localhost:5432/mediflow"
+    )
+
+    # --- JWT / Auth ---
+    jwt_secret_key: str = Field(default="insecure-development-only-secret")
+    jwt_algorithm: str = Field(default="HS256")
+    access_token_expire_minutes: int = Field(default=30, gt=0)
+
+    # --- CORS ---
+    backend_cors_origins: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["http://localhost:3000"]
+    )
+
+    @field_validator("backend_cors_origins", mode="before")
+    @classmethod
+    def _split_cors_origins(cls, value: str | list[str]) -> list[str]:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env is Environment.PRODUCTION
+
+    @property
+    def is_test(self) -> bool:
+        return self.app_env is Environment.TEST
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return a cached, process-wide :class:`Settings` instance.
+
+    ``lru_cache`` gives us a single instance per process without resorting to
+    a mutable module-level global — settings are still injected via
+    ``Depends(get_settings)`` wherever a request needs them, and tests can
+    call ``get_settings.cache_clear()`` to force a reload after monkeypatching
+    environment variables.
+    """
+
+    return Settings()

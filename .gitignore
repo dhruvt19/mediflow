@@ -1,0 +1,43 @@
+# --- Python / backend ---
+backend/.venv/
+backend/.pgdata/
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+*.egg-info/
+
+# --- Environment files (never commit real secrets) ---
+.env
+backend/.env
+backend/.env.test
+frontend/.env
+frontend/.env.local
+!.env.example
+!backend/.env.example
+!backend/.env.test.example
+!frontend/.env.example
+
+# --- Node / frontend ---
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/npm-debug.log*
+frontend/tsconfig.tsbuildinfo
+frontend/AGENTS.md
+frontend/CLAUDE.md
+
+# --- Alembic (keep versions, ignore local artifacts) ---
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Source document (not project code) ---
+*.docx

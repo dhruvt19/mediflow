@@ -1,0 +1,174 @@
+"""Shared pytest fixtures.
+
+Tests run against a dedicated, disposable PostgreSQL database (never the
+development database) — configured via ``TEST_DATABASE_URL`` in
+``.env.test`` (see ``.env.test.example``). Environment variables are set
+*before* any ``app`` module is imported so ``Settings`` picks up the test
+database from the very first call to :func:`get_settings`.
+"""
+
+from __future__ import annotations
+
+import os
+import uuid
+from collections.abc import Generator
+
+import pytest
+from dotenv import load_dotenv
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
+
+_BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+load_dotenv(os.path.join(_BACKEND_ROOT, ".env.test"), override=True)
+
+_DEFAULT_TEST_DB_URL = "postgresql+psycopg://mediflow:change-me@localhost:5432/mediflow_test"
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", _DEFAULT_TEST_DB_URL)
+os.environ["APP_ENV"] = "test"
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-do-not-use-in-production")
+
+from app.core.config import get_settings  # noqa: E402
+from app.db.base import Base  # noqa: E402
+from app.dependencies.db import get_db  # noqa: E402
+from app.main import app  # noqa: E402
+from app.models.enums import UserRole  # noqa: E402
+from app.models.user import User  # noqa: E402
+from app.security.jwt import create_access_token  # noqa: E402
+from app.security.password import hash_password  # noqa: E402
+
+get_settings.cache_clear()
+settings = get_settings()
+
+test_engine = create_engine(settings.database_url, future=True)
+TestingSessionLocal = sessionmaker(
+    bind=test_engine, autocommit=False, autoflush=False, expire_on_commit=False, future=True
+)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _apply_schema() -> Generator[None, None, None]:
+    """Create the schema once for the whole test session (equivalent to
+    ``alembic upgrade head`` against the isolated test database) and drop
+    it afterwards so the test database is left clean."""
+
+    Base.metadata.create_all(bind=test_engine)
+    yield
+    Base.metadata.drop_all(bind=test_engine)
+
+
+@pytest.fixture
+def db_session() -> Generator[Session, None, None]:
+    """A session bound to a SAVEPOINT-backed transaction.
+
+    Application code (e.g. ``AuthService``) is free to call ``commit()``
+    internally — a new SAVEPOINT is opened after every commit so the outer
+    transaction is only ever rolled back, never actually persisted. This is
+    what keeps every test isolated and repeatable regardless of how many
+    times the code under test commits.
+    """
+
+    connection = test_engine.connect()
+    outer_transaction = connection.begin()
+    session = TestingSessionLocal(bind=connection)
+
+    nested = connection.begin_nested()
+
+    @event.listens_for(session, "after_transaction_end")
+    def _restart_savepoint(sess: Session, transaction) -> None:  # noqa: ANN001
+        nonlocal nested
+        if not nested.is_active:
+            nested = connection.begin_nested()
+
+    try:
+        yield session
+    finally:
+        session.close()
+        outer_transaction.rollback()
+        connection.close()
+
+
+@pytest.fixture
+def client(db_session: Session) -> Generator[TestClient, None, None]:
+    """A TestClient whose ``get_db`` dependency is overridden to use the
+    same rolled-back-at-teardown session as ``db_session``."""
+
+    def _override_get_db() -> Generator[Session, None, None]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_get_db
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
+
+
+def _make_user(
+    db_session: Session,
+    *,
+    email: str,
+    password: str,
+    role: UserRole,
+    full_name: str,
+    is_active: bool = True,
+) -> User:
+    user = User(
+        email=email,
+        password_hash=hash_password(password),
+        full_name=full_name,
+        role=role,
+        is_active=is_active,
+    )
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+    return user
+
+
+# A fixed, known password used across fixtures so tests can log in with it.
+TEST_PASSWORD = "StrongPassw0rd!"  # noqa: S105 - test fixture credential, not a real secret
+
+
+@pytest.fixture
+def doctor_user(db_session: Session) -> User:
+    unique = uuid.uuid4().hex[:8]
+    return _make_user(
+        db_session,
+        email=f"doctor.{unique}@mediflow.example.com",
+        password=TEST_PASSWORD,
+        role=UserRole.DOCTOR,
+        full_name="Dr. Test Doctor",
+    )
+
+
+@pytest.fixture
+def admin_user(db_session: Session) -> User:
+    unique = uuid.uuid4().hex[:8]
+    return _make_user(
+        db_session,
+        email=f"admin.{unique}@mediflow.example.com",
+        password=TEST_PASSWORD,
+        role=UserRole.ADMIN,
+        full_name="Test Administrator",
+    )
+
+
+@pytest.fixture
+def inactive_user(db_session: Session) -> User:
+    unique = uuid.uuid4().hex[:8]
+    return _make_user(
+        db_session,
+        email=f"inactive.{unique}@mediflow.example.com",
+        password=TEST_PASSWORD,
+        role=UserRole.DOCTOR,
+        full_name="Inactive Doctor",
+        is_active=False,
+    )
+
+
+def auth_header(user: User) -> dict[str, str]:
+    """Build an ``Authorization`` header with a valid access token for the
+    given user, for tests that need a pre-authenticated request."""
+
+    token = create_access_token(user_id=user.id, role=user.role, settings=settings)
+    return {"Authorization": f"Bearer {token}"}
