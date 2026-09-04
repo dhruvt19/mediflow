@@ -239,6 +239,71 @@ class IdempotencyKeyReusedError(AppError):
         super().__init__(message)
 
 
+# --- Phase 3: orchestration/workflow errors -------------------------------
+#
+# Same non-disclosing philosophy as the Phase 2 not-found errors above:
+# WorkflowNotFoundError is also raised when a workflow exists but the
+# caller is not authorized to see it (IDOR case), never a distinct 403.
+
+
+class WorkflowNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "workflow_not_found"
+
+    def __init__(self, message: str = "Workflow not found.") -> None:
+        super().__init__(message)
+
+
+class WorkflowAlreadyExistsError(AppError):
+    """Raised when a workflow is already running/completed for this
+    encounter — Phase 3 supports exactly one workflow lifecycle per
+    encounter (see README "Known limitations (Phase 3)")."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "workflow_already_exists"
+
+    def __init__(self, message: str = "A workflow already exists for this encounter.") -> None:
+        super().__init__(message)
+
+
+class WorkflowNotResumableError(AppError):
+    """Raised when a resume is attempted on a workflow that is not
+    currently paused waiting for human review (already resumed, already
+    completed/rejected, or never reached the review step)."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "workflow_not_resumable"
+
+    def __init__(
+        self,
+        message: str = "This workflow is not currently waiting for human review.",
+    ) -> None:
+        super().__init__(message)
+
+
+class WorkflowRejectionReasonRequiredError(AppError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "workflow_rejection_reason_required"
+
+    def __init__(
+        self, message: str = "A non-empty rejection reason is required to reject a workflow."
+    ) -> None:
+        super().__init__(message)
+
+
+class WorkflowExecutionError(AppError):
+    """Raised when the LangGraph runtime itself fails unexpectedly while
+    starting/resuming a workflow (a distinct infrastructure failure, not a
+    business validation error) — the underlying exception is logged
+    server-side with the correlation id but never leaked to the client."""
+
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "workflow_execution_failed"
+
+    def __init__(self, message: str = "The workflow failed to execute.") -> None:
+        super().__init__(message)
+
+
 def _correlation_id_from(request) -> str:
     return getattr(request.state, "correlation_id", "unknown")
 

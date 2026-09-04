@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import uuid
 from collections.abc import Callable, Generator
+from contextlib import asynccontextmanager
 
 import pytest
 from dotenv import load_dotenv
@@ -27,12 +28,14 @@ os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", _DEFAULT_TEST_D
 os.environ["APP_ENV"] = "test"
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-do-not-use-in-production")
 
+import app.orchestration.nodes as orchestration_nodes  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.dependencies.db import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.enums import UserRole  # noqa: E402
 from app.models.user import User  # noqa: E402
+from app.orchestration.runtime import GraphRuntime  # noqa: E402
 from app.security.jwt import create_access_token  # noqa: E402
 from app.security.password import hash_password  # noqa: E402
 
@@ -56,8 +59,53 @@ def _apply_schema() -> Generator[None, None, None]:
     Base.metadata.drop_all(bind=test_engine)
 
 
+@pytest.fixture(scope="session")
+def _shared_graph_runtime() -> Generator[GraphRuntime, None, None]:
+    """One real ``GraphRuntime`` (PostgreSQL connection pool + compiled
+    LangGraph, backed by the same disposable ``mediflow_test`` database)
+    shared across the whole test session.
+
+    Rationale (Phase 3 spec Section 30 — "document how tests isolate
+    workflow/checkpoint data"): building a brand-new
+    ``psycopg_pool.ConnectionPool`` and running
+    ``PostgresSaver.setup()`` on every single test's ``TestClient``
+    lifespan (see ``_use_shared_graph_runtime`` below) would multiply the
+    whole suite's runtime for no isolation benefit — thread ids are
+    derived deterministically from each test's own freshly-generated
+    ``uuid4()`` encounter id (see ``app.orchestration.identifiers``), so
+    tests never collide on the same LangGraph thread regardless of how
+    many share this one runtime/connection pool.
+
+    The one test that genuinely needs a *second*, independently
+    constructed ``GraphRuntime`` — proving real process-restart
+    durability, not just "the same Python object is still resident in
+    memory" — builds its own via ``GraphRuntime.create(...)`` directly;
+    see ``tests/test_orchestration_durability.py``.
+    """
+
+    runtime = GraphRuntime.create(settings.database_url, min_size=1, max_size=3)
+    yield runtime
+    runtime.close()
+
+
+@pytest.fixture(autouse=True)
+def _use_shared_graph_runtime(
+    _shared_graph_runtime: GraphRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Make every ``TestClient`` in this session reuse
+    ``_shared_graph_runtime`` instead of the real application lifespan
+    building a brand-new one on every single test."""
+
+    @asynccontextmanager
+    async def _fast_test_lifespan(fastapi_app):  # noqa: ANN001 - FastAPI app
+        fastapi_app.state.graph_runtime = _shared_graph_runtime
+        yield
+
+    monkeypatch.setattr(app.router, "lifespan_context", _fast_test_lifespan)
+
+
 @pytest.fixture
-def db_session() -> Generator[Session, None, None]:
+def db_session(monkeypatch: pytest.MonkeyPatch) -> Generator[Session, None, None]:
     """A session bound to a SAVEPOINT-backed transaction.
 
     Application code (e.g. ``AuthService``) is free to call ``commit()``
@@ -65,6 +113,22 @@ def db_session() -> Generator[Session, None, None]:
     transaction is only ever rolled back, never actually persisted. This is
     what keeps every test isolated and repeatable regardless of how many
     times the code under test commits.
+
+    ``app.orchestration.nodes`` intentionally opens its OWN short-lived
+    ``SessionLocal()`` (spec Section 36: the compiled LangGraph graph is
+    process-scoped infrastructure and cannot close over a single
+    request-scoped ``Session``). In production this is fine — every real
+    API request commits normally through ``get_db()``. But in this test
+    harness, everything the ``client`` fixture writes lives inside this
+    SAVEPOINT-backed transaction and is only ever rolled back, never
+    actually committed — so a *second*, independent connection (which is
+    exactly what ``app.db.session.engine`` would open) would never see it.
+    We therefore monkeypatch the ``SessionLocal`` name that
+    ``app.orchestration.nodes`` already imported to a sessionmaker bound
+    to this SAME connection/transaction for the duration of the test, so
+    orchestration nodes observe the same in-transaction data the test
+    just created — without weakening the node's "open its own session"
+    production design.
     """
 
     connection = test_engine.connect()
@@ -78,6 +142,11 @@ def db_session() -> Generator[Session, None, None]:
         nonlocal nested
         if not nested.is_active:
             nested = connection.begin_nested()
+
+    shared_session_local = sessionmaker(
+        bind=connection, autocommit=False, autoflush=False, expire_on_commit=False, future=True
+    )
+    monkeypatch.setattr(orchestration_nodes, "SessionLocal", shared_session_local)
 
     try:
         yield session

@@ -7,14 +7,40 @@ Run locally with:
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
-from app.core.logging import configure_logging
+from app.core.logging import configure_logging, get_logger
 from app.core.middleware import correlation_id_middleware
+from app.orchestration.runtime import GraphRuntime
+
+logger = get_logger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Application-scoped resource lifecycle (Phase 3, spec Sections 10,
+    18-19, 53).
+
+    ``GraphRuntime`` owns LangGraph's PostgreSQL connection pool and
+    checkpointer — process-scoped infrastructure created exactly once here
+    and torn down on shutdown, never per-request and never a bare
+    module-level global. It is reached via ``request.app.state`` and the
+    ``get_graph_runtime`` dependency, not a mutable global variable.
+    """
+
+    settings = get_settings()
+    app.state.graph_runtime = GraphRuntime.create(settings.database_url)
+    try:
+        yield
+    finally:
+        app.state.graph_runtime.close()
 
 
 def create_app() -> FastAPI:
@@ -30,8 +56,12 @@ def create_app() -> FastAPI:
 
     app = FastAPI(
         title=settings.app_name,
-        description="MediFlow backend API — Phase 1: Foundation & Core Data Layer.",
+        description=(
+            "MediFlow backend API — Phase 3: LangGraph orchestration skeleton "
+            "with mocked agents."
+        ),
         version="0.1.0",
+        lifespan=lifespan,
     )
 
     app.add_middleware(

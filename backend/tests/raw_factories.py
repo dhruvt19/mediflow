@@ -20,8 +20,10 @@ from app.models.enums import (
     ClinicalDocumentStatus,
     ClinicalDocumentType,
     EncounterStatus,
+    IntakeValidationStatus,
     UserRole,
 )
+from app.models.intake_record import IntakeRecord
 from app.models.patient import Patient
 from app.models.user import User
 from app.security.password import hash_password
@@ -81,6 +83,25 @@ def make_encounter(
     session.commit()
     session.refresh(encounter)
     return encounter
+
+
+def make_intake_record(
+    session: Session,
+    *,
+    encounter_id: uuid.UUID,
+    recorded_by_id: uuid.UUID,
+    validation_status: IntakeValidationStatus = IntakeValidationStatus.COMPLETE,
+) -> IntakeRecord:
+    intake_record = IntakeRecord(
+        encounter_id=encounter_id,
+        structured_fields={"chief_complaint": "Race-condition test complaint."},
+        validation_status=validation_status,
+        recorded_by_id=recorded_by_id,
+    )
+    session.add(intake_record)
+    session.commit()
+    session.refresh(intake_record)
+    return intake_record
 
 
 def make_clinical_document(

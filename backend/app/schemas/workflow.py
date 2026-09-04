@@ -1,0 +1,88 @@
+"""Phase 3 orchestration API schemas.
+
+Workflow status here is ORCHESTRATION status, not a second clinical state
+machine (spec Section 22): ``ClinicalDocument`` status remains entirely
+governed by Phase 2's ``ClinicalDocumentService``. No raw LangGraph
+object (``StateSnapshot``, checkpoint dict, etc.) is ever returned
+directly from an endpoint — everything here is an explicit Pydantic model.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from enum import Enum
+
+from pydantic import BaseModel, Field
+
+from app.orchestration.state import ReviewDecision
+
+# Re-exported so API consumers of this schema module see one clear name;
+# the value set is defined once, in the orchestration layer, and shared
+# with the graph/node code that interprets the same decision.
+__all__ = [
+    "HumanReviewRequestPublic",
+    "ReviewDecision",
+    "WorkflowPublic",
+    "WorkflowResumeRequest",
+    "WorkflowStartRequest",
+    "WorkflowStatus",
+]
+
+
+class WorkflowStatus(str, Enum):
+    """Stable, API-facing orchestration status (spec Section 22).
+
+    ``CREATED``/``RUNNING`` are included for completeness/documentation —
+    Phase 3's mocked nodes execute synchronously and instantly, so a
+    workflow observed via the API is virtually always already
+    ``WAITING_FOR_HUMAN_REVIEW`` or a terminal status by the time a
+    response is built. Later phases with genuinely long-running nodes
+    (real LLM calls, real retrieval) may observe these intermediate
+    values more often.
+    """
+
+    CREATED = "created"
+    RUNNING = "running"
+    WAITING_FOR_HUMAN_REVIEW = "waiting_for_human_review"
+    COMPLETED = "completed"
+    REJECTED = "rejected"
+    FAILED = "failed"
+
+
+class WorkflowStartRequest(BaseModel):
+    """Payload to start a Phase 3 workflow for an existing encounter."""
+
+    encounter_id: uuid.UUID
+
+
+class WorkflowResumeRequest(BaseModel):
+    """Payload for a human reviewer's decision on a paused workflow (spec
+    Section 13). ``rejection_reason`` is required when rejecting (enforced
+    in ``WorkflowOrchestrationService``, mirroring the Phase 2
+    ``ClinicalDocumentService.reject`` requirement)."""
+
+    decision: ReviewDecision
+    rejection_reason: str | None = Field(default=None, min_length=1, max_length=2000)
+
+
+class HumanReviewRequestPublic(BaseModel):
+    """Safe, explicit mirror of the LangGraph interrupt payload — never
+    the raw ``Interrupt`` object itself."""
+
+    type: str
+    workflow_id: uuid.UUID
+    encounter_id: uuid.UUID
+    clinical_document_id: uuid.UUID | None
+    message: str
+
+
+class WorkflowPublic(BaseModel):
+    """Public representation of a workflow's orchestration status."""
+
+    workflow_id: uuid.UUID
+    encounter_id: uuid.UUID
+    status: WorkflowStatus
+    current_stage: str | None
+    updated_at: datetime | None
+    pending_review: HumanReviewRequestPublic | None = None

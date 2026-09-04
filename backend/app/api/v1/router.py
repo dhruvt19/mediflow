@@ -15,6 +15,7 @@ from app.api.v1.endpoints import (
     patients,
     protected,
     users,
+    workflows,
 )
 
 api_router = APIRouter(prefix="/api/v1")
@@ -29,3 +30,4 @@ api_router.include_router(clinical_documents.router)
 api_router.include_router(clinical_documents.document_router)
 api_router.include_router(appointments.router)
 api_router.include_router(audit_events.router)
+api_router.include_router(workflows.router)

@@ -120,3 +120,13 @@ class AuditAction(str, Enum):
     APPOINTMENT_UPDATED = "appointment.updated"
     APPOINTMENT_CANCELLED = "appointment.cancelled"
     APPOINTMENT_COMPLETED = "appointment.completed"
+
+    # Phase 3: orchestration events. These record facts about the
+    # LangGraph-driven workflow lifecycle itself (start/resume/decision/
+    # outcome) — they are not a second clinical state machine and never
+    # replace the Phase 2 ClinicalDocument audit actions above.
+    WORKFLOW_STARTED = "workflow.started"
+    WORKFLOW_HUMAN_REVIEW_DECIDED = "workflow.human_review_decided"
+    WORKFLOW_COMPLETED = "workflow.completed"
+    WORKFLOW_REJECTED = "workflow.rejected"
+    WORKFLOW_FAILED = "workflow.failed"

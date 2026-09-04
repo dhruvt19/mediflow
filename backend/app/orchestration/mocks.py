@@ -1,0 +1,83 @@
+"""Deterministic, side-effect-free mock implementations of the Phase 3
+agent contracts (spec Section 12).
+
+NON-NEGOTIABLE SCOPE BOUNDARY (spec Section 2): none of these classes call
+an LLM, perform embeddings/vector/BM25 retrieval, or touch any external
+system. Every result is a hardcoded, clearly-labeled placeholder
+(``mock: True``) — see ``app.orchestration.contracts`` for the seam these
+establish for later phases.
+"""
+
+from __future__ import annotations
+
+from app.orchestration.state import (
+    DocumentationResult,
+    KnowledgeRetrievalResult,
+    RecordsRetrievalResult,
+    WorkflowActionResult,
+    WorkflowState,
+)
+
+
+class MockRecordsRetrievalService:
+    """Phase 3 stand-in for the future Records Retrieval Agent (Phase 4).
+
+    Returns a clearly-labeled placeholder rather than querying any patient
+    data. Real record retrieval will still operate under the existing
+    Phase 2 RBAC model (Section 12.2) — this mock does not read the
+    database at all, so it cannot bypass or weaken that model.
+    """
+
+    def retrieve(self, state: WorkflowState) -> RecordsRetrievalResult:
+        encounter_id = state["encounter_id"]
+        return RecordsRetrievalResult(
+            mock=True,
+            summary=f"mocked_records_context for encounter {encounter_id}",
+            source="phase3_mock_records_retrieval",
+        )
+
+
+class MockKnowledgeRetrievalService:
+    """Phase 3 stand-in for the future Knowledge Retrieval Agent. Hybrid
+    RAG / Qdrant / Elasticsearch / embeddings / reranking are explicitly
+    Phase 5/6 concerns — none of that exists here."""
+
+    def retrieve(self, state: WorkflowState) -> KnowledgeRetrievalResult:
+        return KnowledgeRetrievalResult(
+            mock=True,
+            summary="mocked_knowledge_context",
+            source="phase3_mock_knowledge_retrieval",
+        )
+
+
+class MockDocumentationService:
+    """Phase 3 stand-in for the future Documentation Agent. LLM-based
+    drafting/grounding/citations are explicitly Phase 6 concerns.
+
+    Confirmed Phase 3 design decision (spec Section 52.1, Option A):
+    produces a mock payload only, entirely inside LangGraph state. It does
+    NOT read or write any ``ClinicalDocument`` row — clinical document
+    finalization remains governed exclusively by Phase 2's
+    ``ClinicalDocumentService`` state machine.
+    """
+
+    def generate(self, state: WorkflowState) -> DocumentationResult:
+        return DocumentationResult(
+            mock=True,
+            content="MOCK DOCUMENTATION OUTPUT — PHASE 3",
+        )
+
+
+class MockWorkflowActionService:
+    """Phase 3 stand-in for the future Workflow Action Agent. Real
+    external actions (appointments, messages, MCP-mediated calls) are
+    explicitly a Phase 8 concern — this mock never calls an external
+    system, never creates a real appointment, and never sends a message.
+    """
+
+    def execute(self, state: WorkflowState) -> WorkflowActionResult:
+        return WorkflowActionResult(
+            mock=True,
+            action_taken="none",
+            summary="mocked_workflow_action — no real external action was executed",
+        )
