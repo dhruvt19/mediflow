@@ -6,7 +6,7 @@ teardown and rebuild of the LangGraph runtime — not just "the same Python
 process/object is still resident in memory":
 
     Start workflow (real HTTP API)
-        -> Intake -> Records mock -> Knowledge mock -> Documentation mock
+        -> Intake -> REAL Records Retrieval -> Knowledge mock -> Documentation mock
         -> Human Review -> CHECKPOINT (real PostgreSQL row)
         -> ORIGINAL GraphRuntime is never reused again for this workflow
         -> A BRAND NEW GraphRuntime is constructed: a new
@@ -75,10 +75,11 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
     original_runtime: GraphRuntime = main_module.app.state.graph_runtime
     pre_restart_snapshot = original_runtime.get_state(workflow_id=workflow_id)
     assert pre_restart_snapshot.next == ("human_review",)
-    # Every pre-interrupt mocked node already ran and its output is
-    # already durably checkpointed — this is what "does not restart from
-    # the beginning" will be checked against after the rebuild.
-    assert pre_restart_snapshot.values["records_context"]["mock"] is True
+    # Pre-interrupt output is already durably checkpointed — including the
+    # real Phase 4 records payload, which must round-trip as plain
+    # serializable data (no ORM objects).
+    assert pre_restart_snapshot.values["records_context"]["mock"] is False
+    assert pre_restart_snapshot.values["records_context"]["source"] == "postgresql"
     assert pre_restart_snapshot.values["knowledge_context"]["mock"] is True
     assert pre_restart_snapshot.values["documentation_context"]["mock"] is True
 

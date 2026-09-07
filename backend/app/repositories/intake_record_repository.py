@@ -20,6 +20,21 @@ class IntakeRecordRepository:
     def get_by_id(self, intake_id: uuid.UUID) -> IntakeRecord | None:
         return self._session.get(IntakeRecord, intake_id)
 
+    def get_by_id_for_encounter(
+        self, intake_id: uuid.UUID, encounter_id: uuid.UUID
+    ) -> IntakeRecord | None:
+        """Query-scoped lookup: the intake must belong to ``encounter_id``.
+
+        Returns ``None`` both when the row does not exist and when it
+        exists but is attached to a different encounter — callers must not
+        treat those as distinguishable authorization signals.
+        """
+
+        statement = select(IntakeRecord).where(
+            IntakeRecord.id == intake_id, IntakeRecord.encounter_id == encounter_id
+        )
+        return self._session.execute(statement).scalar_one_or_none()
+
     def create(
         self,
         *,

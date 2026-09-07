@@ -6,18 +6,18 @@ This repository is built **phase by phase** following the MediFlow Project
 Requirement / Roadmap document. Only the phase currently under development is
 implemented; later phases are intentionally absent until their turn.
 
-## Current status: Phase 3 — Orchestration Skeleton with Mocked Agents
+## Current status: Phase 4 — Real Records Retrieval Agent
 
 Phase 1 delivered the foundation (auth, RBAC, config, DB infra, `User`
 model). Phase 2 built the **complete manual clinical workflow** — patients,
-encounters, intake, clinical documents, appointments, audit, idempotency —
-deterministic and human-driven, with no AI/agents/LLMs anywhere in the
-stack. Phase 3 adds a **durable LangGraph orchestration layer** around that
-same Phase 2 domain model, using strictly **mocked/deterministic** agent
-nodes. See [Phase 3 — Orchestration Skeleton with Mocked
-Agents](#phase-3--orchestration-skeleton-with-mocked-agents) below for the
-full design. Real AI, RAG, vector search, and external integrations remain
-out of scope until later phases (4+).
+encounters, intake, clinical documents, appointments, audit, idempotency.
+Phase 3 added a **durable LangGraph orchestration layer** with mocked
+agent nodes. Phase 4 replaces **only** the Records Retrieval mock with a
+real, RBAC-scoped PostgreSQL retrieval service. Knowledge retrieval,
+documentation, and workflow action remain mocked. Real AI, RAG, vector
+search, and external integrations remain out of scope until later phases
+(5+). See [Phase 4 — Real Records Retrieval Agent](#phase-4--real-records-retrieval-agent)
+below.
 
 The manual workflow implemented in Phase 2:
 
@@ -90,6 +90,12 @@ implementation began:
    claim that.
 
 ## Phase 3 — Orchestration Skeleton with Mocked Agents
+
+Phase 3 introduced production-grade **LangGraph orchestration** inside the
+existing FastAPI modular monolith. Phase 4 (above) later replaced the
+Records Retrieval mock; the rest of this section describes the Phase 3
+skeleton as shipped. Knowledge retrieval, documentation, and workflow
+action remain mocked.
 
 Phase 3 introduces production-grade **LangGraph orchestration** inside the
 existing FastAPI modular monolith. It is an infrastructure/orchestration
@@ -414,6 +420,249 @@ concurrency) build their own via `GraphRuntime.create(...)` /
   silently retrying (Section 27 — "do not implement complex retry
   infrastructure in Phase 3").
 
+## Phase 4 — Real Records Retrieval Agent
+
+Phase 4 is the first real agent behavior in MediFlow. It replaces the
+Phase 3 `MockRecordsRetrievalService` with a production
+`RealRecordsRetrievalService` that reads authorized patient/encounter
+records from PostgreSQL. The agent is **not autonomous**: it does not
+diagnose, recommend treatment, interpret clinical information, or call an
+LLM. It retrieves existing records only.
+
+### 1. Objective
+
+Swap the Records Retrieval node from mock → real while preserving the
+Phase 3 graph contract. The live graph is:
+
+```
+START
+  │
+  ▼
+intake ──error──▶ failed (END)
+  │ ok
+  ▼
+records_retrieval (REAL, PostgreSQL, RBAC-scoped)
+  │
+  ▼
+knowledge_retrieval (MOCK)
+  │
+  ▼
+documentation (MOCK)
+  │
+  ▼
+human_review ──interrupt()── genuine pause, durably checkpointed
+  │
+  ├── reject ──▶ rejected (END)
+  │
+  └── approve
+       │
+       ▼
+workflow_action (MOCK)
+       │
+       ▼
+completed (END)
+```
+
+### 2. Architecture
+
+```
+Next.js
+    ↓
+FastAPI
+    ↓
+WorkflowOrchestrationService
+    ↓
+LangGraph (GraphRuntime / GraphFactory)
+    ↓
+Records Retrieval Node (thin)
+    ↓
+RecordsRetrievalService Protocol
+    ↓
+RealRecordsRetrievalService
+    ↓
+EncounterService.get_scoped_encounter()   ← authorize FIRST
+    ↓
+Existing Phase 2 repositories (plus focused list/lookup methods)
+    ↓
+PostgreSQL
+```
+
+Production `GraphFactory` defaults to `RealRecordsRetrievalService`.
+`MockRecordsRetrievalService` remains for isolated Protocol tests. No new
+microservice, no public "retrieve records" HTTP API, no LLM/RAG/Qdrant/
+Elasticsearch/MCP.
+
+### 3. Authorization boundary
+
+Identical to Phase 2, reused rather than reimplemented:
+
+- **Doctor** — only encounters where `assigned_doctor_id == current_user.id`
+- **Admin** — unrestricted, as before
+- Unauthorized or unknown resources return **404** (`EncounterNotFoundError`),
+  never a disclosing 403
+- Authorization happens **before** associated rows are loaded, via
+  `EncounterService.get_scoped_encounter()`
+- Patient context is loaded from `encounter.patient_id` after that
+  authorization — never via a standalone `GET /patients/{arbitrary_id}`
+  path and never by trusting `patient_id` from graph/client state
+- Query-level scoping on associated rows: intake is loaded
+  `WHERE id = :intake_id AND encounter_id = :authorized_encounter_id`;
+  documents and appointments are listed `WHERE encounter_id = :authorized_encounter_id`
+
+`actor_id` is stored on `WorkflowState` at workflow start (the
+process-scoped graph cannot close over a request-scoped `User`). The
+retrieval service loads that actor and re-authorizes. Guessing a
+`workflow_id` or planting another doctor's `patient_id` /
+`encounter_id` in state cannot bypass the encounter assignment rule.
+
+### 4. Records included (encounter-scoped only)
+
+Confirmed Phase 4 decision: retrieval is **encounter-scoped**, not
+patient-history-scoped. Doctor A never receives clinical content that
+originated under Doctor B's encounter for the same patient.
+
+| Record | What is returned | Ordering |
+|--------|------------------|----------|
+| Patient | Demographic fields: `id`, `first_name`, `last_name`, `date_of_birth`, `sex` | n/a (one row, via authorized encounter) |
+| Encounter | `id`, `patient_id`, `assigned_doctor_id`, `status`, `reason`, `created_at` | n/a |
+| Intake | The **workflow's** intake row (`id`, `encounter_id`, `structured_fields`, `validation_status`, `created_at`) | the `intake_id` captured at workflow start |
+| Clinical documents | **Finalized** metadata only: `id`, `encounter_id`, `document_type`, `status`, `created_at` | `created_at DESC, id DESC` |
+| Appointments | Rows with `encounter_id` equal to the authorized encounter: `id`, `encounter_id`, `scheduled_start`, `scheduled_end`, `status`, `reason` | `scheduled_start ASC, id ASC` |
+
+Collections are capped at 100 items (`MAX_COLLECTION_SIZE`); overflowing
+the cap is logged, not fabricated.
+
+### 5. Records explicitly excluded
+
+- Cross-encounter / other-doctors' clinical history for the same patient
+- Draft, pending-review, and rejected clinical documents
+- Clinical document **text** (`content`), `rejection_reason`, `version`,
+  author/reviewer ids (confirmed: metadata-only in graph state)
+- Appointments with `encounter_id IS NULL` (patient-level, not this visit)
+- Patient contact details (`phone_number`, `email`, `address`)
+- `created_by_id`, `updated_at`, password hashes, JWTs, audit internals
+- Users table, idempotency keys, LangGraph checkpoint internals
+
+### 6. Retrieval contract
+
+`RecordsRetrievalService.retrieve(state) -> RecordsRetrievalResult` is
+unchanged as a Protocol. `RecordsRetrievalResult` now carries:
+
+```
+mock, summary, source, retrieved_at
+patient_context, encounter_context, intake_context
+clinical_documents[], appointments[]
+source_metadata[]   # {source_type, source_id, record_type}
+```
+
+The Phase 3 mock still implements this shape (`mock: True`, empty
+contexts). Production sets `mock: False`, `source: "postgresql"`. Values
+are plain strings / lists / dicts — never ORM instances, sessions, or
+`dict[str, Any]` as the entire result.
+
+### 7. Graph state / checkpoint implications
+
+Intentionally checkpointed (needed by later nodes and HITL resume):
+
+- IDs (`workflow_id`, `encounter_id`, `patient_id`, `intake_id`, `actor_id`)
+- The minimized `records_context` above
+- Still-mocked `knowledge_context` / `documentation_context`
+- Orchestration bookkeeping (`current_stage`, interrupt decision)
+
+**Not** checkpointed: document text, contact details, ORM objects,
+sessions. A workflow can sit at Human Review for a long time; keeping
+PHI in the checkpointer to the minimum required for the next node is
+deliberate. Phase 6+ must re-fetch document content from PostgreSQL by
+id if it needs the text.
+
+### 8. Query strategy / N+1 prevention
+
+Six bounded reads per retrieval after input validation:
+
+1. Actor (`users` by `actor_id`)
+2. Authorized encounter (`get_scoped_encounter` — admin by PK, doctor
+   `WHERE id AND assigned_doctor_id`)
+3. Patient demographics by `encounter.patient_id` (column-restricted SELECT)
+4. Intake `WHERE id AND encounter_id`
+5. Finalized document metadata `WHERE encounter_id AND status = finalized`
+   (does **not** SELECT `content`)
+6. Appointments `WHERE encounter_id`
+
+No per-document or per-appointment query. Regression:
+`test_retrieval_query_count_is_bounded_with_multiple_related_rows`.
+
+`appointments.encounter_id` is a nullable FK without its own index in
+the Phase 2 schema. No migration was added (not required for correctness
+at current scale); a later index is a possible optimization, not a Phase
+4 schema redesign.
+
+### 9. Missing-record semantics
+
+| Situation | Behavior |
+|-----------|----------|
+| Missing / unauthorized encounter | `EncounterNotFoundError` (404, non-disclosing) |
+| Missing / malformed `actor_id` / ids in state | `InvalidWorkflowStateError` (400) |
+| Authorized encounter whose patient row is gone | `PatientNotFoundError` (data integrity) |
+| Missing intake, or intake not belonging to the authorized encounter | `IntakeRecordNotFoundError` |
+| No finalized documents | empty list (not an error, not a mock document) |
+| No encounter-scoped appointments | empty list |
+
+Nothing is fabricated.
+
+### 10. Audit behavior
+
+Confirmed Phase 4 decision: **no** dedicated `records_retrieval.executed`
+event. Retrieval is read-only and runs on every workflow start;
+`workflow.started` already records actor, encounter, workflow id, and
+timestamp. Per-access PHI-read audit is deferred (see Known limitations).
+`AuditService` is not called from the retrieval path. No second audit
+system.
+
+### 11. Idempotency interaction
+
+`POST /api/v1/workflows` still uses the Phase 2 `Idempotency-Key`
+mechanism. A retry with the same key after Records Retrieval has already
+run returns the original response and does **not** invoke the graph (or
+the retrieval queries) a second time. Covered by
+`test_idempotent_workflow_start_does_not_re_run_after_retrieval`.
+
+### 12. Observability
+
+Structured logs on success include `workflow_id`, `encounter_id`,
+`stage=records_retrieval`, `outcome`, document/appointment **counts**,
+and `duration_ms`. Complete patient records, document text, passwords,
+and JWTs are not logged. Correlation IDs remain on the HTTP envelope;
+`actor_id` / `workflow_id` are the in-graph trace keys (the compiled
+graph cannot close over `request.state`).
+
+### 13. Testing
+
+| File | Covers |
+|------|--------|
+| `tests/test_records_retrieval_unit.py` | Result construction, minimization, serialization, mock/real key compatibility, invalid state |
+| `tests/test_records_retrieval_integration.py` | PostgreSQL retrieval, finalized-only + metadata-only documents, empty collections, query-count/N+1, doctor/admin matrix, IDOR / cross-resource, workflow integration, idempotent start, concurrent reads |
+| Existing Phase 3 workflow + durability tests | Updated to assert **real** `records_context` (`mock: False`) while knowledge/documentation stay mocked; checkpoint round-trip of the real payload |
+
+### 14. Known limitations (Phase 4)
+
+- Knowledge retrieval, documentation, and workflow action remain mocks.
+- Encounter-scoped only — no patient-level cross-encounter history.
+- Finalized documents only; drafts/pending/rejected are excluded.
+- Document text is not carried in graph state.
+- No dedicated per-retrieval PHI-access audit event (deferred; would
+  belong to a later RBAC/audit-hardening phase).
+- `appointments.encounter_id` is unindexed (Phase 2 schema unchanged).
+- Collections capped at 100.
+
+### 15. Explicit Phase 5+ exclusions
+
+Phase 4 does **not** implement: LLMs, OpenAI/Anthropic/Gemini, prompt
+engineering, embeddings, Qdrant, Elasticsearch, BM25, semantic search,
+hybrid RAG, reranking, knowledge retrieval, clinical documentation
+generation, MCP / MCP Gateway, external EHR/calendar/email, diagnosis or
+treatment recommendations, new microservices, Redis, Kubernetes, or
+cloud deployment.
+
 ## Clinical document state machine
 
 ```
@@ -508,8 +757,9 @@ Mediflow/
 │   │   ├── schemas/        Pydantic request/response models
 │   │   ├── services/       Business logic (Patient/Encounter/Intake/
 │   │   │                   ClinicalDocument/Appointment/Audit/Idempotency/
-│   │   │                   WorkflowOrchestration)
-│   │   ├── orchestration/  Phase 3: LangGraph state, nodes, graph, runtime
+│   │   │                   WorkflowOrchestration/RecordsRetrieval)
+│   │   ├── orchestration/  LangGraph state, nodes, graph, runtime; Phase 4
+│   │   │                   wires real Records Retrieval into the same graph
 │   │   ├── repositories/   Persistence/query layer
 │   │   ├── models/         SQLAlchemy ORM models + enums
 │   │   ├── dependencies/   FastAPI DI (auth, RBAC, services, db session,
@@ -649,9 +899,11 @@ sequential duplicates).
 Phase 3 test coverage (see the [Testing](#14-testing) subsection above for
 details) adds: orchestration unit tests, full start/resume/reject workflow
 integration tests with IDOR checks, a real **process-restart durability**
-test, and a real **concurrent-resume race** test. The full suite —
-Phase 1 + Phase 2 + Phase 3 — passes together against one real disposable
-PostgreSQL database (150 tests as of Phase 3).
+test, and a real **concurrent-resume race** test. Phase 4 adds real Records
+Retrieval unit/integration/authorization/IDOR/workflow tests (see the
+Phase 4 Testing subsection). The full suite — Phase 1 + Phase 2 + Phase 3
++ Phase 4 — passes together against one real disposable PostgreSQL
+database (169 tests as of Phase 4).
 
 ## Manual end-to-end workflow
 
@@ -684,6 +936,7 @@ phases as required by the roadmap document.
 ## Known limitations (Phase 2)
 
 See also [Known Phase 3 limitations](#15-known-phase-3-limitations-by-design)
+and [Known limitations (Phase 4)](#14-known-limitations-phase-4)
 above.
 
 - No AI-assisted document drafting, summarization, or extraction — that is

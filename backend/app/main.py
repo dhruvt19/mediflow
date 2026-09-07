@@ -57,8 +57,8 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         description=(
-            "MediFlow backend API — Phase 3: LangGraph orchestration skeleton "
-            "with mocked agents."
+            "MediFlow backend API — Phase 4: real encounter-scoped Records "
+            "Retrieval on the Phase 3 LangGraph skeleton."
         ),
         version="0.1.0",
         lifespan=lifespan,

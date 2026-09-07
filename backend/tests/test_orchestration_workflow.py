@@ -124,13 +124,17 @@ def test_start_workflow_reaches_human_review_with_all_mock_nodes_executed(
     assert body["pending_review"]["type"] == "human_review_required"
     assert body["pending_review"]["encounter_id"] == encounter["id"]
 
-    # Whitebox check (spec Section 29.2 point 2 — "correct graph nodes
-    # execute in order"): every mocked node before human_review must have
-    # already run and written its labeled placeholder into the
-    # checkpointed state.
+    # Whitebox check: Records Retrieval is now real (Phase 4); the later
+    # pre-interrupt nodes remain mocked placeholders.
     workflow_id = compute_workflow_id(uuid.UUID(encounter["id"]))
     snapshot = _shared_graph_runtime.get_state(workflow_id=workflow_id)
-    assert snapshot.values["records_context"]["mock"] is True
+    records = snapshot.values["records_context"]
+    assert records["mock"] is False
+    assert records["source"] == "postgresql"
+    assert records["encounter_context"]["id"] == encounter["id"]
+    assert records["patient_context"] is not None
+    assert records["intake_context"] is not None
+    assert "content" not in records
     assert snapshot.values["knowledge_context"]["mock"] is True
     assert snapshot.values["documentation_context"]["mock"] is True
     assert snapshot.values["current_stage"] == "human_review"

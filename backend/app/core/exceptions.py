@@ -291,6 +291,19 @@ class WorkflowRejectionReasonRequiredError(AppError):
         super().__init__(message)
 
 
+class InvalidWorkflowStateError(AppError):
+    """Raised when required orchestration-state identifiers are missing or
+    malformed before Records Retrieval can authorize and load records."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_workflow_state"
+
+    def __init__(
+        self, message: str = "The workflow state is missing required identifiers."
+    ) -> None:
+        super().__init__(message)
+
+
 class WorkflowExecutionError(AppError):
     """Raised when the LangGraph runtime itself fails unexpectedly while
     starting/resuming a workflow (a distinct infrastructure failure, not a

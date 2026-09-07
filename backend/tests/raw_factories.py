@@ -135,11 +135,12 @@ def make_appointment(
     scheduled_start,
     scheduled_end,
     status: AppointmentStatus = AppointmentStatus.SCHEDULED,
+    encounter_id: uuid.UUID | None = None,
 ) -> Appointment:
     appointment = Appointment(
         patient_id=patient_id,
         doctor_id=doctor_id,
-        encounter_id=None,
+        encounter_id=encounter_id,
         scheduled_start=scheduled_start,
         scheduled_end=scheduled_end,
         reason="Race-condition test appointment",

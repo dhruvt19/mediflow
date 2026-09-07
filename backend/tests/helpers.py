@@ -82,6 +82,26 @@ def create_document(
     return response.json()
 
 
+def submit_and_finalize_document(
+    client: TestClient, headers: dict[str, str], *, document_id: str
+) -> dict:
+    """Advance a drafted synthetic document to ``finalized`` (doctor-only)."""
+
+    submitted = client.post(
+        f"/api/v1/clinical-documents/{document_id}/submit",
+        json={"version": 1},
+        headers=headers,
+    )
+    assert submitted.status_code == 200, submitted.text
+    finalized = client.post(
+        f"/api/v1/clinical-documents/{document_id}/finalize",
+        json={"version": submitted.json()["version"]},
+        headers=headers,
+    )
+    assert finalized.status_code == 200, finalized.text
+    return finalized.json()
+
+
 def create_appointment(
     client: TestClient,
     headers: dict[str, str],

@@ -82,6 +82,21 @@ class AppointmentRepository:
         self._session.refresh(appointment)
         return appointment
 
+    def list_for_encounter(self, encounter_id: uuid.UUID, *, limit: int) -> list[Appointment]:
+        """Appointments whose ``encounter_id`` is exactly this encounter.
+
+        Patient-level rows with ``encounter_id IS NULL`` are excluded.
+        Ordering is deterministic: ``scheduled_start ASC, id ASC``.
+        """
+
+        statement = (
+            select(Appointment)
+            .where(Appointment.encounter_id == encounter_id)
+            .order_by(Appointment.scheduled_start.asc(), Appointment.id.asc())
+            .limit(limit)
+        )
+        return list(self._session.execute(statement).scalars().all())
+
     def list_paginated(
         self,
         *,

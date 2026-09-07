@@ -1,10 +1,12 @@
-"""Typed LangGraph orchestration state for the Phase 3 workflow graph.
+"""Typed LangGraph orchestration state for the workflow graph.
 
 IMPORTANT ARCHITECTURAL BOUNDARY (spec Section 7): this is ORCHESTRATION
 state, not a second database of record. Phase 2 domain state (Patient,
 Encounter, IntakeRecord, ClinicalDocument, AuditEvent) remains the sole
-source of truth for clinical data. ``WorkflowState`` stores IDs and small,
-explicitly-mocked result payloads — never full ORM entities.
+source of truth for clinical data. ``WorkflowState`` stores IDs and small
+serializable result payloads — never full ORM entities. Phase 4's
+``records_context`` is real, metadata-minimized PostgreSQL data; the
+other agent payloads remain mocked.
 
 ``WorkflowState`` is a ``TypedDict`` (the typed-state pattern LangGraph's
 ``StateGraph`` expects) rather than ``dict[str, Any]``, so every field a
@@ -41,13 +43,107 @@ class ReviewDecision(str, Enum):
     REJECT = "reject"
 
 
+class PatientContext(TypedDict):
+    """Encounter-authorized demographic fields only — no contact details,
+    no ``created_by`` / timestamps, no password-adjacent data."""
+
+    id: str
+    first_name: str
+    last_name: str
+    date_of_birth: str
+    sex: str
+
+
+class EncounterContext(TypedDict):
+    """Authorized encounter metadata. ``created_by_id`` / ``updated_at``
+    are intentionally omitted (data minimization)."""
+
+    id: str
+    patient_id: str
+    assigned_doctor_id: str
+    status: str
+    reason: str
+    created_at: str
+
+
+class IntakeContext(TypedDict):
+    """The single intake record the workflow was started against.
+
+    ``structured_fields`` is the manually entered intake payload (chief
+    complaint, allergies, etc.). ``recorded_by_id`` / ``updated_at`` are
+    omitted.
+    """
+
+    id: str
+    encounter_id: str
+    structured_fields: dict[str, object]
+    validation_status: str
+    created_at: str
+
+
+class ClinicalDocumentContext(TypedDict):
+    """Metadata-only view of a finalized clinical document.
+
+    Confirmed Phase 4 decision: document *text* is never placed in graph
+    state / checkpoints. Downstream phases that need content re-fetch it
+    from PostgreSQL by ``id``.
+    """
+
+    id: str
+    encounter_id: str
+    document_type: str
+    status: str
+    created_at: str
+
+
+class AppointmentContext(TypedDict):
+    """Appointments belonging to the authorized encounter only.
+
+    Patient-level appointments with ``encounter_id IS NULL`` are excluded
+    (encounter-scoped retrieval). ``patient_id`` / ``doctor_id`` /
+    ``created_by_id`` are omitted as redundant or administrative.
+    """
+
+    id: str
+    encounter_id: str
+    scheduled_start: str
+    scheduled_end: str
+    status: str
+    reason: str
+
+
+class SourceRecordMetadata(TypedDict):
+    """Citation-foundation metadata: where a retrieved record originated.
+
+    Phase 4 does not generate citations; this only identifies source type
+    and id so later phases can ground documentation against real rows.
+    """
+
+    source_type: str
+    source_id: str
+    record_type: str
+
+
 class RecordsRetrievalResult(TypedDict):
-    """Mock contract for the future Records Retrieval Agent (spec Section
-    34 — Phase 4 will implement this same shape for real)."""
+    """Phase 4 Records Retrieval contract.
+
+    The Phase 3 mock still implements this same ``TypedDict`` (with
+    ``mock: True`` and empty/null contexts) so isolated mock tests and
+    the ``RecordsRetrievalService`` Protocol stay substitution-compatible.
+    Production retrieval sets ``mock: False`` and fills the typed
+    contexts from PostgreSQL.
+    """
 
     mock: bool
     summary: str
     source: str
+    retrieved_at: str
+    patient_context: PatientContext | None
+    encounter_context: EncounterContext | None
+    intake_context: IntakeContext | None
+    clinical_documents: list[ClinicalDocumentContext]
+    appointments: list[AppointmentContext]
+    source_metadata: list[SourceRecordMetadata]
 
 
 class KnowledgeRetrievalResult(TypedDict):
@@ -120,6 +216,7 @@ class WorkflowState(TypedDict, total=False):
     encounter_id: str
     patient_id: str
     intake_id: str
+    actor_id: str
     clinical_document_id: str | None
 
     # Orchestration bookkeeping. Stored as plain strings — see note above.
@@ -127,7 +224,8 @@ class WorkflowState(TypedDict, total=False):
     correlation_id: str | None
     error: str | None
 
-    # Mocked agent outputs (Section 34 contracts).
+    # Agent outputs (Section 34 contracts). ``records_context`` is produced
+    # by the real Phase 4 retrieval service; the remaining three stay mocked.
     records_context: RecordsRetrievalResult
     knowledge_context: KnowledgeRetrievalResult
     documentation_context: DocumentationResult

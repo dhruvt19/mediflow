@@ -8,11 +8,11 @@ sits between the FastAPI API layer and Phase 2's domain services:
                                               -> nodes (thin, mocked)
                                               -> Phase 2 services/repositories
 
-IMPORTANT SCOPE BOUNDARY: every agent node in this package is a
-deterministic mock (Section 2/12 of the Phase 3 spec). No LLM, RAG, vector
+SCOPE BOUNDARY: ``records_retrieval`` is the real Phase 4 PostgreSQL
+retrieval service. ``knowledge_retrieval``, ``documentation``, and
+``workflow_action`` remain deterministic mocks. No LLM, RAG, vector
 database, Elasticsearch, or external integration exists anywhere in this
-package. See ``app/orchestration/mocks.py`` for the mocked agent
-implementations and ``README.md`` ("Phase 3") for the full design writeup.
+package.
 """
 
 from __future__ import annotations

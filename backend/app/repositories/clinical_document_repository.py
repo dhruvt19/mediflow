@@ -9,12 +9,24 @@ write actually landed or lost a race to a concurrent transition.
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
+from typing import NamedTuple
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models.clinical_document import ClinicalDocument
 from app.models.enums import ClinicalDocumentStatus, ClinicalDocumentType
+
+
+class ClinicalDocumentMetadataRow(NamedTuple):
+    """Column-restricted finalized-document projection (no ``content``)."""
+
+    id: uuid.UUID
+    encounter_id: uuid.UUID
+    document_type: ClinicalDocumentType
+    status: ClinicalDocumentStatus
+    created_at: datetime
 
 
 class ClinicalDocumentRepository:
@@ -98,6 +110,41 @@ class ClinicalDocumentRepository:
         result = self._session.execute(statement)
         self._session.flush()
         return result.rowcount == 1
+
+    def list_finalized_metadata_for_encounter(
+        self, encounter_id: uuid.UUID, *, limit: int
+    ) -> list[ClinicalDocumentMetadataRow]:
+        """Encounter-scoped, finalized-only, metadata-only document list.
+
+        ``content`` / ``rejection_reason`` / author fields are never
+        selected. Ordering is deterministic: ``created_at DESC, id DESC``.
+        """
+
+        statement = (
+            select(
+                ClinicalDocument.id,
+                ClinicalDocument.encounter_id,
+                ClinicalDocument.document_type,
+                ClinicalDocument.status,
+                ClinicalDocument.created_at,
+            )
+            .where(
+                ClinicalDocument.encounter_id == encounter_id,
+                ClinicalDocument.status == ClinicalDocumentStatus.FINALIZED,
+            )
+            .order_by(ClinicalDocument.created_at.desc(), ClinicalDocument.id.desc())
+            .limit(limit)
+        )
+        return [
+            ClinicalDocumentMetadataRow(
+                id=row.id,
+                encounter_id=row.encounter_id,
+                document_type=row.document_type,
+                status=row.status,
+                created_at=row.created_at,
+            )
+            for row in self._session.execute(statement).all()
+        ]
 
     def list_for_encounter(
         self, encounter_id: uuid.UUID, *, limit: int, offset: int

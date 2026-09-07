@@ -3,7 +3,7 @@ Phase 3 and real services will implement in later phases, without any
 change to graph structure or node wiring:
 
     Phase 3:   RecordsRetrievalNode   -> MockRecordsRetrievalService
-    Phase 4:   RecordsRetrievalNode   -> RealRecordsRetrievalService
+    Phase 4:   RecordsRetrievalNode   -> RealRecordsRetrievalService  (production default)
 
     Phase 3:   KnowledgeRetrievalNode -> MockKnowledgeRetrievalService
     Phase 5/6: KnowledgeRetrievalNode -> HybridRAGKnowledgeService

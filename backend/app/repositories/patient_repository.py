@@ -4,11 +4,22 @@ from __future__ import annotations
 
 import uuid
 from datetime import date
+from typing import NamedTuple
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.patient import Patient
+
+
+class PatientDemographicRow(NamedTuple):
+    """Column-restricted patient projection used by Records Retrieval."""
+
+    id: uuid.UUID
+    first_name: str
+    last_name: str
+    date_of_birth: date
+    sex: str
 
 
 class PatientRepository:
@@ -19,6 +30,30 @@ class PatientRepository:
 
     def get_by_id(self, patient_id: uuid.UUID) -> Patient | None:
         return self._session.get(Patient, patient_id)
+
+    def get_demographic_by_id(self, patient_id: uuid.UUID) -> PatientDemographicRow | None:
+        """Load only the demographic columns Records Retrieval is allowed
+        to surface. Contact details and administrative fields stay in the
+        database and never enter the retrieval result.
+        """
+
+        statement = select(
+            Patient.id,
+            Patient.first_name,
+            Patient.last_name,
+            Patient.date_of_birth,
+            Patient.sex,
+        ).where(Patient.id == patient_id)
+        row = self._session.execute(statement).one_or_none()
+        if row is None:
+            return None
+        return PatientDemographicRow(
+            id=row.id,
+            first_name=row.first_name,
+            last_name=row.last_name,
+            date_of_birth=row.date_of_birth,
+            sex=row.sex,
+        )
 
     def create(
         self,

@@ -124,6 +124,7 @@ class WorkflowOrchestrationService:
             encounter_id=str(encounter_id),
             patient_id=str(encounter.patient_id),
             intake_id=str(intake_record.id),
+            actor_id=str(current_user.id),
             clinical_document_id=None,
             current_stage=WorkflowStage.INTAKE.value,
             human_review_decision=None,

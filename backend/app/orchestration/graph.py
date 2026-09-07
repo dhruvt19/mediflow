@@ -7,9 +7,9 @@ clear place graphs get built — never scattered across the codebase).
                               -> [rejected: END]
                               -> [approved: workflow_action -> END]]
 
-Every node except ``human_review`` (a real interrupt) and ``intake`` (one
-read-only lookup) is a deterministic mock — see
-``app.orchestration.mocks``.
+``records_retrieval`` is the real Phase 4 PostgreSQL-backed service.
+``knowledge_retrieval``, ``documentation``, and ``workflow_action`` remain
+deterministic mocks — see ``app.orchestration.mocks``.
 """
 
 from __future__ import annotations
@@ -27,19 +27,18 @@ from app.orchestration.contracts import (
 from app.orchestration.mocks import (
     MockDocumentationService,
     MockKnowledgeRetrievalService,
-    MockRecordsRetrievalService,
     MockWorkflowActionService,
 )
 from app.orchestration.state import WorkflowStage, WorkflowState
+from app.services.records_retrieval_service import RealRecordsRetrievalService
 
 
 class GraphFactory:
-    """Builds and compiles the Phase 3 orchestration graph.
+    """Builds and compiles the orchestration graph.
 
-    Phase 4+ will swap the mock service instances constructed here for
-    real implementations of the same ``Protocol``s (spec Section 34)
-    without changing graph structure, node names, or edges — this is the
-    intended replacement seam.
+    Phase 4 swaps only the Records Retrieval implementation. Later phases
+    replace the remaining mock services through the same ``Protocol``
+    seam without changing graph structure, node names, or edges.
     """
 
     def __init__(
@@ -50,7 +49,7 @@ class GraphFactory:
         documentation_service: DocumentationService | None = None,
         workflow_action_service: WorkflowActionService | None = None,
     ) -> None:
-        self._records_retrieval_service = records_retrieval_service or MockRecordsRetrievalService()
+        self._records_retrieval_service = records_retrieval_service or RealRecordsRetrievalService()
         self._knowledge_retrieval_service = (
             knowledge_retrieval_service or MockKnowledgeRetrievalService()
         )

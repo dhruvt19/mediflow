@@ -15,7 +15,9 @@ respect to anything outside LangGraph's own checkpointed state:
 
   * ``intake_node`` performs exactly one read-only primary-key lookup and
     writes nothing.
-  * The three mocked-agent nodes call a pure mock service and write
+  * ``records_retrieval`` is a read-only PostgreSQL retrieval (Phase 4);
+    it writes nothing outside the returned state update.
+  * The remaining mocked-agent nodes call a pure mock service and write
     nothing outside the returned state update.
 
 This makes re-execution on resume (LangGraph re-runs the interrupted node
@@ -90,7 +92,7 @@ def route_after_intake(state: WorkflowState) -> str:
 
 
 def build_records_retrieval_node(service: RecordsRetrievalService):
-    """Factory for the Records Retrieval node (spec Section 12.2 — MOCK)."""
+    """Factory for the Records Retrieval node (Phase 4 — real PostgreSQL)."""
 
     def _node(state: WorkflowState) -> dict:
         result = service.retrieve(state)

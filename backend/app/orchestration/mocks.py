@@ -10,6 +10,8 @@ establish for later phases.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from app.orchestration.state import (
     DocumentationResult,
     KnowledgeRetrievalResult,
@@ -20,12 +22,12 @@ from app.orchestration.state import (
 
 
 class MockRecordsRetrievalService:
-    """Phase 3 stand-in for the future Records Retrieval Agent (Phase 4).
+    """Phase 3 stand-in retained for isolated Protocol tests.
 
-    Returns a clearly-labeled placeholder rather than querying any patient
-    data. Real record retrieval will still operate under the existing
-    Phase 2 RBAC model (Section 12.2) — this mock does not read the
-    database at all, so it cannot bypass or weaken that model.
+    Production ``GraphFactory`` now defaults to
+    ``RealRecordsRetrievalService``. This mock still implements the same
+    ``RecordsRetrievalResult`` shape (``mock: True``, empty contexts) and
+    does not read the database.
     """
 
     def retrieve(self, state: WorkflowState) -> RecordsRetrievalResult:
@@ -34,6 +36,13 @@ class MockRecordsRetrievalService:
             mock=True,
             summary=f"mocked_records_context for encounter {encounter_id}",
             source="phase3_mock_records_retrieval",
+            retrieved_at=datetime.now(UTC).isoformat(),
+            patient_context=None,
+            encounter_context=None,
+            intake_context=None,
+            clinical_documents=[],
+            appointments=[],
+            source_metadata=[],
         )
 
 

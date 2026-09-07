@@ -28,6 +28,7 @@ os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", _DEFAULT_TEST_D
 os.environ["APP_ENV"] = "test"
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-do-not-use-in-production")
 
+import app.db.session as app_db_session  # noqa: E402
 import app.orchestration.nodes as orchestration_nodes  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.db.base import Base  # noqa: E402
@@ -147,6 +148,11 @@ def db_session(monkeypatch: pytest.MonkeyPatch) -> Generator[Session, None, None
         bind=connection, autocommit=False, autoflush=False, expire_on_commit=False, future=True
     )
     monkeypatch.setattr(orchestration_nodes, "SessionLocal", shared_session_local)
+    # Phase 4 Records Retrieval opens SessionLocal at call time via
+    # ``app.db.session`` (same reason as intake_node: the compiled graph
+    # cannot close over a request-scoped Session). Patch the factory the
+    # real service looks up so retrieval sees this test's SAVEPOINT.
+    monkeypatch.setattr(app_db_session, "SessionLocal", shared_session_local)
 
     try:
         yield session
