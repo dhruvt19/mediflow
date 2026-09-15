@@ -1,0 +1,141 @@
+{
+  "dataset_version": "1.0.0",
+  "corpus_version": "1.0.0",
+  "review_status": "approved",
+  "k": 5,
+  "notes": "Synthetic hospital knowledge only. q01-q15 labels approved by the user exactly as proposed.",
+  "queries": [
+    {
+      "query_id": "q01_cdiff_soap",
+      "query": "soap and water after C. difficile contact isolation",
+      "expected_chunk_ids": ["239d5668-8f00-51d7-8971-4949ac4d03f8"],
+      "relevant_document_ids": ["contact-isolation-sop"],
+      "metadata_filters": {},
+      "reasoning": "Exact isolation terminology plus C. difficile hand hygiene; lexical match to the contact isolation PPE section, not airborne isolation."
+    },
+    {
+      "query_id": "q02_low_blood_sugar_npo",
+      "query": "low blood sugar in an adult who cannot swallow juice",
+      "expected_chunk_ids": ["6c6033bc-048d-531f-a03d-82f08b925077"],
+      "relevant_document_ids": ["hypoglycemia-management-protocol"],
+      "metadata_filters": {},
+      "reasoning": "Paraphrase of hypoglycemia without the word hypoglycemia; relevant passage is the cannot-swallow response, not the stroke protocol glucose check."
+    },
+    {
+      "query_id": "q03_visitor_outbreak_isolation",
+      "query": "limiting visitors during a respiratory outbreak",
+      "expected_chunk_ids": ["9f96846b-2506-5997-8d7e-09926600f647"],
+      "relevant_document_ids": ["visitor-restriction-policy"],
+      "metadata_filters": {},
+      "reasoning": "Uses outbreak visitor limits, not gown-and-glove contact isolation. Tests lexical collision on the word isolation."
+    },
+    {
+      "query_id": "q04_assisted_walking",
+      "query": "how to help a wobbly patient stand and walk without pulling their arms",
+      "expected_chunk_ids": [
+        "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+        "62c584c9-14ec-5c21-a964-4e9d2588db90"
+      ],
+      "relevant_document_ids": ["mobility-assistance-guideline"],
+      "metadata_filters": {},
+      "reasoning": "Semantic mobility/transfer language with little overlap with the fall-prevention policy wording."
+    },
+    {
+      "query_id": "q05_five_rights_barcode",
+      "query": "five rights and barcode scanning before giving a medication",
+      "expected_chunk_ids": ["b4cbe3bc-8078-5210-842f-e2bfea6e38c9"],
+      "relevant_document_ids": ["medication-administration-rights-policy"],
+      "metadata_filters": {},
+      "reasoning": "Lexical 'rights' should hit medication administration, not informed consent."
+    },
+    {
+      "query_id": "q06_refuse_procedure",
+      "query": "patient right to understand risks and refuse a procedure",
+      "expected_chunk_ids": ["125af52c-33a3-5e7c-b681-583791d054aa"],
+      "relevant_document_ids": ["informed-consent-policy"],
+      "metadata_filters": {},
+      "reasoning": "Semantic consent/refusal; should not retrieve the five medication rights policy."
+    },
+    {
+      "query_id": "q07_face_droop",
+      "query": "sudden facial droop and speech that is newly unintelligible",
+      "expected_chunk_ids": [
+        "1a7fd259-eb90-5fde-91c5-502337fe5953",
+        "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+      ],
+      "relevant_document_ids": ["stroke-code-activation-protocol"],
+      "metadata_filters": {},
+      "reasoning": "Stroke activation triggers without using the word stroke in the query."
+    },
+    {
+      "query_id": "q08_fever_during_transfusion",
+      "query": "new fever and back pain while a blood product is infusing",
+      "expected_chunk_ids": [
+        "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+        "26ccce66-4318-5f92-abc8-085fd1abc31a"
+      ],
+      "relevant_document_ids": ["blood-transfusion-reaction-protocol"],
+      "metadata_filters": {},
+      "reasoning": "Fever during transfusion is a reaction workup, not the sepsis protocol, though both mention fever."
+    },
+    {
+      "query_id": "q09_pause_before_incision",
+      "query": "pause before incision to confirm laterality and the consent form",
+      "expected_chunk_ids": ["46d46a6c-cc49-5076-ab45-68f034208b68"],
+      "relevant_document_ids": ["surgical-timeout-protocol"],
+      "metadata_filters": {},
+      "reasoning": "Procedural time-out, not visitor quiet hours 'timeout'."
+    },
+    {
+      "query_id": "q10_night_toileting_floor",
+      "query": "patient might end up on the floor during night toileting",
+      "expected_chunk_ids": ["b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"],
+      "relevant_document_ids": ["fall-prevention-policy"],
+      "metadata_filters": {},
+      "reasoning": "Paraphrase of unassisted fall risk; related to mobility but the toileting/alarm content lives in fall prevention."
+    },
+    {
+      "query_id": "q11_pca_by_proxy",
+      "query": "family must not press the pain pump button for the patient",
+      "expected_chunk_ids": ["5a0795cc-522b-59a1-b616-1929b7142160"],
+      "relevant_document_ids": ["opioid-pca-monitoring-guideline"],
+      "metadata_filters": {},
+      "reasoning": "PCA-by-proxy prohibition; semantic query with little 'opioid' overlap."
+    },
+    {
+      "query_id": "q12_staff_concern_rrt",
+      "query": "call for help when staff feel something is seriously wrong even if vital signs are borderline",
+      "expected_chunk_ids": ["eefb720e-3641-55bc-ae17-463d22829c9a"],
+      "relevant_document_ids": ["rapid-response-activation-sop"],
+      "metadata_filters": {},
+      "reasoning": "Concern-based RRT criterion; should not require the phrase rapid response in the query."
+    },
+    {
+      "query_id": "q13_defibrillator_daily_check",
+      "query": "daily check that defibrillator pads are not expired",
+      "expected_chunk_ids": ["fe2f234c-8104-560e-8aff-07c6c38c69bf"],
+      "relevant_document_ids": ["crash-cart-readiness-sop"],
+      "metadata_filters": {"category": "emergency"},
+      "reasoning": "Equipment readiness with an emergency category filter; not ACLS treatment."
+    },
+    {
+      "query_id": "q14_respirator_not_surgical_mask",
+      "query": "staff need a respirator rather than a surgical mask to enter the room",
+      "expected_chunk_ids": [
+        "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+        "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+      ],
+      "relevant_document_ids": ["airborne-isolation-sop"],
+      "metadata_filters": {},
+      "reasoning": "Airborne PPE; contact isolation uses gown/gloves, not a respirator as the primary control."
+    },
+    {
+      "query_id": "q15_clear_liquids_fasting",
+      "query": "clear liquids until two hours before a sedated elective procedure",
+      "expected_chunk_ids": ["8a862fec-abad-52bb-a2e0-fc659f1c9d04"],
+      "relevant_document_ids": ["npo-preprocedure-guideline"],
+      "metadata_filters": {},
+      "reasoning": "NPO fasting windows; stroke protocol also says NPO but for a different reason."
+    }
+  ]
+}

@@ -19,6 +19,7 @@ from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import correlation_id_middleware
 from app.orchestration.runtime import GraphRuntime
+from app.rag.runtime import RagRuntime
 
 logger = get_logger(__name__)
 
@@ -37,9 +38,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     settings = get_settings()
     app.state.graph_runtime = GraphRuntime.create(settings.database_url)
+    app.state.rag_runtime = RagRuntime.create(settings)
     try:
         yield
     finally:
+        app.state.rag_runtime.close()
         app.state.graph_runtime.close()
 
 
@@ -57,8 +60,8 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         description=(
-            "MediFlow backend API — Phase 4: real encounter-scoped Records "
-            "Retrieval on the Phase 3 LangGraph skeleton."
+            "MediFlow backend API — Phase 5: Hybrid RAG knowledge retrieval "
+            "pipeline (standalone; LangGraph knowledge node remains mocked)."
         ),
         version="0.1.0",
         lifespan=lifespan,

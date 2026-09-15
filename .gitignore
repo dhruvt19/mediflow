@@ -41,3 +41,10 @@ Thumbs.db
 
 # --- Source document (not project code) ---
 *.docx
+
+# --- Phase 5: local knowledge-index data (never commit) ---
+qdrant_storage/
+elasticsearch_data/
+backend/.rag-indexes/
+huggingface_cache/
+.cache/huggingface/

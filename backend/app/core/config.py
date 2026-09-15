@@ -59,6 +59,21 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:3000"]
     )
 
+    # --- Phase 5: Hybrid RAG (knowledge indexes only; never patient data) ---
+    qdrant_url: str = Field(default="http://localhost:6333")
+    qdrant_collection: str = Field(default="mediflow_knowledge")
+    elasticsearch_url: str = Field(default="http://localhost:9200")
+    elasticsearch_index: str = Field(default="mediflow_knowledge")
+    embedding_model: str = Field(default="BAAI/bge-small-en-v1.5")
+    embedding_dimension: int = Field(default=384, gt=0)
+    reranker_model: str = Field(default="cross-encoder/ms-marco-MiniLM-L-6-v2")
+    rag_top_k: int = Field(default=5, ge=1, le=20)
+    rag_candidate_k: int = Field(default=20, ge=1, le=50)
+    rag_rrf_k: int = Field(default=60, ge=1)
+    rag_rerank_candidates: int = Field(default=20, ge=1, le=50)
+    rag_query_max_length: int = Field(default=500, ge=1)
+    rag_request_timeout_seconds: float = Field(default=10.0, gt=0)
+
     @field_validator("backend_cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: str | list[str]) -> list[str]:

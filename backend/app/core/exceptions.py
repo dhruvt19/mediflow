@@ -317,6 +317,55 @@ class WorkflowExecutionError(AppError):
         super().__init__(message)
 
 
+# --- Phase 5: Hybrid RAG retrieval errors ---------------------------------
+#
+# Knowledge retrieval is independent of LangGraph. Client-facing messages
+# never include raw Qdrant/Elasticsearch exception text.
+
+
+class KnowledgeQueryInvalidError(AppError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "knowledge_query_invalid"
+
+    def __init__(self, message: str = "The knowledge retrieval query is invalid.") -> None:
+        super().__init__(message)
+
+
+class KnowledgeBackendUnavailableError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    error_code = "knowledge_backend_unavailable"
+
+    def __init__(self, message: str = "A knowledge retrieval backend is unavailable.") -> None:
+        super().__init__(message)
+
+
+class KnowledgeNotInitializedError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    error_code = "knowledge_not_initialized"
+
+    def __init__(
+        self,
+        message: str = "The knowledge retrieval indexes are not initialized.",
+    ) -> None:
+        super().__init__(message)
+
+
+class KnowledgeEmbeddingError(AppError):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "knowledge_embedding_failed"
+
+    def __init__(self, message: str = "Failed to generate embeddings for the query.") -> None:
+        super().__init__(message)
+
+
+class KnowledgeIngestionError(AppError):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "knowledge_ingestion_failed"
+
+    def __init__(self, message: str = "Knowledge corpus ingestion failed.") -> None:
+        super().__init__(message)
+
+
 def _correlation_id_from(request) -> str:
     return getattr(request.state, "correlation_id", "unknown")
 

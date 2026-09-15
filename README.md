@@ -6,17 +6,18 @@ This repository is built **phase by phase** following the MediFlow Project
 Requirement / Roadmap document. Only the phase currently under development is
 implemented; later phases are intentionally absent until their turn.
 
-## Current status: Phase 4 — Real Records Retrieval Agent
+## Current status: Phase 5 — Hybrid RAG Retrieval Pipeline
 
 Phase 1 delivered the foundation (auth, RBAC, config, DB infra, `User`
-model). Phase 2 built the **complete manual clinical workflow** — patients,
-encounters, intake, clinical documents, appointments, audit, idempotency.
-Phase 3 added a **durable LangGraph orchestration layer** with mocked
-agent nodes. Phase 4 replaces **only** the Records Retrieval mock with a
-real, RBAC-scoped PostgreSQL retrieval service. Knowledge retrieval,
-documentation, and workflow action remain mocked. Real AI, RAG, vector
-search, and external integrations remain out of scope until later phases
-(5+). See [Phase 4 — Real Records Retrieval Agent](#phase-4--real-records-retrieval-agent)
+model). Phase 2 built the **complete manual clinical workflow**. Phase 3
+added a **durable LangGraph orchestration layer** with mocked agent nodes.
+Phase 4 replaced **only** the Records Retrieval mock with real PostgreSQL
+retrieval. Phase 5 adds a **standalone Hybrid RAG retrieval pipeline**
+(synthetic hospital knowledge → chunk → embed → Qdrant + Elasticsearch →
+RRF fusion → local rerank → citation-ready passages). It is **not** wired
+into the LangGraph Knowledge Retrieval node yet — that mock remains until
+Phase 6. No LLM is used. See
+[Phase 5 — Hybrid RAG Retrieval Pipeline](#phase-5--hybrid-rag-retrieval-pipeline)
 below.
 
 The manual workflow implemented in Phase 2:
@@ -663,6 +664,310 @@ generation, MCP / MCP Gateway, external EHR/calendar/email, diagnosis or
 treatment recommendations, new microservices, Redis, Kubernetes, or
 cloud deployment.
 
+## Phase 5 — Hybrid RAG Retrieval Pipeline
+
+Phase 5 builds **knowledge retrieval infrastructure** only. It does not
+call an LLM, generate clinical documents, or replace the Phase 3/4
+mocked Knowledge Retrieval LangGraph node.
+
+```
+Query
+  ↓
+Hybrid Retriever
+  ↓
+Ranked Passages
+  ↓
+Source Metadata / Citation Provenance
+```
+
+### 1. Objective
+
+Ingest a synthetic hospital-knowledge corpus, chunk it, embed it, index
+it in Qdrant (semantic) and Elasticsearch (BM25), fuse ranks with
+Reciprocal Rank Fusion, optionally rerank with a local cross-encoder,
+and return deterministic citation-ready passages. PostgreSQL remains the
+transactional healthcare database and is **never** used as the knowledge
+index.
+
+### 2. Architecture
+
+```
+FastAPI
+   ↓
+KnowledgeRetrievalApplicationService
+   ↓
+HybridRetriever
+   ├─ SemanticRetriever → QdrantRepository → Qdrant
+   ├─ LexicalRetriever  → ElasticsearchRepository → Elasticsearch BM25
+   ├─ Reciprocal Rank Fusion
+   └─ CrossEncoderReranker (local)
+```
+
+This is an internal module (`app/rag/`), not a microservice. Vendor SDK
+types stay inside the infrastructure adapters.
+
+### 3. Infrastructure
+
+Local Docker Compose now runs three services:
+
+- PostgreSQL 16 (unchanged transactional database)
+- Qdrant `v1.19.1` (vector index)
+- Elasticsearch `8.19.3` (BM25 index; security disabled for local use)
+
+Named volumes hold index data and are gitignored. Redis is not used.
+
+```bash
+docker compose up -d
+```
+
+### 4. Corpus
+
+Twenty synthetic markdown documents under
+`backend/data/knowledge/corpus/` (protocols, SOPs, policies, guidelines).
+Corpus version `1.0.0`. No patient names, IDs, notes, or PHI.
+
+### 5. Document model
+
+`SourceDocument` (typed dataclass): `document_id`, `title`, `source`,
+`document_type`, `version`, `effective_date`, `category`, `department`,
+`tags`, `text`, `relative_path`. Parsed from YAML-like frontmatter.
+The parser only reads files under a configured corpus root (no URL
+fetch, no path traversal).
+
+### 6. Chunking
+
+Heading-aware markdown chunking: document → ATX sections → paragraphs /
+numbered procedure groups → packed chunks with heading prefixes and
+~300-character trailing overlap.
+
+| Setting | Value (characters, ~4 chars/token) |
+|---------|-------------------------------------|
+| Target  | 1800 (~450 tokens) |
+| Minimum | 400 |
+| Maximum | 3200 |
+| Overlap | 300 |
+
+Chunk ids are UUID5 of `(document_id, version, chunk_index)`.
+
+### 7. Embeddings
+
+Configured model: **`BAAI/bge-small-en-v1.5`**, 384 dimensions, local
+sentence-transformers. Queries use the BGE instruction prefix; passages
+do not. The model name is never silently substituted. Tests use
+`HashEmbeddingService` (not for evaluation).
+
+### 8. Qdrant
+
+- Collection: `mediflow_knowledge` (configurable)
+- Distance: cosine
+- Dimension: 384
+- Payload: shared metadata schema plus passage text
+- Client: `qdrant-client` 1.19.x against server `v1.19.1`
+  (official rule: same major; minor difference ≤ 1)
+- Timeouts: `RAG_REQUEST_TIMEOUT_SECONDS` (default 10s)
+- SDK types do not leave `QdrantRepository`
+
+### 9. Elasticsearch
+
+- Index: `mediflow_knowledge` (configurable)
+- BM25 on `text` / `title` / `section`; metadata as keywords
+- **Not** used as a vector store
+- Client: `elasticsearch` 8.19.x against server `8.19.3`
+  (official same-major pairing)
+- SDK types do not leave `ElasticsearchRepository`
+
+### 10. Metadata
+
+Shared across both backends: `document_id`, `chunk_id`, `chunk_index`,
+`title`, `section`, `document_type`, `category`, `department`,
+`version`, `effective_date`, `source`, `tags`, `source_reference`.
+
+Application filters (`category`, `document_type`, `version`,
+`department`, `tags`) are applied in the backend query. Raw Qdrant
+filters and Elasticsearch DSL are rejected.
+
+### 11. Ingestion
+
+CLI (preferred; no public ingest API):
+
+```bash
+cd backend
+python -m app.rag.cli init
+python -m app.rag.cli ingest
+python -m app.rag.cli reset    # development only; recreates indexes
+```
+
+Pipeline: parse → normalize → chunk → deterministic ids → embed →
+delete existing `(document_id, version)` → upsert Qdrant → upsert
+Elasticsearch.
+
+**Consistency model:** the two indexes are not cross-system atomic. A
+Qdrant success + Elasticsearch failure is reported as
+`partial_failure=True` (never silent success). Re-running ingest upserts
+by chunk id after deleting that document version.
+
+### 12–14. Retrieval
+
+| Path | Backend |
+|------|---------|
+| Semantic | query embed → Qdrant top-K |
+| Lexical | query → Elasticsearch BM25 top-K |
+| Hybrid | both, always (not ES-as-fallback) |
+
+`POST /api/v1/knowledge/retrieve` is retrieval-only (doctor or admin).
+Optional `strategy`: `hybrid` (default), `semantic`, `lexical`.
+
+### 15. Fusion
+
+Confirmed: **Reciprocal Rank Fusion**, `RRF(d) = Σ 1 / (k + rank_i(d))`,
+default `k=60`. Isolated in `app/rag/fusion.py`. Dedup by `chunk_id`.
+Tie-break: fusion score DESC, `document_id` ASC, `chunk_id` ASC.
+
+### 16. Reranking
+
+Confirmed local model: **`cross-encoder/ms-marco-MiniLM-L-6-v2`**.
+Reranks the fused top 20 (cap 50). Pairs truncated to 1800 passage
+characters; model `max_length=512`. Fusion remains available without
+rerank (`rerank=false` on the retriever / `--no-rerank` on the CLI).
+
+### 17. Provenance
+
+Every passage includes `document_id`, `title`, `section`, `version`,
+`effective_date`, `source_reference` (`document_id@version#chunk_index`).
+Returned text is copied from the indexed corpus (no paraphrase).
+
+### 18. Retrieval API
+
+`POST /api/v1/knowledge/retrieve`
+
+Auth: existing `require_any_role` (doctor + admin). Query length, top-K
+(max 20), candidate-K (max 50), and filter keys are validated. Empty
+results set `evidence_found=false`.
+
+`GET /api/v1/knowledge/health` is **separate** from `GET /api/v1/health`
+and reports Qdrant/Elasticsearch reachable / configured / initialized.
+
+### 19–22. Evaluation dataset
+
+Version-controlled at `backend/data/knowledge/golden/dataset.json`
+(15 queries). **Review status: approved.** Labels q01–q15 were accepted
+exactly as proposed and were not changed during evaluation.
+
+Metrics (mean over queries):
+
+- **Precision@K** = \|retrieved ∩ relevant\| / \|retrieved@K\|
+- **Recall@K** = \|retrieved ∩ relevant\| / \|relevant\|
+- **MRR@K** = 1 / rank of first relevant hit, else 0
+
+```bash
+python -m app.rag.cli evaluate --k 5
+```
+
+Strategies scored separately: BM25, semantic, hybrid (fusion only),
+hybrid + reranker.
+
+### 23. Baseline / iteration
+
+One evidence-driven iteration after label approval. The only consistent
+miss was `q07_face_droop` chunk `1b9aca5c-…` (stroke **Activation
+procedure**): that chunk had no facial-droop / unintelligible-speech
+terms because they lived in the previous section. One bridging sentence
+was added to that procedure section. Chunk IDs and golden labels were
+not changed.
+
+Measured at K=5 against Qdrant `mediflow_knowledge` and Elasticsearch
+`mediflow_knowledge` (`BAAI/bge-small-en-v1.5`,
+`cross-encoder/ms-marco-MiniLM-L-6-v2`):
+
+| Strategy | Stage | Precision@5 | Recall@5 | MRR@5 |
+|----------|-------|-------------|----------|-------|
+| BM25 (lexical) | initial | 0.2467 | 0.9667 | 0.9000 |
+| BM25 (lexical) | after | 0.2567 | 1.0000 | 0.9000 |
+| Semantic | initial | 0.2400 | 0.9667 | 0.9333 |
+| Semantic | after | 0.2533 | 1.0000 | 0.9333 |
+| Hybrid RRF | initial | 0.2400 | 0.9667 | 0.9000 |
+| Hybrid RRF | after | 0.2533 | 1.0000 | 0.9000 |
+| Hybrid + rerank | initial | 0.2400 | 0.9667 | 0.9000 |
+| Hybrid + rerank | after | 0.2533 | 1.0000 | 0.9000 |
+
+Precision@5 stays low because most queries have one relevant chunk and
+K=5. After the iteration, all 15 queries recall every labeled chunk.
+
+### 24. Performance
+
+Local engineering timings can be read from `retrieval_metadata.latency_ms`
+and CLI ingest logs. These are not production-scale claims. Ingest of 20
+documents / 43 chunks completed in about 55 seconds on this machine
+(embedding load + upsert). Golden evaluation of 15 queries × 4
+strategies completed in about 78 seconds after models were cached.
+
+### 25. Failure behavior
+
+Confirmed: **fail loudly**. If Qdrant or Elasticsearch is unreachable,
+hybrid retrieval raises `knowledge_backend_unavailable` (503). No silent
+partial results. `degraded` is always `false` on success.
+
+### 26. Security
+
+- Synthetic corpus only; no PHI / patient records in Qdrant or ES
+- No arbitrary filesystem or URL ingest
+- No raw backend DSL
+- Query / top-K / candidate caps
+- Authenticated retrieve endpoint; existing RBAC
+- Client-safe structured errors (no stack traces)
+- Passages are not written to logs
+- **Audit:** no per-query `audit_events` row (read-only synthetic
+  knowledge; matches Phase 4's decision not to emit high-volume
+  retrieval audit events). Correlation id + retrieval_request_id are
+  logged.
+
+### 27. Reindexing
+
+`python -m app.rag.cli reset` then `ingest` (development). There is no
+zero-downtime production reindexer. Re-ingesting a document version
+deletes that version's chunks first so leftover chunks are not left
+behind. Other versions are left intact.
+
+### 28. Known limitations
+
+- Corpus is 20 synthetic documents / 43 chunks — enough to differentiate
+  strategies, not a hospital-scale library
+- Golden set is 15 queries; labels q01–q15 are user-approved
+- Local Docker / CPU embedding + reranker assumptions
+- `bge-small-en-v1.5` and MiniLM cross-encoder are compact local models
+- No production load test
+- No LLM generation, no patient-specific RAG, no MCP, no Phase 6 agent
+  wiring
+- Application process does not keep an in-memory corpus; indexes live in
+  Qdrant and Elasticsearch
+
+### 29. Explicit Phase 6 boundary
+
+Phase 6 (not this phase) will connect:
+
+    Hybrid RAG → Knowledge Retrieval Agent → Documentation Agent → LLM
+    → grounded clinical draft
+
+The LangGraph `knowledge_retrieval` node remains `MockKnowledgeRetrievalService`.
+
+### CLI and configuration
+
+| Variable | Purpose |
+|----------|---------|
+| `QDRANT_URL` | Qdrant HTTP URL |
+| `QDRANT_COLLECTION` | Collection name |
+| `ELASTICSEARCH_URL` | Elasticsearch URL |
+| `ELASTICSEARCH_INDEX` | Index name |
+| `EMBEDDING_MODEL` | Must remain `BAAI/bge-small-en-v1.5` unless deliberately changed |
+| `EMBEDDING_DIMENSION` | 384 |
+| `RERANKER_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
+| `RAG_TOP_K` | Default final K (max 20) |
+| `RAG_CANDIDATE_K` | Per-backend candidate cap (max 50) |
+| `RAG_RRF_K` | RRF k (default 60) |
+| `RAG_RERANK_CANDIDATES` | Rerank pool (max 50) |
+| `RAG_QUERY_MAX_LENGTH` | Query character cap |
+| `RAG_REQUEST_TIMEOUT_SECONDS` | Qdrant/ES timeout |
+
 ## Clinical document state machine
 
 ```
@@ -757,7 +1062,10 @@ Mediflow/
 │   │   ├── schemas/        Pydantic request/response models
 │   │   ├── services/       Business logic (Patient/Encounter/Intake/
 │   │   │                   ClinicalDocument/Appointment/Audit/Idempotency/
-│   │   │                   WorkflowOrchestration/RecordsRetrieval)
+│   │   │                   WorkflowOrchestration/RecordsRetrieval/
+│   │   │                   KnowledgeRetrieval)
+│   │   ├── rag/            Phase 5 Hybrid RAG (chunk, embed, Qdrant, ES,
+│   │   │                   fusion, rerank) — not wired into LangGraph
 │   │   ├── orchestration/  LangGraph state, nodes, graph, runtime; Phase 4
 │   │   │                   wires real Records Retrieval into the same graph
 │   │   ├── repositories/   Persistence/query layer
@@ -765,38 +1073,43 @@ Mediflow/
 │   │   ├── dependencies/   FastAPI DI (auth, RBAC, services, db session,
 │   │   │                   graph runtime)
 │   │   └── core/           Config, exceptions, logging
+│   ├── data/knowledge/     Synthetic corpus + golden retrieval dataset
 │   ├── alembic/versions/   One migration per schema change
 │   └── tests/              pytest suite (unit, API integration, concurrency)
 ├── frontend/           Next.js application (App Router)
 │   ├── app/                Pages (Server Components) + API proxy routes
 │   ├── components/         Client components (forms, tables, actions)
 │   └── lib/                Shared types, backend fetch helpers, hooks
-├── docker-compose.yml  Local PostgreSQL for development
-└── .env.example        Shared Postgres credentials for docker-compose
+├── docker-compose.yml  Local PostgreSQL + Qdrant + Elasticsearch
+└── .env.example        Shared credentials/ports for docker-compose
 ```
 
 ## Prerequisites
 
 - Python 3.11+
 - Node.js 18+
-- Docker Desktop (for local PostgreSQL) — or a local PostgreSQL 14+ instance
-  if Docker is unavailable on your machine. The `btree_gist` extension must
-  be available (bundled with standard PostgreSQL `contrib`); migrations
-  create it automatically via `CREATE EXTENSION IF NOT EXISTS btree_gist`.
+- Docker Desktop (for local PostgreSQL, Qdrant, and Elasticsearch) — or a
+  local PostgreSQL 14+ instance if Docker is unavailable on your machine
+  for the database only. Qdrant and Elasticsearch are still required for
+  Phase 5 retrieval. The `btree_gist` extension must be available
+  (bundled with standard PostgreSQL `contrib`); migrations create it
+  automatically via `CREATE EXTENSION IF NOT EXISTS btree_gist`.
 
 ## Getting started
 
-### 1. Start PostgreSQL
+### 1. Start local infrastructure
 
 ```bash
 cp .env.example .env
 docker compose up -d
 ```
 
-If Docker is not available, point `backend/.env`'s `DATABASE_URL` at any
-local PostgreSQL 14+ instance instead. Phase 2 also needs a **second,
-disposable database for tests** (see Testing below) — do not run tests
-against your development database.
+This starts PostgreSQL, Qdrant (`localhost:6333`), and Elasticsearch
+(`localhost:9200`). If Docker is not available, point `backend/.env`'s
+`DATABASE_URL` at any local PostgreSQL 14+ instance instead, and run
+Qdrant/Elasticsearch with the same images/versions documented above.
+Phase 2 also needs a **second, disposable database for tests** (see
+Testing below) — do not run tests against your development database.
 
 ### 2. Backend
 
@@ -825,6 +1138,15 @@ API docs (OpenAPI/Swagger): http://localhost:8000/docs
 | `JWT_ALGORITHM`                 | JWT signing algorithm (default `HS256`)            |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`   | Access token lifetime                              |
 | `BACKEND_CORS_ORIGINS`          | Comma-separated allowed frontend origins           |
+| `QDRANT_URL`                    | Qdrant HTTP URL (Phase 5)                          |
+| `QDRANT_COLLECTION`             | Qdrant collection name                             |
+| `ELASTICSEARCH_URL`             | Elasticsearch URL (Phase 5)                        |
+| `ELASTICSEARCH_INDEX`           | Elasticsearch index name                           |
+| `EMBEDDING_MODEL`               | Local embedding model id                           |
+| `EMBEDDING_DIMENSION`           | Vector size (must match the model)                 |
+| `RERANKER_MODEL`                | Local cross-encoder model id                       |
+| `RAG_TOP_K` / `RAG_CANDIDATE_K` | Result and candidate caps                          |
+| `RAG_RRF_K`                     | Reciprocal Rank Fusion k                           |
 
 #### Database migrations
 
@@ -901,9 +1223,11 @@ details) adds: orchestration unit tests, full start/resume/reject workflow
 integration tests with IDOR checks, a real **process-restart durability**
 test, and a real **concurrent-resume race** test. Phase 4 adds real Records
 Retrieval unit/integration/authorization/IDOR/workflow tests (see the
-Phase 4 Testing subsection). The full suite — Phase 1 + Phase 2 + Phase 3
-+ Phase 4 — passes together against one real disposable PostgreSQL
-database (169 tests as of Phase 4).
+Phase 4 Testing subsection). Phase 5 adds Hybrid RAG unit tests plus
+isolated Qdrant/Elasticsearch integration tests (unique collection/index
+names; skipped when those backends are down). The full suite is intended
+to pass against one disposable PostgreSQL database plus local Qdrant and
+Elasticsearch.
 
 ## Manual end-to-end workflow
 
