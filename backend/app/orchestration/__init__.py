@@ -9,10 +9,8 @@ sits between the FastAPI API layer and Phase 2's domain services:
                                               -> Phase 2 services/repositories
 
 SCOPE BOUNDARY: ``records_retrieval`` is the real Phase 4 PostgreSQL
-retrieval service. ``knowledge_retrieval``, ``documentation``, and
-``workflow_action`` remain deterministic mocks. No LLM, RAG, vector
-database, Elasticsearch, or external integration exists anywhere in this
-package.
+retrieval service. ``knowledge_retrieval`` and ``documentation`` are
+Phase 6 LLM agents. ``workflow_action`` remains a deterministic mock.
 """
 
 from __future__ import annotations

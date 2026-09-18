@@ -6,17 +6,17 @@ This repository is built **phase by phase** following the MediFlow Project
 Requirement / Roadmap document. Only the phase currently under development is
 implemented; later phases are intentionally absent until their turn.
 
-## Current status: Phase 5 — Hybrid RAG Retrieval Pipeline
+## Current status: Phase 6 — Real LLM-powered agents
 
 Phase 1 delivered the foundation (auth, RBAC, config, DB infra, `User`
 model). Phase 2 built the **complete manual clinical workflow**. Phase 3
 added a **durable LangGraph orchestration layer** with mocked agent nodes.
 Phase 4 replaced **only** the Records Retrieval mock with real PostgreSQL
-retrieval. Phase 5 adds a **standalone Hybrid RAG retrieval pipeline**
-(synthetic hospital knowledge → chunk → embed → Qdrant + Elasticsearch →
-RRF fusion → local rerank → citation-ready passages). It is **not** wired
-into the LangGraph Knowledge Retrieval node yet — that mock remains until
-Phase 6. No LLM is used. See
+retrieval. Phase 5 added a **standalone Hybrid RAG retrieval pipeline**.
+Phase 6 replaces the mocked Knowledge Retrieval and Documentation nodes
+with real LLM-powered agents (OpenAI-compatible provider, FakeLlmClient in
+tests). Workflow Action remains mocked. Doctor approval persists a
+`drafted` ClinicalDocument; it does not finalize. See
 [Phase 5 — Hybrid RAG Retrieval Pipeline](#phase-5--hybrid-rag-retrieval-pipeline)
 below.
 

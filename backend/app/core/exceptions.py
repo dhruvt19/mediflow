@@ -317,6 +317,89 @@ class WorkflowExecutionError(AppError):
         super().__init__(message)
 
 
+class WorkflowDraftInvalidError(AppError):
+    """Raised when workflow approval is attempted without a real,
+    domain-valid documentation draft in checkpointed state."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "workflow_draft_invalid"
+
+    def __init__(
+        self, message: str = "A valid generated documentation draft is required before approval."
+    ) -> None:
+        super().__init__(message)
+
+
+class WorkflowApproveNotAllowedError(AppError):
+    """Only the assigned doctor may approve-and-persist an AI-generated draft."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    error_code = "workflow_approve_not_allowed"
+
+    def __init__(
+        self,
+        message: str = "Only the assigned doctor may approve this workflow draft.",
+    ) -> None:
+        super().__init__(message)
+
+
+# --- Phase 6: LLM provider errors ----------------------------------------
+
+
+class LlmNotConfiguredError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    error_code = "llm_not_configured"
+
+    def __init__(self, message: str = "The LLM provider is not configured.") -> None:
+        super().__init__(message)
+
+
+class LlmProviderError(AppError):
+    status_code = status.HTTP_502_BAD_GATEWAY
+    error_code = "llm_provider_failed"
+
+    def __init__(self, message: str = "The language model provider failed.") -> None:
+        super().__init__(message)
+
+
+class LlmFatalProviderError(AppError):
+    """Non-retryable provider failure (for example HTTP 401/400)."""
+
+    status_code = status.HTTP_502_BAD_GATEWAY
+    error_code = "llm_provider_failed"
+
+    def __init__(self, message: str = "The language model provider rejected the request.") -> None:
+        super().__init__(message)
+
+
+class LlmTimeoutError(LlmProviderError):
+    status_code = status.HTTP_504_GATEWAY_TIMEOUT
+    error_code = "llm_timeout"
+
+    def __init__(self, message: str = "The language model provider timed out.") -> None:
+        super().__init__(message)
+
+
+class LlmRateLimitError(LlmProviderError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    error_code = "llm_rate_limited"
+
+    def __init__(
+        self, message: str = "The language model provider rate-limited the request."
+    ) -> None:
+        super().__init__(message)
+
+
+class LlmSchemaError(LlmProviderError):
+    status_code = status.HTTP_502_BAD_GATEWAY
+    error_code = "llm_schema_invalid"
+
+    def __init__(
+        self, message: str = "The language model returned invalid structured output."
+    ) -> None:
+        super().__init__(message)
+
+
 # --- Phase 5: Hybrid RAG retrieval errors ---------------------------------
 #
 # Knowledge retrieval is independent of LangGraph. Client-facing messages

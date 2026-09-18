@@ -48,23 +48,36 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
+    ClinicalDocumentNotFoundError,
     IntakeRecordNotFoundError,
     InvalidStateTransitionError,
     WorkflowAlreadyExistsError,
+    WorkflowApproveNotAllowedError,
+    WorkflowDraftInvalidError,
     WorkflowExecutionError,
     WorkflowNotFoundError,
     WorkflowNotResumableError,
     WorkflowRejectionReasonRequiredError,
 )
 from app.core.logging import get_logger
-from app.models.enums import AuditAction
+from app.models.enums import AuditAction, ClinicalDocumentType, UserRole
 from app.models.user import User
 from app.orchestration.identifiers import compute_workflow_id
 from app.orchestration.runtime import GraphRuntime
 from app.orchestration.state import ReviewDecision, WorkflowStage, WorkflowState
 from app.repositories.intake_record_repository import IntakeRecordRepository
-from app.schemas.workflow import HumanReviewRequestPublic, WorkflowPublic, WorkflowStatus
+from app.schemas.clinical_document import ClinicalDocumentCreate
+from app.schemas.workflow import (
+    DocumentationDraftPublic,
+    DocumentationSectionPublic,
+    HumanReviewRequestPublic,
+    KnowledgeEvidencePublic,
+    KnowledgePassagePublic,
+    WorkflowPublic,
+    WorkflowStatus,
+)
 from app.services.audit_service import AuditService
+from app.services.clinical_document_service import ClinicalDocumentService
 from app.services.encounter_service import ACTIVE_ENCOUNTER_STATUSES, EncounterService
 
 logger = get_logger(__name__)
@@ -91,6 +104,7 @@ class WorkflowOrchestrationService:
         self._encounters = EncounterService(session)
         self._intake_records = IntakeRecordRepository(session)
         self._audit = AuditService(session)
+        self._clinical_documents = ClinicalDocumentService(session)
 
     # --- start -----------------------------------------------------------
 
@@ -156,10 +170,15 @@ class WorkflowOrchestrationService:
             raise WorkflowNotFoundError()
 
         encounter_id = uuid.UUID(snapshot.values["encounter_id"])
-        # Re-authorize on every read: a doctor must not be able to view
-        # another doctor's workflow merely by guessing/incrementing a
-        # workflow_id (spec Section 25 — explicit IDOR requirement).
-        self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+        encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+        if self._needs_compensating_persist(
+            snapshot, current_user=current_user, encounter=encounter
+        ):
+            self._persist_approved_draft(
+                snapshot, encounter_id=encounter.id, current_user=current_user
+            )
+            self._session.commit()
+            snapshot = self._safe_get_state(workflow_id)
 
         return self._build_public(workflow_id, encounter_id=encounter_id, snapshot=snapshot)
 
@@ -183,13 +202,23 @@ class WorkflowOrchestrationService:
             raise WorkflowNotFoundError()
 
         encounter_id = uuid.UUID(snapshot.values["encounter_id"])
-        self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+        encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
 
         if not self._is_waiting_for_review(snapshot):
             raise WorkflowNotResumableError()
 
         if decision is ReviewDecision.REJECT and not (rejection_reason or "").strip():
             raise WorkflowRejectionReasonRequiredError()
+
+        if decision is ReviewDecision.APPROVE:
+            if (
+                current_user.role is not UserRole.DOCTOR
+                or current_user.id != encounter.assigned_doctor_id
+            ):
+                raise WorkflowApproveNotAllowedError()
+            self._persist_approved_draft(
+                snapshot, encounter_id=encounter.id, current_user=current_user
+            )
 
         try:
             self._runtime.resume(decision.value, workflow_id=workflow_id)
@@ -203,6 +232,9 @@ class WorkflowOrchestrationService:
         }
         if rejection_reason:
             audit_metadata["rejection_reason"] = rejection_reason.strip()
+        persisted_id = (self._safe_get_state(workflow_id).values or {}).get("clinical_document_id")
+        if persisted_id:
+            audit_metadata["clinical_document_id"] = persisted_id
         self._audit.record(
             actor_id=current_user.id,
             action=AuditAction.WORKFLOW_HUMAN_REVIEW_DECIDED.value,
@@ -320,6 +352,13 @@ class WorkflowOrchestrationService:
             )
 
         values = snapshot.values or {}
+        clinical_document_id = _uuid_or_none(values.get("clinical_document_id"))
+        documentation_draft = None
+        knowledge_evidence = None
+        if status is WorkflowStatus.WAITING_FOR_HUMAN_REVIEW:
+            documentation_draft = _draft_public(values.get("documentation_context"))
+            knowledge_evidence = _knowledge_public(values.get("knowledge_context"))
+
         return WorkflowPublic(
             workflow_id=workflow_id,
             encounter_id=encounter_id,
@@ -327,6 +366,9 @@ class WorkflowOrchestrationService:
             current_stage=values.get("current_stage"),
             updated_at=snapshot.created_at,
             pending_review=pending_review,
+            clinical_document_id=clinical_document_id,
+            documentation_draft=documentation_draft,
+            knowledge_evidence=knowledge_evidence,
         )
 
     @staticmethod
@@ -353,3 +395,138 @@ class WorkflowOrchestrationService:
             return WorkflowStatus.CREATED, None
 
         return WorkflowStatus.RUNNING, None
+
+    def _needs_compensating_persist(
+        self, snapshot: StateSnapshot, *, current_user: User, encounter: object
+    ) -> bool:
+        if current_user.role is not UserRole.DOCTOR or current_user.id != getattr(
+            encounter, "assigned_doctor_id", None
+        ):
+            return False
+        if self._is_waiting_for_review(snapshot):
+            return False
+        values = snapshot.values or {}
+        if values.get("human_review_decision") != ReviewDecision.APPROVE.value:
+            return False
+        if not _is_real_draft(values.get("documentation_context")):
+            return False
+        document_id = _uuid_or_none(values.get("clinical_document_id"))
+        if document_id is None:
+            return True
+        try:
+            document = self._clinical_documents.get_document(document_id, current_user=current_user)
+        except ClinicalDocumentNotFoundError:
+            return True
+        return document.encounter_id != encounter.id
+
+    def _persist_approved_draft(
+        self, snapshot: StateSnapshot, *, encounter_id: uuid.UUID, current_user: User
+    ) -> uuid.UUID:
+        values = snapshot.values or {}
+        draft = values.get("documentation_context")
+        if not _is_real_draft(draft):
+            raise WorkflowDraftInvalidError()
+
+        existing_id = _uuid_or_none(values.get("clinical_document_id"))
+        if existing_id is not None:
+            try:
+                document = self._clinical_documents.get_document(
+                    existing_id, current_user=current_user
+                )
+            except ClinicalDocumentNotFoundError:
+                document = None
+            else:
+                if document.encounter_id == encounter_id:
+                    return document.id
+
+        content = str(draft.get("content") or "").strip()
+        if not content:
+            raise WorkflowDraftInvalidError("The generated draft has no content to persist.")
+        try:
+            document_type = ClinicalDocumentType(str(draft.get("document_type") or "soap_note"))
+        except ValueError as exc:
+            raise WorkflowDraftInvalidError(
+                "The generated draft has an invalid document type."
+            ) from exc
+
+        payload = ClinicalDocumentCreate(document_type=document_type, content=content)
+        document = self._clinical_documents.create_document(
+            encounter_id, payload, current_user=current_user
+        )
+        workflow_id = uuid.UUID(str(values["workflow_id"]))
+        self._runtime.update_state(
+            {"clinical_document_id": str(document.id)}, workflow_id=workflow_id
+        )
+        return document.id
+
+
+def _is_real_draft(draft: object) -> bool:
+    if not isinstance(draft, dict):
+        return False
+    if draft.get("mock") is True:
+        return False
+    content = str(draft.get("content") or "").strip()
+    return bool(content)
+
+
+def _uuid_or_none(value: object) -> uuid.UUID | None:
+    if value is None or value == "":
+        return None
+    try:
+        return uuid.UUID(str(value))
+    except (TypeError, ValueError):
+        return None
+
+
+def _draft_public(draft: object) -> DocumentationDraftPublic | None:
+    if not isinstance(draft, dict) or draft.get("mock") is True:
+        return None
+    sections = []
+    for item in draft.get("sections") or []:
+        if not isinstance(item, dict):
+            continue
+        sections.append(
+            DocumentationSectionPublic(
+                name=str(item.get("name") or ""),
+                text=str(item.get("text") or ""),
+                provenance=str(item.get("provenance") or ""),
+                citation_ids=[str(cid) for cid in item.get("citation_ids") or []],
+                patient_source_ids=[str(sid) for sid in item.get("patient_source_ids") or []],
+            )
+        )
+    return DocumentationDraftPublic(
+        document_type=str(draft.get("document_type") or "soap_note"),
+        content=str(draft.get("content") or ""),
+        sections=sections,
+        missing_information=[str(item) for item in draft.get("missing_information") or []],
+        document_insufficient=bool(draft.get("document_insufficient")),
+        prompt_version=draft.get("prompt_version"),
+    )
+
+
+def _knowledge_public(knowledge: object) -> KnowledgeEvidencePublic | None:
+    if not isinstance(knowledge, dict) or knowledge.get("mock") is True:
+        return KnowledgeEvidencePublic(evidence_found=False, query=None, passages=[])
+    passages = []
+    for item in knowledge.get("passages") or []:
+        if not isinstance(item, dict) or not item.get("chunk_id"):
+            continue
+        passages.append(
+            KnowledgePassagePublic(
+                chunk_id=str(item.get("chunk_id")),
+                document_id=str(item.get("document_id") or ""),
+                title=str(item.get("title") or ""),
+                section=str(item.get("section") or ""),
+                version=str(item.get("version") or ""),
+                source_reference=str(item.get("source_reference") or ""),
+                final_rank=item.get("final_rank")
+                if isinstance(item.get("final_rank"), int)
+                else None,
+            )
+        )
+    query = knowledge.get("query")
+    return KnowledgeEvidencePublic(
+        evidence_found=bool(knowledge.get("evidence_found")),
+        query=str(query) if query else None,
+        passages=passages,
+    )

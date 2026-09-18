@@ -1,0 +1,176 @@
+"""Real Qdrant + Elasticsearch path into Phase 6 agents.
+
+Default pytest GraphRuntime omits ``knowledge_app_service`` and therefore
+uses ``EmptyKnowledgeRetrievalApplicationService``. This module is the
+explicit live-backend proof that non-empty Hybrid RAG evidence can reach
+the Documentation Agent. It uses isolated index names, never the
+development ``mediflow_knowledge`` collection/index, and never the
+approved golden labels.
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+
+import pytest
+
+from app.llm.fake import DEFAULT_DOCUMENTATION_DRAFT, FakeLlmClient
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V1, PROMPT_KNOWLEDGE_QUERY_V1
+from app.orchestration.graph import GraphFactory
+from app.rag.embeddings import HashEmbeddingService
+from app.rag.hybrid import HybridRetriever, fail_if_backend_unhealthy
+from app.rag.ingestion import IngestionService
+from app.rag.models import RetrievalFilters, RetrievalResult, RetrievalStrategy
+from app.rag.retrievers import LexicalRetriever, SemanticRetriever
+from app.services.documentation_agent import DocumentationAgent
+from app.services.knowledge_retrieval_agent import (
+    EmptyKnowledgeRetrievalApplicationService,
+    KnowledgeRetrievalAgent,
+)
+from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
+from tests.test_knowledge_retrieval_agent import _state
+from tests.test_rag_integration import (
+    ES_URL,
+    QDRANT_URL,
+    _backends_available,
+    _test_document,
+)
+
+pytestmark = pytest.mark.skipif(
+    not _backends_available(),
+    reason="Qdrant and Elasticsearch are not available for RAG integration tests",
+)
+
+
+@pytest.fixture
+def isolated_indexes():
+    from elasticsearch import Elasticsearch
+    from qdrant_client import QdrantClient
+
+    from app.rag.infrastructure.elasticsearch_repository import ElasticsearchRepository
+    from app.rag.infrastructure.qdrant_repository import QdrantRepository
+
+    suffix = uuid.uuid4().hex
+    collection = f"mediflow_test_{suffix}"
+    index = f"mediflow_test_{suffix}"
+    qdrant_client = QdrantClient(url=QDRANT_URL, timeout=10, check_compatibility=False)
+    es_client = Elasticsearch(ES_URL, request_timeout=10)
+    qdrant = QdrantRepository(qdrant_client, collection_name=collection, vector_size=384)
+    elasticsearch = ElasticsearchRepository(es_client, index_name=index)
+    qdrant.ensure_ready()
+    elasticsearch.ensure_ready()
+    try:
+        yield qdrant, elasticsearch, qdrant_client, es_client
+    finally:
+        try:
+            if qdrant_client.collection_exists(collection):
+                qdrant_client.delete_collection(collection)
+        except Exception:
+            pass
+        try:
+            if es_client.indices.exists(index=index):
+                es_client.indices.delete(index=index)
+        except Exception:
+            pass
+        qdrant_client.close()
+        es_client.close()
+
+
+class _IsolatedRagRuntime:
+    """RagRuntime-compatible wrapper over isolated real backends."""
+
+    def __init__(self, retriever: HybridRetriever, qdrant: object, elasticsearch: object) -> None:
+        self.retriever = retriever
+        self.qdrant = qdrant
+        self.elasticsearch = elasticsearch
+
+    def health(self):
+        return self.qdrant.health(), self.elasticsearch.health()
+
+    def retrieve(
+        self,
+        query: str,
+        *,
+        top_k: int,
+        filters: RetrievalFilters | None = None,
+        strategy: RetrievalStrategy = "hybrid",
+        candidate_k: int | None = None,
+        rerank: bool = True,
+    ) -> RetrievalResult:
+        qdrant, elasticsearch = self.health()
+        fail_if_backend_unhealthy(qdrant.reachable, elasticsearch.reachable)
+        return self.retriever.retrieve(
+            query,
+            top_k=top_k,
+            filters=filters,
+            strategy=strategy,
+            candidate_k=candidate_k,
+            rerank=rerank,
+        )
+
+
+def test_default_graph_factory_uses_empty_knowledge_service() -> None:
+    factory = GraphFactory()
+    assert isinstance(
+        factory._knowledge_retrieval_service._knowledge,  # noqa: SLF001
+        EmptyKnowledgeRetrievalApplicationService,
+    )
+
+
+def test_real_qdrant_elasticsearch_knowledge_reaches_documentation_draft(
+    isolated_indexes,
+) -> None:
+    qdrant, elasticsearch, _, _ = isolated_indexes
+    embeddings = HashEmbeddingService()
+    IngestionService(qdrant, elasticsearch, embeddings).ingest_documents([_test_document()])
+    retriever = HybridRetriever(
+        SemanticRetriever(qdrant, embeddings),
+        LexicalRetriever(elasticsearch),
+        embedding_model=embeddings.model_name,
+        embedding_dimension=384,
+        rrf_k=60,
+        query_max_length=500,
+    )
+    service = KnowledgeRetrievalApplicationService(
+        _IsolatedRagRuntime(retriever, qdrant, elasticsearch)  # type: ignore[arg-type]
+    )
+    llm = FakeLlmClient(
+        responses={
+            PROMPT_KNOWLEDGE_QUERY_V1: json.dumps(
+                {"query": "C. difficile contact isolation PPE soap water sporicidal"}
+            )
+        }
+    )
+    knowledge_agent = KnowledgeRetrievalAgent(llm, service)
+    state = _state()
+    knowledge = knowledge_agent.retrieve(state)
+
+    assert knowledge["mock"] is False
+    assert knowledge["evidence_found"] is True
+    assert knowledge["passages"]
+    chunk_id = knowledge["passages"][0]["chunk_id"]
+    assert chunk_id
+    assert knowledge["passages"][0]["document_id"] == "contact-isolation-sop"
+    assert "soap and water" in knowledge["passages"][0]["text"].casefold()
+    assert knowledge["source"] == "hybrid_rag"
+
+    state["knowledge_context"] = knowledge
+    draft_payload = json.loads(json.dumps(DEFAULT_DOCUMENTATION_DRAFT))
+    draft_payload["sections"][0] = {
+        "name": "subjective",
+        "text": "Contact isolation PPE guidance from retrieved hospital knowledge.",
+        "provenance": "knowledge_evidence",
+        "citation_ids": [chunk_id],
+        "patient_source_ids": [],
+    }
+    documentation = DocumentationAgent(
+        FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V1: json.dumps(draft_payload)})
+    ).generate(state)
+
+    subjective = next(item for item in documentation["sections"] if item["name"] == "subjective")
+    assert chunk_id in subjective["citation_ids"]
+    assert subjective["provenance"] == "knowledge_evidence"
+    assert documentation["mock"] is False
+    assert "Citations:" in documentation["content"]
+    assert chunk_id in documentation["content"]

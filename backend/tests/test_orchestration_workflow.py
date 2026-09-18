@@ -106,7 +106,7 @@ def test_start_workflow_rejects_completed_encounter(
     assert response.json()["error_code"] == "invalid_state_transition"
 
 
-def test_start_workflow_reaches_human_review_with_all_mock_nodes_executed(
+def test_start_workflow_reaches_human_review_with_real_agents(
     client: TestClient, admin_user: User, doctor_user: User, _shared_graph_runtime: GraphRuntime
 ) -> None:
     encounter = _ready_encounter(client, admin_user, doctor_user)
@@ -123,9 +123,11 @@ def test_start_workflow_reaches_human_review_with_all_mock_nodes_executed(
     assert body["current_stage"] == "human_review"
     assert body["pending_review"]["type"] == "human_review_required"
     assert body["pending_review"]["encounter_id"] == encounter["id"]
+    assert body["documentation_draft"] is not None
+    assert body["documentation_draft"]["document_type"] == "soap_note"
+    assert body["clinical_document_id"] is None
+    assert body["knowledge_evidence"] is not None
 
-    # Whitebox check: Records Retrieval is now real (Phase 4); the later
-    # pre-interrupt nodes remain mocked placeholders.
     workflow_id = compute_workflow_id(uuid.UUID(encounter["id"]))
     snapshot = _shared_graph_runtime.get_state(workflow_id=workflow_id)
     records = snapshot.values["records_context"]
@@ -135,8 +137,8 @@ def test_start_workflow_reaches_human_review_with_all_mock_nodes_executed(
     assert records["patient_context"] is not None
     assert records["intake_context"] is not None
     assert "content" not in records
-    assert snapshot.values["knowledge_context"]["mock"] is True
-    assert snapshot.values["documentation_context"]["mock"] is True
+    assert snapshot.values["knowledge_context"]["mock"] is False
+    assert snapshot.values["documentation_context"]["mock"] is False
     assert snapshot.values["current_stage"] == "human_review"
     assert snapshot.next == ("human_review",)
 
@@ -202,6 +204,15 @@ def test_resume_with_approve_completes_the_workflow(
     assert body["status"] == "completed"
     assert body["current_stage"] == "completed"
     assert body["pending_review"] is None
+    assert body["clinical_document_id"] is not None
+
+    document = client.get(
+        f"/api/v1/clinical-documents/{body['clinical_document_id']}",
+        headers=auth_header(doctor_user),
+    )
+    assert document.status_code == 200
+    assert document.json()["status"] == "drafted"
+    assert document.json()["authored_by_id"] == str(doctor_user.id)
 
 
 def test_resume_with_reject_terminates_the_workflow(
@@ -319,7 +330,7 @@ def test_get_nonexistent_workflow_returns_404(client: TestClient, doctor_user: U
 # --- authorization / IDOR (spec Section 25) -----------------------------
 
 
-def test_admin_can_start_and_resume_any_workflow(
+def test_admin_can_start_and_view_any_workflow_but_cannot_approve(
     client: TestClient, admin_user: User, doctor_user: User
 ) -> None:
     encounter = _ready_encounter(client, admin_user, doctor_user)
@@ -331,13 +342,33 @@ def test_admin_can_start_and_resume_any_workflow(
     )
     assert start.status_code == 201
 
+    fetched = client.get(
+        f"/api/v1/workflows/{start.json()['workflow_id']}",
+        headers=auth_header(admin_user),
+    )
+    assert fetched.status_code == 200
+    assert fetched.json()["status"] == "waiting_for_human_review"
+
     resume = client.post(
         f"/api/v1/workflows/{start.json()['workflow_id']}/resume",
         json={"decision": "approve"},
         headers=auth_header(admin_user),
     )
-    assert resume.status_code == 200
-    assert resume.json()["status"] == "completed"
+    assert resume.status_code == 403
+    assert resume.json()["error_code"] == "workflow_approve_not_allowed"
+    listed = client.get(
+        f"/api/v1/encounters/{encounter['id']}/clinical-documents",
+        headers=auth_header(doctor_user),
+    ).json()
+    assert listed["total"] == 0
+
+    approved = client.post(
+        f"/api/v1/workflows/{start.json()['workflow_id']}/resume",
+        json={"decision": "approve"},
+        headers=auth_header(doctor_user),
+    )
+    assert approved.status_code == 200
+    assert approved.json()["status"] == "completed"
 
 
 def test_unassigned_doctor_cannot_start_workflow_idor(

@@ -681,8 +681,8 @@ def test_workflow_start_persists_real_records_context(
     assert records["intake_context"]["id"] == bundle["intake"]["id"]
     assert records["clinical_documents"][0]["id"] == document["id"]
     assert "content" not in records["clinical_documents"][0]
-    assert snapshot.values["knowledge_context"]["mock"] is True
-    assert snapshot.values["documentation_context"]["mock"] is True
+    assert snapshot.values["knowledge_context"]["mock"] is False
+    assert snapshot.values["documentation_context"]["mock"] is False
     assert snapshot.next == ("human_review",)
 
 

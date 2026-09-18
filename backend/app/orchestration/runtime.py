@@ -37,9 +37,11 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from app.core.logging import get_logger
+from app.llm.client import create_llm_client
 from app.orchestration.graph import GraphFactory
 from app.orchestration.identifiers import thread_config
 from app.orchestration.state import WorkflowState
+from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
 
 logger = get_logger(__name__)
 
@@ -62,7 +64,15 @@ class GraphRuntime:
         self._graph = graph
 
     @classmethod
-    def create(cls, database_url: str, *, min_size: int = 1, max_size: int = 5) -> GraphRuntime:
+    def create(
+        cls,
+        database_url: str,
+        *,
+        min_size: int = 1,
+        max_size: int = 5,
+        knowledge_app_service: KnowledgeRetrievalApplicationService | None = None,
+        llm_client: object | None = None,
+    ) -> GraphRuntime:
         """Build the connection pool, run the checkpointer's one-time
         setup, and compile the graph. Intended to be called exactly once
         per process, from the application's lifespan startup hook."""
@@ -76,7 +86,11 @@ class GraphRuntime:
         )
         checkpointer = PostgresSaver(pool)
         checkpointer.setup()
-        graph = GraphFactory().build(checkpointer=checkpointer)
+        client = llm_client or create_llm_client()
+        graph = GraphFactory(
+            llm_client=client,
+            knowledge_app_service=knowledge_app_service,
+        ).build(checkpointer=checkpointer)
         logger.info("GraphRuntime initialized: PostgreSQL checkpointer ready.")
         return cls(pool, graph)
 
@@ -100,6 +114,15 @@ class GraphRuntime:
 
         config = thread_config(workflow_id)
         return self._graph.invoke(Command(resume=resume_value), config)
+
+    def update_state(self, values: dict, *, workflow_id: uuid.UUID) -> None:
+        """Merge ``values`` into the checkpointed workflow state without
+        advancing the graph. Used to store ``clinical_document_id`` after
+        persist-on-approve (LangGraph's transaction is separate from
+        SQLAlchemy)."""
+
+        config = thread_config(workflow_id)
+        self._graph.update_state(config, values)
 
     def get_state(self, *, workflow_id: uuid.UUID) -> StateSnapshot:
         """Read the current persisted state for a workflow without

@@ -56,6 +56,11 @@ class MockKnowledgeRetrievalService:
             mock=True,
             summary="mocked_knowledge_context",
             source="phase3_mock_knowledge_retrieval",
+            query="",
+            evidence_found=False,
+            passages=[],
+            retrieval_request_id=None,
+            prompt_version=None,
         )
 
 
@@ -74,6 +79,12 @@ class MockDocumentationService:
         return DocumentationResult(
             mock=True,
             content="MOCK DOCUMENTATION OUTPUT — PHASE 3",
+            document_type="soap_note",
+            sections=[],
+            missing_information=[],
+            document_insufficient=True,
+            claimed_facts=[],
+            prompt_version=None,
         )
 
 

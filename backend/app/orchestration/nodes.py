@@ -17,8 +17,10 @@ respect to anything outside LangGraph's own checkpointed state:
     writes nothing.
   * ``records_retrieval`` is a read-only PostgreSQL retrieval (Phase 4);
     it writes nothing outside the returned state update.
-  * The remaining mocked-agent nodes call a pure mock service and write
-    nothing outside the returned state update.
+  * The remaining pre-interrupt agent nodes call application services and
+    write nothing outside the returned state update (Phase 6 LLM agents
+    are generation-only; ClinicalDocument persistence happens in
+    ``WorkflowOrchestrationService.resume_workflow`` after doctor approval).
 
 This makes re-execution on resume (LangGraph re-runs the interrupted node
 from its start when resuming) provably safe rather than "safe by
@@ -105,7 +107,7 @@ def build_records_retrieval_node(service: RecordsRetrievalService):
 
 
 def build_knowledge_retrieval_node(service: KnowledgeRetrievalService):
-    """Factory for the Knowledge Retrieval node (spec Section 12.3 — MOCK)."""
+    """Factory for the Knowledge Retrieval node (Phase 6 — LLM + Hybrid RAG)."""
 
     def _node(state: WorkflowState) -> dict:
         result = service.retrieve(state)
@@ -115,10 +117,11 @@ def build_knowledge_retrieval_node(service: KnowledgeRetrievalService):
 
 
 def build_documentation_node(service: DocumentationService):
-    """Factory for the Documentation node (spec Section 12.4 — MOCK).
+    """Factory for the Documentation node (Phase 6 — LLM structured draft).
 
-    Confirmed Phase 3 design decision (Section 52.1, Option A): this node
-    never touches the ``clinical_documents`` table.
+    This node never touches the ``clinical_documents`` table. Persistence
+    happens only when the assigned doctor approves, in
+    ``WorkflowOrchestrationService.resume_workflow``.
     """
 
     def _node(state: WorkflowState) -> dict:

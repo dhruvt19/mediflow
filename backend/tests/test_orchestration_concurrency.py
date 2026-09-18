@@ -34,7 +34,10 @@ from __future__ import annotations
 
 import threading
 
+from sqlalchemy import select
+
 from app.core.exceptions import WorkflowNotResumableError
+from app.models.clinical_document import ClinicalDocument
 from app.models.enums import EncounterStatus, UserRole
 from app.orchestration.identifiers import compute_workflow_id
 from app.orchestration.runtime import GraphRuntime
@@ -146,3 +149,16 @@ def test_concurrent_resume_only_one_winner(
     final_snapshot = _shared_graph_runtime.get_state(workflow_id=workflow_id)
     assert final_snapshot.next == ()
     assert final_snapshot.values.get("current_stage") == "completed"
+    assert final_snapshot.values.get("clinical_document_id") is not None
+
+    verify = raw_session_factory()
+    try:
+        rows = list(
+            verify.execute(
+                select(ClinicalDocument).where(ClinicalDocument.encounter_id == encounter_id)
+            ).scalars()
+        )
+        assert len(rows) == 1
+        assert rows[0].status.value == "drafted"
+    finally:
+        verify.close()

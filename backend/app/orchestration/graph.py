@@ -1,5 +1,4 @@
-"""Composition root for the Phase 3 workflow graph (spec Section 17: one
-clear place graphs get built — never scattered across the codebase).
+"""Composition root for the workflow graph.
 
     START -> intake -> [failed: END]
                      -> [ok: records_retrieval -> knowledge_retrieval
@@ -8,8 +7,8 @@ clear place graphs get built — never scattered across the codebase).
                               -> [approved: workflow_action -> END]]
 
 ``records_retrieval`` is the real Phase 4 PostgreSQL-backed service.
-``knowledge_retrieval``, ``documentation``, and ``workflow_action`` remain
-deterministic mocks — see ``app.orchestration.mocks``.
+``knowledge_retrieval`` and ``documentation`` are real Phase 6 LLM agents.
+``workflow_action`` remains a deterministic mock.
 """
 
 from __future__ import annotations
@@ -17,6 +16,8 @@ from __future__ import annotations
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
+from app.core.config import get_settings
+from app.llm.client import create_llm_client
 from app.orchestration import nodes
 from app.orchestration.contracts import (
     DocumentationService,
@@ -24,21 +25,39 @@ from app.orchestration.contracts import (
     RecordsRetrievalService,
     WorkflowActionService,
 )
-from app.orchestration.mocks import (
-    MockDocumentationService,
-    MockKnowledgeRetrievalService,
-    MockWorkflowActionService,
-)
+from app.orchestration.mocks import MockWorkflowActionService
 from app.orchestration.state import WorkflowStage, WorkflowState
+from app.services.documentation_agent import DocumentationAgent
+from app.services.knowledge_retrieval_agent import (
+    EmptyKnowledgeRetrievalApplicationService,
+    KnowledgeRetrievalAgent,
+)
+from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
 from app.services.records_retrieval_service import RealRecordsRetrievalService
+
+
+def default_knowledge_retrieval_service(
+    *,
+    llm_client: object | None = None,
+    knowledge_app_service: KnowledgeRetrievalApplicationService
+    | EmptyKnowledgeRetrievalApplicationService
+    | None = None,
+) -> KnowledgeRetrievalAgent:
+    return KnowledgeRetrievalAgent(
+        llm_client or create_llm_client(get_settings()),
+        knowledge_app_service or EmptyKnowledgeRetrievalApplicationService(),
+    )
+
+
+def default_documentation_service(*, llm_client: object | None = None) -> DocumentationAgent:
+    return DocumentationAgent(llm_client or create_llm_client(get_settings()))
 
 
 class GraphFactory:
     """Builds and compiles the orchestration graph.
 
-    Phase 4 swaps only the Records Retrieval implementation. Later phases
-    replace the remaining mock services through the same ``Protocol``
-    seam without changing graph structure, node names, or edges.
+    Phase 6 swaps Knowledge Retrieval and Documentation through the same
+    ``Protocol`` seam without changing graph structure, node names, or edges.
     """
 
     def __init__(
@@ -48,12 +67,21 @@ class GraphFactory:
         knowledge_retrieval_service: KnowledgeRetrievalService | None = None,
         documentation_service: DocumentationService | None = None,
         workflow_action_service: WorkflowActionService | None = None,
+        llm_client: object | None = None,
+        knowledge_app_service: KnowledgeRetrievalApplicationService
+        | EmptyKnowledgeRetrievalApplicationService
+        | None = None,
     ) -> None:
         self._records_retrieval_service = records_retrieval_service or RealRecordsRetrievalService()
-        self._knowledge_retrieval_service = (
-            knowledge_retrieval_service or MockKnowledgeRetrievalService()
+        client = llm_client
+        self._knowledge_retrieval_service = knowledge_retrieval_service or (
+            default_knowledge_retrieval_service(
+                llm_client=client, knowledge_app_service=knowledge_app_service
+            )
         )
-        self._documentation_service = documentation_service or MockDocumentationService()
+        self._documentation_service = documentation_service or default_documentation_service(
+            llm_client=client
+        )
         self._workflow_action_service = workflow_action_service or MockWorkflowActionService()
 
     def build(self, *, checkpointer) -> CompiledStateGraph:  # noqa: ANN001 - BaseCheckpointSaver

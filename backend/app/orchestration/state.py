@@ -146,26 +146,75 @@ class RecordsRetrievalResult(TypedDict):
     source_metadata: list[SourceRecordMetadata]
 
 
-class KnowledgeRetrievalResult(TypedDict):
-    """Mock contract for the future Knowledge Retrieval Agent (spec
-    Section 34 — Phase 5/6 will implement this same shape for real)."""
+class KnowledgePassageState(TypedDict, total=False):
+    """Citation-ready knowledge passage stored in graph state (Phase 5 fields)."""
+
+    chunk_id: str
+    document_id: str
+    title: str
+    text: str
+    section: str
+    source: str
+    version: str
+    effective_date: str
+    document_type: str
+    category: str
+    department: str
+    tags: list[str]
+    source_reference: str
+    semantic_score: float | None
+    lexical_score: float | None
+    semantic_rank: int | None
+    lexical_rank: int | None
+    fusion_score: float
+    rerank_score: float | None
+    final_rank: int
+
+
+class KnowledgeRetrievalResult(TypedDict, total=False):
+    """Knowledge Retrieval Agent result (Phase 6). Mock implementations set
+    ``mock: True`` and empty passages."""
 
     mock: bool
     summary: str
     source: str
+    query: str
+    evidence_found: bool
+    passages: list[KnowledgePassageState]
+    retrieval_request_id: str | None
+    prompt_version: str | None
 
 
-class DocumentationResult(TypedDict):
-    """Mock contract for the future Documentation Agent (spec Section 34
-    — Phase 6 will implement this same shape for real).
+class DocumentationSectionState(TypedDict, total=False):
+    name: str
+    text: str
+    provenance: str
+    citation_ids: list[str]
+    patient_source_ids: list[str]
 
-    Confirmed Phase 3 design decision (spec Section 52.1, Option A): this
-    result lives entirely inside LangGraph state. No ``ClinicalDocument``
-    row is created or mutated by the node that produces this.
+
+class DocumentationClaimState(TypedDict, total=False):
+    field: str
+    value: str
+    source_id: str | None
+
+
+class DocumentationResult(TypedDict, total=False):
+    """Documentation Agent structured draft (Phase 6). Lives in LangGraph
+    state until the assigned doctor approves, at which point
+    ``WorkflowOrchestrationService`` persists a ``drafted`` ClinicalDocument.
+
+    The Documentation Agent never writes the ``clinical_documents`` table.
     """
 
     mock: bool
     content: str
+    document_type: str
+    sections: list[DocumentationSectionState]
+    missing_information: list[str]
+    document_insufficient: bool
+    claimed_facts: list[DocumentationClaimState]
+    prompt_version: str | None
 
 
 class WorkflowActionResult(TypedDict):
@@ -224,8 +273,8 @@ class WorkflowState(TypedDict, total=False):
     correlation_id: str | None
     error: str | None
 
-    # Agent outputs (Section 34 contracts). ``records_context`` is produced
-    # by the real Phase 4 retrieval service; the remaining three stay mocked.
+    # Agent outputs (Section 34 contracts). Records, knowledge, and
+    # documentation are real; workflow_action remains a Phase 8 mock.
     records_context: RecordsRetrievalResult
     knowledge_context: KnowledgeRetrievalResult
     documentation_context: DocumentationResult

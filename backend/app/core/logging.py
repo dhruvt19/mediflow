@@ -14,7 +14,16 @@ _LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 
 # Fields that must never be emitted to logs even if a caller accidentally
 # passes them through `extra=`. Enforced defensively in `configure_logging`.
-_SENSITIVE_KEYS = {"password", "password_hash", "token", "access_token", "jwt", "secret"}
+_SENSITIVE_KEYS = {
+    "password",
+    "password_hash",
+    "token",
+    "access_token",
+    "jwt",
+    "secret",
+    "api_key",
+    "llm_api_key",
+}
 
 
 class _RedactSensitiveFilter(logging.Filter):

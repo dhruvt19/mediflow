@@ -6,10 +6,10 @@ change to graph structure or node wiring:
     Phase 4:   RecordsRetrievalNode   -> RealRecordsRetrievalService  (production default)
 
     Phase 3:   KnowledgeRetrievalNode -> MockKnowledgeRetrievalService
-    Phase 5/6: KnowledgeRetrievalNode -> HybridRAGKnowledgeService
+    Phase 6:   KnowledgeRetrievalNode -> KnowledgeRetrievalAgent
 
     Phase 3:   DocumentationNode      -> MockDocumentationService
-    Phase 6:   DocumentationNode      -> RealDocumentationService (LLM)
+    Phase 6:   DocumentationNode      -> DocumentationAgent (LLM)
 
     Phase 3:   WorkflowActionNode     -> MockWorkflowActionService
     Phase 8:   WorkflowActionNode     -> RealWorkflowActionService (MCP)

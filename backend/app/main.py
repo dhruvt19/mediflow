@@ -20,6 +20,7 @@ from app.core.logging import configure_logging, get_logger
 from app.core.middleware import correlation_id_middleware
 from app.orchestration.runtime import GraphRuntime
 from app.rag.runtime import RagRuntime
+from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
 
 logger = get_logger(__name__)
 
@@ -37,8 +38,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
 
     settings = get_settings()
-    app.state.graph_runtime = GraphRuntime.create(settings.database_url)
-    app.state.rag_runtime = RagRuntime.create(settings)
+    rag_runtime = RagRuntime.create(settings)
+    app.state.rag_runtime = rag_runtime
+    app.state.graph_runtime = GraphRuntime.create(
+        settings.database_url,
+        knowledge_app_service=KnowledgeRetrievalApplicationService(rag_runtime),
+    )
     try:
         yield
     finally:
@@ -60,8 +65,8 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         description=(
-            "MediFlow backend API — Phase 5: Hybrid RAG knowledge retrieval "
-            "pipeline (standalone; LangGraph knowledge node remains mocked)."
+            "MediFlow backend API — Phase 6: LLM-powered Knowledge Retrieval "
+            "and Documentation agents with human review."
         ),
         version="0.1.0",
         lifespan=lifespan,

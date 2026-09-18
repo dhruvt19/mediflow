@@ -6,7 +6,7 @@ teardown and rebuild of the LangGraph runtime — not just "the same Python
 process/object is still resident in memory":
 
     Start workflow (real HTTP API)
-        -> Intake -> REAL Records Retrieval -> Knowledge mock -> Documentation mock
+        -> Intake -> REAL Records Retrieval -> Knowledge agent -> Documentation agent
         -> Human Review -> CHECKPOINT (real PostgreSQL row)
         -> ORIGINAL GraphRuntime is never reused again for this workflow
         -> A BRAND NEW GraphRuntime is constructed: a new
@@ -80,8 +80,8 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
     # serializable data (no ORM objects).
     assert pre_restart_snapshot.values["records_context"]["mock"] is False
     assert pre_restart_snapshot.values["records_context"]["source"] == "postgresql"
-    assert pre_restart_snapshot.values["knowledge_context"]["mock"] is True
-    assert pre_restart_snapshot.values["documentation_context"]["mock"] is True
+    assert pre_restart_snapshot.values["knowledge_context"]["mock"] is False
+    assert pre_restart_snapshot.values["documentation_context"]["mock"] is False
 
     # --- 3. Tear down / reconstruct the graph runtime/checkpointer -------
     # context (spec Section 29.3 point 4-5): a brand-new connection pool,
@@ -126,9 +126,11 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
         # --- 7. Confirm the workflow reaches completion. ------------------
         assert body["status"] == "completed"
         assert body["current_stage"] == "completed"
+        assert body["clinical_document_id"] is not None
 
         final_snapshot = rebuilt_runtime.get_state(workflow_id=workflow_id)
         assert final_snapshot.next == ()
         assert final_snapshot.values["workflow_action_result"]["mock"] is True
+        assert final_snapshot.values.get("clinical_document_id") == body["clinical_document_id"]
     finally:
         rebuilt_runtime.close()

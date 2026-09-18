@@ -74,6 +74,15 @@ class Settings(BaseSettings):
     rag_query_max_length: int = Field(default=500, ge=1)
     rag_request_timeout_seconds: float = Field(default=10.0, gt=0)
 
+    # --- Phase 6: LLM (OpenAI-compatible HTTP; never hardcode in agents) ---
+    llm_base_url: str = Field(default="https://api.groq.com/openai/v1")
+    llm_api_key: str = Field(default="")
+    llm_model: str = Field(default="openai/gpt-oss-20b")
+    llm_timeout_seconds: float = Field(default=30.0, gt=0)
+    llm_max_attempts: int = Field(default=3, ge=1, le=3)
+    llm_temperature: float | None = Field(default=0.0)
+    llm_live_tests: bool = Field(default=False)
+
     @field_validator("backend_cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: str | list[str]) -> list[str]:

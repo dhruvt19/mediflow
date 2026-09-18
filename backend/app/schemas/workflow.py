@@ -77,6 +77,41 @@ class HumanReviewRequestPublic(BaseModel):
     message: str
 
 
+class DocumentationSectionPublic(BaseModel):
+    name: str
+    text: str
+    provenance: str
+    citation_ids: list[str] = Field(default_factory=list)
+    patient_source_ids: list[str] = Field(default_factory=list)
+
+
+class DocumentationDraftPublic(BaseModel):
+    """Review DTO for the generated draft. Not a ClinicalDocument."""
+
+    document_type: str
+    content: str
+    sections: list[DocumentationSectionPublic] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
+    document_insufficient: bool = False
+    prompt_version: str | None = None
+
+
+class KnowledgePassagePublic(BaseModel):
+    chunk_id: str
+    document_id: str
+    title: str
+    section: str
+    version: str
+    source_reference: str
+    final_rank: int | None = None
+
+
+class KnowledgeEvidencePublic(BaseModel):
+    evidence_found: bool
+    query: str | None = None
+    passages: list[KnowledgePassagePublic] = Field(default_factory=list)
+
+
 class WorkflowPublic(BaseModel):
     """Public representation of a workflow's orchestration status."""
 
@@ -86,3 +121,6 @@ class WorkflowPublic(BaseModel):
     current_stage: str | None
     updated_at: datetime | None
     pending_review: HumanReviewRequestPublic | None = None
+    clinical_document_id: uuid.UUID | None = None
+    documentation_draft: DocumentationDraftPublic | None = None
+    knowledge_evidence: KnowledgeEvidencePublic | None = None
