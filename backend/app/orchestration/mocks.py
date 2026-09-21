@@ -85,6 +85,8 @@ class MockDocumentationService:
             document_insufficient=True,
             claimed_facts=[],
             prompt_version=None,
+            llm_model=None,
+            generation_attempt=0,
         )
 
 

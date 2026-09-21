@@ -343,6 +343,35 @@ class WorkflowApproveNotAllowedError(AppError):
         super().__init__(message)
 
 
+class WorkflowRegenerateNotAllowedError(AppError):
+    """Only the assigned doctor may request bounded regeneration."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    error_code = "workflow_regenerate_not_allowed"
+
+    def __init__(
+        self,
+        message: str = "Only the assigned doctor may regenerate this workflow draft.",
+    ) -> None:
+        super().__init__(message)
+
+
+class WorkflowRegenerationLimitReachedError(AppError):
+    """Raised when reject-to-regenerate is requested after the server-side cap."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "workflow_regeneration_limit_reached"
+
+    def __init__(
+        self,
+        message: str = (
+            "The maximum number of documentation regenerations for this workflow "
+            "has been reached."
+        ),
+    ) -> None:
+        super().__init__(message)
+
+
 # --- Phase 6: LLM provider errors ----------------------------------------
 
 

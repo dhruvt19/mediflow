@@ -21,7 +21,13 @@ from app.dependencies.orchestration import get_workflow_orchestration_service
 from app.dependencies.rbac import require_any_role
 from app.dependencies.services import get_idempotency_service
 from app.models.user import User
-from app.schemas.workflow import WorkflowPublic, WorkflowResumeRequest, WorkflowStartRequest
+from app.schemas.pagination import Page, PaginationParams, pagination_params
+from app.schemas.workflow import (
+    DocumentRevisionPublic,
+    WorkflowPublic,
+    WorkflowResumeRequest,
+    WorkflowStartRequest,
+)
 from app.services.idempotency_service import IdempotencyService
 from app.services.workflow_orchestration_service import WorkflowOrchestrationService
 
@@ -72,6 +78,29 @@ def get_workflow(
     return orchestration_service.get_workflow(workflow_id, current_user=current_user)
 
 
+@router.get("/{workflow_id}/revisions", response_model=Page[DocumentRevisionPublic])
+def list_workflow_revisions(
+    workflow_id: uuid.UUID,
+    pagination: PaginationParams = Depends(pagination_params),
+    current_user: User = Depends(require_any_role),
+    orchestration_service: WorkflowOrchestrationService = Depends(
+        get_workflow_orchestration_service
+    ),
+) -> Page[DocumentRevisionPublic]:
+    items, total = orchestration_service.list_revisions(
+        workflow_id,
+        limit=pagination.limit,
+        offset=pagination.offset,
+        current_user=current_user,
+    )
+    return Page(
+        items=items,
+        total=total,
+        limit=pagination.limit,
+        offset=pagination.offset,
+    )
+
+
 @router.post("/{workflow_id}/resume")
 def resume_workflow(
     workflow_id: uuid.UUID,
@@ -80,29 +109,32 @@ def resume_workflow(
     orchestration_service: WorkflowOrchestrationService = Depends(
         get_workflow_orchestration_service
     ),
+    idempotency_service: IdempotencyService = Depends(get_idempotency_service),
+    idempotency_key: str | None = Depends(get_idempotency_key),
 ):
-    """Resume a workflow paused for human review with an APPROVE/REJECT
-    decision.
+    """Resume a workflow paused for human review.
 
-    NOT wrapped in the HTTP idempotency mechanism (documented Phase 3
-    decision, spec Section 32) — a *second*, genuinely different
-    mechanism handles the concurrency risk here: a request-scoped
-    Postgres advisory lock inside
-    ``WorkflowOrchestrationService.resume_workflow`` (spec Sections 31,
-    55). This was NOT assumed; a manual probe first proved that
-    LangGraph's own checkpointer applies no such mutual exclusion by
-    itself (see that method's module docstring for exactly what was
-    observed), which is why the lock exists. The concurrent-resume test
-    (``tests/test_orchestration_concurrency.py``) verifies the resulting
-    behavior — exactly one of two simultaneous resume attempts succeeds,
-    the other gets ``WorkflowNotResumableError`` (409) — against the real
-    checkpointer.
+    Approve and reject-to-terminate consume the LangGraph interrupt.
+    Reject-to-regenerate does not: it regenerates in the application
+    layer and leaves the interrupt in place. Concurrent resumes are
+    serialized by the existing Postgres advisory lock. Optional
+    ``Idempotency-Key`` replays an already-processed identical request.
     """
 
-    workflow = orchestration_service.resume_workflow(
-        workflow_id,
-        decision=payload.decision,
-        rejection_reason=payload.rejection_reason,
-        current_user=current_user,
+    def _operation() -> tuple[int, dict]:
+        workflow = orchestration_service.resume_workflow(
+            workflow_id,
+            decision=payload.decision,
+            rejection_reason=payload.rejection_reason,
+            regenerate=payload.regenerate,
+            current_user=current_user,
+        )
+        return status.HTTP_200_OK, workflow.model_dump(mode="json")
+
+    return run_idempotent(
+        idempotency_service,
+        idempotency_key=idempotency_key,
+        endpoint=f"POST /api/v1/workflows/{workflow_id}/resume",
+        payload=payload.model_dump(mode="json"),
+        operation=_operation,
     )
-    return workflow.model_dump(mode="json")

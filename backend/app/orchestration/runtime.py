@@ -36,11 +36,13 @@ from langgraph.types import Command, StateSnapshot
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
+from app.core.exceptions import WorkflowExecutionError
 from app.core.logging import get_logger
 from app.llm.client import create_llm_client
+from app.orchestration.contracts import DocumentationService
 from app.orchestration.graph import GraphFactory
 from app.orchestration.identifiers import thread_config
-from app.orchestration.state import WorkflowState
+from app.orchestration.state import DocumentationResult, WorkflowState
 from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
 
 logger = get_logger(__name__)
@@ -59,9 +61,15 @@ class GraphRuntime:
     """Application-scoped LangGraph infrastructure: connection pool,
     checkpointer, and the one compiled graph instance for this process."""
 
-    def __init__(self, connection_pool: ConnectionPool, graph: CompiledStateGraph) -> None:
+    def __init__(
+        self,
+        connection_pool: ConnectionPool,
+        graph: CompiledStateGraph,
+        documentation_service: DocumentationService | None = None,
+    ) -> None:
         self._pool = connection_pool
         self._graph = graph
+        self._documentation_service = documentation_service
 
     @classmethod
     def create(
@@ -87,12 +95,13 @@ class GraphRuntime:
         checkpointer = PostgresSaver(pool)
         checkpointer.setup()
         client = llm_client or create_llm_client()
-        graph = GraphFactory(
+        factory = GraphFactory(
             llm_client=client,
             knowledge_app_service=knowledge_app_service,
-        ).build(checkpointer=checkpointer)
+        )
+        graph = factory.build(checkpointer=checkpointer)
         logger.info("GraphRuntime initialized: PostgreSQL checkpointer ready.")
-        return cls(pool, graph)
+        return cls(pool, graph, factory.documentation_service)
 
     def close(self) -> None:
         """Release the connection pool. Called from the application's
@@ -119,10 +128,21 @@ class GraphRuntime:
         """Merge ``values`` into the checkpointed workflow state without
         advancing the graph. Used to store ``clinical_document_id`` after
         persist-on-approve (LangGraph's transaction is separate from
-        SQLAlchemy)."""
+        SQLAlchemy) and to store a regenerated draft without consuming
+        the human-review interrupt.
+        """
 
         config = thread_config(workflow_id)
         self._graph.update_state(config, values)
+
+    def regenerate_documentation(self, state: WorkflowState) -> DocumentationResult:
+        """Run the Documentation Agent against ``state`` without invoking
+        the graph. Callers must not consume the human-review interrupt.
+        """
+
+        if self._documentation_service is None:
+            raise WorkflowExecutionError("Documentation regeneration is not configured.")
+        return self._documentation_service.generate(state)
 
     def get_state(self, *, workflow_id: uuid.UUID) -> StateSnapshot:
         """Read the current persisted state for a workflow without

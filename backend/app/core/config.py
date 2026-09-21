@@ -83,6 +83,9 @@ class Settings(BaseSettings):
     llm_temperature: float | None = Field(default=0.0)
     llm_live_tests: bool = Field(default=False)
 
+    # --- Phase 7: bounded human-review regeneration ---
+    max_regeneration_attempts: int = Field(default=2, ge=0, le=10)
+
     @field_validator("backend_cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: str | list[str]) -> list[str]:

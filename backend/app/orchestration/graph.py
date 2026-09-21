@@ -84,6 +84,10 @@ class GraphFactory:
         )
         self._workflow_action_service = workflow_action_service or MockWorkflowActionService()
 
+    @property
+    def documentation_service(self) -> DocumentationService:
+        return self._documentation_service
+
     def build(self, *, checkpointer) -> CompiledStateGraph:  # noqa: ANN001 - BaseCheckpointSaver
         graph: StateGraph = StateGraph(WorkflowState)
 

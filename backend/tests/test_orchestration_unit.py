@@ -152,6 +152,11 @@ def test_review_decision_accepts_only_approve_or_reject() -> None:
     assert WorkflowResumeRequest(decision="reject", rejection_reason="x").decision is (
         ReviewDecision.REJECT
     )
+    assert WorkflowResumeRequest(decision="reject", rejection_reason="x").regenerate is False
+    assert (
+        WorkflowResumeRequest(decision="reject", rejection_reason="x", regenerate=True).regenerate
+        is True
+    )
 
     with pytest.raises(ValidationError):
         WorkflowResumeRequest(decision="delete_everything")

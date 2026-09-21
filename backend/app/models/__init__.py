@@ -7,6 +7,7 @@ Importing this package ensures every model is registered on
 from app.models.appointment import Appointment
 from app.models.audit_event import AuditEvent
 from app.models.clinical_document import ClinicalDocument
+from app.models.document_revision import DocumentRevision
 from app.models.encounter import Encounter
 from app.models.idempotency_key import IdempotencyKey
 from app.models.intake_record import IntakeRecord
@@ -17,6 +18,7 @@ __all__ = [
     "Appointment",
     "AuditEvent",
     "ClinicalDocument",
+    "DocumentRevision",
     "Encounter",
     "IdempotencyKey",
     "IntakeRecord",

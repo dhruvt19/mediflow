@@ -215,6 +215,8 @@ class DocumentationResult(TypedDict, total=False):
     document_insufficient: bool
     claimed_facts: list[DocumentationClaimState]
     prompt_version: str | None
+    llm_model: str | None
+    generation_attempt: int
 
 
 class WorkflowActionResult(TypedDict):
@@ -282,3 +284,10 @@ class WorkflowState(TypedDict, total=False):
 
     # Human-in-the-loop. Stored as a plain string — see note above.
     human_review_decision: ReviewDecision | None
+
+    # Phase 7 bounded regeneration. ``regeneration_attempt`` is 0 for the
+    # initial draft and increments only after a successful regeneration.
+    regeneration_attempt: int
+    reviewer_feedback: str | None
+    regeneration_limit_reached: bool
+    current_revision_id: str | None

@@ -6,7 +6,11 @@ import json
 import time
 
 from app.core.exceptions import LlmProviderError
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V1, PROMPT_KNOWLEDGE_QUERY_V1
+from app.llm.prompts import (
+    PROMPT_DOCUMENTATION_DRAFT_V1,
+    PROMPT_DOCUMENTATION_REVISION_V1,
+    PROMPT_KNOWLEDGE_QUERY_V1,
+)
 from app.llm.types import LlmRequest, LlmResult, LlmUsage
 
 DEFAULT_KNOWLEDGE_QUERY = {"query": "hospital policy relevant to the chief complaint"}
@@ -100,6 +104,6 @@ class FakeLlmClient:
 def _default_body(prompt_version: str) -> str:
     if prompt_version == PROMPT_KNOWLEDGE_QUERY_V1:
         return json.dumps(DEFAULT_KNOWLEDGE_QUERY)
-    if prompt_version == PROMPT_DOCUMENTATION_DRAFT_V1:
+    if prompt_version in {PROMPT_DOCUMENTATION_DRAFT_V1, PROMPT_DOCUMENTATION_REVISION_V1}:
         return json.dumps(DEFAULT_DOCUMENTATION_DRAFT)
     raise LlmProviderError(f"FakeLlmClient has no default for {prompt_version}.")

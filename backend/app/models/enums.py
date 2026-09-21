@@ -130,3 +130,7 @@ class AuditAction(str, Enum):
     WORKFLOW_COMPLETED = "workflow.completed"
     WORKFLOW_REJECTED = "workflow.rejected"
     WORKFLOW_FAILED = "workflow.failed"
+    WORKFLOW_DRAFT_GENERATED = "workflow.draft_generated"
+    WORKFLOW_REGENERATION_REQUESTED = "workflow.regeneration_requested"
+    WORKFLOW_REGENERATION_COMPLETED = "workflow.regeneration_completed"
+    WORKFLOW_REGENERATION_LIMIT_REACHED = "workflow.regeneration_limit_reached"

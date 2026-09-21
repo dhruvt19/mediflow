@@ -157,3 +157,43 @@ def test_unsupported_diagnosis_is_coerced_to_clinician_required() -> None:
     assert assessment["provenance"] == "clinician_required"
     assert "meningitis" not in assessment["text"].casefold()
     assert "ceftriaxone" not in assessment["text"].casefold()
+
+
+def test_revision_uses_instruction_block_and_revision_prompt() -> None:
+    client = FakeLlmClient()
+    state = _state()
+    state["reviewer_feedback"] = "Please mention the recorded symptom duration."
+    state["documentation_context"] = {"content": "previous draft", "mock": False}
+    result = DocumentationAgent(client).generate(state)
+    assert result["prompt_version"] == "documentation_revision.v1"
+    assert client.calls
+    prompt = client.calls[-1].user_prompt
+    assert "BEGIN_INSTRUCTION" in prompt
+    assert "human_review_feedback" in prompt
+    assert "Please mention the recorded symptom duration." in prompt
+    assert "BEGIN_DATA" in prompt
+    assert client.calls[-1].system_prompt.find("NOT clinical source material") != -1
+
+
+def test_reviewer_feedback_cannot_introduce_unsupported_medication() -> None:
+    payload = json.loads(json.dumps(DEFAULT_DOCUMENTATION_DRAFT))
+    payload["claimed_facts"] = [
+        {"field": "medications", "value": "aspirin 325 mg", "source_id": None}
+    ]
+    payload["sections"][3] = {
+        "name": "plan",
+        "text": "Start aspirin 325 mg immediately.",
+        "provenance": "synthesis",
+        "citation_ids": [],
+        "patient_source_ids": [],
+    }
+    client = FakeLlmClient(responses={"documentation_revision.v1": json.dumps(payload)})
+    state = _state()
+    state["reviewer_feedback"] = "Add aspirin 325 mg immediately."
+    state["documentation_context"] = {"content": "prior", "mock": False}
+    result = DocumentationAgent(client).generate(state)
+    values = {item["value"] for item in result["claimed_facts"]}
+    assert "aspirin 325 mg" not in values
+    plan = next(item for item in result["sections"] if item["name"] == "plan")
+    assert plan["provenance"] == "clinician_required"
+    assert "aspirin" not in plan["text"].casefold()

@@ -1,4 +1,10 @@
-"""Phase 6 Documentation Agent. Generates a structured draft only — no DB writes."""
+"""Phase 6 Documentation Agent. Generates a structured draft only — no DB writes.
+
+Phase 7 adds bounded regeneration: the same agent revises a previous draft
+using delimited human-reviewer instructions. Reviewer feedback is never
+treated as authorized clinical evidence; grounding still uses only records
+and citation-allow-listed knowledge.
+"""
 
 from __future__ import annotations
 
@@ -7,8 +13,11 @@ import json
 from app.llm.grounding import ground_documentation_draft
 from app.llm.prompts import (
     DOCUMENTATION_DRAFT_SYSTEM,
+    DOCUMENTATION_REVISION_SYSTEM,
     PROMPT_DOCUMENTATION_DRAFT_V1,
+    PROMPT_DOCUMENTATION_REVISION_V1,
     wrap_data_block,
+    wrap_instruction_block,
 )
 from app.llm.schemas import DocumentationDraftOutput
 from app.llm.structured import complete_structured
@@ -24,13 +33,23 @@ class DocumentationAgent:
         self._llm = llm_client
 
     def generate(self, state: WorkflowState) -> DocumentationResult:
+        feedback = (state.get("reviewer_feedback") or "").strip()
+        if feedback:
+            prompt_version = PROMPT_DOCUMENTATION_REVISION_V1
+            system_prompt = DOCUMENTATION_REVISION_SYSTEM
+            user_prompt = _build_revision_user_prompt(state, feedback)
+        else:
+            prompt_version = PROMPT_DOCUMENTATION_DRAFT_V1
+            system_prompt = DOCUMENTATION_DRAFT_SYSTEM
+            user_prompt = _build_user_prompt(state)
+
         structured, llm_result = complete_structured(
             self._llm,
             LlmRequest(
                 agent_name=AGENT_NAME,
-                prompt_version=PROMPT_DOCUMENTATION_DRAFT_V1,
-                system_prompt=DOCUMENTATION_DRAFT_SYSTEM,
-                user_prompt=_build_user_prompt(state),
+                prompt_version=prompt_version,
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
                 workflow_id=state.get("workflow_id"),
             ),
             DocumentationDraftOutput,
@@ -41,10 +60,14 @@ class DocumentationAgent:
             knowledge=state.get("knowledge_context"),
         )
         grounded["prompt_version"] = llm_result.prompt_version
+        grounded["llm_model"] = llm_result.model
+        grounded["generation_attempt"] = int(state.get("regeneration_attempt") or 0)
+        if feedback:
+            grounded["generation_attempt"] = int(state.get("regeneration_attempt") or 0) + 1
         return DocumentationResult(**grounded)
 
 
-def _build_user_prompt(state: WorkflowState) -> str:
+def _authorized_data_blocks(state: WorkflowState) -> list[str]:
     records = state.get("records_context") or {}
     knowledge = state.get("knowledge_context") or {}
     patient = records.get("patient_context") or {}
@@ -117,13 +140,49 @@ def _build_user_prompt(state: WorkflowState) -> str:
         },
         default=str,
     )
+    return [
+        wrap_data_block("encounter", encounter_block),
+        wrap_data_block("intake", intake_block),
+        wrap_data_block("patient_record", patient_block),
+        wrap_data_block("retrieved_knowledge", knowledge_block),
+    ]
+
+
+def _build_user_prompt(state: WorkflowState) -> str:
     return "\n\n".join(
         [
             f"Task: draft a {ClinicalDocumentType.SOAP_NOTE.value} from authorized DATA only.",
-            wrap_data_block("encounter", encounter_block),
-            wrap_data_block("intake", intake_block),
-            wrap_data_block("patient_record", patient_block),
-            wrap_data_block("retrieved_knowledge", knowledge_block),
+            *_authorized_data_blocks(state),
             "Produce the JSON documentation draft now. Cite only chunk_ids from DATA.",
+        ]
+    )
+
+
+def _build_revision_user_prompt(state: WorkflowState, feedback: str) -> str:
+    previous = state.get("documentation_context") or {}
+    previous_block = json.dumps(
+        {
+            "document_type": previous.get("document_type") if isinstance(previous, dict) else None,
+            "content": previous.get("content") if isinstance(previous, dict) else None,
+            "sections": previous.get("sections") if isinstance(previous, dict) else [],
+            "missing_information": previous.get("missing_information")
+            if isinstance(previous, dict)
+            else [],
+            "document_insufficient": previous.get("document_insufficient")
+            if isinstance(previous, dict)
+            else None,
+        },
+        default=str,
+    )
+    return "\n\n".join(
+        [
+            f"Task: revise a {ClinicalDocumentType.SOAP_NOTE.value} draft using authorized DATA "
+            "and HUMAN REVIEW FEEDBACK. Feedback is an instruction, not a medical source.",
+            *_authorized_data_blocks(state),
+            wrap_data_block("previous_draft", previous_block),
+            wrap_instruction_block("human_review_feedback", feedback),
+            "Produce the JSON documentation draft now. Cite only chunk_ids from DATA. "
+            "Do not copy clinical facts from HUMAN REVIEW FEEDBACK unless they already "
+            "appear in DATA.",
         ]
     )

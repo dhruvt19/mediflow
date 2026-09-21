@@ -36,8 +36,9 @@ import threading
 
 from sqlalchemy import select
 
-from app.core.exceptions import WorkflowNotResumableError
+from app.core.exceptions import ConcurrentModificationError, WorkflowNotResumableError
 from app.models.clinical_document import ClinicalDocument
+from app.models.document_revision import DocumentRevision
 from app.models.enums import EncounterStatus, UserRole
 from app.orchestration.identifiers import compute_workflow_id
 from app.orchestration.runtime import GraphRuntime
@@ -160,5 +161,97 @@ def test_concurrent_resume_only_one_winner(
         )
         assert len(rows) == 1
         assert rows[0].status.value == "drafted"
+    finally:
+        verify.close()
+
+
+def test_concurrent_regenerate_only_one_winner(
+    raw_session_factory, _shared_graph_runtime: GraphRuntime
+) -> None:
+    setup_session = raw_session_factory()
+    doctor = make_user(setup_session, role=UserRole.DOCTOR)
+    patient = make_patient(setup_session, created_by_id=doctor.id)
+    encounter = make_encounter(
+        setup_session,
+        patient_id=patient.id,
+        assigned_doctor_id=doctor.id,
+        created_by_id=doctor.id,
+        status=EncounterStatus.IN_PROGRESS,
+    )
+    make_intake_record(setup_session, encounter_id=encounter.id, recorded_by_id=doctor.id)
+    encounter_id = encounter.id
+    doctor_id = doctor.id
+    setup_session.close()
+
+    start_session = raw_session_factory()
+    starter_doctor = start_session.get(type(doctor), doctor_id)
+    start_service = WorkflowOrchestrationService(start_session, _shared_graph_runtime)
+    started = start_service.start_workflow(encounter_id, current_user=starter_doctor)
+    assert started.status == WorkflowStatus.WAITING_FOR_HUMAN_REVIEW
+    workflow_id = started.workflow_id
+    start_session.commit()
+    start_session.close()
+
+    barrier = threading.Barrier(2)
+    results: dict[str, object] = {}
+
+    def _attempt(name: str) -> None:
+        session = raw_session_factory()
+        try:
+            local_doctor = session.get(type(doctor), doctor_id)
+            service = WorkflowOrchestrationService(session, _shared_graph_runtime)
+            barrier.wait()
+            try:
+                service.resume_workflow(
+                    workflow_id,
+                    decision=ReviewDecision.REJECT,
+                    rejection_reason="Please revise the duration.",
+                    regenerate=True,
+                    current_user=local_doctor,
+                )
+                results[name] = "success"
+            except Exception as exc:  # noqa: BLE001 - captured for cross-thread assertion
+                session.rollback()
+                results[name] = exc
+        finally:
+            session.close()
+
+    thread_a = threading.Thread(target=_attempt, args=("a",))
+    thread_b = threading.Thread(target=_attempt, args=("b",))
+    thread_a.start()
+    thread_b.start()
+    thread_a.join(timeout=30)
+    thread_b.join(timeout=30)
+
+    assert not thread_a.is_alive()
+    assert not thread_b.is_alive()
+
+    outcomes = list(results.values())
+    successes = [outcome for outcome in outcomes if outcome == "success"]
+    failures = [outcome for outcome in outcomes if not isinstance(outcome, str)]
+    assert len(successes) == 1, f"expected exactly one winner, got: {results}"
+    assert len(failures) == 1, f"expected exactly one loser, got: {results}"
+    assert isinstance(
+        failures[0], ConcurrentModificationError | WorkflowNotResumableError
+    ), f"expected a 409 serialization error, got: {failures[0]!r}"
+
+    final = _shared_graph_runtime.get_state(workflow_id=workflow_id)
+    assert final.interrupts
+
+    verify = raw_session_factory()
+    try:
+        revisions = list(
+            verify.execute(
+                select(DocumentRevision).where(DocumentRevision.workflow_id == workflow_id)
+            ).scalars()
+        )
+        documents = list(
+            verify.execute(
+                select(ClinicalDocument).where(ClinicalDocument.encounter_id == encounter_id)
+            ).scalars()
+        )
+        assert len(revisions) == 2
+        assert {item.generation_attempt for item in revisions} == {0, 1}
+        assert documents == []
     finally:
         verify.close()

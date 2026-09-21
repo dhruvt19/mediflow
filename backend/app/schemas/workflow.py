@@ -21,6 +21,7 @@ from app.orchestration.state import ReviewDecision
 # the value set is defined once, in the orchestration layer, and shared
 # with the graph/node code that interprets the same decision.
 __all__ = [
+    "DocumentRevisionPublic",
     "HumanReviewRequestPublic",
     "ReviewDecision",
     "WorkflowPublic",
@@ -64,6 +65,7 @@ class WorkflowResumeRequest(BaseModel):
 
     decision: ReviewDecision
     rejection_reason: str | None = Field(default=None, min_length=1, max_length=2000)
+    regenerate: bool = False
 
 
 class HumanReviewRequestPublic(BaseModel):
@@ -94,6 +96,7 @@ class DocumentationDraftPublic(BaseModel):
     missing_information: list[str] = Field(default_factory=list)
     document_insufficient: bool = False
     prompt_version: str | None = None
+    llm_model: str | None = None
 
 
 class KnowledgePassagePublic(BaseModel):
@@ -124,3 +127,29 @@ class WorkflowPublic(BaseModel):
     clinical_document_id: uuid.UUID | None = None
     documentation_draft: DocumentationDraftPublic | None = None
     knowledge_evidence: KnowledgeEvidencePublic | None = None
+    regeneration_attempt: int = 0
+    max_regeneration_attempts: int = 2
+    regeneration_limit_reached: bool = False
+    current_revision_id: uuid.UUID | None = None
+
+
+class DocumentRevisionPublic(BaseModel):
+    """One immutable generated draft version. Not a ClinicalDocument."""
+
+    id: uuid.UUID
+    workflow_id: uuid.UUID
+    encounter_id: uuid.UUID
+    clinical_document_id: uuid.UUID | None
+    version_number: int
+    generation_attempt: int
+    content: str
+    document_type: str | None = None
+    sections: list[DocumentationSectionPublic] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
+    document_insufficient: bool = False
+    prompt_version: str | None = None
+    llm_model: str | None = None
+    source_revision_id: uuid.UUID | None = None
+    reviewer_feedback: str | None = None
+    reviewer_id: uuid.UUID | None = None
+    created_at: datetime | None = None
