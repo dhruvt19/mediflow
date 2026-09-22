@@ -4,27 +4,31 @@ Double-booking prevention (Phase 2 spec Section 13) is layered:
   1. Basic input validation (end after start, no zero-duration) here.
   2. An application-level overlap pre-check (``find_overlapping``) for a
      fast, friendly error.
-  3. The DB-level ``EXCLUDE USING gist`` constraint on ``appointments``
-     (see the model/migration) is the actual race-safe guarantee — a
-     concurrent duplicate booking that slips past step 2 is still rejected
-     by PostgreSQL at INSERT time, surfaced here as ``IntegrityError`` and
-     translated to ``AppointmentOverlapError`` (409).
+  3. The DB-level ``EXCLUDE USING gist`` constraint
+     ``ex_appointments_doctor_time_overlap`` is the race-safe guarantee.
+     Only that constraint's ``IntegrityError`` (SQLSTATE 23P01 plus the
+     constraint name) becomes ``AppointmentOverlapError``. Any other
+     integrity error stays a database-constraint failure. Deadlock,
+     serialization failure, and an already-aborted transaction roll the
+     session back and become ``TransactionRetryableError``.
 """
 
 from __future__ import annotations
 
 import uuid
 
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
     AppointmentNotFoundError,
     AppointmentOverlapError,
+    DatabaseConstraintError,
     InvalidEncounterReferenceError,
     InvalidSchedulingDataError,
     InvalidStateTransitionError,
     PatientNotFoundError,
+    TransactionRetryableError,
 )
 from app.models.appointment import Appointment
 from app.models.enums import AppointmentStatus, AuditAction, UserRole
@@ -46,9 +50,11 @@ class AppointmentService:
     """Use cases for creating, retrieving, and cancelling appointments.
 
     NOTE ON TRANSACTION BOUNDARIES: mutating methods do NOT call
-    ``session.commit()`` themselves (except the deliberate ``rollback()``
-    used to recover from a lost overlap race, below) — see
-    ``PatientService`` docstring for why (Phase 2 spec Sections 15 and 18).
+    ``session.commit()`` themselves. An overlap lost to the exclusion
+    constraint rolls back only the appointment INSERT (a savepoint), so a
+    caller can still record its own outcome in the same transaction. See
+    ``PatientService`` for why services do not commit (Phase 2 spec
+    Sections 15 and 18).
     """
 
     def __init__(self, session: Session) -> None:
@@ -59,6 +65,15 @@ class AppointmentService:
         self._audit = AuditService(session)
 
     def create_appointment(self, payload: AppointmentCreate, *, current_user: User) -> Appointment:
+        try:
+            return self._create_appointment(payload, current_user=current_user)
+        except DBAPIError as exc:
+            if not is_retryable_transaction_error(exc):
+                raise
+            self._session.rollback()
+            raise TransactionRetryableError() from exc
+
+    def _create_appointment(self, payload: AppointmentCreate, *, current_user: User) -> Appointment:
         if payload.scheduled_end <= payload.scheduled_start:
             raise InvalidSchedulingDataError("scheduled_end must be after scheduled_start.")
 
@@ -81,21 +96,23 @@ class AppointmentService:
             raise AppointmentOverlapError()
 
         try:
-            appointment = self._appointments.create(
-                patient_id=payload.patient_id,
-                doctor_id=payload.doctor_id,
-                encounter_id=payload.encounter_id,
-                scheduled_start=payload.scheduled_start,
-                scheduled_end=payload.scheduled_end,
-                reason=payload.reason,
-                created_by_id=current_user.id,
-            )
+            # Savepoint: an exclusion violation rolls back only this INSERT.
+            # A deadlock aborts the whole transaction and is handled by
+            # ``create_appointment``, which rolls the session back.
+            with self._session.begin_nested():
+                appointment = self._appointments.create(
+                    patient_id=payload.patient_id,
+                    doctor_id=payload.doctor_id,
+                    encounter_id=payload.encounter_id,
+                    scheduled_start=payload.scheduled_start,
+                    scheduled_end=payload.scheduled_end,
+                    reason=payload.reason,
+                    created_by_id=current_user.id,
+                )
         except IntegrityError as exc:
-            # The application-level pre-check above lost a race to a
-            # concurrent request; the DB-level EXCLUDE constraint is what
-            # actually caught it here.
-            self._session.rollback()
-            raise AppointmentOverlapError() from exc
+            if is_appointment_overlap_violation(exc):
+                raise AppointmentOverlapError() from exc
+            raise DatabaseConstraintError() from exc
 
         self._audit.record(
             actor_id=current_user.id,
@@ -157,3 +174,40 @@ class AppointmentService:
         return self._appointments.list_paginated(
             limit=limit, offset=offset, doctor_id=effective_doctor_id, patient_id=patient_id
         )
+
+
+_OVERLAP_CONSTRAINT = "ex_appointments_doctor_time_overlap"
+_EXCLUSION_SQLSTATE = "23P01"
+# deadlock_detected, serialization_failure, in_failed_sql_transaction.
+_RETRYABLE_SQLSTATES = frozenset({"40P01", "40001", "25P02"})
+
+
+def _sqlstate(exc: BaseException) -> str | None:
+    orig = getattr(exc, "orig", None)
+    state = getattr(orig, "sqlstate", None)
+    return state if isinstance(state, str) else None
+
+
+def _constraint_name(exc: BaseException) -> str | None:
+    orig = getattr(exc, "orig", None)
+    diag = getattr(orig, "diag", None)
+    name = getattr(diag, "constraint_name", None)
+    return name if isinstance(name, str) else None
+
+
+def is_appointment_overlap_violation(exc: IntegrityError) -> bool:
+    """True only for this table's doctor-time exclusion constraint."""
+
+    return (
+        _sqlstate(exc) == _EXCLUSION_SQLSTATE and _constraint_name(exc) == _OVERLAP_CONSTRAINT
+    )
+
+
+def is_retryable_transaction_error(exc: DBAPIError) -> bool:
+    """True for deadlock, serialization failure, or an aborted transaction.
+
+    Classification uses the PostgreSQL SQLSTATE on the driver exception.
+    Message text is ignored.
+    """
+
+    return _sqlstate(exc) in _RETRYABLE_SQLSTATES

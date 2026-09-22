@@ -134,3 +134,68 @@ class AuditAction(str, Enum):
     WORKFLOW_REGENERATION_REQUESTED = "workflow.regeneration_requested"
     WORKFLOW_REGENERATION_COMPLETED = "workflow.regeneration_completed"
     WORKFLOW_REGENERATION_LIMIT_REACHED = "workflow.regeneration_limit_reached"
+
+    WORKFLOW_ACTION_REQUESTED = "workflow.action_requested"
+    WORKFLOW_ACTION_STARTED = "workflow.action_started"
+    WORKFLOW_ACTION_SUCCEEDED = "workflow.action_succeeded"
+    WORKFLOW_ACTION_FAILED = "workflow.action_failed"
+    WORKFLOW_ACTION_DUPLICATE_PREVENTED = "workflow.action_duplicate_prevented"
+
+    PATIENT_TASK_CREATED = "patient_task.created"
+    COMMUNICATION_DRAFT_CREATED = "communication_draft.created"
+
+
+class WorkflowActionType(str, Enum):
+    """Closed set of deterministic workflow actions.
+
+    Unknown values are rejected at the API boundary and again by the
+    dispatcher. There is no path from free text or model output to a handler.
+    """
+
+    CREATE_FOLLOW_UP_APPOINTMENT = "create_follow_up_appointment"
+    CREATE_PATIENT_TASK = "create_patient_task"
+    GENERATE_PATIENT_COMMUNICATION_DRAFT = "generate_patient_communication_draft"
+
+
+class WorkflowActionStatus(str, Enum):
+    """Lifecycle of one action execution.
+
+    Valid transitions live in ``app.workflow_actions.transitions``:
+        pending  -> running
+        running  -> succeeded
+        running  -> failed
+        failed   -> running   (retry only when no side effect was stored)
+    ``succeeded`` is terminal.
+    """
+
+    PENDING = "pending"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
+class PatientTaskStatus(str, Enum):
+    """Lifecycle of a patient task created by the action engine.
+
+    Phase 8 only creates ``open`` tasks. ``completed`` and ``cancelled``
+    exist so the column is a real status, not a boolean. No transition
+    API is provided in this phase.
+    """
+
+    OPEN = "open"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+class CommunicationDraftType(str, Enum):
+    """Category of a patient communication draft. Not a delivery channel."""
+
+    PATIENT_MESSAGE = "patient_message"
+    FOLLOW_UP_SUMMARY = "follow_up_summary"
+    CARE_INSTRUCTION = "care_instruction"
+
+
+class CommunicationDraftStatus(str, Enum):
+    """A communication draft is never sent. ``draft`` is the only status."""
+
+    DRAFT = "draft"

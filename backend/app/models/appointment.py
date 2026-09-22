@@ -72,6 +72,18 @@ class Appointment(Base):
     created_by_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
     )
+    # Set only when the workflow action engine creates the row. Null for
+    # appointments created through the existing scheduling API. Unique so
+    # one action execution can own at most one appointment.
+    action_execution_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey(
+            "workflow_action_executions.id",
+            name="fk_appointments_action_execution_id",
+        ),
+        nullable=True,
+        unique=True,
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

@@ -220,9 +220,14 @@ class DocumentationResult(TypedDict, total=False):
 
 
 class WorkflowActionResult(TypedDict):
-    """Mock contract for the future Workflow Action Agent (spec Section 34
-    — Phase 8 will implement this same shape for real, behind an MCP
-    Gateway with deterministic action validation)."""
+    """Result stored by the graph's workflow-action node.
+
+    Phase 8 keeps this node as the Phase 3 mock (``mock: True``,
+    ``action_taken: none``). Real actions are executed by
+    ``WorkflowActionService`` on an explicit request after approval, and
+    their durable outcome lives in PostgreSQL, not in this checkpoint
+    payload.
+    """
 
     mock: bool
     action_taken: Literal["none"]

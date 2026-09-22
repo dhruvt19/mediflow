@@ -185,6 +185,38 @@ class AppointmentOverlapError(AppError):
         super().__init__(message)
 
 
+class DatabaseConstraintError(AppError):
+    """A database constraint failed, and it is not an appointment overlap."""
+
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "database_constraint_violation"
+
+    def __init__(
+        self,
+        message: str = "The request could not be saved because it violates a database constraint.",
+    ) -> None:
+        super().__init__(message)
+
+
+class TransactionRetryableError(AppError):
+    """Deadlock, serialization failure, or an already-aborted transaction.
+
+    The caller must retry the whole request. This is not an appointment overlap.
+    """
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    error_code = "transaction_retryable"
+
+    def __init__(
+        self,
+        message: str = (
+            "The request could not be completed because of a transient database "
+            "conflict. Please retry."
+        ),
+    ) -> None:
+        super().__init__(message)
+
+
 class InvalidSchedulingDataError(AppError):
     status_code = status.HTTP_400_BAD_REQUEST
     error_code = "invalid_scheduling_data"
@@ -369,6 +401,73 @@ class WorkflowRegenerationLimitReachedError(AppError):
             "has been reached."
         ),
     ) -> None:
+        super().__init__(message)
+
+
+# --- Phase 8: workflow action engine --------------------------------------
+
+
+class WorkflowActionNotAllowedError(AppError):
+    """Admin and any non-assigned doctor may not execute a clinical action."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    error_code = "workflow_action_not_allowed"
+
+    def __init__(
+        self,
+        message: str = "Only the assigned doctor may execute a workflow action.",
+    ) -> None:
+        super().__init__(message)
+
+
+class WorkflowActionApprovalRequiredError(AppError):
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "workflow_action_approval_required"
+
+    def __init__(
+        self,
+        message: str = "The assigned doctor must approve the workflow before an action can run.",
+    ) -> None:
+        super().__init__(message)
+
+
+class WorkflowActionUnsupportedError(AppError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "workflow_action_unsupported"
+
+    def __init__(self, message: str = "This workflow action is not supported.") -> None:
+        super().__init__(message)
+
+
+class WorkflowActionValidationError(AppError):
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "workflow_action_invalid"
+
+    def __init__(self, message: str = "The workflow action input is invalid.") -> None:
+        super().__init__(message)
+
+
+class WorkflowActionExecutionError(AppError):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "workflow_action_execution_failed"
+
+    def __init__(self, message: str = "The workflow action could not be completed.") -> None:
+        super().__init__(message)
+
+
+class PatientTaskNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "patient_task_not_found"
+
+    def __init__(self, message: str = "Patient task not found.") -> None:
+        super().__init__(message)
+
+
+class CommunicationDraftNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "communication_draft_not_found"
+
+    def __init__(self, message: str = "Communication draft not found.") -> None:
         super().__init__(message)
 
 

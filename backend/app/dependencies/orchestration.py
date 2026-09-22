@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.dependencies.db import get_db
 from app.orchestration.runtime import GraphRuntime
+from app.services.workflow_action_service import WorkflowActionService
 from app.services.workflow_orchestration_service import WorkflowOrchestrationService
 
 
@@ -27,3 +28,10 @@ def get_workflow_orchestration_service(
     graph_runtime: GraphRuntime = Depends(get_graph_runtime),
 ) -> WorkflowOrchestrationService:
     return WorkflowOrchestrationService(db, graph_runtime)
+
+
+def get_workflow_action_service(
+    db: Session = Depends(get_db),
+    graph_runtime: GraphRuntime = Depends(get_graph_runtime),
+) -> WorkflowActionService:
+    return WorkflowActionService(db, graph_runtime)

@@ -8,7 +8,8 @@
 
 ``records_retrieval`` is the real Phase 4 PostgreSQL-backed service.
 ``knowledge_retrieval`` and ``documentation`` are real Phase 6 LLM agents.
-``workflow_action`` remains a deterministic mock.
+``workflow_action`` stays the Phase 3 mock. Phase 8 does not execute
+real actions from this graph.
 """
 
 from __future__ import annotations

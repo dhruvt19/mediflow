@@ -31,6 +31,26 @@ class AppointmentRepository:
     def get_by_id(self, appointment_id: uuid.UUID) -> Appointment | None:
         return self._session.get(Appointment, appointment_id)
 
+    def get_by_action_execution_id(self, action_execution_id: uuid.UUID) -> Appointment | None:
+        statement = select(Appointment).where(
+            Appointment.action_execution_id == action_execution_id
+        )
+        return self._session.execute(statement).scalars().first()
+
+    def link_action_execution(
+        self, appointment: Appointment, action_execution_id: uuid.UUID
+    ) -> None:
+        """Attach a newly created appointment to the execution that owns it.
+
+        Refuses to overwrite a link that is already set.
+        """
+
+        if appointment.action_execution_id is not None:
+            raise ValueError("appointment is already linked to an action execution")
+        appointment.action_execution_id = action_execution_id
+        self._session.add(appointment)
+        self._session.flush()
+
     def find_overlapping(
         self,
         *,

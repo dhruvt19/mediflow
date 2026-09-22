@@ -180,7 +180,11 @@ def route_after_human_review(state: WorkflowState) -> str:
 
 
 def build_workflow_action_node(service: WorkflowActionService):
-    """Factory for the Workflow Action node (spec Section 15 — MOCK)."""
+    """Factory for the Workflow Action node.
+
+    Phase 8 leaves this node on the mock service. Real actions are not
+    selected or executed here.
+    """
 
     def _node(state: WorkflowState) -> dict:
         result = service.execute(state)

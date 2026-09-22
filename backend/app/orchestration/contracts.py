@@ -12,7 +12,9 @@ change to graph structure or node wiring:
     Phase 6:   DocumentationNode      -> DocumentationAgent (LLM)
 
     Phase 3:   WorkflowActionNode     -> MockWorkflowActionService
-    Phase 8:   WorkflowActionNode     -> RealWorkflowActionService (MCP)
+    Phase 8:   WorkflowActionNode stays that mock. Real execution is
+               WorkflowActionService, called by an explicit API after
+               doctor approval. The node does not call it. Not MCP.
 
 These are intentionally narrow ``Protocol``s (structural typing, no
 inheritance required) rather than a generic "agent framework" abstraction
