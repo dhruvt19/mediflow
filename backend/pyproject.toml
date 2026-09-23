@@ -31,6 +31,11 @@ dependencies = [
     "qdrant-client>=1.19.0,<1.20.0",
     "elasticsearch>=8.19.0,<8.20.0",
     "sentence-transformers>=4.0,<7.0",
+    # Phase 9: official MCP Python SDK. 1.13+ requires uvicorn>=0.31, which
+    # conflicts with this project's uvicorn<0.31 pin, and newer sse-starlette
+    # releases pull Starlette past the range FastAPI 0.115 allows.
+    "mcp>=1.12.4,<1.13",
+    "sse-starlette>=1.6.1,<3.1",
 ]
 
 [project.optional-dependencies]

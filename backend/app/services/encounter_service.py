@@ -11,6 +11,7 @@ this rule.
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -19,6 +20,7 @@ from app.core.exceptions import (
     InvalidEncounterReferenceError,
     InvalidStateTransitionError,
     PatientNotFoundError,
+    PermissionDeniedError,
 )
 from app.models.encounter import Encounter
 from app.models.enums import AuditAction, EncounterStatus, UserRole
@@ -142,4 +144,39 @@ class EncounterService:
             patient_id=patient_id,
             doctor_id=effective_doctor_id,
             status=status,
+        )
+
+    def list_patient_encounters(
+        self,
+        *,
+        patient_id: uuid.UUID,
+        current_user: User,
+        status: EncounterStatus | None = None,
+        created_from: datetime | None = None,
+        created_to: datetime | None = None,
+        limit: int,
+    ) -> list[Encounter]:
+        """List one patient's encounters under the existing role scope.
+
+        Doctors are forced to their own assignment. Admins are not given a
+        wider rule than ``list_encounters``. Callers that must hide the
+        existence of an unrelated patient have to authorize the patient
+        first (``PatientService.get_patient``); an empty list here only
+        means the filters matched nothing the caller may already see.
+        """
+
+        if current_user.role is UserRole.ADMIN:
+            doctor_id = None
+        elif current_user.role is UserRole.DOCTOR:
+            doctor_id = current_user.id
+        else:
+            raise PermissionDeniedError()
+
+        return self._encounters.list_for_patient(
+            patient_id=patient_id,
+            doctor_id=doctor_id,
+            status=status,
+            created_from=created_from,
+            created_to=created_to,
+            limit=limit,
         )

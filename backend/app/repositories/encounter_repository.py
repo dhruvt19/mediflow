@@ -10,6 +10,7 @@ request for a nonexistent encounter (``None`` either way).
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
@@ -103,3 +104,34 @@ class EncounterRepository:
         statement = statement.order_by(Encounter.created_at.desc()).limit(limit).offset(offset)
         items = list(self._session.execute(statement).scalars().all())
         return items, total
+
+    def list_for_patient(
+        self,
+        *,
+        patient_id: uuid.UUID,
+        doctor_id: uuid.UUID | None,
+        status: EncounterStatus | None,
+        created_from: datetime | None,
+        created_to: datetime | None,
+        limit: int,
+    ) -> list[Encounter]:
+        """Bounded, deterministic encounter list for one patient.
+
+        ``created_from`` is inclusive and ``created_to`` is exclusive.
+        Ordering is ``created_at DESC, id DESC``. ``doctor_id`` is applied
+        in the query when the caller is a doctor; admins pass ``None``.
+        """
+
+        statement = select(Encounter).where(Encounter.patient_id == patient_id)
+        if doctor_id is not None:
+            statement = statement.where(Encounter.assigned_doctor_id == doctor_id)
+        if status is not None:
+            statement = statement.where(Encounter.status == status)
+        if created_from is not None:
+            statement = statement.where(Encounter.created_at >= created_from)
+        if created_to is not None:
+            statement = statement.where(Encounter.created_at < created_to)
+        statement = statement.order_by(
+            Encounter.created_at.desc(), Encounter.id.desc()
+        ).limit(limit)
+        return list(self._session.execute(statement).scalars().all())

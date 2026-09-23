@@ -18,6 +18,7 @@ from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import correlation_id_middleware
+from app.mcp.runtime import MediFlowMcpRuntime
 from app.orchestration.runtime import GraphRuntime
 from app.rag.runtime import RagRuntime
 from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
@@ -38,6 +39,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
 
     settings = get_settings()
+    app.state.mcp_runtime = MediFlowMcpRuntime.create(settings)
     rag_runtime = RagRuntime.create(settings)
     app.state.rag_runtime = rag_runtime
     app.state.graph_runtime = GraphRuntime.create(
@@ -65,8 +67,8 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         description=(
-            "MediFlow backend API — Phase 6: LLM-powered Knowledge Retrieval "
-            "and Documentation agents with human review."
+            "MediFlow backend API — Phase 9: in-process MCP tool access over "
+            "existing clinical services. Agents stay on the Phase 6 prompt path."
         ),
         version="0.1.0",
         lifespan=lifespan,

@@ -38,6 +38,21 @@ class ClinicalDocumentRepository:
     def get_by_id(self, document_id: uuid.UUID) -> ClinicalDocument | None:
         return self._session.get(ClinicalDocument, document_id)
 
+    def get_for_encounter(
+        self, document_id: uuid.UUID, encounter_id: uuid.UUID
+    ) -> ClinicalDocument | None:
+        """Load a document only when it belongs to ``encounter_id``.
+
+        A missing id and an id stored on another encounter both match no row.
+        The caller cannot tell those cases apart from this result.
+        """
+
+        statement = select(ClinicalDocument).where(
+            ClinicalDocument.id == document_id,
+            ClinicalDocument.encounter_id == encounter_id,
+        )
+        return self._session.execute(statement).scalar_one_or_none()
+
     def create(
         self,
         *,

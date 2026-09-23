@@ -110,6 +110,23 @@ class ClinicalDocumentService:
         self._encounters.get_scoped_encounter(document.encounter_id, current_user=current_user)
         return document
 
+    def get_document_for_encounter(
+        self,
+        document_id: uuid.UUID,
+        encounter_id: uuid.UUID,
+        *,
+        current_user: User,
+    ) -> ClinicalDocument | None:
+        """Authorize ``encounter_id`` first, then load a document only inside it.
+
+        ``None`` means the id is not a document on that encounter. The query
+        does not fetch a document that belongs somewhere else, so a missing id
+        and an out-of-encounter id are the same result.
+        """
+
+        self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+        return self._documents.get_for_encounter(document_id, encounter_id)
+
     def list_for_encounter(
         self, encounter_id: uuid.UUID, *, limit: int, offset: int, current_user: User
     ) -> tuple[list[ClinicalDocument], int]:

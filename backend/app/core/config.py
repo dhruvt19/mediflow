@@ -86,6 +86,10 @@ class Settings(BaseSettings):
     # --- Phase 7: bounded human-review regeneration ---
     max_regeneration_attempts: int = Field(default=2, ge=0, le=10)
 
+    # --- Phase 9: in-process MCP tool access (no network listener) ---
+    mcp_max_result_limit: int = Field(default=20, ge=1, le=50)
+    mcp_statement_timeout_ms: int = Field(default=3000, ge=100, le=30_000)
+
     @field_validator("backend_cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: str | list[str]) -> list[str]:

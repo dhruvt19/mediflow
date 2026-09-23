@@ -34,6 +34,7 @@ from app.core.config import get_settings  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.dependencies.db import get_db  # noqa: E402
 from app.main import app  # noqa: E402
+from app.mcp.runtime import MediFlowMcpRuntime  # noqa: E402
 from app.models.enums import UserRole  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.orchestration.runtime import GraphRuntime  # noqa: E402
@@ -100,6 +101,7 @@ def _use_shared_graph_runtime(
     @asynccontextmanager
     async def _fast_test_lifespan(fastapi_app):  # noqa: ANN001 - FastAPI app
         fastapi_app.state.graph_runtime = _shared_graph_runtime
+        fastapi_app.state.mcp_runtime = MediFlowMcpRuntime.create(get_settings())
         yield
 
     monkeypatch.setattr(app.router, "lifespan_context", _fast_test_lifespan)

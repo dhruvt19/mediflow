@@ -144,6 +144,13 @@ class AuditAction(str, Enum):
     PATIENT_TASK_CREATED = "patient_task.created"
     COMMUNICATION_DRAFT_CREATED = "communication_draft.created"
 
+    # Phase 9: MCP tool invocations. These record the capability boundary,
+    # not a second clinical mutation log. Read tools do not add domain rows.
+    MCP_TOOL_REQUESTED = "mcp.tool.requested"
+    MCP_TOOL_SUCCEEDED = "mcp.tool.succeeded"
+    MCP_TOOL_FAILED = "mcp.tool.failed"
+    MCP_TOOL_DENIED = "mcp.tool.denied"
+
 
 class WorkflowActionType(str, Enum):
     """Closed set of deterministic workflow actions.
