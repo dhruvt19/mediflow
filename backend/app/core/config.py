@@ -75,6 +75,10 @@ class Settings(BaseSettings):
     rag_request_timeout_seconds: float = Field(default=10.0, gt=0)
 
     # --- Phase 6: LLM (OpenAI-compatible HTTP; never hardcode in agents) ---
+    # Groq remains the default. Another OpenAI-compatible provider, such as
+    # OpenCode Go, is selected only by setting LLM_PROVIDER, LLM_BASE_URL,
+    # and LLM_MODEL. The API key is never given a default.
+    llm_provider: str = Field(default="groq", min_length=1)
     llm_base_url: str = Field(default="https://api.groq.com/openai/v1")
     llm_api_key: str = Field(default="")
     llm_model: str = Field(default="openai/gpt-oss-20b")
@@ -89,6 +93,17 @@ class Settings(BaseSettings):
     # --- Phase 9: in-process MCP tool access (no network listener) ---
     mcp_max_result_limit: int = Field(default=20, ge=1, le=50)
     mcp_statement_timeout_ms: int = Field(default=3000, ge=100, le=30_000)
+
+    # --- Phase 10: offline evaluation (never mutates workflow state) ---
+    # Live index/LLM evaluation stays opt-in, matching LLM_LIVE_TESTS.
+    evaluation_live: bool = Field(default=False)
+    evaluation_output_dir: str = Field(default="data/evaluation/runs")
+    #: Client timeout for the **evaluation run only**. A live evaluation measures
+    #: a workload whose generations routinely exceed the production transport
+    #: budget, so it carries its own bound. Read only by the evaluation client
+    #: factory (:func:`app.evaluation.live_llm.create_opt_in_llm_client`); the
+    #: production client can never observe it.
+    evaluation_llm_timeout_seconds: float = Field(default=90.0, gt=0)
 
     @field_validator("backend_cors_origins", mode="before")
     @classmethod

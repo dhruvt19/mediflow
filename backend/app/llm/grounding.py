@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.llm.fact_assertion import FactEvidence, FactVerdict, classify_fact
 from app.llm.schemas import (
     ClaimedFactOutput,
     DocumentationDraftOutput,
@@ -87,15 +88,18 @@ def ground_documentation_draft(
 ) -> dict[str, Any]:
     chunk_ids = allowed_chunk_ids(knowledge)
     patient_ids = allowed_patient_source_ids(records)
-    corpus = record_fact_corpus(records)
+    evidence = FactEvidence.from_records(records, knowledge)
     evidence_found = bool(knowledge and knowledge.get("evidence_found"))
 
     sections = [_ground_section(item, chunk_ids, patient_ids) for item in draft.sections]
     sections = _ensure_soap_sections(sections, draft.document_type)
+    # A fact survives grounding only when the authorized evidence positively
+    # establishes it. A contradicted or unverifiable fact is dropped: keeping it
+    # would let a negated record be restated as a positive finding.
     facts = [
         fact.model_dump(mode="json")
         for fact in draft.claimed_facts
-        if _fact_is_grounded(fact, corpus, patient_ids)
+        if _fact_is_groundable(fact, evidence)
     ]
 
     missing = [item for item in draft.missing_information if item.strip()]
@@ -210,13 +214,19 @@ def _ensure_soap_sections(
     return ensured
 
 
-def _fact_is_grounded(fact: ClaimedFactOutput, corpus: str, patient_ids: set[str]) -> bool:
-    value = fact.value.strip()
-    if not value:
-        return False
-    if fact.source_id and fact.source_id not in patient_ids:
-        return False
-    return value.casefold() in corpus
+def claimed_fact_is_grounded(fact: ClaimedFactOutput, evidence: FactEvidence) -> bool:
+    """Whether a claimed fact survives grounding.
+
+    Production filtering and evaluation classification share this rule through
+    :func:`app.llm.fact_assertion.classify_fact`, so the two cannot drift. A
+    fact survives only when the evidence positively establishes it.
+    """
+
+    return _fact_is_groundable(fact, evidence)
+
+
+def _fact_is_groundable(fact: ClaimedFactOutput, evidence: FactEvidence) -> bool:
+    return classify_fact(fact, evidence).verdict is FactVerdict.SUPPORTED
 
 
 def render_draft_content(

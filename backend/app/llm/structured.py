@@ -57,6 +57,7 @@ def complete_structured(
                 retry_count=attempt,
                 usage=raw.usage,
                 workflow_id=request.workflow_id,
+                case_id=request.case_id,
             )
             log_llm_success(result, validation="ok")
             return structured, result
@@ -67,6 +68,7 @@ def complete_structured(
                 request,
                 model=model_name,
                 latency_ms=(time.perf_counter() - started) * 1000,
+                attempt=attempt + 1,
                 retry_count=attempt,
                 error_code=getattr(exc, "error_code", "llm_provider_failed"),
             )
@@ -77,6 +79,7 @@ def complete_structured(
                 request,
                 model=model_name,
                 latency_ms=(time.perf_counter() - started) * 1000,
+                attempt=attempt + 1,
                 retry_count=attempt,
                 error_code=getattr(exc, "error_code", "llm_provider_failed"),
             )

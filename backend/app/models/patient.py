@@ -21,6 +21,17 @@ class Patient(Base):
 
     __tablename__ = "patients"
 
+    # NOTE ON IDENTITY UNIQUENESS (Phase 11A): there is deliberately no hard
+    # UNIQUE constraint on (last_name, date_of_birth, phone_number). Those
+    # columns are unnormalised free text, so such a constraint would catch only
+    # byte-identical repeats while missing the formatting/case variants the
+    # matcher does catch - and it would hard-block registration of a genuinely
+    # distinct person who shares a name, date of birth and household phone.
+    # Duplicate-patient avoidance is enforced by
+    # ``app.services.patient_matching_service`` (typed
+    # ``DuplicatePatientError``, an actionable 409) together with the
+    # idempotency layer for retried requests.
+
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     first_name: Mapped[str] = mapped_column(String(255), nullable=False)
     last_name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)

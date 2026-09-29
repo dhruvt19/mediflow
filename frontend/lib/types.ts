@@ -114,3 +114,400 @@ export interface UserSummary {
   is_active: boolean;
   created_at: string;
 }
+
+/* --- Phase 11A: appointment & patient intake ---------------------------- */
+
+export type PatientMatchStatus = "matched" | "new" | "ambiguous";
+
+export interface PatientIdentity {
+  first_name?: string | null;
+  last_name?: string | null;
+  date_of_birth?: string | null;
+  phone_number?: string | null;
+  email?: string | null;
+}
+
+export interface PatientMatchCandidate {
+  patient_id: string;
+  first_name: string;
+  last_name: string;
+  date_of_birth: string;
+  matched_identifiers: string[];
+  mismatched_identifiers: string[];
+}
+
+export interface PatientMatchResult {
+  status: PatientMatchStatus;
+  candidates: PatientMatchCandidate[];
+  reason: string;
+}
+
+export interface Demographics {
+  first_name: string;
+  last_name: string;
+  date_of_birth: string;
+  sex: Sex;
+  phone_number: string;
+  email: string | null;
+  address: string | null;
+}
+
+export interface SymptomReport {
+  name: string;
+  description: string;
+  onset: string | null;
+  duration: string | null;
+  severity: string | null;
+  patient_stated_associated_symptoms: string[];
+  patient_stated_concerns: string[];
+}
+
+export interface SymptomIntake {
+  chief_concern: string;
+  symptoms: SymptomReport[];
+}
+
+export type IntakeSessionStatus =
+  | "identifying"
+  | "needs_demographics"
+  | "needs_symptoms"
+  | "questioning"
+  | "ready_for_review"
+  | "completed"
+  | "abandoned";
+
+export interface IntakeQuestion {
+  question_id: string;
+  prompt: string;
+  targets_field: string;
+  source: "deterministic" | "llm_proposed";
+}
+
+export interface IntakeAnswer {
+  question_id: string;
+  answer_text: string;
+}
+
+export type IntakeDeclineReason = "skipped" | "unavailable";
+
+export interface IntakeDecline {
+  question_id: string;
+  targets_field: string;
+  reason: IntakeDeclineReason;
+}
+
+export interface IntakeState {
+  session_id: string;
+  patient_id: string | null;
+  encounter_id: string | null;
+  flow: "new_patient" | "returning_patient";
+  known_information: Record<string, unknown>;
+  missing_information: string[];
+  questions_asked: IntakeQuestion[];
+  answers: IntakeAnswer[];
+  current_question: IntakeQuestion | null;
+  skipped_questions: IntakeDecline[];
+  completion_status:
+    | "in_progress"
+    | "awaiting_answer"
+    | "ready_for_review"
+    | "completed"
+    | "abandoned";
+}
+
+export interface DemographicsReview {
+  known: Record<string, unknown>;
+  missing: string[];
+  newly_supplied: string[];
+  updated: Record<string, [unknown, unknown]>;
+}
+
+export interface IntakeStateView {
+  status: IntakeSessionStatus;
+  state: IntakeState;
+  demographics_review: DemographicsReview | null;
+  history: PatientHistory | null;
+  match: PatientMatchResult | null;
+}
+
+export type HistoricalFactStatus = "current" | "superseded" | "unknown";
+
+export type HistoricalFactSourceKind = "patient_reported" | "clinician_documented";
+
+/**
+ * One dated, provenance-bearing historical fact. `recorded_at` is null when
+ * the source does not record a date - it is never invented, and such a fact is
+ * reported as `unknown` rather than assumed current.
+ */
+export interface HistoricalFact {
+  value: string;
+  field: string;
+  recorded_at: string | null;
+  encounter_id: string;
+  intake_id: string | null;
+  document_id: string | null;
+  source_kind: HistoricalFactSourceKind;
+  status: HistoricalFactStatus;
+}
+
+export interface HistoryDocument {
+  document_id: string;
+  content: string;
+}
+
+export interface PatientHistoryItem {
+  encounter_id: string;
+  reason: string;
+  created_at: string;
+  intake_id: string | null;
+  intake_fields: Record<string, unknown>;
+  documents: HistoryDocument[];
+  documents_truncated: boolean;
+}
+
+/**
+ * Demographics safe to surface in a retrieval result. Mirrors the Phase 4
+ * policy that contact details stay in the database.
+ */
+export interface PatientDemographicsSummary {
+  first_name: string;
+  last_name: string;
+  date_of_birth: string;
+  sex: Sex;
+}
+
+export interface PatientHistory {
+  patient_id: string;
+  demographics: PatientDemographicsSummary;
+  prior_encounters: PatientHistoryItem[];
+  medications: HistoricalFact[];
+  allergies: HistoricalFact[];
+  investigations: HistoricalFact[];
+  documented_diagnoses: HistoricalFact[];
+  has_history: boolean;
+  encounter_limit: number;
+  document_limit_per_encounter: number;
+  encounters_truncated: boolean;
+  created_from: string | null;
+  created_to: string | null;
+  retrieved_at: string;
+}
+
+/* --- Phase 11B: pre-visit clinical context & summary --------------------- */
+
+export type InformationGapStatus = "not_asked" | "declined" | "unavailable" | "unknown";
+
+export type InformationGapOrigin = "intake" | "record";
+
+export interface InformationGap {
+  field: string;
+  status: InformationGapStatus;
+  origin: InformationGapOrigin;
+  detail: string;
+}
+
+export interface ClaimSource {
+  source_kind: HistoricalFactSourceKind;
+  encounter_id: string | null;
+  intake_id: string | null;
+  document_id: string | null;
+  recorded_at: string | null;
+}
+
+export type ClaimedFactField =
+  | "allergies"
+  | "medications"
+  | "vitals"
+  | "labs"
+  | "procedures"
+  | "history"
+  | "other";
+
+export type FactVerdict = "supported" | "contradicted" | "unverifiable" | "unsupported";
+
+/**
+ * The grounding cascade step that produced the verdict. Values are stable
+ * codes from the shared production grounding module.
+ */
+export type VerdictReason =
+  | "override"
+  | "S3"
+  | "U1"
+  | "S1"
+  | "S2"
+  | "U2"
+  | "U3"
+  | "U4"
+  | "U5"
+  | "U6"
+  | "value_conflict"
+  | "polarity"
+  | "supported";
+
+export interface SummaryClaim {
+  field: ClaimedFactField;
+  value: string;
+  source_id: string | null;
+  verdict: FactVerdict;
+  verdict_reason: VerdictReason;
+  /** Internal evidence reference strings. Traceability only. */
+  evidence_refs: string[];
+  /** The same evidence in clinical identifiers - this is what the UI shows. */
+  provenance: ClaimSource[];
+  status: HistoricalFactStatus;
+}
+
+export interface SummaryConflict {
+  field: string;
+  values: string[];
+  newer_value: string | null;
+  older_value: string | null;
+  source_dates: (string | null)[];
+  provenance: ClaimSource[];
+  reason: VerdictReason;
+}
+
+export interface HistoryBounds {
+  encounter_limit: number;
+  document_limit_per_encounter: number;
+  encounters_truncated: boolean;
+  created_from: string | null;
+  created_to: string | null;
+  retrieved_at: string;
+}
+
+export type GenerationStatus = "generated" | "degraded" | "failed";
+
+export type FieldProvenance =
+  | "patient_record"
+  | "knowledge_evidence"
+  | "synthesis"
+  | "unavailable"
+  | "unknown"
+  | "insufficient_evidence"
+  | "clinician_required";
+
+export interface PreVisitSummarySection {
+  name: string;
+  text: string;
+  provenance: FieldProvenance;
+  citation_ids: string[];
+  patient_source_ids: string[];
+}
+
+export interface PreVisitSummaryPayload {
+  generation_status: GenerationStatus;
+  /** `null` is a legitimate degraded state, not an empty summary. */
+  narrative: string | null;
+  sections: PreVisitSummarySection[];
+  claims: SummaryClaim[];
+  dropped_claims: SummaryClaim[];
+  conflicts: SummaryConflict[];
+  gaps: InformationGap[];
+  facts: HistoricalFact[];
+  has_history: boolean;
+  history_bounds: HistoryBounds;
+}
+
+export interface PreVisitSummary {
+  id: string;
+  patient_id: string;
+  encounter_id: string | null;
+  /** Generation-order metadata on an immutable row - not a mutable version. */
+  version: number;
+  payload: PreVisitSummaryPayload;
+  prompt_version: string | null;
+  assertion_lexicon_version: string | null;
+  correlation_id: string | null;
+  created_by_id: string;
+  created_at: string;
+}
+
+export interface PreVisitSummaryRequest {
+  patient_id: string;
+  encounter_id?: string | null;
+  intake_session_id?: string | null;
+  encounter_limit?: number;
+  created_from?: string | null;
+  created_to?: string | null;
+}
+
+/* --- Phase 11C: clinical workflow proposals ------------------------------- */
+
+export type ProposalKind =
+  | "review_medication_list"
+  | "confirm_missing_information"
+  | "reconcile_conflicting_records"
+  | "confirm_during_visit"
+  | "other_workflow_review";
+
+export type ProposalStatus = "proposed" | "accepted" | "modified" | "rejected";
+
+export interface ProposalProvenance {
+  llm_provider: string | null;
+  llm_model: string | null;
+  prompt_version: string | null;
+  proposal_schema_version: string | null;
+  assertion_lexicon_version: string | null;
+}
+
+export interface ClinicalProposal {
+  id: string;
+  patient_id: string;
+  encounter_id: string | null;
+  /** Generation-order / concurrency token. Decisions carry `expected_version`. */
+  version: number;
+  kind: ProposalKind;
+  action: string;
+  rationale: string;
+  grounding_verdict: FactVerdict;
+  grounding_reason: VerdictReason;
+  evidence: ClaimSource[];
+  /** Internal reference strings. Traceability only - never shown as identifiers. */
+  evidence_refs: string[];
+  conflicts: SummaryConflict[];
+  gaps: InformationGap[];
+  status: ProposalStatus;
+  proposer: ProposalProvenance;
+  correlation_id: string | null;
+  created_by_id: string;
+  created_at: string;
+  updated_at: string | null;
+}
+
+export interface ProposalDecision {
+  id: string;
+  proposal_id: string;
+  proposal_version: number;
+  decision: ProposalStatus;
+  decided_by: string;
+  decided_at: string;
+  decision_reason: string | null;
+  modification: string | null;
+  /** The proposal exactly as displayed when the decision was made. */
+  proposal_snapshot: ClinicalProposal;
+  correlation_id: string | null;
+}
+
+export interface ProposalDecisionRequest {
+  decision: Exclude<ProposalStatus, "proposed">;
+  expected_version: number;
+  decision_reason?: string | null;
+  modification?: string | null;
+}
+
+export interface ProposalDecisionResponse {
+  proposal: ClinicalProposal;
+  decision: ProposalDecision;
+}
+
+export interface ClinicalProposalGenerateRequest {
+  patient_id: string;
+  encounter_id?: string | null;
+  encounter_limit?: number;
+}
+
+export interface ProposalGenerationResult {
+  items: ClinicalProposal[];
+  total: number;
+}

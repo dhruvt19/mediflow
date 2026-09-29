@@ -46,6 +46,18 @@ export default async function DashboardPage() {
       </section>
 
       <section className="card">
+        <h2>Appointment &amp; patient intake</h2>
+        <p>
+          Identify the patient (existing, new, or ambiguous), collect demographics
+          and the reason for today&apos;s visit, answer progressive follow-up
+          questions, and pull relevant documented history for a returning patient.
+        </p>
+        <div className="card-grid">
+          <Link href="/dashboard/intake">Start an intake</Link>
+        </div>
+      </section>
+
+      <section className="card">
         <h2>Manual clinical workflow</h2>
         <p>
           Patient &rarr; Encounter &rarr; Intake &rarr; Clinical document &rarr; Review &rarr;

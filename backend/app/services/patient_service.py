@@ -14,14 +14,16 @@ import uuid
 
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import PatientNotFoundError
+from app.core.exceptions import DuplicatePatientError, PatientNotFoundError
 from app.models.enums import AuditAction, UserRole
 from app.models.patient import Patient
 from app.models.user import User
 from app.repositories.encounter_repository import EncounterRepository
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient import PatientCreate, PatientUpdate
+from app.schemas.patient_intake import PatientIdentity
 from app.services.audit_service import AuditService
+from app.services.patient_matching_service import PatientMatchingService
 
 
 class PatientService:
@@ -39,9 +41,41 @@ class PatientService:
         self._session = session
         self._patients = PatientRepository(session)
         self._encounters = EncounterRepository(session)
+        self._matching = PatientMatchingService(session)
         self._audit = AuditService(session)
 
     def create_patient(self, payload: PatientCreate, *, current_user: User) -> Patient:
+        """Register a patient, serialized against concurrent registration.
+
+        Phase 11A hardening (closure item 3): this endpoint previously created
+        a row unconditionally, so a patient registered here while the intake
+        workflow registered the same person would produce two records. The
+        canonical-identity advisory lock is now taken *before* the duplicate
+        check, exactly as in ``PatientIntakeService.register_patient``, so
+        concurrent creation through either endpoint cannot produce duplicate
+        patients.
+
+        Policy difference from intake: this is an explicit administrative
+        creation, so an existing identity is a **conflict** (409) rather than
+        something to silently resolve to.
+        """
+
+        self._patients.acquire_identity_lock(
+            last_name=payload.last_name,
+            date_of_birth=payload.date_of_birth,
+            phone_number=payload.phone_number,
+        )
+        if self._matching.find_confirmed_duplicates(
+            PatientIdentity(
+                first_name=payload.first_name,
+                last_name=payload.last_name,
+                date_of_birth=payload.date_of_birth,
+                phone_number=payload.phone_number,
+                email=payload.email,
+            )
+        ):
+            raise DuplicatePatientError("A patient with these identifying details already exists.")
+
         patient = self._patients.create(
             first_name=payload.first_name,
             last_name=payload.last_name,

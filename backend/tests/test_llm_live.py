@@ -14,8 +14,8 @@ from app.llm.types import LlmRequest
 settings = get_settings()
 
 pytestmark = pytest.mark.skipif(
-    not settings.llm_live_tests or not (settings.llm_api_key or "").strip(),
-    reason="Live LLM tests require LLM_LIVE_TESTS=true and LLM_API_KEY",
+    settings.is_test or not settings.llm_live_tests or not (settings.llm_api_key or "").strip(),
+    reason="Live LLM tests require a non-test environment, LLM_LIVE_TESTS=true, and LLM_API_KEY",
 )
 
 

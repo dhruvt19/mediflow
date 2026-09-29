@@ -267,13 +267,16 @@ class WorkflowState(TypedDict, total=False):
     equality is defined against the underlying string.
     """
 
-    # Domain identifiers (Section 8) — IDs only, never ORM objects.
+    # Domain identifiers (Section 8) - IDs only, never ORM objects.
     workflow_id: str
     encounter_id: str
     patient_id: str
     intake_id: str
     actor_id: str
     clinical_document_id: str | None
+    #: Observational only. Carried into LLM logs so an evaluation failure can
+    #: be attributed to a dataset case. Never sent to the provider.
+    case_id: str | None
 
     # Orchestration bookkeeping. Stored as plain strings — see note above.
     current_stage: WorkflowStage

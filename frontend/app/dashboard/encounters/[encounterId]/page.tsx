@@ -1,17 +1,22 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { ClinicalProposals } from "@/components/proposals/ClinicalProposals";
 import { EncounterStatusActions } from "@/components/EncounterStatusActions";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { PreVisitCopilot } from "@/components/pre-visit/PreVisitCopilot";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import type {
   ClinicalDocument,
+  ClinicalProposal,
   Encounter,
   IntakeRecord,
   Page as ApiPage,
   Patient,
+  PreVisitSummary,
+  ProposalDecision,
 } from "@/lib/types";
 
 export default async function EncounterDetailPage({
@@ -40,15 +45,46 @@ export default async function EncounterDetailPage({
   const isActive = encounter.status === "in_progress" || encounter.status === "scheduled";
   const canDraftDocument = user.role === "doctor" && isActive;
 
-  const [patientResult, intakeResult, documentsResult] = await Promise.all([
-    apiGet<Patient>(`/api/v1/patients/${encounter.patient_id}`),
-    apiGet<ApiPage<IntakeRecord>>(`/api/v1/encounters/${encounterId}/intake-records`, {
-      limit: 50,
-    }),
-    apiGet<ApiPage<ClinicalDocument>>(`/api/v1/encounters/${encounterId}/clinical-documents`, {
-      limit: 50,
-    }),
-  ]);
+  const [patientResult, intakeResult, documentsResult, summariesResult, proposalsResult] =
+    await Promise.all([
+      apiGet<Patient>(`/api/v1/patients/${encounter.patient_id}`),
+      apiGet<ApiPage<IntakeRecord>>(`/api/v1/encounters/${encounterId}/intake-records`, {
+        limit: 50,
+      }),
+      apiGet<ApiPage<ClinicalDocument>>(`/api/v1/encounters/${encounterId}/clinical-documents`, {
+        limit: 50,
+      }),
+      apiGet<ApiPage<PreVisitSummary>>(`/api/v1/pre-visit-summaries`, {
+        patient_id: encounter.patient_id,
+        limit: 10,
+      }),
+      apiGet<ApiPage<ClinicalProposal>>(`/api/v1/clinical-proposals`, {
+        patient_id: encounter.patient_id,
+        encounter_id: encounterId,
+        limit: 20,
+      }),
+    ]);
+
+  // An unauthorized summary list is intentionally indistinguishable from an
+  // empty one at the client: the backend is the sole authorization authority
+  // and its 404 must not be read as "this patient exists but is not yours".
+  const summaries = summariesResult.ok && summariesResult.data ? summariesResult.data.items : [];
+
+  const proposals =
+    proposalsResult.ok && proposalsResult.data ? proposalsResult.data.items : [];
+
+  // Decision history is fetched per proposal; the list above is a single
+  // request and this is bounded by the same page size.
+  const decisionEntries = await Promise.all(
+    proposals.map(async (proposal) => {
+      const result = await apiGet<ApiPage<ProposalDecision>>(
+        `/api/v1/clinical-proposals/${proposal.id}/decisions`,
+        { limit: 20 }
+      );
+      return [proposal.id, result.ok && result.data ? result.data.items : []] as const;
+    })
+  );
+  const decisions = Object.fromEntries(decisionEntries) as Record<string, ProposalDecision[]>;
 
   return (
     <main className="page-wide">
@@ -73,6 +109,25 @@ export default async function EncounterDetailPage({
         </div>
         <EncounterStatusActions encounterId={encounter.id} status={encounter.status} />
       </div>
+
+      <PreVisitCopilot
+        patientId={encounter.patient_id}
+        encounterId={encounter.id}
+        patientLabel={
+          patientResult.data
+            ? `${patientResult.data.last_name}, ${patientResult.data.first_name}`
+            : "Patient"
+        }
+        encounterLabel={encounter.reason}
+        initialSummaries={summaries}
+      />
+
+      <ClinicalProposals
+        patientId={encounter.patient_id}
+        encounterId={encounter.id}
+        initialProposals={proposals}
+        initialDecisions={decisions}
+      />
 
       <section>
         <div className="section-title">

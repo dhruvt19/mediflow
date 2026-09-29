@@ -142,6 +142,22 @@ class AuditAction(str, Enum):
     WORKFLOW_ACTION_DUPLICATE_PREVENTED = "workflow.action_duplicate_prevented"
 
     PATIENT_TASK_CREATED = "patient_task.created"
+    PATIENT_MATCH_RESOLVED = "patient.match_resolved"
+    PATIENT_HISTORY_ACCESSED = "patient.history_accessed"
+    INTAKE_SESSION_STARTED = "intake_session.started"
+    INTAKE_DEMOGRAPHICS_COLLECTED = "intake_session.demographics_collected"
+    INTAKE_SYMPTOMS_COLLECTED = "intake_session.symptoms_collected"
+    INTAKE_QUESTION_GENERATED = "intake_session.question_generated"
+    INTAKE_ANSWER_RECORDED = "intake_session.answer_recorded"
+    INTAKE_SESSION_COMPLETED = "intake_session.completed"
+    PRE_VISIT_SUMMARY_GENERATED = "pre_visit_summary.generated"
+    PRE_VISIT_SUMMARY_DEGRADED = "pre_visit_summary.degraded"
+    PRE_VISIT_SUMMARY_GENERATION_FAILED = "pre_visit_summary.generation_failed"
+    PRE_VISIT_SUMMARY_VALIDATION_FAILED = "pre_visit_summary.validation_failed"
+    PRE_VISIT_SUMMARY_ACCESSED = "pre_visit_summary.accessed"
+    CLINICAL_PROPOSAL_GENERATED = "clinical_proposal.generated"
+    CLINICAL_PROPOSAL_DECIDED = "clinical_proposal.decided"
+    CLINICAL_PROPOSAL_ACCESSED = "clinical_proposal.accessed"
     COMMUNICATION_DRAFT_CREATED = "communication_draft.created"
 
     # Phase 9: MCP tool invocations. These record the capability boundary,
@@ -206,3 +222,15 @@ class CommunicationDraftStatus(str, Enum):
     """A communication draft is never sent. ``draft`` is the only status."""
 
     DRAFT = "draft"
+
+
+class PatientIntakeSessionStatus(str, Enum):
+    """Explicit state machine for one patient-intake session (Phase 11A)."""
+
+    IDENTIFYING = "identifying"
+    NEEDS_DEMOGRAPHICS = "needs_demographics"
+    NEEDS_SYMPTOMS = "needs_symptoms"
+    QUESTIONING = "questioning"
+    READY_FOR_REVIEW = "ready_for_review"
+    COMPLETED = "completed"
+    ABANDONED = "abandoned"

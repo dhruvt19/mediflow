@@ -19,6 +19,9 @@ class LlmRequest:
     system_prompt: str
     user_prompt: str
     workflow_id: str | None = None
+    #: Observational only. Carried into logs so an evaluation failure can be
+    #: attributed to a dataset case. Never sent to the provider.
+    case_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,3 +34,5 @@ class LlmResult:
     retry_count: int
     usage: LlmUsage
     workflow_id: str | None = None
+    #: Observational only. Mirrors :attr:`LlmRequest.case_id`.
+    case_id: str | None = None

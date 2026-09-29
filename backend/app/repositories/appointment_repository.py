@@ -102,6 +102,28 @@ class AppointmentRepository:
         self._session.refresh(appointment)
         return appointment
 
+    def exists_appointment_for_patient(
+        self, *, patient_id: uuid.UUID, doctor_id: uuid.UUID
+    ) -> bool:
+        """True when this doctor has a documented appointment with the patient.
+
+        Used as an authorization basis alongside
+        ``EncounterRepository.exists_assigned_encounter``: an appointment is a
+        documented care relationship, so the doctor booked to see a patient may
+        read that patient's history for the visit being prepared.
+        """
+
+        statement = (
+            select(func.count())
+            .select_from(Appointment)
+            .where(
+                Appointment.patient_id == patient_id,
+                Appointment.doctor_id == doctor_id,
+                Appointment.status != AppointmentStatus.CANCELLED,
+            )
+        )
+        return bool(self._session.execute(statement).scalar_one())
+
     def list_for_encounter(self, encounter_id: uuid.UUID, *, limit: int) -> list[Appointment]:
         """Appointments whose ``encounter_id`` is exactly this encounter.
 

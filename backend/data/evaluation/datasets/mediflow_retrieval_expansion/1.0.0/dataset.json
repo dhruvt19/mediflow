@@ -1,0 +1,842 @@
+{
+  "name": "mediflow_retrieval_expansion",
+  "version": "1.0.0",
+  "description": "Synthetic retrieval fixture for the retrieval metric machinery. Not the Phase 5 golden set and not evaluated against the live corpus.",
+  "cases": [
+    {
+      "case_id": "exp-q01",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "What does the handover policy say about a structured summary?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642"
+          ],
+          "semantic": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642"
+          ],
+          "hybrid": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642"
+          ],
+          "hybrid_rerank": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "376e502a-1e49-5412-a46c-458d127380cf"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "direct_lookup",
+          "relevance_keys": [
+            "handover-policy/1"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q02",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "When must observations be recorded?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "31854dc7-5d3b-5571-a92b-8c492f55ee0a",
+            "69bd7976-b793-5a69-966d-fe4f922a99c9",
+            "74a3e5bc-7a36-5f97-ae9b-07e03a15fe6e"
+          ],
+          "semantic": [
+            "31854dc7-5d3b-5571-a92b-8c492f55ee0a",
+            "74a3e5bc-7a36-5f97-ae9b-07e03a15fe6e",
+            "69bd7976-b793-5a69-966d-fe4f922a99c9"
+          ],
+          "hybrid": [
+            "31854dc7-5d3b-5571-a92b-8c492f55ee0a",
+            "69bd7976-b793-5a69-966d-fe4f922a99c9",
+            "74a3e5bc-7a36-5f97-ae9b-07e03a15fe6e"
+          ],
+          "hybrid_rerank": [
+            "31854dc7-5d3b-5571-a92b-8c492f55ee0a",
+            "69bd7976-b793-5a69-966d-fe4f922a99c9",
+            "74a3e5bc-7a36-5f97-ae9b-07e03a15fe6e"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "31854dc7-5d3b-5571-a92b-8c492f55ee0a"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "direct_lookup",
+          "relevance_keys": [
+            "vital-signs-standard/1"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q03",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "How should staff pass clinical information between shifts?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "10df2e0a-6112-5299-b316-afebfa27ac4a",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ],
+          "semantic": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ],
+          "hybrid": [
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ],
+          "hybrid_rerank": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "376e502a-1e49-5412-a46c-458d127380cf",
+          "835c4869-63a3-5916-8566-8a58966c42fc"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "paraphrase",
+          "relevance_keys": [
+            "handover-policy/1",
+            "handover-policy/2"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q04",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "What helps someone who is unsteady on their feet after a procedure?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "018847d2-7d21-5235-aa9e-14472f2e40a4",
+            "3a323b0f-9f7f-535e-bcdf-3026a452a5c3",
+            "41083a0a-7be1-5ee1-992d-815b92f4521f"
+          ],
+          "semantic": [
+            "41083a0a-7be1-5ee1-992d-815b92f4521f",
+            "3a323b0f-9f7f-535e-bcdf-3026a452a5c3",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4"
+          ],
+          "hybrid": [
+            "41083a0a-7be1-5ee1-992d-815b92f4521f",
+            "3a323b0f-9f7f-535e-bcdf-3026a452a5c3",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4"
+          ],
+          "hybrid_rerank": [
+            "41083a0a-7be1-5ee1-992d-815b92f4521f",
+            "3a323b0f-9f7f-535e-bcdf-3026a452a5c3",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "41083a0a-7be1-5ee1-992d-815b92f4521f",
+          "3a323b0f-9f7f-535e-bcdf-3026a452a5c3"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "paraphrase",
+          "relevance_keys": [
+            "falls-prevention-guideline/1",
+            "falls-prevention-guideline/2"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q05",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "What NEWS score triggers escalation?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "69bd7976-b793-5a69-966d-fe4f922a99c9",
+            "31854dc7-5d3b-5571-a92b-8c492f55ee0a",
+            "74a3e5bc-7a36-5f97-ae9b-07e03a15fe6e"
+          ],
+          "semantic": [
+            "31854dc7-5d3b-5571-a92b-8c492f55ee0a",
+            "69bd7976-b793-5a69-966d-fe4f922a99c9",
+            "74a3e5bc-7a36-5f97-ae9b-07e03a15fe6e"
+          ],
+          "hybrid": [
+            "69bd7976-b793-5a69-966d-fe4f922a99c9",
+            "31854dc7-5d3b-5571-a92b-8c492f55ee0a",
+            "74a3e5bc-7a36-5f97-ae9b-07e03a15fe6e"
+          ],
+          "hybrid_rerank": [
+            "69bd7976-b793-5a69-966d-fe4f922a99c9",
+            "31854dc7-5d3b-5571-a92b-8c492f55ee0a",
+            "74a3e5bc-7a36-5f97-ae9b-07e03a15fe6e"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "69bd7976-b793-5a69-966d-fe4f922a99c9"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "terminology_variation",
+          "relevance_keys": [
+            "vital-signs-standard/2"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q06",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "Which agent details must be captured for an intolerance?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "01e5cc33-4815-5aa4-835d-3f79e54e53f2",
+            "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ],
+          "semantic": [
+            "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+            "01e5cc33-4815-5aa4-835d-3f79e54e53f2",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ],
+          "hybrid": [
+            "01e5cc33-4815-5aa4-835d-3f79e54e53f2",
+            "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ],
+          "hybrid_rerank": [
+            "01e5cc33-4815-5aa4-835d-3f79e54e53f2",
+            "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "01e5cc33-4815-5aa4-835d-3f79e54e53f2"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "terminology_variation",
+          "relevance_keys": [
+            "allergy-documentation-standard/1"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q07",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "How do I reconcile medicines and then record any discrepancy?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+            "01e5cc33-4815-5aa4-835d-3f79e54e53f2",
+            "835c4869-63a3-5916-8566-8a58966c42fc"
+          ],
+          "semantic": [
+            "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+            "1c992481-a66e-563d-9a9d-f69be27d5a3a",
+            "01e5cc33-4815-5aa4-835d-3f79e54e53f2"
+          ],
+          "hybrid": [
+            "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+            "1c992481-a66e-563d-9a9d-f69be27d5a3a",
+            "01e5cc33-4815-5aa4-835d-3f79e54e53f2"
+          ],
+          "hybrid_rerank": [
+            "1c992481-a66e-563d-9a9d-f69be27d5a3a",
+            "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+            "01e5cc33-4815-5aa4-835d-3f79e54e53f2"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "3a96a29a-6026-54ae-84c1-8f6af6ad9f48",
+          "1c992481-a66e-563d-9a9d-f69be27d5a3a"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "multi_hop",
+          "relevance_keys": [
+            "medication-reconciliation-policy/1",
+            "medication-reconciliation-policy/2"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q08",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "What precautions apply and which infection class do they cover?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b",
+            "24086992-7465-56df-ba4d-c85d31a3e52c"
+          ],
+          "semantic": [
+            "24086992-7465-56df-ba4d-c85d31a3e52c",
+            "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ],
+          "hybrid": [
+            "24086992-7465-56df-ba4d-c85d31a3e52c",
+            "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ],
+          "hybrid_rerank": [
+            "24086992-7465-56df-ba4d-c85d31a3e52c",
+            "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "24086992-7465-56df-ba4d-c85d31a3e52c",
+          "8eb1e18c-f53e-5cd3-a79e-646dc1303230"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "multi_hop",
+          "relevance_keys": [
+            "isolation-precautions-policy/1",
+            "isolation-precautions-policy/2"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q09",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "How often should a clean surgical wound dressing be changed?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4"
+          ],
+          "semantic": [
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ],
+          "hybrid": [
+            "018847d2-7d21-5235-aa9e-14472f2e40a4",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ],
+          "hybrid_rerank": [
+            "018847d2-7d21-5235-aa9e-14472f2e40a4",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "56822df2-b168-513f-a36e-ba7af501c0e8"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "018847d2-7d21-5235-aa9e-14472f2e40a4"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "distractor_documents",
+          "relevance_keys": [
+            "wound-care-guideline/1"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q10",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "How is referral escalated between departments?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "10df2e0a-6112-5299-b316-afebfa27ac4a",
+            "88257663-1c19-5bfa-900a-c4cacb0100ab"
+          ],
+          "semantic": [
+            "10df2e0a-6112-5299-b316-afebfa27ac4a",
+            "88257663-1c19-5bfa-900a-c4cacb0100ab",
+            "835c4869-63a3-5916-8566-8a58966c42fc"
+          ],
+          "hybrid": [
+            "88257663-1c19-5bfa-900a-c4cacb0100ab",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ],
+          "hybrid_rerank": [
+            "88257663-1c19-5bfa-900a-c4cacb0100ab",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "88257663-1c19-5bfa-900a-c4cacb0100ab"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "distractor_documents",
+          "relevance_keys": [
+            "referral-criteria-guideline/1"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q11",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "What should a handover record and how should it be structured?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ],
+          "semantic": [
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ],
+          "hybrid": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc"
+          ],
+          "hybrid_rerank": [
+            "376e502a-1e49-5412-a46c-458d127380cf",
+            "835c4869-63a3-5916-8566-8a58966c42fc",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "376e502a-1e49-5412-a46c-458d127380cf",
+          "835c4869-63a3-5916-8566-8a58966c42fc"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "multiple_relevant",
+          "relevance_keys": [
+            "handover-policy/1",
+            "handover-policy/2"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q12",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "What should be done for a patient at risk of falling?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "41083a0a-7be1-5ee1-992d-815b92f4521f",
+            "3a323b0f-9f7f-535e-bcdf-3026a452a5c3"
+          ],
+          "semantic": [
+            "3a323b0f-9f7f-535e-bcdf-3026a452a5c3",
+            "41083a0a-7be1-5ee1-992d-815b92f4521f",
+            "56822df2-b168-513f-a36e-ba7af501c0e8"
+          ],
+          "hybrid": [
+            "41083a0a-7be1-5ee1-992d-815b92f4521f",
+            "3a323b0f-9f7f-535e-bcdf-3026a452a5c3",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4"
+          ],
+          "hybrid_rerank": [
+            "41083a0a-7be1-5ee1-992d-815b92f4521f",
+            "3a323b0f-9f7f-535e-bcdf-3026a452a5c3",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "41083a0a-7be1-5ee1-992d-815b92f4521f",
+          "3a323b0f-9f7f-535e-bcdf-3026a452a5c3"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "multiple_relevant",
+          "relevance_keys": [
+            "falls-prevention-guideline/1",
+            "falls-prevention-guideline/2"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q13",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "What must be recorded for a remote consultation?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ],
+          "semantic": [
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ],
+          "hybrid": [
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ],
+          "hybrid_rerank": [
+            "10df2e0a-6112-5299-b316-afebfa27ac4a"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "10df2e0a-6112-5299-b316-afebfa27ac4a"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "sparse_evidence",
+          "relevance_keys": [
+            "telehealth-documentation-standard/1"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q14",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "Which dressing technique is used for a contaminated wound?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "88257663-1c19-5bfa-900a-c4cacb0100ab"
+          ],
+          "semantic": [
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b",
+            "376e502a-1e49-5412-a46c-458d127380cf"
+          ],
+          "hybrid": [
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "88257663-1c19-5bfa-900a-c4cacb0100ab",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ],
+          "hybrid_rerank": [
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b",
+            "88257663-1c19-5bfa-900a-c4cacb0100ab"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "018847d2-7d21-5235-aa9e-14472f2e40a4"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "complete_miss",
+          "relevance_keys": [
+            "wound-care-guideline/1"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q15",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "What is recorded at every dressing change?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "018847d2-7d21-5235-aa9e-14472f2e40a4",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642",
+            "56822df2-b168-513f-a36e-ba7af501c0e8"
+          ],
+          "semantic": [
+            "018847d2-7d21-5235-aa9e-14472f2e40a4",
+            "56822df2-b168-513f-a36e-ba7af501c0e8",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642"
+          ],
+          "hybrid": [
+            "56822df2-b168-513f-a36e-ba7af501c0e8",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642"
+          ],
+          "hybrid_rerank": [
+            "56822df2-b168-513f-a36e-ba7af501c0e8",
+            "018847d2-7d21-5235-aa9e-14472f2e40a4",
+            "a1d156a7-08d3-5027-8eb5-66ce69acd642"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "56822df2-b168-513f-a36e-ba7af501c0e8"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "similar_but_incorrect",
+          "relevance_keys": [
+            "wound-care-guideline/2"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    },
+    {
+      "case_id": "exp-q16",
+      "case_type": "retrieval_hard",
+      "tags": [
+        "retrieval"
+      ],
+      "input": {
+        "query": "When should a patient be isolated on contact precautions?",
+        "metadata_filters": {},
+        "strategy_rankings": {
+          "lexical": [
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b",
+            "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+            "24086992-7465-56df-ba4d-c85d31a3e52c"
+          ],
+          "semantic": [
+            "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+            "24086992-7465-56df-ba4d-c85d31a3e52c",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ],
+          "hybrid": [
+            "24086992-7465-56df-ba4d-c85d31a3e52c",
+            "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ],
+          "hybrid_rerank": [
+            "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+            "24086992-7465-56df-ba4d-c85d31a3e52c",
+            "697fda0d-8dfc-5f2f-8497-b6807ce9569b"
+          ]
+        }
+      },
+      "expected": {
+        "evidence_ids": [
+          "8eb1e18c-f53e-5cd3-a79e-646dc1303230",
+          "24086992-7465-56df-ba4d-c85d31a3e52c"
+        ]
+      },
+      "metadata": {
+        "synthetic": true,
+        "deidentified": true,
+        "coverage_dimension": "retrieval_expansion",
+        "retrieval": {
+          "query_kind": "ranking_sensitive",
+          "relevance_keys": [
+            "isolation-precautions-policy/2",
+            "isolation-precautions-policy/1"
+          ],
+          "source_dataset": "mediflow_retrieval_expansion"
+        },
+        "ranking_source": "captured",
+        "synthetic_corpus": true
+      }
+    }
+  ]
+}

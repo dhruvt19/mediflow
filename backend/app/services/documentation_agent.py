@@ -28,30 +28,45 @@ from app.orchestration.state import DocumentationResult, WorkflowState
 AGENT_NAME = "documentation"
 
 
+def build_documentation_request(state: WorkflowState) -> LlmRequest:
+    """Build the exact request the documentation agent sends.
+
+    Public so a diagnostic (for example the provider latency probe) can measure
+    the request the production path actually makes, without duplicating prompt
+    construction. :meth:`DocumentationAgent.generate` uses this function, so
+    the two cannot drift.
+    """
+
+    feedback = (state.get("reviewer_feedback") or "").strip()
+    if feedback:
+        return LlmRequest(
+            agent_name=AGENT_NAME,
+            prompt_version=PROMPT_DOCUMENTATION_REVISION_V1,
+            system_prompt=DOCUMENTATION_REVISION_SYSTEM,
+            user_prompt=_build_revision_user_prompt(state, feedback),
+            workflow_id=state.get("workflow_id"),
+            case_id=state.get("case_id"),
+        )
+    return LlmRequest(
+        agent_name=AGENT_NAME,
+        prompt_version=PROMPT_DOCUMENTATION_DRAFT_V1,
+        system_prompt=DOCUMENTATION_DRAFT_SYSTEM,
+        user_prompt=_build_user_prompt(state),
+        workflow_id=state.get("workflow_id"),
+        case_id=state.get("case_id"),
+    )
+
+
 class DocumentationAgent:
     def __init__(self, llm_client: object) -> None:
         self._llm = llm_client
 
     def generate(self, state: WorkflowState) -> DocumentationResult:
         feedback = (state.get("reviewer_feedback") or "").strip()
-        if feedback:
-            prompt_version = PROMPT_DOCUMENTATION_REVISION_V1
-            system_prompt = DOCUMENTATION_REVISION_SYSTEM
-            user_prompt = _build_revision_user_prompt(state, feedback)
-        else:
-            prompt_version = PROMPT_DOCUMENTATION_DRAFT_V1
-            system_prompt = DOCUMENTATION_DRAFT_SYSTEM
-            user_prompt = _build_user_prompt(state)
-
+        request = build_documentation_request(state)
         structured, llm_result = complete_structured(
             self._llm,
-            LlmRequest(
-                agent_name=AGENT_NAME,
-                prompt_version=prompt_version,
-                system_prompt=system_prompt,
-                user_prompt=user_prompt,
-                workflow_id=state.get("workflow_id"),
-            ),
+            request,
             DocumentationDraftOutput,
         )
         grounded = ground_documentation_draft(

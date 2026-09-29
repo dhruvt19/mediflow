@@ -12,9 +12,25 @@ const SEX_OPTIONS: Sex[] = ["female", "male", "other", "unspecified"];
 interface PatientFormProps {
   mode: "create" | "edit";
   patient?: Patient;
+  /**
+   * Alternative submission target, used by the Phase 11A intake workflow
+   * which persists demographics as part of an intake session rather than
+   * through the standalone patient endpoints. Defaults to the Phase 2
+   * patient routes so existing callers are unaffected.
+   */
+  submitPath?: string;
+  /** Called instead of navigating to the patient page when provided. */
+  onSaved?: () => void;
+  submitLabel?: string;
 }
 
-export function PatientForm({ mode, patient }: PatientFormProps) {
+export function PatientForm({
+  mode,
+  patient,
+  submitPath,
+  onSaved,
+  submitLabel,
+}: PatientFormProps) {
   const router = useRouter();
   const { mutate, loading, error } = useJsonMutation<Patient>();
 
@@ -39,14 +55,17 @@ export function PatientForm({ mode, patient }: PatientFormProps) {
       address: address.trim() ? address.trim() : null,
     };
 
-    const result =
-      mode === "create"
-        ? await mutate("/api/patients", "POST", payload)
-        : await mutate(`/api/patients/${patient?.id}`, "PATCH", payload);
+    const target =
+      submitPath ?? (mode === "create" ? "/api/patients" : `/api/patients/${patient?.id}`);
+    const result = await mutate(target, mode === "create" ? "POST" : "PATCH", payload);
 
     if (result) {
-      router.push(`/dashboard/patients/${result.id}`);
-      router.refresh();
+      if (onSaved) {
+        onSaved();
+      } else {
+        router.push(`/dashboard/patients/${result.id}`);
+        router.refresh();
+      }
     }
   }
 
@@ -99,7 +118,7 @@ export function PatientForm({ mode, patient }: PatientFormProps) {
       <ErrorBanner message={error} />
 
       <button type="submit" disabled={loading}>
-        {loading ? "Saving…" : mode === "create" ? "Create patient" : "Save changes"}
+        {loading ? "Saving..." : (submitLabel ?? (mode === "create" ? "Create patient" : "Save changes"))}
       </button>
     </form>
   );

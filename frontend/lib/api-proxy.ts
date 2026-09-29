@@ -57,3 +57,33 @@ export async function proxyMutation(
     headers: { "Content-Type": "application/json" },
   });
 }
+
+/**
+ * Read-only counterpart of `proxyMutation`. Forwards a GET to the backend
+ * with the session's bearer token. Performs no business logic - the backend
+ * remains the sole authority on authorization and scoping.
+ */
+export async function proxyQuery(
+  backendPath: string,
+  searchParams?: Record<string, string>
+): Promise<NextResponse> {
+  const token = await getSessionToken();
+  if (!token) {
+    return NextResponse.json(NOT_AUTHENTICATED_BODY, { status: 401 });
+  }
+
+  const query = searchParams
+    ? `?${new URLSearchParams(searchParams).toString()}`
+    : "";
+  const backendResponse = await backendFetch(`${backendPath}${query}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  const responseBody = await backendResponse.text();
+  return new NextResponse(responseBody, {
+    status: backendResponse.status,
+    headers: { "Content-Type": "application/json" },
+  });
+}

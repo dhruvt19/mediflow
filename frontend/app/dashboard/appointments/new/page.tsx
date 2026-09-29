@@ -11,8 +11,9 @@ export default async function NewAppointmentPage() {
   if (user.role !== "admin") redirect("/dashboard/appointments");
 
   const [patientsResult, doctorsResult] = await Promise.all([
-    apiGet<ApiPage<Patient>>("/api/v1/patients", { limit: 200 }),
-    apiGet<ApiPage<UserSummary>>("/api/v1/users", { role: "doctor", limit: 200 }),
+    // Capped at 100 by the backend pagination contract - see encounters/new.
+    apiGet<ApiPage<Patient>>("/api/v1/patients", { limit: 100 }),
+    apiGet<ApiPage<UserSummary>>("/api/v1/users", { role: "doctor", limit: 100 }),
   ]);
 
   return (

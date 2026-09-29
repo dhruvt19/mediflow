@@ -98,6 +98,7 @@ class FakeLlmClient:
             retry_count=retry_count,
             usage=LlmUsage(prompt_tokens=1, completion_tokens=1, total_tokens=2),
             workflow_id=request.workflow_id,
+            case_id=request.case_id,
         )
 
 

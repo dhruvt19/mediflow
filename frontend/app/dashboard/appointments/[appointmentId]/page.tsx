@@ -39,7 +39,7 @@ export default async function AppointmentDetailPage({
   const [patientResult, doctorsResult] = await Promise.all([
     apiGet<Patient>(`/api/v1/patients/${appointment.patient_id}`),
     user.role === "admin"
-      ? apiGet<ApiPage<UserSummary>>("/api/v1/users", { role: "doctor", limit: 200 })
+      ? apiGet<ApiPage<UserSummary>>("/api/v1/users", { role: "doctor", limit: 100 })
       : Promise.resolve(null),
   ]);
 

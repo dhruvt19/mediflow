@@ -114,6 +114,80 @@ class PatientNotFoundError(AppError):
         super().__init__(message)
 
 
+class DuplicatePatientError(AppError):
+    """A patient with the same identity already exists."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "duplicate_patient"
+
+
+class AmbiguousPatientMatchError(AppError):
+    """Identity resolution found more than one plausible existing patient."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "ambiguous_patient_match"
+
+
+class IntakeSessionNotFoundError(AppError):
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "intake_session_not_found"
+
+    def __init__(self, message: str = "Intake session not found.") -> None:
+        super().__init__(message)
+
+
+class InvalidIntakeStateError(AppError):
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "invalid_intake_state"
+
+
+class DemographicsRequiredError(AppError):
+    """A new-patient intake cannot proceed without required demographics."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "demographics_required"
+
+
+class PreVisitSummaryNotFoundError(AppError):
+    """A pre-visit summary does not exist, or is not visible to this caller.
+
+    Deliberately the same 404 for both: an unauthorized id must be
+    indistinguishable from one that does not exist.
+    """
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "pre_visit_summary_not_found"
+
+    def __init__(self, message: str = "Pre-visit summary not found.") -> None:
+        super().__init__(message)
+
+
+class ClinicalProposalNotFoundError(AppError):
+    """A clinical proposal does not exist, or is not visible to this caller.
+
+    Same 404 for both cases: an unauthorized proposal id must be
+    indistinguishable from one that does not exist.
+    """
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "clinical_proposal_not_found"
+
+    def __init__(self, message: str = "Clinical proposal not found.") -> None:
+        super().__init__(message)
+
+
+class InvalidProposalModificationError(AppError):
+    """A clinician's modification is outside the proposal contract."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_proposal_modification"
+
+    def __init__(
+        self, message: str = "The proposed modification is not an acceptable proposal change."
+    ) -> None:
+        super().__init__(message)
+
+
 class EncounterNotFoundError(AppError):
     status_code = status.HTTP_404_NOT_FOUND
     error_code = "encounter_not_found"

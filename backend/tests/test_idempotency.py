@@ -77,8 +77,50 @@ def test_reusing_idempotency_key_with_different_payload_is_rejected(
 def test_requests_without_idempotency_key_are_not_deduplicated(
     client: TestClient, admin_user: User
 ) -> None:
-    payload = {
+    """Without a key, two requests are two requests.
+
+    NOTE (Phase 11A closure): the two registrations deliberately use distinct
+    identities. Creating the *same* person twice is now refused outright by
+    ``PatientService.create_patient`` (see
+    ``test_identical_registration_is_refused_as_a_duplicate``), so an identical
+    payload would no longer be a valid vehicle for "the server does not
+    deduplicate". The assertion - two unkeyed requests produce two independent
+    rows - is unchanged.
+    """
+
+    first_payload = {
         "first_name": "NoKey",
+        "last_name": f"Dup-{uuid.uuid4().hex[:6]}",
+        "date_of_birth": "1990-01-01",
+        "sex": "female",
+        "phone_number": "+1-555-0100",
+    }
+    second_payload = {
+        **first_payload,
+        "last_name": f"Dup-{uuid.uuid4().hex[:6]}",
+        "phone_number": "+1-555-0101",
+    }
+
+    first = client.post("/api/v1/patients", json=first_payload, headers=auth_header(admin_user))
+    second = client.post("/api/v1/patients", json=second_payload, headers=auth_header(admin_user))
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    assert first.json()["id"] != second.json()["id"]
+
+
+def test_identical_registration_is_refused_as_a_duplicate(
+    client: TestClient, admin_user: User
+) -> None:
+    """The same person may not be registered twice through the patients API.
+
+    Phase 11A closure item 3: this endpoint is now serialized and guarded by
+    the same canonical-identity rule as the intake registration path, so an
+    identical registration is a 409 rather than a second patient row.
+    """
+
+    payload = {
+        "first_name": "Dup",
         "last_name": f"Dup-{uuid.uuid4().hex[:6]}",
         "date_of_birth": "1990-01-01",
         "sex": "female",
@@ -87,6 +129,46 @@ def test_requests_without_idempotency_key_are_not_deduplicated(
 
     first = client.post("/api/v1/patients", json=payload, headers=auth_header(admin_user))
     second = client.post("/api/v1/patients", json=payload, headers=auth_header(admin_user))
+
+    assert first.status_code == 201
+    assert second.status_code == 409
+    assert second.json()["error_code"] == "duplicate_patient"
+
+
+def test_relative_sharing_a_household_phone_is_not_a_duplicate(
+    client: TestClient, admin_user: User
+) -> None:
+    """A shared phone is not proof of a shared identity.
+
+    Only a confirmed duplicate - strong identifier *and* demographic identity
+    agreeing - may block registration. Two people at the same address must
+    both be registrable.
+    """
+
+    shared_phone = "+1-555-0199"
+    surname = f"House-{uuid.uuid4().hex[:6]}"
+    first = client.post(
+        "/api/v1/patients",
+        json={
+            "first_name": "Ann",
+            "last_name": surname,
+            "date_of_birth": "1970-01-01",
+            "sex": "female",
+            "phone_number": shared_phone,
+        },
+        headers=auth_header(admin_user),
+    )
+    second = client.post(
+        "/api/v1/patients",
+        json={
+            "first_name": "Bob",
+            "last_name": surname,
+            "date_of_birth": "1995-06-15",
+            "sex": "male",
+            "phone_number": shared_phone,
+        },
+        headers=auth_header(admin_user),
+    )
 
     assert first.status_code == 201
     assert second.status_code == 201

@@ -1,4 +1,11 @@
-"""LLM execution logs without secrets or full patient records."""
+"""LLM execution logs without secrets or full patient records.
+
+Observability only. Nothing here affects request construction, retry
+behaviour, or evaluation semantics; the only side effect is a log record.
+
+Token usage is recorded only when the provider actually returned it. When it
+is not available the field is recorded as ``unavailable`` - never estimated.
+"""
 
 from __future__ import annotations
 
@@ -7,23 +14,35 @@ from app.llm.types import LlmRequest, LlmResult
 
 logger = get_logger(__name__)
 
+#: Rendered in place of a token count the provider did not return.
+UNAVAILABLE = "unavailable"
+
+
+def _usage(value: int | None) -> str | int:
+    """A returned count, or an explicit marker that none was returned."""
+
+    return UNAVAILABLE if value is None else value
+
 
 def log_llm_success(result: LlmResult, *, validation: str = "ok") -> None:
     usage = result.usage
     logger.info(
         "LLM execution succeeded (agent=%s, prompt_version=%s, model=%s, "
-        "workflow_id=%s, latency_ms=%.1f, retries=%s, validation=%s, "
-        "prompt_tokens=%s, completion_tokens=%s, total_tokens=%s)",
+        "workflow_id=%s, case_id=%s, attempt=%s, retry_count=%s, "
+        "latency_ms=%.1f, validation=%s, prompt_tokens=%s, "
+        "completion_tokens=%s, total_tokens=%s)",
         result.agent_name,
         result.prompt_version,
         result.model,
         result.workflow_id,
-        result.latency_ms,
+        result.case_id or "-",
+        result.retry_count + 1,
         result.retry_count,
+        result.latency_ms,
         validation,
-        usage.prompt_tokens,
-        usage.completion_tokens,
-        usage.total_tokens,
+        _usage(usage.prompt_tokens),
+        _usage(usage.completion_tokens),
+        _usage(usage.total_tokens),
     )
 
 
@@ -32,18 +51,33 @@ def log_llm_failure(
     *,
     model: str,
     latency_ms: float,
+    attempt: int,
     retry_count: int,
     error_code: str,
 ) -> None:
+    """One record per failed attempt.
+
+    ``latency_ms`` is cumulative over the whole ``complete_structured`` call,
+    including earlier attempts; ``attempt`` is the 1-based attempt number and
+    ``retry_count`` the 0-based count of retries already spent.
+    """
+
     logger.warning(
         "LLM execution failed (agent=%s, prompt_version=%s, model=%s, "
-        "workflow_id=%s, latency_ms=%.1f, retries=%s, validation=failed, "
-        "error_code=%s)",
+        "workflow_id=%s, case_id=%s, attempt=%s, retry_count=%s, "
+        "latency_ms=%.1f, validation=failed, error_code=%s, "
+        "prompt_tokens=%s, completion_tokens=%s, total_tokens=%s)",
         request.agent_name,
         request.prompt_version,
         model,
         request.workflow_id,
-        latency_ms,
+        request.case_id or "-",
+        attempt,
         retry_count,
+        latency_ms,
         error_code,
+        # No provider response reached the client, so no usage exists.
+        UNAVAILABLE,
+        UNAVAILABLE,
+        UNAVAILABLE,
     )

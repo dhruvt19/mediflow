@@ -9,13 +9,16 @@ from app.api.v1.endpoints import (
     audit_events,
     auth,
     clinical_documents,
+    clinical_proposals,
     communication_drafts,
     encounters,
     health,
     intake_records,
     knowledge,
+    patient_intake,
     patient_tasks,
     patients,
+    pre_visit_summaries,
     protected,
     users,
     workflow_actions,
@@ -28,6 +31,9 @@ api_router.include_router(auth.router)
 api_router.include_router(users.router)
 api_router.include_router(protected.router)
 api_router.include_router(patients.router)
+api_router.include_router(patient_intake.router)
+api_router.include_router(pre_visit_summaries.router)
+api_router.include_router(clinical_proposals.router)
 api_router.include_router(encounters.router)
 api_router.include_router(intake_records.router)
 api_router.include_router(clinical_documents.router)

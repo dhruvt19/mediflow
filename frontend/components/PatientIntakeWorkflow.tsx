@@ -1,0 +1,269 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { ErrorBanner } from "@/components/ErrorBanner";
+import { PatientForm } from "@/components/PatientForm";
+import { PatientHistoryPanel } from "@/components/PatientHistoryPanel";
+import { ProgressiveQuestion } from "@/components/ProgressiveQuestion";
+import { SymptomIntakeForm } from "@/components/SymptomIntakeForm";
+import { INTAKE_STEP_LABELS, intakeStepNumber, isTerminalStatus } from "@/lib/intake-steps";
+import { useJsonMutation } from "@/lib/use-json-mutation";
+import type { IntakeStateView, PatientHistory } from "@/lib/types";
+
+interface PatientIntakeWorkflowProps {
+  sessionId: string;
+  initialView: IntakeStateView;
+}
+
+type HistoryState =
+  | { status: "loading" }
+  | { status: "ready"; history: PatientHistory }
+  | { status: "unavailable" };
+
+/**
+ * Drives one intake interview from identification through completion.
+ *
+ * The step shown at any moment comes from the backend's `status`, never from
+ * client-side assumptions about how far the interview has progressed. Every
+ * mutation returns the new view, so the client never has to guess what
+ * changed.
+ *
+ * The frontend never synthesizes clinical information. In particular, "history
+ * could not be loaded" is rendered as *unavailable*, never as "the patient has
+ * no history".
+ */
+export function PatientIntakeWorkflow({ sessionId, initialView }: PatientIntakeWorkflowProps) {
+  const [view, setView] = useState<IntakeStateView>(initialView);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const completeMutation = useJsonMutation<IntakeStateView>();
+  const abandonMutation = useJsonMutation<IntakeStateView>();
+
+  // Reload is an explicit user action, not an effect: the server already
+  // provides the initial view, and every mutation returns the updated one.
+  const refresh = useCallback(async () => {
+    try {
+      const response = await fetch(`/api/patient-intake/${sessionId}`, { cache: "no-store" });
+      const body = (await response.json()) as IntakeStateView | { message: string };
+      if (!response.ok) {
+        setLoadError("message" in body ? body.message : "Failed to load the intake session.");
+        return;
+      }
+      setLoadError(null);
+      setView(body as IntakeStateView);
+    } catch {
+      setLoadError("Network error while loading the intake session.");
+    }
+  }, [sessionId]);
+
+  async function handleComplete() {
+    const result = await completeMutation.mutate(
+      `/api/patient-intake/${sessionId}/complete`,
+      "POST",
+      {}
+    );
+    if (result) setView(result);
+  }
+
+  async function handleAbandon() {
+    const result = await abandonMutation.mutate(
+      `/api/patient-intake/${sessionId}/abandon`,
+      "POST",
+      {}
+    );
+    if (result) setView(result);
+  }
+
+  const step = intakeStepNumber(view.status);
+  const returning = view.state.flow === "returning_patient";
+
+  return (
+    <div className="stack">
+      <ol className="progress" aria-label="Intake progress">
+        {INTAKE_STEP_LABELS.map((label, index) => (
+          <li
+            key={label}
+            className={index < step ? "complete" : ""}
+            aria-current={index + 1 === step ? "step" : undefined}
+          >
+            {index + 1}. {label}
+          </li>
+        ))}
+      </ol>
+
+      <ErrorBanner message={loadError ?? completeMutation.error ?? abandonMutation.error} />
+
+      {view.status === "identifying" && (
+        <p className="empty-state">
+          This intake has not identified a patient yet. Go back and identify the patient first.
+        </p>
+      )}
+
+      {view.status === "needs_demographics" && (
+        <section className="card">
+          <h2>Demographics</h2>
+          <p className="muted">
+            Required details are needed before the patient record is created. Nothing is created
+            until you submit this form.
+          </p>
+          <PatientForm
+            mode="create"
+            submitPath={`/api/patient-intake/${sessionId}/demographics`}
+            submitLabel="Save demographics"
+            onSaved={() => void refresh()}
+          />
+        </section>
+      )}
+
+      {view.status === "needs_symptoms" && (
+        <>
+          {returning && <HistorySection sessionId={sessionId} />}
+          <SymptomIntakeForm sessionId={sessionId} onSubmitted={(next) => setView(next)} />
+        </>
+      )}
+
+      {view.status === "questioning" && (
+        <>
+          {returning && <HistorySection sessionId={sessionId} />}
+          <ProgressiveQuestion
+            sessionId={sessionId}
+            question={view.state.current_question}
+            state={view.state}
+            onChanged={(next) => setView(next)}
+          />
+        </>
+      )}
+
+      {view.status === "ready_for_review" && (
+        <section className="card">
+          <h2>Ready for review</h2>
+          <p>
+            The interview collected the required information. Completing the intake hands it to the
+            clinician workflow - it does not produce a diagnosis.
+          </p>
+          <dl>
+            <dt>Questions answered</dt>
+            <dd>{view.state.answers.length}</dd>
+            <dt>Declined / unavailable</dt>
+            <dd>{view.state.skipped_questions.length}</dd>
+            <dt>Still missing</dt>
+            <dd>{view.state.missing_information.length ? view.state.missing_information.join(", ") : "None"}</dd>
+            <dt>Chief concern</dt>
+            <dd>{String(view.state.known_information["chief_concern"] ?? "—")}</dd>
+          </dl>
+          <div className="button-row">
+            <button
+              type="button"
+              onClick={() => void handleComplete()}
+              disabled={completeMutation.loading}
+            >
+              {completeMutation.loading ? "Completing..." : "Complete intake"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => void handleAbandon()}
+              disabled={abandonMutation.loading}
+            >
+              Abandon intake
+            </button>
+          </div>
+        </section>
+      )}
+
+      {view.status === "completed" && (
+        <section className="card">
+          <h2>Intake complete</h2>
+          <p>The structured intake is persisted and ready for the clinician workflow.</p>
+          {view.state.patient_id && <p className="muted">Patient record: {view.state.patient_id}</p>}
+        </section>
+      )}
+
+      {view.status === "abandoned" && (
+        <section className="card">
+          <h2>Intake abandoned</h2>
+          <p className="empty-state">
+            This intake session is closed and cannot be continued. No clinical information was
+            recorded as complete.
+          </p>
+        </section>
+      )}
+
+      {!isTerminalStatus(view.status) && view.status !== "identifying" && (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => void handleAbandon()}
+          disabled={abandonMutation.loading}
+        >
+          Abandon intake
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * History for a returning patient, with four genuinely distinct states.
+ *
+ * `loading` and `unavailable` are not the same as `has_history: false`, and
+ * the UI never conflates them.
+ */
+function HistorySection({ sessionId }: { sessionId: string }) {
+  const [state, setState] = useState<HistoryState>({ status: "loading" });
+  const requested = useRef(false);
+
+  const load = useCallback(async () => {
+    setState({ status: "loading" });
+    try {
+      const response = await fetch(`/api/patient-intake/${sessionId}/history`, {
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        setState({ status: "unavailable" });
+        return;
+      }
+      setState({ status: "ready", history: (await response.json()) as PatientHistory });
+    } catch {
+      setState({ status: "unavailable" });
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (requested.current) return;
+    requested.current = true;
+    void load();
+  }, [load]);
+
+  return (
+    <section className="card">
+      <h2>Documented history</h2>
+
+      {state.status === "loading" && (
+        <p className="muted" role="status">
+          Loading documented history&hellip;
+        </p>
+      )}
+
+      {state.status === "unavailable" && (
+        <div>
+          <p className="empty-state">
+            Documented history is unavailable right now. This does <strong>not</strong> mean the
+            patient has no history.
+          </p>
+          <button type="button" className="secondary" onClick={() => void load()}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {state.status === "ready" && !state.history.has_history && (
+        <p className="empty-state">No previous encounters are on record.</p>
+      )}
+
+      {state.status === "ready" && state.history.has_history && (
+        <PatientHistoryPanel history={state.history} />
+      )}
+    </section>
+  );
+}

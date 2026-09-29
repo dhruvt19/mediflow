@@ -1,0 +1,25 @@
+import { defineConfig } from "vitest/config";
+import path from "node:path";
+
+/**
+ * Minimal test setup for the Pre-Visit Copilot (Phase 11B-8).
+ *
+ * This is the repository's first frontend test runner: the project previously
+ * had only `type-check`/`lint`/`build`, so the requirement to add frontend
+ * tests needed one new dev-only dependency set. It configures the same `@/`
+ * path alias the app already uses and nothing else.
+ *
+ * JSX is transformed by esbuild's automatic runtime rather than the React
+ * plugin: the plugin adds a transform step that makes worker startup exceed
+ * the pool timeout on this platform, and the components under test need no
+ * React-specific transform.
+ */
+export default defineConfig({
+  resolve: {
+    alias: { "@": path.resolve(__dirname, ".") },
+  },
+  test: {
+    environment: "jsdom",
+    include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
+  },
+});

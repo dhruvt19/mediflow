@@ -42,6 +42,9 @@ Thumbs.db
 # --- Source document (not project code) ---
 *.docx
 
+# --- Phase 10: generated evaluation runs (baseline JSON is tracked) ---
+backend/data/evaluation/runs/
+
 # --- Phase 5: local knowledge-index data (never commit) ---
 qdrant_storage/
 elasticsearch_data/

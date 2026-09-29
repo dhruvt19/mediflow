@@ -6,6 +6,10 @@ Retries are applied by :func:`app.llm.structured.complete_structured`, not here.
 
 from __future__ import annotations
 
+import tomllib
+import uuid
+from functools import lru_cache
+from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
@@ -52,6 +56,7 @@ class OpenAICompatibleLlmClient:
         timeout_seconds: float,
         temperature: float | None = None,
         http_client: httpx.Client | None = None,
+        opencode_routing: bool = False,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
@@ -59,6 +64,14 @@ class OpenAICompatibleLlmClient:
         self._timeout = timeout_seconds
         self._temperature = temperature
         self._http = http_client
+        self._opencode_routing = opencode_routing
+        self._sessions: dict[str, str] = {}
+
+    @property
+    def timeout_seconds(self) -> float:
+        """The transport bound this client was constructed with."""
+
+        return self._timeout
 
     def complete(self, request: LlmRequest) -> LlmResult:
         payload: dict[str, Any] = {
@@ -74,6 +87,9 @@ class OpenAICompatibleLlmClient:
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
         }
+        if self._opencode_routing:
+            headers["x-opencode-session"] = self._session_id(request.workflow_id)
+            headers["User-Agent"] = f"MediFlow/{application_version()}"
         url = f"{self._base_url}/chat/completions"
         owns_client = self._http is None
         client = self._http or httpx.Client(timeout=self._timeout)
@@ -123,7 +139,18 @@ class OpenAICompatibleLlmClient:
             retry_count=0,
             usage=usage,
             workflow_id=request.workflow_id,
+            case_id=request.case_id,
         )
+
+    def _session_id(self, workflow_id: str | None) -> str:
+        """One id per workflow. A new client starts a new conversation."""
+
+        key = workflow_id or ""
+        session = self._sessions.get(key)
+        if session is None:
+            session = str(uuid.uuid4())
+            self._sessions[key] = session
+        return session
 
 
 def _optional_int(value: object) -> int | None:
@@ -146,4 +173,18 @@ def create_llm_client(settings: Settings | None = None) -> LlmClient:
         model=settings.llm_model,
         timeout_seconds=settings.llm_timeout_seconds,
         temperature=settings.llm_temperature,
+        opencode_routing=_is_opencode(settings),
     )
+
+
+def _is_opencode(settings: Settings) -> bool:
+    return settings.llm_provider.strip().casefold() == "opencode"
+
+
+@lru_cache(maxsize=1)
+def application_version() -> str:
+    """Version from pyproject.toml, the same value the API advertises."""
+
+    path = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    with path.open("rb") as handle:
+        return str(tomllib.load(handle)["project"]["version"])
