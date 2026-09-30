@@ -511,3 +511,151 @@ export interface ProposalGenerationResult {
   items: ClinicalProposal[];
   total: number;
 }
+
+/* --- Phase 12: patient record extensions --------------------------------- */
+
+/**
+ * One asserted medication in a patient's medication history. A record of what
+ * has been stated, not a prescription: nothing here is an order, and every
+ * field except the name may be null because a real history entry is
+ * frequently partial.
+ */
+export type MedicationStatus = "active" | "on_hold" | "stopped" | "completed";
+
+export interface MedicationRecord {
+  id: string;
+  patient_id: string;
+  encounter_id: string | null;
+  name: string;
+  strength: string | null;
+  dose: string | null;
+  route: string | null;
+  frequency: string | null;
+  indication: string | null;
+  status: MedicationStatus;
+  start_date: string | null;
+  end_date: string | null;
+  prescribed_by_id: string | null;
+  notes: string | null;
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type PatientFileCategory =
+  | "medication"
+  | "lab_result"
+  | "imaging"
+  | "referral"
+  | "consent"
+  | "other";
+
+/**
+ * Metadata for one attachment. The bytes are only ever fetched through
+ * `/api/v1/patient-files/{id}/content`; the backend's internal storage name is
+ * deliberately not part of this shape.
+ */
+export interface PatientFile {
+  id: string;
+  patient_id: string;
+  encounter_id: string | null;
+  category: PatientFileCategory;
+  original_filename: string;
+  content_type: string;
+  size_bytes: number;
+  sha256: string;
+  description: string | null;
+  uploaded_by_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type InvoiceStatus = "draft" | "issued" | "partially_paid" | "paid" | "void";
+
+export type PaymentMethod = "cash" | "card" | "bank_transfer" | "insurance" | "other";
+
+/**
+ * Every monetary field is an integer in **minor units** (cents for USD). The
+ * `*_minor` suffix is part of the name so the scale is never ambiguous at a
+ * call site. No request body ever carries a total: subtotal, total and
+ * balance_due are computed by the backend from the lines and payments.
+ */
+export interface Invoice {
+  id: string;
+  patient_id: string;
+  encounter_id: string | null;
+  invoice_number: string;
+  status: InvoiceStatus;
+  issue_date: string | null;
+  due_date: string | null;
+  currency: string;
+  subtotal_minor: number;
+  tax_minor: number;
+  total_minor: number;
+  amount_paid_minor: number;
+  balance_due_minor: number;
+  notes: string | null;
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InvoiceLine {
+  id: string;
+  invoice_id: string;
+  description: string;
+  quantity: number;
+  unit_price_minor: number;
+  line_total_minor: number;
+  created_at: string;
+}
+
+export interface Payment {
+  id: string;
+  invoice_id: string;
+  amount_minor: number;
+  method: PaymentMethod;
+  reference: string | null;
+  paid_at: string;
+  recorded_by_id: string;
+  created_at: string;
+}
+
+export interface InvoiceLineInput {
+  description: string;
+  quantity: number;
+  unit_price_minor: number;
+}
+
+export type CounsellingCategory =
+  | "medication"
+  | "lifestyle"
+  | "diet"
+  | "disease_education"
+  | "procedure_consent"
+  | "discharge"
+  | "other";
+
+export type CounsellingFormat = "in_person" | "phone" | "video" | "written";
+
+export type CounsellingOutcome = "understood" | "partially_understood" | "needs_follow_up";
+
+export interface CounsellingSession {
+  id: string;
+  patient_id: string;
+  encounter_id: string | null;
+  topic: string;
+  category: CounsellingCategory;
+  format: CounsellingFormat;
+  session_date: string;
+  duration_minutes: number | null;
+  counsellor_id: string;
+  summary: string;
+  understanding: CounsellingOutcome;
+  materials_provided: string | null;
+  follow_up_required: boolean;
+  follow_up_notes: string | null;
+  recorded_by_id: string;
+  created_at: string;
+  updated_at: string;
+}

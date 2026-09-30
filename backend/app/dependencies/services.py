@@ -4,6 +4,8 @@ classes themselves so ``app.services`` has no framework dependency."""
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
@@ -13,13 +15,16 @@ from app.llm.client import create_llm_client
 from app.services.appointment_service import AppointmentService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthService
+from app.services.billing_service import BillingService
 from app.services.clinical_document_service import ClinicalDocumentService
 from app.services.clinical_proposal_decision_service import ClinicalProposalDecisionService
 from app.services.clinical_proposal_generator import ClinicalProposalGenerator
 from app.services.clinical_proposal_service import ClinicalProposalService
 from app.services.communication_draft_service import CommunicationDraftService
+from app.services.counselling_session_service import CounsellingSessionService
 from app.services.document_fact_extractor import DocumentFactExtractor
 from app.services.encounter_service import EncounterService
+from app.services.file_storage import LocalFileStorage
 from app.services.idempotency_service import IdempotencyService
 from app.services.intake_questioning import (
     FallbackAnswerInterpreter,
@@ -28,6 +33,8 @@ from app.services.intake_questioning import (
     QuestionSelector,
 )
 from app.services.intake_service import IntakeService
+from app.services.medication_record_service import MedicationService
+from app.services.patient_file_service import PatientFileService
 from app.services.patient_history_service import PatientHistoryService
 from app.services.patient_intake_service import PatientIntakeService
 from app.services.patient_service import PatientService
@@ -133,3 +140,46 @@ def get_idempotency_service(db: Session = Depends(get_db)) -> IdempotencyService
 
 def get_user_service(db: Session = Depends(get_db)) -> UserService:
     return UserService(db)
+
+
+# --- Phase 12: patient record extensions -----------------------------------
+
+
+def get_medication_service(db: Session = Depends(get_db)) -> MedicationService:
+    return MedicationService(db)
+
+
+def get_billing_service(db: Session = Depends(get_db)) -> BillingService:
+    return BillingService(db)
+
+
+def get_counselling_session_service(
+    db: Session = Depends(get_db),
+) -> CounsellingSessionService:
+    return CounsellingSessionService(db)
+
+
+@lru_cache(maxsize=1)
+def _build_file_storage(root: str) -> LocalFileStorage:
+    """Build the process-wide blob store, once per configured root.
+
+    The store is stateless (it resolves a directory and writes into it), but
+    it is cached so the root is created at first use and its path resolved a
+    single time rather than on every upload. ``lru_cache`` gives one instance
+    per process without a mutable module-level global; tests that point
+    ``file_storage_root`` at a temporary directory call ``cache_clear()``.
+    """
+
+    storage = LocalFileStorage(root)
+    storage.ensure_root()
+    return storage
+
+
+def get_patient_file_service(db: Session = Depends(get_db)) -> PatientFileService:
+    settings = get_settings()
+    return PatientFileService(
+        db,
+        _build_file_storage(settings.file_storage_root),
+        max_size_bytes=settings.file_max_size_bytes,
+        allowed_content_types=settings.file_allowed_content_types,
+    )

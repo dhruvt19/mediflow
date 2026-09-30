@@ -19,7 +19,7 @@ export function useJsonMutation<TResponse>() {
 
   async function mutate(
     path: string,
-    method: "POST" | "PATCH",
+    method: "POST" | "PATCH" | "DELETE",
     body: unknown
   ): Promise<TResponse | null> {
     setLoading(true);

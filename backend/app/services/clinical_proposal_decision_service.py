@@ -186,8 +186,6 @@ class ClinicalProposalDecisionService:
         query that leaks whether proposals exist.
         """
 
-        from app.core.exceptions import ClinicalProposalNotFoundError
-
         if not self._access.may_read(patient_id, current_user=current_user):
             raise ClinicalProposalNotFoundError()
         records, total = self._proposals.list_filtered(

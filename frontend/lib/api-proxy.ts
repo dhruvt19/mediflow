@@ -1,5 +1,5 @@
 /**
- * Shared Route Handler helper that forwards a mutating (POST/PATCH)
+ * Shared Route Handler helper that forwards a mutating (POST/PATCH/DELETE)
  * request from a client component to the FastAPI backend, attaching the
  * session's bearer token and relaying an `Idempotency-Key` header if the
  * caller sent one (Phase 2 spec Section 18).
@@ -26,7 +26,7 @@ const NOT_AUTHENTICATED_BODY = {
 export async function proxyMutation(
   request: NextRequest,
   backendPath: string,
-  method: "POST" | "PATCH"
+  method: "POST" | "PATCH" | "DELETE"
 ): Promise<NextResponse> {
   const token = await getSessionToken();
   if (!token) {
@@ -85,5 +85,74 @@ export async function proxyQuery(
   return new NextResponse(responseBody, {
     status: backendResponse.status,
     headers: { "Content-Type": "application/json" },
+  });
+}
+
+/**
+ * Forward a multipart upload (e.g. a patient file attachment) to the backend.
+ *
+ * The body is re-serialized as `FormData` rather than relayed as a raw byte
+ * stream because the browser's multipart boundary is regenerated per request
+ * and must not be reused. `Content-Type` is deliberately left unset so `fetch`
+ * writes its own boundary header alongside the body.
+ */
+export async function proxyUpload(
+  request: NextRequest,
+  backendPath: string
+): Promise<NextResponse> {
+  const token = await getSessionToken();
+  if (!token) {
+    return NextResponse.json(NOT_AUTHENTICATED_BODY, { status: 401 });
+  }
+
+  const form = await request.formData();
+  const idempotencyKey = request.headers.get("Idempotency-Key");
+
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  if (idempotencyKey) {
+    headers["Idempotency-Key"] = idempotencyKey;
+  }
+
+  const backendResponse = await backendFetch(backendPath, {
+    method: "POST",
+    headers,
+    body: form,
+    cache: "no-store",
+  });
+
+  const responseBody = await backendResponse.text();
+  return new NextResponse(responseBody, {
+    status: backendResponse.status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+/**
+ * Forward a GET and relay the response body as-is, so binary payloads (file
+ * downloads) survive the hop intact. The backend's `Content-Type` and
+ * `Content-Disposition` are passed through unchanged: it, not this proxy,
+ * decides how the payload should be named and served.
+ */
+export async function proxyBinaryGet(backendPath: string): Promise<NextResponse> {
+  const token = await getSessionToken();
+  if (!token) {
+    return NextResponse.json(NOT_AUTHENTICATED_BODY, { status: 401 });
+  }
+
+  const backendResponse = await backendFetch(backendPath, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  const headers = new Headers();
+  for (const name of ["content-type", "content-disposition", "content-length"]) {
+    const value = backendResponse.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+
+  return new NextResponse(backendResponse.body, {
+    status: backendResponse.status,
+    headers,
   });
 }

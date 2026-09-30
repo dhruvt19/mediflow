@@ -26,7 +26,7 @@ def read_current_user(current_user: User = Depends(get_current_user)) -> UserPub
 
 
 @router.get("", response_model=Page[UserPublic])
-def list_users(
+def list_users(  # unused current_user is the require_admin RBAC guard  # pylint: disable=unused-argument
     role: UserRole | None = None,
     pagination: PaginationParams = Depends(pagination_params),
     current_user: User = Depends(require_admin),

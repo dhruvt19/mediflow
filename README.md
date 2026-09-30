@@ -1257,6 +1257,39 @@ author, submit, review, and finalize/reject clinical documents on
 encounters assigned to them. Additional roles will be introduced in later
 phases as required by the roadmap document.
 
+## Phase 12 - Patient record extensions
+
+Four capabilities extend a patient's record without touching the Phase 2
+clinical workflow. None of them is a diagnostic or prescribing surface: each
+records what a human stated and keeps it attributable, scoped, and internally
+consistent.
+
+| Capability | Backend | Frontend |
+|---|---|---|
+| Structured medication history | `app/services/medication_record_service.py` | `/dashboard/patients/{id}/medications` |
+| Patient file attachments | `app/services/patient_file_service.py`, `app/services/file_storage.py` | `/dashboard/patients/{id}/files` |
+| Patient billing (invoices + payments) | `app/services/billing_service.py` | `/dashboard/patients/{id}/billing` |
+| Counselling history | `app/services/counselling_session_service.py` | `/dashboard/patients/{id}/counselling` |
+
+Design notes worth knowing before reading the code:
+
+- **Money is an integer.** Every monetary amount is a `BIGINT` minor-unit value
+  (cents for USD). No request body ever carries a total - subtotal, total and
+  balance are computed by the backend from the lines and the payments.
+- **Billing is append-only.** Invoice lines cannot change after issuance and
+  payments cannot be edited or deleted. A correction is a void plus a new
+  invoice, so a balance is always re-derivable by summing `payments`.
+- **Attachments are opaque.** Bytes live outside the database behind a
+  `FileStorage` abstraction; the stored name is server-generated so a crafted
+  filename cannot traverse out of the store. Uploaded content is never parsed
+  or used as a source of clinical facts.
+- **Nothing is inferred.** Medication entries may be partial; a counselling
+  session's `understanding` is a recorded observation, never a derivation.
+
+Full design, authorization matrix, API surface, DB-level invariants, and the
+list of things deliberately not implemented:
+[docs/phase-12-patient-record-extensions.md](docs/phase-12-patient-record-extensions.md).
+
 ## Known limitations (Phase 2)
 
 See also [Known Phase 3 limitations](#15-known-phase-3-limitations-by-design)

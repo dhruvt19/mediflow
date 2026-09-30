@@ -124,3 +124,119 @@ def create_appointment(
     response = client.post("/api/v1/appointments", json=payload, headers=headers)
     assert response.status_code == 201, response.text
     return response.json()
+
+
+# --- Phase 12: patient record extensions -----------------------------------
+
+
+def create_medication_record(
+    client: TestClient, headers: dict[str, str], *, patient_id: str, **overrides: Any
+) -> dict:
+    payload: dict[str, Any] = {
+        "patient_id": patient_id,
+        "encounter_id": None,
+        "name": "Metformin",
+        "strength": "500 mg",
+        "dose": "1 tablet",
+        "route": "oral",
+        "frequency": "twice daily",
+        "indication": "Type 2 diabetes",
+        "status": "active",
+        "start_date": "2026-01-15",
+        "end_date": None,
+        "prescribed_by_id": None,
+        "notes": None,
+    }
+    payload.update(overrides)
+    response = client.post("/api/v1/medication-records", json=payload, headers=headers)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def upload_patient_file(
+    client: TestClient,
+    headers: dict[str, str],
+    *,
+    patient_id: str,
+    filename: str = "prescription.pdf",
+    content: bytes = b"%PDF-1.4 synthetic test object",
+    content_type: str = "application/pdf",
+    **overrides: Any,
+) -> dict:
+    fields: dict[str, Any] = {
+        "category": "medication",
+        "encounter_id": "",
+        "description": "",
+        "original_filename": filename,
+    }
+    fields.update(overrides)
+    fields = {key: value for key, value in fields.items() if value not in ("", None)}
+    response = client.post(
+        f"/api/v1/patients/{patient_id}/files",
+        headers=headers,
+        files={"file": (filename, content, content_type)},
+        data=fields,
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def create_invoice(
+    client: TestClient, headers: dict[str, str], *, patient_id: str, **overrides: Any
+) -> dict:
+    payload: dict[str, Any] = {
+        "patient_id": patient_id,
+        "encounter_id": None,
+        "currency": "USD",
+        "due_date": (datetime.now(UTC) + timedelta(days=30)).date().isoformat(),
+        "tax_minor": 0,
+        "notes": None,
+        "lines": [{"description": "Consultation", "quantity": 1, "unit_price_minor": 15000}],
+    }
+    payload.update(overrides)
+    response = client.post("/api/v1/invoices", json=payload, headers=headers)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def post_payment(
+    client: TestClient, headers: dict[str, str], *, invoice_id: str, **overrides: Any
+) -> dict:
+    payload: dict[str, Any] = {
+        "amount_minor": 5000,
+        "method": "card",
+        "reference": "receipt-1",
+    }
+    payload.update(overrides)
+    response = client.post(f"/api/v1/invoices/{invoice_id}/payments", json=payload, headers=headers)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def create_counselling_session(
+    client: TestClient,
+    headers: dict[str, str],
+    *,
+    patient_id: str,
+    counsellor_id: str,
+    **overrides: Any,
+) -> dict:
+    payload: dict[str, Any] = {
+        "patient_id": patient_id,
+        "encounter_id": None,
+        "topic": "Metformin administration",
+        "category": "medication",
+        "format": "in_person",
+        "session_date": datetime.now(UTC).isoformat(),
+        "duration_minutes": 15,
+        "counsellor_id": counsellor_id,
+        "summary": "Explained timing, storage, and what to do about a missed dose.",
+        "understanding": "understood",
+        "materials_provided": "Patient leaflet",
+        "follow_up_required": False,
+        "follow_up_notes": None,
+    }
+    payload.update(overrides)
+    response = client.post("/api/v1/counselling-sessions", json=payload, headers=headers)
+    assert response.status_code == 201, response.text
+    return response.json()

@@ -307,6 +307,20 @@ class InvalidEncounterReferenceError(AppError):
         super().__init__(message)
 
 
+class InvalidUserReferenceError(AppError):
+    """A ``*_by_id`` / ``counsellor_id`` style reference is not a usable user.
+
+    A 400 (not a 404) because the *request* is malformed: it names a user who
+    does not exist, is inactive, or does not hold the role the field requires.
+    """
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_user_reference"
+
+    def __init__(self, message: str = "The referenced user is invalid.") -> None:
+        super().__init__(message)
+
+
 class RejectionReasonRequiredError(AppError):
     status_code = status.HTTP_400_BAD_REQUEST
     error_code = "rejection_reason_required"
@@ -651,6 +665,159 @@ class KnowledgeIngestionError(AppError):
         super().__init__(message)
 
 
+# --- Phase 12: patient record extensions -----------------------------------
+#
+# Same non-disclosing philosophy as the Phase 2 not-found errors above: every
+# `*NotFoundError` here is also raised when a row exists but the caller is not
+# authorized to see it, so an unauthorized id is indistinguishable from one
+# that does not exist.
+
+
+class MedicationRecordNotFoundError(AppError):
+    """A medication record does not exist, or is not visible to this caller."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "medication_record_not_found"
+
+    def __init__(self, message: str = "Medication record not found.") -> None:
+        super().__init__(message)
+
+
+class InvalidMedicationDataError(AppError):
+    """Medication history data that is syntactically valid but nonsensical."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_medication_data"
+
+    def __init__(self, message: str = "The provided medication data is invalid.") -> None:
+        super().__init__(message)
+
+
+class InvalidCounsellingDataError(AppError):
+    """Counselling data that is syntactically valid but internally inconsistent."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_counselling_data"
+
+    def __init__(self, message: str = "The provided counselling data is invalid.") -> None:
+        super().__init__(message)
+
+
+class PatientFileNotFoundError(AppError):
+    """A patient file does not exist, or is not visible to this caller."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "patient_file_not_found"
+
+    def __init__(self, message: str = "Patient file not found.") -> None:
+        super().__init__(message)
+
+
+class PatientFileTooLargeError(AppError):
+    """The uploaded file exceeds the configured maximum size.
+
+    Raised before a single byte is written to storage, so a rejected upload
+    can never leave an orphaned object behind.
+    """
+
+    status_code = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+    error_code = "patient_file_too_large"
+
+    def __init__(self, message: str = "The uploaded file is too large.") -> None:
+        super().__init__(message)
+
+
+class UnsupportedFileTypeError(AppError):
+    """The uploaded file's content type is not on the allow-list."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "unsupported_file_type"
+
+    def __init__(
+        self, message: str = "This file type cannot be attached to a patient record."
+    ) -> None:
+        super().__init__(message)
+
+
+class FileStorageError(AppError):
+    """The file storage backend could not store or retrieve an object.
+
+    Deliberately generic: the client is never told whether the failure was a
+    permissions problem, a full disk, or a missing object, because that
+    detail belongs in the server log, not in an API response.
+    """
+
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    error_code = "file_storage_failed"
+
+    def __init__(self, message: str = "The file could not be stored or retrieved.") -> None:
+        super().__init__(message)
+
+
+class InvoiceNotFoundError(AppError):
+    """An invoice does not exist, or is not visible to this caller."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "invoice_not_found"
+
+    def __init__(self, message: str = "Invoice not found.") -> None:
+        super().__init__(message)
+
+
+class InvoiceHasNoLinesError(AppError):
+    """An invoice cannot be issued while it has no chargeable lines."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invoice_has_no_lines"
+
+    def __init__(self, message: str = "An invoice with no lines cannot be issued.") -> None:
+        super().__init__(message)
+
+
+class InvalidInvoiceDataError(AppError):
+    """Invoice data that is syntactically valid but internally inconsistent."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_invoice_data"
+
+    def __init__(self, message: str = "The provided invoice data is invalid.") -> None:
+        super().__init__(message)
+
+
+class PaymentAmountInvalidError(AppError):
+    """A payment is zero/negative, or exceeds the invoice's outstanding balance."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "payment_amount_invalid"
+
+    def __init__(self, message: str = "The payment amount is invalid.") -> None:
+        super().__init__(message)
+
+
+class InvoiceNotPayableError(AppError):
+    """A payment was posted against an invoice that cannot accept one.
+
+    Distinct from an invalid state transition: this is specifically "you
+    cannot put money on this invoice", not "this invoice cannot change".
+    """
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "invoice_not_payable"
+
+    def __init__(self, message: str = "This invoice cannot accept a payment.") -> None:
+        super().__init__(message)
+
+
+class CounsellingSessionNotFoundError(AppError):
+    """A counselling session does not exist, or is not visible to this caller."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "counselling_session_not_found"
+
+    def __init__(self, message: str = "Counselling session not found.") -> None:
+        super().__init__(message)
+
+
 def _correlation_id_from(request) -> str:
     return getattr(request.state, "correlation_id", "unknown")
 
@@ -673,7 +840,9 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
         )
 
     @app.exception_handler(RequestValidationError)
-    async def handle_validation_error(request, exc: RequestValidationError) -> JSONResponse:  # noqa: ANN001
+    async def handle_validation_error(  # noqa: ANN001
+        request, exc: RequestValidationError
+    ) -> JSONResponse:
         # Pydantic v2 error dicts can carry a `ctx.error` entry holding the
         # raw exception instance raised by a custom validator (e.g. a
         # `field_validator` that does `raise ValueError(...)`) — that
@@ -694,7 +863,9 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
         )
 
     @app.exception_handler(StarletteHTTPException)
-    async def handle_http_exception(request, exc: StarletteHTTPException) -> JSONResponse:  # noqa: ANN001
+    async def handle_http_exception(  # noqa: ANN001
+        request, exc: StarletteHTTPException
+    ) -> JSONResponse:
         return JSONResponse(
             status_code=exc.status_code,
             content=ErrorResponse(
@@ -709,7 +880,7 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
         # Never leak stack traces or internal details to the client. Log the
         # full exception server-side with the correlation id for debugging.
         correlation_id = _correlation_id_from(request)
-        logger.exception("Unhandled exception (correlation_id=%s)", correlation_id)
+        logger.error("Unhandled exception (correlation_id=%s)", correlation_id, exc_info=exc)
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content=ErrorResponse(

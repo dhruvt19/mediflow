@@ -167,6 +167,24 @@ class AuditAction(str, Enum):
     MCP_TOOL_FAILED = "mcp.tool.failed"
     MCP_TOOL_DENIED = "mcp.tool.denied"
 
+    # Phase 12: patient record extensions. Each records a fact about a
+    # patient's own record; none of them is a second clinical state machine
+    # and none of them replaces a Phase 2 action above.
+    MEDICATION_RECORD_CREATED = "medication_record.created"
+    MEDICATION_RECORD_UPDATED = "medication_record.updated"
+
+    PATIENT_FILE_UPLOADED = "patient_file.uploaded"
+    PATIENT_FILE_ACCESSED = "patient_file.accessed"
+    PATIENT_FILE_DELETED = "patient_file.deleted"
+
+    INVOICE_CREATED = "invoice.created"
+    INVOICE_ISSUED = "invoice.issued"
+    INVOICE_VOIDED = "invoice.voided"
+    PAYMENT_RECORDED = "payment.recorded"
+
+    COUNSELLING_SESSION_CREATED = "counselling_session.created"
+    COUNSELLING_SESSION_UPDATED = "counselling_session.updated"
+
 
 class WorkflowActionType(str, Enum):
     """Closed set of deterministic workflow actions.
@@ -234,3 +252,127 @@ class PatientIntakeSessionStatus(str, Enum):
     READY_FOR_REVIEW = "ready_for_review"
     COMPLETED = "completed"
     ABANDONED = "abandoned"
+
+
+# --- Phase 12: patient record extensions -----------------------------------
+#
+# Four capabilities extend the patient record without touching the Phase 2
+# clinical workflow: a structured medication history, patient file
+# attachments, billing, and counselling history. Each owns its own lifecycle
+# and its own audit actions; none of them mutates an encounter, an intake
+# record, or a clinical document.
+
+
+class MedicationStatus(str, Enum):
+    """Lifecycle of one entry in a patient's medication history.
+
+    A medication entry is *recorded history*, never a prescription order:
+    MediFlow does not prescribe, so there is no ``prescribed``/``dispensed``
+    state machine here. The lifecycle only describes what the record currently
+    asserts about the medication:
+
+        active    -> stopped     (deliberately discontinued)
+        active    -> completed   (course finished as planned)
+        active    -> on_hold     (temporarily suspended)
+        on_hold   -> active      (resumed)
+        on_hold   -> stopped
+        stopped   -> active      (restarted; recorded as a new assertion)
+        completed -> active      (restarted after a completed course)
+
+    ``stopped`` and ``completed`` are *not* terminal — restarting a medication
+    is a real clinical event and must stay on the same line so the history
+    reads as one medication, not three.
+    """
+
+    ACTIVE = "active"
+    ON_HOLD = "on_hold"
+    STOPPED = "stopped"
+    COMPLETED = "completed"
+
+
+class PatientFileCategory(str, Enum):
+    """What a patient file attachment is.
+
+    A coarse clinical category so a chart can be browsed without opening
+    every attachment. It is metadata only — the file bytes are never
+    interpreted, parsed, or used as a source of clinical facts.
+    """
+
+    MEDICATION = "medication"
+    LAB_RESULT = "lab_result"
+    IMAGING = "imaging"
+    REFERRAL = "referral"
+    CONSENT = "consent"
+    OTHER = "other"
+
+
+class InvoiceStatus(str, Enum):
+    """Lifecycle of a patient invoice.
+
+    Transitions (enforced by ``BillingService``):
+        draft          -> issued     (requires at least one line)
+        draft          -> void
+        issued         -> partially_paid
+        issued         -> paid
+        issued         -> void       (only while nothing has been paid)
+        partially_paid -> paid
+        partially_paid -> void       (only when the balance is settled)
+
+    ``paid`` and ``void`` are terminal. An invoice is never edited after it is
+    issued: a correction is a void plus a new invoice, so the financial trail
+    stays append-only.
+    """
+
+    DRAFT = "draft"
+    ISSUED = "issued"
+    PARTIALLY_PAID = "partially_paid"
+    PAID = "paid"
+    VOID = "void"
+
+
+class PaymentMethod(str, Enum):
+    """How a recorded payment was settled.
+
+    ``insurance`` records a third-party settlement posted against the invoice;
+    MediFlow does not model claims, adjudication, or remittances.
+    """
+
+    CASH = "cash"
+    CARD = "card"
+    BANK_TRANSFER = "bank_transfer"
+    INSURANCE = "insurance"
+    OTHER = "other"
+
+
+class CounsellingCategory(str, Enum):
+    """What a counselling session was about."""
+
+    MEDICATION = "medication"
+    LIFESTYLE = "lifestyle"
+    DIET = "diet"
+    DISEASE_EDUCATION = "disease_education"
+    PROCEDURE_CONSENT = "procedure_consent"
+    DISCHARGE = "discharge"
+    OTHER = "other"
+
+
+class CounsellingFormat(str, Enum):
+    """How the counselling was delivered."""
+
+    IN_PERSON = "in_person"
+    PHONE = "phone"
+    VIDEO = "video"
+    WRITTEN = "written"
+
+
+class CounsellingOutcome(str, Enum):
+    """The understanding recorded at the end of a counselling session.
+
+    Deliberately a *recorded observation*, not an inference: the counsellor
+    states what was observed, MediFlow never derives a patient's level of
+    understanding from anything else in the record.
+    """
+
+    UNDERSTOOD = "understood"
+    PARTIALLY_UNDERSTOOD = "partially_understood"
+    NEEDS_FOLLOW_UP = "needs_follow_up"

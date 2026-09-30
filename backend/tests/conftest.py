@@ -10,6 +10,8 @@ database from the very first call to :func:`get_settings`.
 from __future__ import annotations
 
 import os
+import shutil
+import tempfile
 import uuid
 from collections.abc import Callable, Generator
 from contextlib import asynccontextmanager
@@ -27,6 +29,13 @@ _DEFAULT_TEST_DB_URL = "postgresql+psycopg://mediflow:change-me@localhost:5432/m
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", _DEFAULT_TEST_DB_URL)
 os.environ["APP_ENV"] = "test"
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-do-not-use-in-production")
+# Phase 12: patient file attachments must never write into the repository
+# working tree during tests. Point the blob store at a disposable directory
+# before ``Settings`` is first resolved (see below).
+_TEST_FILE_STORAGE_ROOT = os.path.join(
+    tempfile.gettempdir(), f"mediflow-test-patient-files-{uuid.uuid4().hex[:8]}"
+)
+os.environ["FILE_STORAGE_ROOT"] = _TEST_FILE_STORAGE_ROOT
 
 import app.db.session as app_db_session  # noqa: E402
 import app.orchestration.nodes as orchestration_nodes  # noqa: E402
@@ -59,6 +68,18 @@ def _apply_schema() -> Generator[None, None, None]:
     Base.metadata.create_all(bind=test_engine)
     yield
     Base.metadata.drop_all(bind=test_engine)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _clean_test_file_storage() -> Generator[None, None, None]:
+    """Remove the disposable blob-store directory at the end of the session.
+
+    The schema-wide ``drop_all`` cannot do this: the bytes live outside the
+    database, so nothing else would ever remove them.
+    """
+
+    yield
+    shutil.rmtree(_TEST_FILE_STORAGE_ROOT, ignore_errors=True)
 
 
 @pytest.fixture(scope="session")

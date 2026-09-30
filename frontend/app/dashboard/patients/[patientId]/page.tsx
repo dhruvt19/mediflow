@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { PatientSectionNav } from "@/components/PatientSectionNav";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
@@ -62,6 +63,8 @@ export default async function PatientDetailPage({
           </div>
         )}
       </div>
+
+      <PatientSectionNav patientId={patient.id} current="overview" />
 
       <section className="card">
         <h2>Contact</h2>

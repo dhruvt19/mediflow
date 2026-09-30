@@ -44,6 +44,7 @@ dev = [
     "pytest-cov>=5.0,<6.0",
     "httpx>=0.27,<0.28",
     "ruff>=0.5,<0.6",
+    "pylint>=3.2,<4.0",
     "python-dotenv>=1.0,<2.0",
 ]
 
@@ -80,3 +81,56 @@ known-first-party = ["app"]
 
 [tool.ruff.format]
 quote-style = "double"
+
+# --- Pylint (static analysis; complements Ruff's lint/format) ---
+# Ruff owns style/formatting rules (E, W, I, UP, SIM); Pylint owns deeper
+# static analysis (unused args, too-many-*, broad-except, etc.).
+[tool.pylint.main]
+py-version = "3.11"
+ignore-paths = ["alembic/versions", ".venv"]
+jobs = 0
+
+[tool.pylint.messages_control]
+disable = [
+    "C0114", # missing-module-docstring
+    "C0115", # missing-class-docstring
+    "C0116", # missing-function-docstring
+    "R0903", # too-few-public-methods
+    "R0917", # too-many-positional-arguments (FastAPI DI signatures are wide by design)
+    "W0511", # fixme/todo
+    # not-callable: pylint cannot see through SQLAlchemy's dynamically
+    # generated `func.count()` / `func.now()` proxies. astroid raises
+    # InferenceError on `func.count`, and pylint 3.3's _check_not_callable
+    # consults neither `generated-members` nor `ignored-classes` before
+    # emitting E1102 (verified in pylint/checkers/typecheck.py). Every
+    # affected call is `select(func.count())` in a repository. If this is
+    # ever re-enabled, expect ~22 false positives.
+    "not-callable",
+    # import-outside-toplevel: late imports are deliberate here — heavy ML
+    # clients (sentence_transformers) load on first use, and several
+    # service -> llm -> schema imports are ordered to break import cycles.
+    "C0415",
+    # duplicate-code: SQLAlchemy declarative models, parallel repository
+    # APIs, and the intentional internal-state vs. public-schema separation
+    # (README, Phase 3 §3) trip this constantly. Duplication is reviewed in
+    # code review, not by a line-similarity heuristic.
+    "R0801",
+]
+
+[tool.pylint.typecheck]
+# Pydantic's `Field(...)` returns FieldInfo, so astroid infers model fields
+# as FieldInfo and flags legitimate str methods on them (E1101).
+# Keep pylint's built-in ignored-classes defaults — this option replaces them.
+ignored-classes = ["optparse.Values", "thread._local", "_thread._local", "argparse.Namespace", "FieldInfo"]
+
+[tool.pylint.design]
+# FastAPI route handlers take one parameter per dependency + payload.
+max-args = 10
+max-attributes = 15
+max-locals = 25
+
+[tool.pylint.reports]
+score = true
+
+[tool.pylint.format]
+max-line-length = 100

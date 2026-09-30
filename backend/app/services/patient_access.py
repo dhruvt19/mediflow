@@ -16,6 +16,12 @@ Callers must invoke this **before** retrieving anything. When access is denied
 the caller must raise the same ``PatientNotFoundError`` it would raise for a
 nonexistent patient, so an unauthorized id is indistinguishable from one that
 does not exist.
+
+Phase 12 adds :meth:`require_read`, which bundles the "does it exist" lookup
+and the visibility check into the one call every patient-scoped feature needs,
+so the four new record modules cannot each spell the rule slightly
+differently. :meth:`may_read` is unchanged and existing callers are
+unaffected.
 """
 
 from __future__ import annotations
@@ -24,16 +30,20 @@ import uuid
 
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import PatientNotFoundError
 from app.models.enums import UserRole
+from app.models.patient import Patient
 from app.models.user import User
 from app.repositories.appointment_repository import AppointmentRepository
 from app.repositories.encounter_repository import EncounterRepository
+from app.repositories.patient_repository import PatientRepository
 
 
 class PatientAccessService:
     """Authorization for patient-scoped clinical reads."""
 
     def __init__(self, session: Session) -> None:
+        self._patients = PatientRepository(session)
         self._encounters = EncounterRepository(session)
         self._appointments = AppointmentRepository(session)
 
@@ -47,6 +57,19 @@ class PatientAccessService:
         if current_user.role is UserRole.ADMIN:
             return True
         return self.has_care_relationship(patient_id, doctor_id=current_user.id)
+
+    def require_read(self, patient_id: uuid.UUID, *, current_user: User) -> Patient:
+        """Return the patient, or raise ``PatientNotFoundError``.
+
+        Raises the same 404 whether the patient does not exist or the caller
+        simply may not see it — the two cases are deliberately
+        indistinguishable to a client.
+        """
+
+        patient = self._patients.get_by_id(patient_id)
+        if patient is None or not self.may_read(patient_id, current_user=current_user):
+            raise PatientNotFoundError()
+        return patient
 
     def has_care_relationship(self, patient_id: uuid.UUID, *, doctor_id: uuid.UUID) -> bool:
         """True when this doctor has a documented relationship with the patient.

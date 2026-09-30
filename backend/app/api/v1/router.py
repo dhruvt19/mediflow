@@ -8,13 +8,17 @@ from app.api.v1.endpoints import (
     appointments,
     audit_events,
     auth,
+    billing,
     clinical_documents,
     clinical_proposals,
     communication_drafts,
+    counselling_sessions,
     encounters,
     health,
     intake_records,
     knowledge,
+    medication_records,
+    patient_files,
     patient_intake,
     patient_tasks,
     patients,
@@ -45,3 +49,10 @@ api_router.include_router(workflow_actions.router)
 api_router.include_router(patient_tasks.router)
 api_router.include_router(communication_drafts.router)
 api_router.include_router(knowledge.router)
+
+# --- Phase 12: patient record extensions -----------------------------------
+api_router.include_router(medication_records.router)
+api_router.include_router(patient_files.router)
+api_router.include_router(patient_files.file_router)
+api_router.include_router(billing.router)
+api_router.include_router(counselling_sessions.router)

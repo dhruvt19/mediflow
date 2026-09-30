@@ -24,7 +24,7 @@ router = APIRouter(prefix="/audit-events", tags=["audit-events"])
 
 
 @router.get("", response_model=Page[AuditEventPublic])
-def list_audit_events(
+def list_audit_events(  # unused current_user is the require_admin RBAC guard  # pylint: disable=unused-argument
     entity_type: str | None = None,
     entity_id: uuid.UUID | None = None,
     actor_id: uuid.UUID | None = None,

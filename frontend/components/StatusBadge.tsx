@@ -17,6 +17,20 @@ const STATUS_CLASSES: Record<string, string> = {
   incomplete: "status-badge status-warning",
   success: "status-badge status-success",
   failure: "status-badge status-error",
+  // Phase 12: medication history
+  active: "status-badge status-success",
+  on_hold: "status-badge status-warning",
+  stopped: "status-badge status-muted",
+  // Phase 12: invoicing
+  draft: "status-badge status-neutral",
+  issued: "status-badge status-info",
+  partially_paid: "status-badge status-warning",
+  paid: "status-badge status-success",
+  void: "status-badge status-muted",
+  // Phase 12: counselling outcome
+  understood: "status-badge status-success",
+  partially_understood: "status-badge status-warning",
+  needs_follow_up: "status-badge status-error",
 };
 
 export function StatusBadge({ status }: { status: string }) {

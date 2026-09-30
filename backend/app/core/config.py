@@ -105,6 +105,40 @@ class Settings(BaseSettings):
     #: production client can never observe it.
     evaluation_llm_timeout_seconds: float = Field(default=90.0, gt=0)
 
+    # --- Phase 12: patient file attachments --------------------------------
+    # Root of the local-filesystem blob store for patient attachments. Resolved
+    # exactly once, here, so no business-logic module ever reads ``os.getenv``.
+    # In production this points at a mounted volume; in tests at a temporary
+    # directory. An empty value is rejected rather than falling back to the
+    # working directory, because "wrote patient data to an unknown path" is
+    # worse than failing to start.
+    file_storage_root: str = Field(default="data/patient_files", min_length=1)
+    #: Hard per-file ceiling, enforced while the bytes stream in — a rejected
+    #: upload is never partially written to storage. 25 MiB.
+    file_max_size_bytes: int = Field(default=26_214_400, ge=1)
+    #: Allow-list of accepted content types. Accepted *as declared* by the
+    #: client; MediFlow does not sniff or validate file contents, so this is a
+    #: hygiene control, not a malware boundary.
+    file_allowed_content_types: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "image/jpeg",
+            "image/png",
+            "image/tiff",
+            "text/plain",
+            "text/csv",
+        ]
+    )
+
+    @field_validator("file_allowed_content_types", mode="before")
+    @classmethod
+    def _split_allowed_content_types(cls, value: str | list[str]) -> list[str]:
+        if isinstance(value, str):
+            return [item.strip().lower() for item in value.split(",") if item.strip()]
+        return [item.strip().lower() for item in value]
+
     @field_validator("backend_cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: str | list[str]) -> list[str]:

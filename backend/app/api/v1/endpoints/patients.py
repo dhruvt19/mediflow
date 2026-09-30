@@ -47,7 +47,7 @@ def create_patient(
 
 
 @router.get("", response_model=Page[PatientPublic])
-def list_patients(
+def list_patients(  # unused current_user is the require_admin RBAC guard  # pylint: disable=unused-argument
     search: str | None = None,
     pagination: PaginationParams = Depends(pagination_params),
     current_user: User = Depends(require_admin),

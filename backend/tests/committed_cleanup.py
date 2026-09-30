@@ -32,6 +32,12 @@ _TABLES = (
     "idempotency_keys",
     "intake_records",
     "clinical_documents",
+    "payments",
+    "invoice_lines",
+    "invoices",
+    "medication_records",
+    "patient_files",
+    "counselling_sessions",
     "appointments",
     "encounters",
     "patients",
@@ -43,17 +49,28 @@ _SHARED_ADMIN: dict[str, object] = {}
 def _model(table_name: str):
     from app.models.appointment import Appointment
     from app.models.clinical_document import ClinicalDocument
+    from app.models.counselling_session import CounsellingSession
     from app.models.encounter import Encounter
     from app.models.idempotency_key import IdempotencyKey
     from app.models.intake_record import IntakeRecord
+    from app.models.invoice import Invoice, InvoiceLine
+    from app.models.medication_record import MedicationRecord
     from app.models.patient import Patient
+    from app.models.patient_file import PatientFile
     from app.models.patient_intake_session import PatientIntakeSession
+    from app.models.payment import Payment
 
     return {
         "patient_intake_sessions": PatientIntakeSession,
         "idempotency_keys": IdempotencyKey,
         "intake_records": IntakeRecord,
         "clinical_documents": ClinicalDocument,
+        "payments": Payment,
+        "invoice_lines": InvoiceLine,
+        "invoices": Invoice,
+        "medication_records": MedicationRecord,
+        "patient_files": PatientFile,
+        "counselling_sessions": CounsellingSession,
         "appointments": Appointment,
         "encounters": Encounter,
         "patients": Patient,
