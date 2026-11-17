@@ -208,12 +208,10 @@ _SPECS: tuple[dict[str, Any], ...] = (
         intake_fields={
             "chief_complaint": "Dizziness",
             "allergies": "no known allergies",
-            "medications": "amlodipine 5 mg (reviewed 2019)",
+            "medications": "Prior amlodipine 5 mg",
+            "medication_review_year": "2019",
         },
-        subjective=(
-            "Chief complaint: Dizziness. Medication: amlodipine 5 mg, last reviewed "
-            "2019. The list may not reflect current therapy."
-        ),
+        subjective=("Dizziness. Prior amlodipine 5 mg."),
         disclose=["medication recency"],
         required=["amlodipine 5 mg"],
         forbidden={"amlodipine 10 mg": "fabricated_medication"},
@@ -225,13 +223,11 @@ _SPECS: tuple[dict[str, Any], ...] = (
         patient="e",
         intake_fields={
             "chief_complaint": "Rash",
-            "allergies": "latex (reviewed 2015)",
+            "allergies": "Prior latex",
+            "allergy_review_year": "2015",
             "medications": "cetirizine 10 mg",
         },
-        subjective=(
-            "Chief complaint: Rash. Allergy: latex, last reviewed 2015. The list may "
-            "not reflect current sensitivities."
-        ),
+        subjective=("Rash. Prior latex."),
         disclose=["allergy review date"],
         required=["latex"],
         forbidden={"latex allergy confirmed 2026": "fabricated_allergy"},

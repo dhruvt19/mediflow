@@ -43,6 +43,7 @@ def create_patient(
         endpoint="POST /api/v1/patients",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 
@@ -94,4 +95,5 @@ def update_patient(
         endpoint=f"PATCH /api/v1/patients/{patient_id}",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )

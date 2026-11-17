@@ -48,7 +48,7 @@ class UserRepository:
             count_statement = count_statement.where(User.is_active.is_(True))
 
         total = self._session.execute(count_statement).scalar_one()
-        statement = statement.order_by(User.full_name).limit(limit).offset(offset)
+        statement = statement.order_by(User.full_name, User.id).limit(limit).offset(offset)
         items = list(self._session.execute(statement).scalars().all())
         return items, total
 

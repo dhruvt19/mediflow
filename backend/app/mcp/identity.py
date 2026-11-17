@@ -109,9 +109,7 @@ def parse_caller_meta(meta: Mapping[str, object] | None) -> McpCaller:
 def _required_uuid(value: object, *, missing_is_unauthorized: bool) -> uuid.UUID:
     if not isinstance(value, str) or not value:
         code = (
-            McpErrorCode.UNAUTHORIZED
-            if missing_is_unauthorized
-            else McpErrorCode.VALIDATION_ERROR
+            McpErrorCode.UNAUTHORIZED if missing_is_unauthorized else McpErrorCode.VALIDATION_ERROR
         )
         message = (
             "Authentication is required."
@@ -123,9 +121,7 @@ def _required_uuid(value: object, *, missing_is_unauthorized: bool) -> uuid.UUID
         return uuid.UUID(value)
     except ValueError as exc:
         code = (
-            McpErrorCode.UNAUTHORIZED
-            if missing_is_unauthorized
-            else McpErrorCode.VALIDATION_ERROR
+            McpErrorCode.UNAUTHORIZED if missing_is_unauthorized else McpErrorCode.VALIDATION_ERROR
         )
         message = (
             "Authentication is required."

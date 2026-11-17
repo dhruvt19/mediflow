@@ -20,15 +20,20 @@ def run_idempotent(
     endpoint: str,
     payload: dict,
     operation: Callable[[], tuple[int, dict]],
+    authorize: Callable[[], object],
 ) -> JSONResponse:
     """Run ``operation`` (a zero-arg callable returning ``(status_code,
     body)``) through the idempotency service and wrap the result in a
-    ``JSONResponse`` with the intended status code."""
+    ``JSONResponse`` with the intended status code.
+
+    ``authorize`` is mandatory and read-only: access is checked before both
+    reservation and replay, independently of mutation/state-transition logic."""
 
     status_code, body = idempotency_service.run(
         idempotency_key=idempotency_key,
         endpoint=endpoint,
         request_fingerprint=compute_request_fingerprint(payload),
         operation=operation,
+        authorize=authorize,
     )
     return JSONResponse(status_code=status_code, content=body)

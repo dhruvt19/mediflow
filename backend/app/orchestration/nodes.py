@@ -34,6 +34,7 @@ import uuid
 from langgraph.types import interrupt
 
 from app.core.logging import get_logger
+from app.core.observability import observed, record_operation, trace_scope
 from app.db.session import SessionLocal
 from app.models.intake_record import IntakeRecord
 from app.orchestration.contracts import (
@@ -54,6 +55,7 @@ logger = get_logger(__name__)
 _INTAKE_NOT_FOUND_ERROR = "intake_record_not_found"
 
 
+@observed("node.intake")
 def intake_node(state: WorkflowState) -> dict:
     """Validate that the intake record referenced at workflow-start time
     still exists and belongs to the expected encounter.
@@ -96,6 +98,7 @@ def route_after_intake(state: WorkflowState) -> str:
 def build_records_retrieval_node(service: RecordsRetrievalService):
     """Factory for the Records Retrieval node (Phase 4 — real PostgreSQL)."""
 
+    @observed("node.records")
     def _node(state: WorkflowState) -> dict:
         result = service.retrieve(state)
         return {
@@ -109,6 +112,7 @@ def build_records_retrieval_node(service: RecordsRetrievalService):
 def build_knowledge_retrieval_node(service: KnowledgeRetrievalService):
     """Factory for the Knowledge Retrieval node (Phase 6 — LLM + Hybrid RAG)."""
 
+    @observed("node.knowledge")
     def _node(state: WorkflowState) -> dict:
         result = service.retrieve(state)
         return {"knowledge_context": result, "current_stage": WorkflowStage.DOCUMENTATION.value}
@@ -124,6 +128,7 @@ def build_documentation_node(service: DocumentationService):
     ``WorkflowOrchestrationService.resume_workflow``.
     """
 
+    @observed("node.documentation")
     def _node(state: WorkflowState) -> dict:
         result = service.generate(state)
         return {
@@ -155,6 +160,8 @@ def human_review_node(state: WorkflowState) -> dict:
     )
     decision_value = interrupt(request)
     decision = ReviewDecision(decision_value)
+    with trace_scope(correlation_id=state.get("correlation_id"), workflow_id=state["workflow_id"]):
+        record_operation("human.review", decision.value, "none", 0.0)
 
     if decision is ReviewDecision.REJECT:
         return {
@@ -186,6 +193,7 @@ def build_workflow_action_node(service: WorkflowActionService):
     selected or executed here.
     """
 
+    @observed("node.action")
     def _node(state: WorkflowState) -> dict:
         result = service.execute(state)
         return {"workflow_action_result": result, "current_stage": WorkflowStage.COMPLETED.value}

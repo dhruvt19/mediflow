@@ -8,13 +8,14 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import ClinicalDocumentStatus, ClinicalDocumentType
+from app.schemas.resource_budgets import ClinicalDocumentContent
 
 
 class ClinicalDocumentCreate(BaseModel):
     """Payload for manually authoring a new clinical document (doctor-only)."""
 
     document_type: ClinicalDocumentType
-    content: str = Field(min_length=1)
+    content: ClinicalDocumentContent
 
 
 class ClinicalDocumentUpdate(BaseModel):
@@ -24,7 +25,7 @@ class ClinicalDocumentUpdate(BaseModel):
     optimistic-concurrency token (Phase 2 spec Section 11).
     """
 
-    content: str = Field(min_length=1)
+    content: ClinicalDocumentContent
     version: int = Field(ge=1)
 
 

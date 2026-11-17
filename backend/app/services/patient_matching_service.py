@@ -67,7 +67,7 @@ class PatientMatchingService:
         self._patients = PatientRepository(session)
 
     def find_confirmed_duplicates(self, identity: PatientIdentity) -> list[Patient]:
-        """Patients this identity **is**, not merely resembles.
+        """Up to two patients this identity **is**, not merely resembles.
 
         A candidate is a confirmed duplicate only when a strong identifier
         *and* the demographic identity both agree. A relative who merely shares
@@ -78,7 +78,7 @@ class PatientMatchingService:
         lock before calling this, or the result is racy.
         """
 
-        candidates = self._patients.find_identity_candidates(
+        candidates = self._patients.find_confirmed_identity_candidates(
             last_name=canonical_last_name(identity.last_name),
             date_of_birth=identity.date_of_birth,
             phone_number=canonical_phone(identity.phone_number),

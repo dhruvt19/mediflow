@@ -29,7 +29,7 @@ from app.core.exceptions import (
     RejectionReasonRequiredError,
 )
 from app.models.clinical_document import ClinicalDocument
-from app.models.enums import AuditAction, ClinicalDocumentStatus
+from app.models.enums import AuditAction, ClinicalDocumentStatus, UserRole
 from app.models.user import User
 from app.repositories.clinical_document_repository import ClinicalDocumentRepository
 from app.schemas.clinical_document import ClinicalDocumentCreate, ClinicalDocumentUpdate
@@ -73,8 +73,17 @@ class ClinicalDocumentService:
 
     # --- creation / retrieval --------------------------------------------
 
+    def authorize_encounter(self, encounter_id: uuid.UUID, *, current_user: User) -> None:
+        """Check current encounter assignment without testing mutation state."""
+        self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+
     def create_document(
-        self, encounter_id: uuid.UUID, payload: ClinicalDocumentCreate, *, current_user: User
+        self,
+        encounter_id: uuid.UUID,
+        payload: ClinicalDocumentCreate,
+        *,
+        current_user: User,
+        correlation_id: str | None = None,
     ) -> ClinicalDocument:
         encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
         if encounter.status not in ACTIVE_ENCOUNTER_STATUSES:
@@ -91,6 +100,7 @@ class ClinicalDocumentService:
         self._audit.record(
             actor_id=current_user.id,
             action=AuditAction.CLINICAL_DOCUMENT_CREATED.value,
+            correlation_id=correlation_id,
             entity_type="clinical_document",
             entity_id=document.id,
             metadata={
@@ -132,6 +142,28 @@ class ClinicalDocumentService:
     ) -> tuple[list[ClinicalDocument], int]:
         self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
         return self._documents.list_for_encounter(encounter_id, limit=limit, offset=offset)
+
+    def list_scoped(
+        self,
+        *,
+        status: ClinicalDocumentStatus | None,
+        limit: int,
+        offset: int,
+        current_user: User,
+    ) -> tuple[list[ClinicalDocument], int]:
+        """Cross-encounter document list (e.g. the pending-review queue).
+
+        A doctor only ever receives documents on encounters assigned to
+        them — the same assignment rule ``get_scoped_encounter`` enforces
+        per resource, applied here at the query level. Admins are
+        unscoped. Read-only; no audit event, consistent with every other
+        list endpoint.
+        """
+
+        doctor_id = current_user.id if current_user.role is UserRole.DOCTOR else None
+        return self._documents.list_scoped_by_status(
+            status=status, doctor_id=doctor_id, limit=limit, offset=offset
+        )
 
     # --- editing while drafted --------------------------------------------
 

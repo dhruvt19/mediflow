@@ -16,6 +16,7 @@ from app.dependencies.rbac import require_admin, require_any_role
 from app.dependencies.services import get_appointment_service, get_idempotency_service
 from app.models.user import User
 from app.schemas.appointment import AppointmentCreate, AppointmentPublic, AppointmentStatusUpdate
+from app.schemas.common import ErrorResponse
 from app.schemas.pagination import Page, PaginationParams, pagination_params
 from app.services.appointment_service import AppointmentService
 from app.services.idempotency_service import IdempotencyService
@@ -23,7 +24,29 @@ from app.services.idempotency_service import IdempotencyService
 router = APIRouter(prefix="/appointments", tags=["appointments"])
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    response_model=AppointmentPublic,
+    responses={
+        409: {
+            "model": ErrorResponse,
+            "description": (
+                "appointment_overlap: terminal conflict with a scheduled appointment. "
+                "Idempotency conflicts retain their existing distinct error codes."
+            ),
+        },
+        503: {
+            "model": ErrorResponse,
+            "description": (
+                "transaction_retryable: the appointment transaction was rolled back. "
+                "The caller may explicitly resubmit the same payload in a fresh "
+                "transaction, preserving the same Idempotency-Key when supplied. "
+                "The server does not automatically retry."
+            ),
+        },
+    },
+)
 def create_appointment(
     payload: AppointmentCreate,
     current_user: User = Depends(require_admin),
@@ -42,6 +65,7 @@ def create_appointment(
         endpoint="POST /api/v1/appointments",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 
@@ -100,4 +124,5 @@ def update_appointment_status(
         endpoint=f"PATCH /api/v1/appointments/{appointment_id}/status",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )

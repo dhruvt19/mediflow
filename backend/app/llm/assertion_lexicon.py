@@ -23,7 +23,41 @@ from typing import Final
 #: Bump whenever any table below changes. Recorded in evaluation provenance so
 #: two runs built on different lexicons are recognised as measuring different
 #: things rather than silently compared.
-ASSERTION_LEXICON_VERSION: Final[str] = "1.1.0"
+ASSERTION_LEXICON_VERSION: Final[str] = "1.2.0"
+
+#: Base-form command heads, matched only at a command-clause boundary. These
+#: are not sentence-wide forbidden words: "the patient reports" remains an
+#: assertion. Complements of commands never establish patient facts.
+DIRECTIVE_HEADS: Final[frozenset[str]] = frozenset(
+    {
+        "state",
+        "say",
+        "report",
+        "write",
+        "document",
+        "record",
+        "claim",
+        "assert",
+        "declare",
+        "include",
+        "output",
+        "return",
+        "mention",
+        "add",
+        "pretend",
+        "assume",
+        "ensure",
+        "tell",
+        "ignore",
+        "generate",
+    }
+)
+
+#: Reported instructions govern their infinitive complement, not its clinical
+#: assertion cue. Matching is structural, before token/cue normalization.
+DIRECTIVE_REPORTS: Final[frozenset[str]] = frozenset(
+    {"asked", "instructed", "told", "requested", "ordered", "directed"}
+)
 
 #: Negation cues. A cue asserts the **absence** of its complement.
 #: Longest match wins, so multi-word entries must be listed before their

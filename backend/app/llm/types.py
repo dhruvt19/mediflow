@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +23,8 @@ class LlmRequest:
     #: Observational only. Carried into logs so an evaluation failure can be
     #: attributed to a dataset case. Never sent to the provider.
     case_id: str | None = None
+    #: Optional output contract. Provider capability decisions belong to the adapter.
+    output_schema: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True, slots=True)

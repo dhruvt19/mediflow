@@ -19,13 +19,7 @@ def register(
     payload: UserCreate,
     auth_service: AuthService = Depends(get_auth_service),
 ) -> UserPublic:
-    """Create a new doctor or admin account.
-
-    Phase 1 scope note: open self-registration is used only to make the
-    platform bootstrappable/testable before any admin-provisioning UI
-    exists. Restricting this to admin-only provisioning is expected
-    hardening for a later phase.
-    """
+    """Register a doctor. Administrators require local operator provisioning."""
 
     user = auth_service.register_user(payload)
     return UserPublic.model_validate(user)

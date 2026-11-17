@@ -43,6 +43,19 @@ def log_llm_success(result: LlmResult, *, validation: str = "ok") -> None:
         _usage(usage.prompt_tokens),
         _usage(usage.completion_tokens),
         _usage(usage.total_tokens),
+        extra={
+            "event": "llm.validation",
+            "operation": "llm.complete",
+            "workflow_id": result.workflow_id,
+            "outcome": "success",
+            "duration_ms": result.latency_ms,
+            "validation": validation,
+            "attempt": result.retry_count + 1,
+            "retry_count": result.retry_count,
+            "prompt_tokens": _usage(usage.prompt_tokens),
+            "completion_tokens": _usage(usage.completion_tokens),
+            "total_tokens": _usage(usage.total_tokens),
+        },
     )
 
 
@@ -80,4 +93,18 @@ def log_llm_failure(
         UNAVAILABLE,
         UNAVAILABLE,
         UNAVAILABLE,
+        extra={
+            "event": "llm.validation",
+            "operation": "llm.complete",
+            "workflow_id": request.workflow_id,
+            "outcome": "failure",
+            "duration_ms": latency_ms,
+            "validation": "failed",
+            "attempt": attempt,
+            "retry_count": retry_count,
+            "error_category": {
+                "llm_timeout": "dependency_timeout",
+                "llm_schema_invalid": "structured_output",
+            }.get(error_code, "provider"),
+        },
     )

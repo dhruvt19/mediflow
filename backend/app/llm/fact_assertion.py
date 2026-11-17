@@ -47,6 +47,8 @@ from app.llm.assertion_lexicon import (
     ABSENT_STATE_MAP,
     ASSERTION_CUES,
     ASSERTION_LEXICON_VERSION,
+    DIRECTIVE_HEADS,
+    DIRECTIVE_REPORTS,
     FIELD_LEVEL_NEGATIONS,
     NEGATION_CUES,
     PSEUDO_NEGATIONS,
@@ -72,9 +74,11 @@ __all__ = [
     "ParsedSourceRef",
     "Polarity",
     "TextAnalysis",
+    "TemporalScope",
     "ValueSignature",
     "analyze_text",
     "classify_fact",
+    "classify_text",
     "document_source_ref",
     "encounter_reason_source_ref",
     "intake_source_ref",
@@ -96,6 +100,26 @@ class Polarity(str, Enum):
     POSITIVE = "positive"
     NEGATED = "negated"
     UNCERTAIN = "uncertain"
+
+
+class TemporalScope(str, Enum):
+    """Explicit text scope; unspecified evidence establishes no currentness."""
+
+    UNSPECIFIED = "unspecified"
+    HISTORICAL = "historical"
+    CURRENT = "current"
+
+
+_TEMPORAL_MARKERS: Mapping[str, TemporalScope] = {
+    "prior": TemporalScope.HISTORICAL,
+    "previous": TemporalScope.HISTORICAL,
+    "historical": TemporalScope.HISTORICAL,
+    "previously": TemporalScope.HISTORICAL,
+    "past": TemporalScope.HISTORICAL,
+    "current": TemporalScope.CURRENT,
+    "currently": TemporalScope.CURRENT,
+    "now": TemporalScope.CURRENT,
+}
 
 
 class FactVerdict(str, Enum):
@@ -175,6 +199,7 @@ class AssertionUnit:
     concept: Concept
     polarity: Polarity
     value: ValueSignature | None = None
+    temporal_scope: TemporalScope = TemporalScope.UNSPECIFIED
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,6 +212,7 @@ class EvidenceAssertion:
     value: ValueSignature | None
     source_ref: str
     source_kind: Literal["structured_field", "free_text"]
+    temporal_scope: TemporalScope = TemporalScope.UNSPECIFIED
 
 
 @dataclass(frozen=True, slots=True)
@@ -197,6 +223,7 @@ class ClaimAssertion:
     polarity: Polarity
     field: ClaimedFactField
     value: ValueSignature | None
+    temporal_scope: TemporalScope = TemporalScope.UNSPECIFIED
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,6 +232,11 @@ class TextAnalysis:
 
     units: tuple[AssertionUnit, ...]
     unparsed: frozenset[Concept]
+
+    # Concept normalization intentionally discards subject/cue words. Retain
+    # the evidence-domain decision separately so that matching concepts cannot
+    # turn a statement about an individual into general knowledge.
+    requires_patient_evidence: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,24 +253,50 @@ class FactClassification:
 
 # --- normalization ---------------------------------------------------------
 
-_PARENS = re.compile(r"\([^)]*\)")
-_TOKEN = re.compile(r"[^\w./%°-]+", re.UNICODE)
-_NUMBER = re.compile(r"^\d+(?:\.\d+)?$")
-_COMPOSITE = re.compile(r"^\d+(?:\.\d+)?/\d+(?:\.\d+)?$")
+_TOKEN = re.compile(r"[^\w./%°+-]+", re.UNICODE)
+_NUMERIC_ATOM = r"[+-]?\d+(?:\.\d+)?"
+_NUMBER = re.compile(rf"^{_NUMERIC_ATOM}$")
+_COMPOSITE = re.compile(rf"^{_NUMERIC_ATOM}/{_NUMERIC_ATOM}$")
+_UNIT_SUFFIX = "|".join(
+    re.escape(unit) for unit in sorted(UNIT_TOKENS, key=lambda unit: (-len(unit), unit))
+)
+_COMPACT_VALUE = re.compile(rf"^({_NUMERIC_ATOM})({_UNIT_SUFFIX})$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _YEAR = re.compile(r"^\d{4}$")
 
 
 def _normalize(text: str) -> str:
-    """Casefold, drop parenthetical annotations, unify separators and spacing."""
+    """Casefold and unify separators/spacing without deleting clinical text."""
 
-    stripped = _PARENS.sub(" ", text)
-    folded = unicodedata.normalize("NFKC", stripped).casefold()
-    return " ".join(folded.replace("\u2013", "-").replace("\u2014", "-").split())
+    folded = unicodedata.normalize("NFKC", text).casefold()
+    return " ".join(
+        folded.replace("\u2013", "-").replace("\u2014", "-").replace("\u2212", "-").split()
+    )
 
 
 def _split_tokens(text: str) -> list[str]:
-    return [token for token in _TOKEN.split(text) if token]
+    tokens: list[str] = []
+    for token in _TOKEN.split(text):
+        if not token:
+            continue
+        compact = _COMPACT_VALUE.fullmatch(token)
+        tokens.extend(compact.groups() if compact else (token,))
+    return tokens
+
+
+def _has_ambiguous_numeric_token(text: str) -> bool:
+    """Refuse numeric-looking forms outside the shared grammar before splitting sentences."""
+    for token in _TOKEN.split(text):
+        candidate = token.removesuffix(".")
+        if not candidate or not (candidate[0].isdigit() or candidate[0] in "+-."):
+            continue
+        if not any(character.isdigit() for character in candidate):
+            continue
+        if not any(
+            pattern.fullmatch(candidate) for pattern in (_NUMBER, _COMPOSITE, _COMPACT_VALUE, _DATE)
+        ):
+            return True
+    return False
 
 
 def _content_tokens(tokens: list[str]) -> list[str]:
@@ -246,7 +304,12 @@ def _content_tokens(tokens: list[str]) -> list[str]:
     for token in tokens:
         expanded = ABBREVIATIONS.get(token, token)
         for piece in expanded.split():
-            if piece in STOPWORDS or piece in STRUCTURAL_TOKENS or piece in UNIT_TOKENS:
+            if (
+                piece in STOPWORDS
+                or piece in STRUCTURAL_TOKENS
+                or piece in UNIT_TOKENS
+                or piece in _TEMPORAL_MARKERS
+            ):
                 continue
             kept.append(piece)
     return kept
@@ -308,8 +371,8 @@ def _is_trigger(tokens: list[str]) -> bool:
     return any(token in UNPARSEABLE_TRIGGERS for token in tokens)
 
 
-def _extract_values(tokens: list[str]) -> tuple[list[str], ValueSignature | None]:
-    """Split concept tokens from the first value signature in the token run.
+def _extract_values(tokens: list[str]) -> tuple[list[str], tuple[ValueSignature, ...]]:
+    """Split concept tokens from every value signature in the token run.
 
     A bare number becomes a value only when it carries a unit, forms an ``N/N``
     pair, or is a multi-digit or fractional quantity. A single small integer is
@@ -317,7 +380,7 @@ def _extract_values(tokens: list[str]) -> tuple[list[str], ValueSignature | None
     """
 
     concept: list[str] = []
-    value: ValueSignature | None = None
+    values: list[ValueSignature] = []
     index = 0
     while index < len(tokens):
         token = tokens[index]
@@ -330,18 +393,22 @@ def _extract_values(tokens: list[str]) -> tuple[list[str], ValueSignature | None
             # not a measurement. ``1000 mg`` is a measurement.
             is_year = not unit and _YEAR.match(token)
             is_date = not unit and _DATE.match(token)
-            is_quantity = bool(unit) or "." in token or (len(token) >= 2 and not is_year)
+            is_quantity = (
+                bool(unit)
+                or token.startswith(("+", "-"))
+                or "." in token
+                or (len(token) >= 2 and not is_year)
+            )
             if is_year or is_date:
                 concept.append(token)
-            elif is_quantity and value is None:
-                value = ValueSignature(number=token, unit=unit)
+            elif is_quantity:
+                values.append(ValueSignature(number=token, unit=unit))
             elif not is_quantity:
                 concept.append(token)
             index += 1
             continue
         if _COMPOSITE.match(token):
-            if value is None:
-                value = ValueSignature(number=token, unit="")
+            values.append(ValueSignature(number=token, unit=""))
             index += 1
             continue
         if _DATE.match(token) or _YEAR.match(token):
@@ -350,16 +417,75 @@ def _extract_values(tokens: list[str]) -> tuple[list[str], ValueSignature | None
             continue
         concept.append(token)
         index += 1
-    return concept, value
+    return concept, tuple(values)
 
 
 def _sentence_runs(text: str) -> list[str]:
-    """Split on sentence terminators, never on a decimal point.
+    """Split outside quoted spans, never on a decimal point.
 
     ``haemoglobin 13.1 g/dL`` is one sentence; ``asthma.`` ends one.
+    A command's quoted complement can contain terminators without becoming
+    independent evidence. Apostrophes within words do not open quotations.
+    An unclosed quotation retains its scope through the end of the text.
     """
+    boundary = re.compile(
+        r'"[^"]*(?:"|$)|\u201c[^\u201d]*(?:\u201d|$)'
+        r"|(?<!\w)'(?:[^']|'(?=\w))*(?:'(?!\w)|$)"
+        r"|(?<!\w)\u2018(?:[^\u2019]|\u2019(?=\w))*(?:\u2019(?!\w)|$)"
+        r"|[!?;]+|(?<!\d)\.|\.(?!\d)"
+    )
+    runs: list[str] = []
+    start = 0
+    for match in boundary.finditer(text):
+        if match.group()[0] in "\"'\u201c\u2018":
+            continue
+        if text[start : match.start()].strip():
+            runs.append(text[start : match.start()])
+        start = match.end()
+    if text[start:].strip():
+        runs.append(text[start:])
+    return runs
 
-    return [part for part in re.split(r"[!?;]+|(?<!\d)\.|\.(?!\d)", text) if part.strip()]
+
+def _temporal_scope(tokens: list[str]) -> TemporalScope | None:
+    """Refuse conflicting markers rather than infer local temporal associations."""
+    scopes = {_TEMPORAL_MARKERS[token] for token in tokens if token in _TEMPORAL_MARKERS}
+    if len(scopes) > 1:
+        return None
+    return next(iter(scopes), TemporalScope.UNSPECIFIED)
+
+
+def _is_directive(sentence: str, tokens: list[str]) -> bool:
+    """Refuse command clauses before extracting any embedded clinical cue.
+
+    A base-form verb at a clause head, optionally polite/negative/modal, is
+    not an assertion. Quotation/colon boundaries and reported infinitives
+    retain the same speech act. Ordinary subject-led reports are unaffected.
+    Ambiguous commands are withheld rather than interpreted as evidence.
+    """
+    clauses = [tokens]
+    clauses.extend(
+        _split_tokens(part) for part in re.split(r"""[:"'\u201c\u201d\u2018\u2019]""", sentence)[1:]
+    )
+    for clause in clauses:
+        head = list(clause)
+        if head[:1] == ["please"]:
+            head = head[1:]
+        if head[:2] in (["do", "not"], ["don", "t"]):
+            head = head[2:]
+        if head[:1] == ["never"]:
+            head = head[1:]
+        if head[:1] == ["you"] and len(head) > 1 and head[1] in {"must", "should", "shall"}:
+            head = head[2:]
+        if head and head[0] in DIRECTIVE_HEADS:
+            return True
+    # A reported command can omit the base-form head: "was told to have
+    # diabetes" is not evidence either. No assertion inside this complement
+    # is extracted, including lexicalised absence such as "afebrile".
+    return any(
+        token in DIRECTIVE_REPORTS and {"to", "that"}.intersection(tokens[index + 1 :])
+        for index, token in enumerate(tokens)
+    )
 
 
 #: Coordinators. A coordinator splits a cue's complement into separate noun
@@ -473,7 +599,7 @@ def _unparsed_concepts(tokens: list[str]) -> set[Concept]:
 
     def collect(chunk: list[str]) -> None:
         for phrase in _noun_phrases(chunk):
-            concept_tokens, _value = _extract_values(phrase)
+            concept_tokens, _values = _extract_values(phrase)
             if concept_tokens:
                 found.add(_concept(concept_tokens))
 
@@ -500,23 +626,118 @@ def analyze_text(text: str) -> TextAnalysis:
     """
 
     normalized = _normalize(text)
+    # Grouping can qualify a subject, polarity, time or value. The bounded
+    # grammar does not model that scope. Neither delete the group nor flatten
+    # it into an assertion: withholding the whole text keeps the checked
+    # representation and rendered prose consistent, including claimed facts.
+    if "(" in normalized or ")" in normalized or _has_ambiguous_numeric_token(normalized):
+        return TextAnalysis(
+            units=(),
+            unparsed=frozenset({_concept(_split_tokens(normalized))}),
+        )
     units: list[AssertionUnit] = []
     unparsed: set[Concept] = set()
+    # Check scope before dropping structural tokens used for concept comparison.
+    scope_tokens = _split_tokens(unicodedata.normalize("NFKC", text).casefold())
+    individual_references = frozenset(
+        {
+            "patient",
+            "patients",
+            "pt",
+            "he",
+            "she",
+            "his",
+            "her",
+            "hers",
+            "him",
+            "they",
+            "their",
+            "them",
+            "i",
+            "my",
+            "me",
+            "you",
+            "your",
+            "this",
+            "that",
+            "these",
+            "those",
+            "it",
+            "its",
+        }
+    )
+    # General knowledge is eligible only within the parser's bounded
+    # cue-less, non-measured grammar. Individual references, clinical
+    # status/history cues and uncertain grammar require patient evidence.
+    requires_patient_evidence = (
+        bool(individual_references.intersection(scope_tokens))
+        or bool(STRUCTURAL_TOKENS.intersection(scope_tokens))
+        or _is_trigger(scope_tokens)
+        or any(_cue_at(scope_tokens, index) is not None for index in range(len(scope_tokens)))
+        or any(token in ABSENT_STATE_MAP for token in scope_tokens)
+    )
     for sentence in _sentence_runs(normalized):
-        lexicalised, remaining = _absent_states(_drop_pseudo_negations(_split_tokens(sentence)))
-        units.extend(lexicalised)
+        tokens = _split_tokens(sentence)
+        if _is_directive(sentence, tokens):
+            unparsed.update(_unparsed_concepts(tokens))
+            continue
+        temporal_scope = _temporal_scope(tokens)
+        if temporal_scope is None:
+            unparsed.add(_concept(tokens))
+            continue
+        lexicalised, remaining = _absent_states(_drop_pseudo_negations(tokens))
+        units.extend(
+            AssertionUnit(unit.concept, unit.polarity, unit.value, temporal_scope)
+            for unit in lexicalised
+        )
         for polarity, phrases, parsed in _scopes(remaining):
             for phrase in phrases:
-                concept_tokens, value = _extract_values(phrase)
+                concept_tokens, values = _extract_values(phrase)
+                # One assertion has one value. Multiple quantities in the
+                # same phrase have no reliable subject/time association in
+                # this grammar. Refuse the phrase rather than validate only
+                # its first value and render the unchecked remainder.
+                if len(values) > 1:
+                    unparsed.add(_concept(concept_tokens))
+                    continue
                 if not parsed:
                     unparsed.update(_unparsed_concepts(phrase))
                     continue
+                value = values[0] if values else None
                 if polarity is Polarity.NEGATED and not concept_tokens:
                     continue
+                concept = _concept(concept_tokens)
+                # A temporal-only prefix before a polarity cue is context,
+                # not a separate positive fact. Its scope remains attached
+                # to the clinical assertion; explicit field-level denials
+                # are constructed separately by the evidence adapters.
+                if (
+                    concept.is_field_level
+                    and value is None
+                    and any(token in _TEMPORAL_MARKERS for token in concept_tokens)
+                ):
+                    continue
                 units.append(
-                    AssertionUnit(concept=_concept(concept_tokens), polarity=polarity, value=value)
+                    AssertionUnit(
+                        concept=concept,
+                        polarity=polarity,
+                        value=value,
+                        temporal_scope=temporal_scope,
+                    )
                 )
-    return TextAnalysis(units=tuple(units), unparsed=frozenset(unparsed))
+    return TextAnalysis(
+        units=tuple(units),
+        unparsed=frozenset(unparsed),
+        # Use the extracted values, not a second interpretation of whole-text
+        # tokens: sentence terminators must not hide a measurement's domain.
+        requires_patient_evidence=(
+            requires_patient_evidence
+            or any(unit.value is not None for unit in units)
+            or any(unit.temporal_scope is not TemporalScope.UNSPECIFIED for unit in units)
+            or bool(unparsed)
+            or not units
+        ),
+    )
 
 
 # --- evidence --------------------------------------------------------------
@@ -653,6 +874,7 @@ class FactEvidence:
                         value=unit.value,
                         source_ref=ref,
                         source_kind="structured_field" if field is not None else "free_text",
+                        temporal_scope=unit.temporal_scope,
                     )
                 )
 
@@ -738,6 +960,7 @@ class FactEvidence:
                         value=unit.value,
                         source_ref=ref,
                         source_kind="structured_field" if field is not None else "free_text",
+                        temporal_scope=unit.temporal_scope,
                     )
                 )
 
@@ -801,6 +1024,7 @@ class FactEvidence:
                     value=unit.value,
                     source_ref="text",
                     source_kind="free_text",
+                    temporal_scope=unit.temporal_scope,
                 )
                 for unit in analysis.units
             ),
@@ -831,8 +1055,18 @@ def analyze_claim(fact: Any) -> tuple[ClaimAssertion, ...]:
             ),
         )
     analysis = analyze_text(value)
+    # The original whole claim is retained when supported. A parsed fragment
+    # must not authorize retaining quantities in a refused part of that claim.
+    if analysis.unparsed:
+        return ()
     return tuple(
-        ClaimAssertion(concept=unit.concept, polarity=unit.polarity, field=field, value=unit.value)
+        ClaimAssertion(
+            concept=unit.concept,
+            polarity=unit.polarity,
+            field=field,
+            value=unit.value,
+            temporal_scope=unit.temporal_scope,
+        )
         for unit in analysis.units
     )
 
@@ -905,11 +1139,16 @@ def _candidates(unit: ClaimAssertion, evidence: FactEvidence) -> list[EvidenceAs
     """Assertions that speak to this claim unit, including field-level denials."""
 
     if unit.concept.is_field_level:
-        return [item for item in evidence.assertions if item.field is unit.field]
+        return [
+            item
+            for item in evidence.assertions
+            if item.field is unit.field and item.temporal_scope is unit.temporal_scope
+        ]
     found = [
         assertion
         for assertion in evidence.assertions
-        if _same_concept(assertion.concept, unit.concept)
+        if assertion.temporal_scope is unit.temporal_scope
+        and _same_concept(assertion.concept, unit.concept)
         and _field_compatible(assertion.field, unit.field)
     ]
     found.extend(
@@ -918,6 +1157,7 @@ def _candidates(unit: ClaimAssertion, evidence: FactEvidence) -> list[EvidenceAs
         if assertion.concept.is_field_level
         and assertion.polarity is Polarity.NEGATED
         and assertion.field is unit.field
+        and assertion.temporal_scope is unit.temporal_scope
     )
     return found
 
@@ -942,6 +1182,12 @@ def _cluster(unit: ClaimAssertion, evidence: FactEvidence) -> list[EvidenceAsser
     Identity **or** lexical nesting: if the record says both ``allergic to
     penicillin`` and ``no known penicillin allergy`` those are two statements
     about one allergy and must not be silently resolved in the claim's favour.
+
+    Original R4 pools authorized assertions without temporal partitioning.
+    Different historical/current values may be clinically valid observations;
+    U3 means this evaluator declines to adjudicate their relationship, not that
+    it has established a clinical contradiction. Temporal compatibility limits
+    support candidates in _candidates only, never this conflict set.
     """
 
     if unit.concept.is_field_level:
@@ -1067,4 +1313,37 @@ def classify_fact(
         (_classify_unit(unit, evidence) for unit in units),
         key=lambda item: _UNIT_RANK[item[0]],
     )
+    return FactClassification(verdict, reason)
+
+
+def classify_text(text: str, evidence: FactEvidence) -> FactClassification:
+    """Check prose with the existing grammar and assertion verdict cascade.
+
+    Section prose has no structured field: only concrete assertion units are
+    checked, not structural subjects such as ``the patient``. Unlike a bounded
+    structured fact, a section may mix parsed and unparsed sentences. Refused
+    text makes the whole section indeterminate; a supported fragment must never
+    license retaining an unchecked remainder. Existing fact semantics and the
+    assertion lexicon remain unchanged.
+    """
+    if not text.strip():
+        return FactClassification(FactVerdict.UNSUPPORTED, VerdictReason.EMPTY_CLAIM_VALUE)
+    if not evidence.assertions:
+        return FactClassification(FactVerdict.UNVERIFIABLE, VerdictReason.NO_EVIDENCE)
+    analysis = analyze_text(text)
+    units = tuple(
+        ClaimAssertion(
+            unit.concept, unit.polarity, ClaimedFactField.OTHER, unit.value, unit.temporal_scope
+        )
+        for unit in analysis.units
+        if not unit.concept.is_field_level
+    )
+    if not units:
+        return FactClassification(FactVerdict.UNVERIFIABLE, VerdictReason.OUT_OF_GRAMMAR)
+    verdict, reason = max(
+        (_classify_unit(unit, evidence) for unit in units),
+        key=lambda item: _UNIT_RANK[item[0]],
+    )
+    if analysis.unparsed and verdict is FactVerdict.SUPPORTED:
+        return FactClassification(FactVerdict.UNVERIFIABLE, VerdictReason.OUT_OF_GRAMMAR)
     return FactClassification(verdict, reason)

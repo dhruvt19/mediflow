@@ -50,6 +50,9 @@ def execute_workflow_action(
         endpoint=f"POST /api/v1/workflows/{workflow_id}/actions",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: action_service.authorize_execution(
+            workflow_id, current_user=current_user
+        ),
     )
 
 

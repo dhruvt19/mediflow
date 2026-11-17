@@ -28,6 +28,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import IdempotencyKeyReplayInProgressError, IdempotencyKeyReusedError
+from app.core.observability import observed
 from app.repositories.idempotency_key_repository import IdempotencyKeyRepository
 
 
@@ -46,6 +47,7 @@ class IdempotencyService:
         self._session = session
         self._repository = IdempotencyKeyRepository(session)
 
+    @observed("database.transaction")
     def run(
         self,
         *,
@@ -53,6 +55,7 @@ class IdempotencyService:
         endpoint: str,
         request_fingerprint: str,
         operation: Callable[[], tuple[int, dict]],
+        authorize: Callable[[], object] | None = None,
     ) -> tuple[int, dict]:
         """Run ``operation`` at most once for this (key, endpoint) pair.
 
@@ -67,6 +70,11 @@ class IdempotencyService:
         the commit.
         """
 
+        # HTTP callers must provide a read-only authorization check. Recheck
+        # after a uniqueness collision because rollback expires session state.
+        if authorize is not None:
+            authorize()
+
         if idempotency_key is None:
             status_code, body = operation()
             self._session.commit()
@@ -80,6 +88,8 @@ class IdempotencyService:
             )
         except IntegrityError:
             self._session.rollback()
+            if authorize is not None:
+                authorize()
             return self._resolve_existing(
                 idempotency_key=idempotency_key,
                 endpoint=endpoint,

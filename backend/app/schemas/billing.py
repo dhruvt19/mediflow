@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
+from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models.enums import InvoiceStatus, PaymentMethod
+from app.schemas.billing_policy import MAX_INPUT_MINOR, MAX_SAFE_MINOR, normalize_currency
 
 #: Number of chargeable lines accepted on one invoice.
 MAX_LINES_PER_INVOICE = 200
@@ -28,8 +30,8 @@ class InvoiceLineCreate(BaseModel):
     """One chargeable item supplied when a draft invoice is created."""
 
     description: str = Field(min_length=1, max_length=500)
-    quantity: int = Field(default=1, ge=1, le=100_000)
-    unit_price_minor: int = Field(ge=0, le=1_000_000_000_000)
+    quantity: int = Field(default=1, strict=True, ge=1, le=100_000)
+    unit_price_minor: int = Field(strict=True, ge=0, le=MAX_INPUT_MINOR)
 
 
 class InvoiceCreate(BaseModel):
@@ -43,14 +45,14 @@ class InvoiceCreate(BaseModel):
     patient_id: uuid.UUID
     encounter_id: uuid.UUID | None = None
 
-    #: ISO 4217 alphabetic code, normalized to uppercase.
-    currency: str = Field(default="USD", min_length=3, max_length=3)
+    #: Product-supported ISO 4217 code, normalized to uppercase.
+    currency: str = Field(default="USD", max_length=16)
     due_date: date | None = None
     #: Invoice-level tax, supplied by the caller in minor units. MediFlow does
     #: not compute tax: rates, jurisdictions and exemptions are a local
     #: accounting concern, and guessing them would put a wrong number on a
     #: financial document.
-    tax_minor: int = Field(default=0, ge=0, le=1_000_000_000_000)
+    tax_minor: int = Field(default=0, strict=True, ge=0, le=MAX_INPUT_MINOR)
     notes: str | None = Field(default=None, max_length=2000)
 
     lines: list[InvoiceLineCreate] = Field(min_length=1, max_length=MAX_LINES_PER_INVOICE)
@@ -58,10 +60,14 @@ class InvoiceCreate(BaseModel):
     @field_validator("currency")
     @classmethod
     def _normalize_currency(cls, value: str) -> str:
-        normalized = value.strip().upper()
-        if not normalized.isalpha():
-            raise ValueError("currency must be an ISO 4217 alphabetic code, e.g. 'USD'.")
-        return normalized
+        return normalize_currency(value)
+
+    @model_validator(mode="after")
+    def _require_exact_total(self) -> Self:
+        total = self.tax_minor + sum(line.quantity * line.unit_price_minor for line in self.lines)
+        if total > MAX_SAFE_MINOR:
+            raise ValueError(f"Invoice total must not exceed {MAX_SAFE_MINOR} minor units.")
+        return self
 
 
 class InvoiceLinePublic(BaseModel):
@@ -117,7 +123,7 @@ class PaymentCreate(BaseModel):
     depends on data this payload cannot see.
     """
 
-    amount_minor: int = Field(gt=0, le=1_000_000_000_000)
+    amount_minor: int = Field(strict=True, gt=0, le=MAX_INPUT_MINOR)
     method: PaymentMethod
     reference: str | None = Field(default=None, max_length=100)
     #: When the money moved. Defaults to the server's clock when omitted, so a

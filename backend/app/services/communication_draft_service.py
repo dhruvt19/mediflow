@@ -39,6 +39,7 @@ class CommunicationDraftService:
         subject: str,
         body: str,
         actor: User,
+        correlation_id: str | None = None,
     ) -> CommunicationDraft:
         encounter = self._encounters.get_by_id(encounter_id)
         if encounter is None or encounter.patient_id != patient_id:
@@ -59,6 +60,7 @@ class CommunicationDraftService:
         self._audit.record(
             actor_id=actor.id,
             action=AuditAction.COMMUNICATION_DRAFT_CREATED.value,
+            correlation_id=correlation_id,
             entity_type="communication_draft",
             entity_id=draft.id,
             metadata={

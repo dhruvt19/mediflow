@@ -104,6 +104,9 @@ def upload_patient_file(
             "size_bytes": size_bytes,
         },
         operation=_operation,
+        authorize=lambda: patient_file_service.authorize_patient(
+            patient_id, current_user=current_user
+        ),
     )
 
 
@@ -198,6 +201,7 @@ def delete_patient_file(
         endpoint=f"DELETE /api/v1/patient-files/{file_id}",
         payload={"file_id": str(file_id)},
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 

@@ -8,12 +8,13 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import IntakeValidationStatus
+from app.schemas.resource_budgets import BoundedIntakeFields
 
 
 class IntakeRecordCreate(BaseModel):
     """Payload for manually recording intake data for an encounter."""
 
-    structured_fields: dict = Field(
+    structured_fields: BoundedIntakeFields = Field(
         min_length=1,
         description=(
             "Manually-entered structured intake data, e.g. "

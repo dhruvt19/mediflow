@@ -76,6 +76,9 @@ def create_pre_visit_summary(
         endpoint="POST /api/v1/pre-visit-summaries",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: summary_service.authorize_patient(
+            payload.patient_id, current_user=current_user
+        ),
     )
 
 

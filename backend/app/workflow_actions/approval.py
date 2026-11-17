@@ -37,6 +37,7 @@ class ApprovedActionSubject:
     patient_id: uuid.UUID
     assigned_doctor_id: uuid.UUID
     clinical_document_id: uuid.UUID
+    correlation_id: str | None = None
 
 
 class WorkflowActionGate:
@@ -76,6 +77,7 @@ class WorkflowActionGate:
             patient_id=encounter.patient_id,
             assigned_doctor_id=encounter.assigned_doctor_id,
             clinical_document_id=document.id,
+            correlation_id=values.get("correlation_id"),
         )
 
     def authorize_read(self, workflow_id: uuid.UUID, *, current_user: User) -> uuid.UUID:
@@ -103,7 +105,6 @@ class WorkflowActionGate:
         try:
             snapshot = self._runtime.get_state(workflow_id=workflow_id)
         except Exception as exc:  # noqa: BLE001 - checkpoint failures stay server-side
-            logger.exception("Workflow action state lookup failed (workflow_id=%s)", workflow_id)
             raise WorkflowExecutionError() from exc
         values = snapshot.values or {}
         return dict(values)

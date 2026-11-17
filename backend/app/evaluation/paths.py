@@ -7,7 +7,7 @@ from pathlib import Path
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
 DATASET_NAME = "mediflow_ai_eval"
-DATASET_VERSION = "1.3.0"
+DATASET_VERSION = "1.4.0"
 
 #: The separately versioned retrieval expansion fixture. It is never merged into
 #: the Phase 5 golden retrieval dataset and is not the corpus evaluation set.

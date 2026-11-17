@@ -1,0 +1,9 @@
+# Reviewed security floors, 2 November 2026. Apply with pip's -c option.
+# These bounds complement pyproject.toml; this is not a full environment lock.
+certifi>=2026.10.18
+dnspython>=2.9,<3
+filelock>=4.2.1,<5
+langgraph-checkpoint>=4.3.1,<5
+langgraph-sdk>=0.4.6,<0.5
+setuptools>=84.1
+urllib3>=2.8,<3

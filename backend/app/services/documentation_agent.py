@@ -12,10 +12,10 @@ import json
 
 from app.llm.grounding import ground_documentation_draft
 from app.llm.prompts import (
-    DOCUMENTATION_DRAFT_SYSTEM,
-    DOCUMENTATION_REVISION_SYSTEM,
-    PROMPT_DOCUMENTATION_DRAFT_V1,
-    PROMPT_DOCUMENTATION_REVISION_V1,
+    DOCUMENTATION_DRAFT_SYSTEM_V2,
+    DOCUMENTATION_REVISION_SYSTEM_V2,
+    PROMPT_DOCUMENTATION_DRAFT_V2,
+    PROMPT_DOCUMENTATION_REVISION_V2,
     wrap_data_block,
     wrap_instruction_block,
 )
@@ -26,6 +26,12 @@ from app.models.enums import ClinicalDocumentType
 from app.orchestration.state import DocumentationResult, WorkflowState
 
 AGENT_NAME = "documentation"
+
+
+def _system_contract(instructions: str) -> str:
+    """Keep the advertised contract identical to local output validation."""
+    schema = json.dumps(DocumentationDraftOutput.model_json_schema(), separators=(",", ":"))
+    return f"{instructions}\n\nOUTPUT JSON SCHEMA:\n{schema}"
 
 
 def build_documentation_request(state: WorkflowState) -> LlmRequest:
@@ -41,19 +47,21 @@ def build_documentation_request(state: WorkflowState) -> LlmRequest:
     if feedback:
         return LlmRequest(
             agent_name=AGENT_NAME,
-            prompt_version=PROMPT_DOCUMENTATION_REVISION_V1,
-            system_prompt=DOCUMENTATION_REVISION_SYSTEM,
+            prompt_version=PROMPT_DOCUMENTATION_REVISION_V2,
+            system_prompt=_system_contract(DOCUMENTATION_REVISION_SYSTEM_V2),
             user_prompt=_build_revision_user_prompt(state, feedback),
             workflow_id=state.get("workflow_id"),
             case_id=state.get("case_id"),
+            output_schema=DocumentationDraftOutput.model_json_schema(),
         )
     return LlmRequest(
         agent_name=AGENT_NAME,
-        prompt_version=PROMPT_DOCUMENTATION_DRAFT_V1,
-        system_prompt=DOCUMENTATION_DRAFT_SYSTEM,
+        prompt_version=PROMPT_DOCUMENTATION_DRAFT_V2,
+        system_prompt=_system_contract(DOCUMENTATION_DRAFT_SYSTEM_V2),
         user_prompt=_build_user_prompt(state),
         workflow_id=state.get("workflow_id"),
         case_id=state.get("case_id"),
+        output_schema=DocumentationDraftOutput.model_json_schema(),
     )
 
 

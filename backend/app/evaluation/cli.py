@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from uuid import UUID
 
 from app.core.config import get_settings
 from app.core.exceptions import AppError
@@ -32,6 +33,7 @@ from app.evaluation.datasets.coverage import (
 from app.evaluation.datasets.golden import load_golden_retrieval_dataset
 from app.evaluation.datasets.loader import load_dataset
 from app.evaluation.datasets.validation import EvaluationDatasetValidator
+from app.evaluation.durability import StorageError
 from app.evaluation.errors import BaselineMismatchError, EvaluationError
 from app.evaluation.evaluators.ranking import CapturedRankingSource, RetrieverRankingSource
 from app.evaluation.paths import (
@@ -73,11 +75,6 @@ _SUITES = (
 
 
 def main(argv: list[str] | None = None) -> int:
-    # Configure the shared logging system so INFO-level LLM execution records
-    # are captured when evaluation is driven programmatically rather than
-    # through the FastAPI application. ``configure_logging`` is idempotent and
-    # never installs a second handler.
-    configure_logging(get_settings().log_level)
     parser = argparse.ArgumentParser(description="MediFlow Phase 10 evaluation")
     sub = parser.add_subparsers(dest="command", required=True)
     evaluate = sub.add_parser("evaluate", help="Run an evaluation suite")
@@ -86,6 +83,9 @@ def main(argv: list[str] | None = None) -> int:
     evaluate.add_argument("--config", type=Path, default=None)
     evaluate.add_argument("--baseline", type=Path, default=None)
     evaluate.add_argument("--output-dir", type=Path, default=None)
+    recovery = evaluate.add_mutually_exclusive_group()
+    recovery.add_argument("--resume-run", type=UUID, default=None)
+    recovery.add_argument("--finalize-run", type=UUID, default=None)
     evaluate.add_argument(
         "--live",
         action="store_true",
@@ -110,6 +110,27 @@ def main(argv: list[str] | None = None) -> int:
     write.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
     try:
+        if args.command == "evaluate" and args.finalize_run is not None:
+            if (
+                args.suite != "llm"
+                or args.output_dir is None
+                or args.config is not None
+                or args.strict
+                or args.baseline is not None
+                or args.live
+            ):
+                raise StorageError(
+                    "Offline finalization requires an output directory and no overrides"
+                )
+            from app.evaluation.durable_llm import reconstruct_durable_evaluation
+
+            report = reconstruct_durable_evaluation(
+                args.output_dir, args.finalize_run, dataset_file=args.dataset
+            )
+            print(render_text(report))
+            return EXIT_FAILED if report.summary.get("gate") == "fail" else EXIT_OK
+        # Offline reconstruction must not consult settings or configure shared logging.
+        configure_logging(get_settings().log_level)
         if args.command == "validate-dataset":
             dataset = load_dataset(args.dataset or dataset_path())
             result = EvaluationDatasetValidator().validate(dataset)
@@ -135,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
             return _write_baseline(args)
         if args.command == "evaluate":
             return _evaluate(args)
-    except (EvaluationError, BaselineMismatchError) as exc:
+    except (EvaluationError, BaselineMismatchError, StorageError) as exc:
         print(str(exc), file=sys.stderr)
         return EXIT_ERROR
     except AppError as exc:
@@ -154,6 +175,8 @@ def _evaluate(args: argparse.Namespace) -> int:
         output_dir = Path.cwd() / output_dir
     if args.suite == "llm":
         return _evaluate_live_llm(args, config, output_dir, settings)
+    if args.resume_run or args.finalize_run:
+        raise EvaluationError("Durable recovery is available only for the llm suite.")
     if args.live:
         if not settings.evaluation_live:
             raise EvaluationError("Refusing live evaluation because EVALUATION_LIVE is false.")
@@ -205,22 +228,30 @@ def _evaluate_live_llm(
 ) -> int:
     from app.core.config import Settings
     from app.evaluation.configuration import EvaluationConfiguration
+    from app.evaluation.durable_llm import run_durable_evaluation
     from app.evaluation.live_llm import (
         create_opt_in_llm_client,
         live_flag_required_message,
-        run_live_documentation_evaluation,
     )
 
     if not isinstance(settings, Settings) or not isinstance(config, EvaluationConfiguration):
         raise EvaluationError("Evaluation config is invalid.")
-    if not args.live:
+    if not args.live and not args.finalize_run:
         raise EvaluationError(live_flag_required_message())
     if args.baseline:
         raise EvaluationError("Live LLM evaluation does not compare against a fixture baseline.")
-    client = create_opt_in_llm_client(settings)
-    dataset = load_dataset(args.dataset or dataset_path())
-    report = run_live_documentation_evaluation(dataset, client, config, settings)
-    write_reports(report, output_dir, None)
+    source_path = args.dataset or dataset_path()
+    dataset = load_dataset(source_path)
+    report = run_durable_evaluation(
+        dataset,
+        config,
+        settings,
+        output_dir,
+        dataset_file=source_path,
+        run_id=args.resume_run or args.finalize_run,
+        finalize_only=bool(args.finalize_run),
+        client_factory=create_opt_in_llm_client,
+    )
     print(render_text(report))
     return EXIT_FAILED if report.summary.get("gate") == "fail" else EXIT_OK
 

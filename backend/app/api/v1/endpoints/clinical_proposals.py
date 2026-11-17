@@ -79,6 +79,9 @@ def generate_proposals(
         endpoint="POST /api/v1/clinical-proposals",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: generation_service.authorize_patient(
+            payload.patient_id, current_user=current_user
+        ),
     )
 
 
@@ -114,6 +117,7 @@ def decide_on_proposal(
         endpoint=f"POST /api/v1/clinical-proposals/{proposal_id}/decision",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: decision_service.get_proposal(proposal_id, current_user=current_user),
     )
 
 

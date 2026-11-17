@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from enum import Enum
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal, Self
 
-from pydantic import Field, field_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
+from pydantic_core import PydanticCustomError
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -37,6 +38,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     # --- Application ---
@@ -50,8 +52,8 @@ class Settings(BaseSettings):
     )
 
     # --- JWT / Auth ---
-    jwt_secret_key: str = Field(default="insecure-development-only-secret")
-    jwt_algorithm: str = Field(default="HS256")
+    jwt_secret_key: str = Field(default="insecure-development-only-secret", repr=False)
+    jwt_algorithm: Literal["HS256", "HS384", "HS512"] = Field(default="HS256")
     access_token_expire_minutes: int = Field(default=30, gt=0)
 
     # --- CORS ---
@@ -75,17 +77,34 @@ class Settings(BaseSettings):
     rag_request_timeout_seconds: float = Field(default=10.0, gt=0)
 
     # --- Phase 6: LLM (OpenAI-compatible HTTP; never hardcode in agents) ---
-    # Groq remains the default. Another OpenAI-compatible provider, such as
+    # Gemini is the default. Another OpenAI-compatible provider, such as
     # OpenCode Go, is selected only by setting LLM_PROVIDER, LLM_BASE_URL,
     # and LLM_MODEL. The API key is never given a default.
-    llm_provider: str = Field(default="groq", min_length=1)
-    llm_base_url: str = Field(default="https://api.groq.com/openai/v1")
+    llm_provider: str = Field(default="gemini", min_length=1)
+    llm_base_url: str = Field(default="https://generativelanguage.googleapis.com/v1beta/openai")
     llm_api_key: str = Field(default="")
-    llm_model: str = Field(default="openai/gpt-oss-20b")
+    llm_model: str = Field(default="gemini-3.8-flash")
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
     llm_max_attempts: int = Field(default=3, ge=1, le=3)
     llm_temperature: float | None = Field(default=0.0)
     llm_live_tests: bool = Field(default=False)
+
+    # MF-05: one host, shared persistent local file across all workers.
+    traffic_controls_enabled: bool | None = None  # None: on except in tests.
+    traffic_store_path: str = ".runtime/traffic-control.sqlite3"
+    traffic_key_secret: str = Field(default="", repr=False)
+    traffic_trusted_proxies: list[str] = Field(default_factory=list)
+    traffic_login_per_minute: int = Field(default=10, ge=1)
+    traffic_api_per_minute: int = Field(default=300, ge=1)
+    traffic_ai_per_minute: int = Field(default=20, ge=1)
+    traffic_max_rows: int = Field(default=100_000, ge=10, le=1_000_000)
+    provider_user_calls_per_day: int = Field(default=100, ge=1)
+    provider_global_calls_per_day: int = Field(default=1000, ge=1)
+    provider_concurrency: int = Field(default=4, ge=1, le=100)
+    provider_user_concurrency: int = Field(default=2, ge=1, le=100)
+    provider_max_input_bytes: int = Field(default=64_000, ge=1, le=1_000_000)
+    provider_max_output_tokens: int = Field(default=4096, ge=1, le=32_768)
+    provider_lease_seconds: int = Field(default=300, ge=1, le=86_400)
 
     # --- Phase 7: bounded human-review regeneration ---
     max_regeneration_attempts: int = Field(default=2, ge=0, le=10)
@@ -146,9 +165,65 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
+    @model_validator(mode="after")
+    def _validate_jwt_signing_configuration(self) -> Self:
+        """Production-like deployments require explicit, non-placeholder HMAC keys."""
+        if self.app_env not in (Environment.PRODUCTION, Environment.STAGING):
+            return self
+
+        key = self.jwt_secret_key
+        default = type(self).model_fields.get("jwt_secret_key").default
+        placeholders = (
+            "change-me",
+            "changeme",
+            "replace-me",
+            "replace_with",
+            "your-secret",
+            "your_secret",
+            "placeholder",
+            "development",
+            "dev-secret",
+            "test-only",
+            "do-not-use-in-production",
+            "example",
+        )
+        minimum_bytes = {"HS256": 32, "HS384": 48, "HS512": 64}[self.jwt_algorithm]
+        if (
+            key == default
+            or key != key.strip()
+            or len(key.encode("utf-8")) < minimum_bytes
+            or len(set(key)) < 8
+            or any(marker in key.casefold() for marker in placeholders)
+        ):
+            # Do not attach the settings input: it contains signing material.
+            # Even errors()/json(), in addition to startup tracebacks, stay safe.
+            raise ValidationError.from_exception_data(
+                type(self).__name__,
+                [
+                    {
+                        "type": PydanticCustomError(
+                            "jwt_signing_configuration",
+                            "Secure explicit JWT signing configuration is required "
+                            "for staging/production.",
+                        ),
+                        "loc": ("jwt_secret_key",),
+                        "input": None,
+                    }
+                ],
+                hide_input=True,
+            )
+        return self
+
     @property
     def is_production(self) -> bool:
         return self.app_env is Environment.PRODUCTION
+
+    def contains_provider_credential(self, value: str) -> bool:
+        """Check public metadata without exporting the provider credential.
+
+        The caller receives only a boolean. An unset credential never matches.
+        """
+        return bool(self.llm_api_key and self.llm_api_key in value)
 
     @property
     def is_test(self) -> bool:

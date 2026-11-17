@@ -16,6 +16,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models.clinical_document import ClinicalDocument
+from app.models.encounter import Encounter
 from app.models.enums import ClinicalDocumentStatus, ClinicalDocumentType
 
 
@@ -173,6 +174,44 @@ class ClinicalDocumentRepository:
         total = self._session.execute(count_statement).scalar_one()
         statement = (
             statement.order_by(ClinicalDocument.created_at.desc()).limit(limit).offset(offset)
+        )
+        items = list(self._session.execute(statement).scalars().all())
+        return items, total
+
+    def list_scoped_by_status(
+        self,
+        *,
+        status: ClinicalDocumentStatus | None,
+        doctor_id: uuid.UUID | None,
+        limit: int,
+        offset: int,
+    ) -> tuple[list[ClinicalDocument], int]:
+        """Cross-encounter list for review queues (e.g. pending review).
+
+        ``doctor_id`` scopes the result to documents on encounters assigned
+        to that doctor (``None`` = unscoped, i.e. admin). Ordering is FIFO —
+        ``updated_at ASC, id ASC`` — because a review queue serves the
+        longest-waiting item first, unlike the recency-ordered per-encounter
+        list above.
+        """
+
+        statement = select(ClinicalDocument)
+        count_statement = select(func.count()).select_from(ClinicalDocument)
+        if status is not None:
+            statement = statement.where(ClinicalDocument.status == status)
+            count_statement = count_statement.where(ClinicalDocument.status == status)
+        if doctor_id is not None:
+            statement = statement.join(
+                Encounter, ClinicalDocument.encounter_id == Encounter.id
+            ).where(Encounter.assigned_doctor_id == doctor_id)
+            count_statement = count_statement.join(
+                Encounter, ClinicalDocument.encounter_id == Encounter.id
+            ).where(Encounter.assigned_doctor_id == doctor_id)
+        total = self._session.execute(count_statement).scalar_one()
+        statement = (
+            statement.order_by(ClinicalDocument.updated_at.asc(), ClinicalDocument.id.asc())
+            .limit(limit)
+            .offset(offset)
         )
         items = list(self._session.execute(statement).scalars().all())
         return items, total

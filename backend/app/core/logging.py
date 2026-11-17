@@ -7,10 +7,53 @@ phase.
 
 from __future__ import annotations
 
+import json
 import logging
 import sys
+from datetime import UTC, datetime
 
-_LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+from app.core.observability import trace_context
+
+
+class StructuredFormatter(logging.Formatter):
+    """Allow-list telemetry fields; never serialize messages or exception chains.
+
+    Legacy messages remain available to in-process logging consumers. At the
+    output boundary arbitrary messages/extra values are deliberately omitted:
+    blacklist redaction cannot reliably identify clinical text or credentials.
+    """
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload = {
+            "timestamp": datetime.fromtimestamp(record.created, UTC).isoformat(),
+            "severity": record.levelname,
+            "component": record.name,
+            "event": getattr(record, "event", "application.log"),
+        }
+        for key in (
+            "operation",
+            "outcome",
+            "duration_ms",
+            "error_category",
+            "error_type",
+            "correlation_id",
+            "request_correlation_id",
+            "workflow_id",
+            "attempt",
+            "retry_count",
+            "validation",
+            "prompt_tokens",
+            "completion_tokens",
+            "total_tokens",
+            "route",
+            "method",
+            "http_status",
+        ):
+            value = getattr(record, key, trace_context.get().get(key))
+            if isinstance(value, str | int | float):
+                payload[key] = value[:256] if isinstance(value, str) else value
+        return json.dumps(payload, ensure_ascii=True)
+
 
 # Fields that must never be emitted to logs even if a caller accidentally
 # passes them through `extra=`. Enforced defensively in `configure_logging`.
@@ -42,18 +85,38 @@ def configure_logging(log_level: str = "INFO") -> None:
     root_logger = logging.getLogger()
     root_logger.setLevel(log_level.upper())
 
+    # Uvicorn can own console handlers before importing the application. Keep
+    # their destinations, but apply the same privacy boundary to their output.
+    for logger in (
+        root_logger,
+        logging.getLogger("uvicorn"),
+        logging.getLogger("uvicorn.error"),
+        logging.getLogger("uvicorn.access"),
+    ):
+        for existing in logger.handlers:
+            if type(existing) is logging.StreamHandler:
+                existing.setFormatter(StructuredFormatter())
+
     # Avoid duplicate handlers if configure_logging is called more than once
     # (e.g. once from app startup, once from a test fixture).
-    if root_logger.handlers:
+    if any(getattr(handler, "_mediflow", False) for handler in root_logger.handlers):
         return
 
-    handler = logging.StreamHandler(stream=sys.stdout)
-    handler.setFormatter(logging.Formatter(_LOG_FORMAT))
+    handler = next(
+        (existing for existing in root_logger.handlers if type(existing) is logging.StreamHandler),
+        None,
+    )
+    if handler is None:
+        handler = logging.StreamHandler(stream=sys.stdout)
+        root_logger.addHandler(handler)
+    handler.setFormatter(StructuredFormatter())
+    handler._mediflow = True
     handler.addFilter(_RedactSensitiveFilter())
-    root_logger.addHandler(handler)
 
     # Quiet noisy third-party loggers unless we're actively debugging.
-    logging.getLogger("uvicorn.access").setLevel(log_level.upper())
+    logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 
 def get_logger(name: str) -> logging.Logger:

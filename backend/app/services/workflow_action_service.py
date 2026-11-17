@@ -52,6 +52,7 @@ from app.core.exceptions import (
     WorkflowActionExecutionError,
 )
 from app.core.logging import get_logger
+from app.core.observability import observed
 from app.models.enums import (
     AuditAction,
     AuditOutcome,
@@ -119,6 +120,11 @@ class WorkflowActionService:
             ]
         )
 
+    def authorize_execution(self, workflow_id: uuid.UUID, *, current_user: User) -> None:
+        """Use the existing approval/ownership gate before HTTP cache replay."""
+        self._gate.authorize_execution(workflow_id, current_user=current_user)
+
+    @observed("action.request")
     def execute(
         self,
         workflow_id: uuid.UUID,
@@ -136,11 +142,18 @@ class WorkflowActionService:
         )
         self._lock(workflow_id, action_type, idempotency_key)
 
+        input_metadata = _safe_input(parameters)
+        # The approval gate recovers the origin from the checkpoint. Persist it
+        # with the claimed execution, outside the logical idempotency hash, so
+        # retries and recovery keep that trace rather than a later HTTP header.
+        if subject.correlation_id is not None:
+            input_metadata["correlation_id"] = subject.correlation_id
+
         execution, created = self._claim(
             subject,
             action_type=action_type,
             idempotency_key=idempotency_key,
-            input_metadata=_safe_input(parameters),
+            input_metadata=input_metadata,
             current_user=current_user,
         )
         if not created and execution.status is WorkflowActionStatus.SUCCEEDED:
@@ -181,6 +194,7 @@ class WorkflowActionService:
             assigned_doctor_id=subject.assigned_doctor_id,
             actor=current_user,
             parameters=parameters,
+            correlation_id=execution.input_metadata.get("correlation_id"),
         )
         try:
             outcome = self._dispatcher.dispatch(action_type, context)
@@ -374,6 +388,7 @@ class WorkflowActionService:
             entity_id=execution.workflow_id,
             outcome=outcome,
             metadata=metadata,
+            correlation_id=execution.input_metadata.get("correlation_id"),
         )
 
 

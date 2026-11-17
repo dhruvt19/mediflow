@@ -14,6 +14,7 @@ from qdrant_client import QdrantClient
 from app.core.config import Settings
 from app.core.exceptions import KnowledgeNotInitializedError
 from app.core.logging import get_logger
+from app.core.observability import observed
 from app.rag.embeddings import SentenceTransformerEmbeddingService
 from app.rag.hybrid import HybridRetriever, fail_if_backend_unhealthy
 from app.rag.infrastructure.elasticsearch_repository import ElasticsearchRepository
@@ -107,11 +108,14 @@ class RagRuntime:
         try:
             self._qdrant_client.close()
         except Exception:
-            logger.warning("Error closing Qdrant client", exc_info=True)
+            logger.warning("Error closing Qdrant client", extra={"event": "qdrant.close_failed"})
         try:
             self._elasticsearch_client.close()
         except Exception:
-            logger.warning("Error closing Elasticsearch client", exc_info=True)
+            logger.warning(
+                "Error closing Elasticsearch client",
+                extra={"event": "elasticsearch.close_failed"},
+            )
 
     def health(self) -> tuple[BackendHealth, BackendHealth]:
         return self.qdrant.health(), self.elasticsearch.health()
@@ -122,6 +126,7 @@ class RagRuntime:
         if not qdrant.initialized or not elasticsearch.initialized:
             raise KnowledgeNotInitializedError()
 
+    @observed("retrieval.hybrid")
     def retrieve(
         self,
         query: str,

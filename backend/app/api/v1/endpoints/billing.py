@@ -60,6 +60,7 @@ def create_invoice(
         endpoint="POST /api/v1/invoices",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 
@@ -153,6 +154,7 @@ def issue_invoice(
         endpoint=f"POST /api/v1/invoices/{invoice_id}/issue",
         payload={"invoice_id": str(invoice_id)},
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 
@@ -175,6 +177,7 @@ def void_invoice(
         endpoint=f"POST /api/v1/invoices/{invoice_id}/void",
         payload={"invoice_id": str(invoice_id)},
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 
@@ -198,4 +201,5 @@ def post_payment(
         endpoint=f"POST /api/v1/invoices/{invoice_id}/payments",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Protocol
 
 from app.core.exceptions import WorkflowActionUnsupportedError
+from app.core.observability import observed
 from app.models.enums import WorkflowActionType
 from app.workflow_actions.context import WorkflowActionContext, WorkflowActionOutcome
 
@@ -34,6 +35,7 @@ class ActionDispatcher:
             raise ValueError(f"Action registry is missing handlers: {', '.join(missing)}.")
         self._handlers = registry
 
+    @observed("action.execute")
     def dispatch(
         self, action_type: WorkflowActionType, context: WorkflowActionContext
     ) -> WorkflowActionOutcome:

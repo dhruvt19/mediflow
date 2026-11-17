@@ -16,7 +16,6 @@ Phase 4 decision: ``workflow.started`` remains the lifecycle record).
 
 from __future__ import annotations
 
-import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -31,6 +30,7 @@ from app.core.exceptions import (
     PatientNotFoundError,
 )
 from app.core.logging import get_logger
+from app.core.observability import observed
 from app.db import session as db_session
 from app.models.appointment import Appointment
 from app.models.enums import ClinicalDocumentStatus
@@ -80,12 +80,11 @@ class RealRecordsRetrievalService:
     def __init__(self, session_factory: Callable[[], Session] | None = None) -> None:
         self._session_factory = session_factory
 
+    @observed("retrieval.records")
     def retrieve(self, state: WorkflowState) -> RecordsRetrievalResult:
-        started = time.perf_counter()
         encounter_id = _require_uuid(state.get("encounter_id"), "encounter_id")
         actor_id = _require_uuid(state.get("actor_id"), "actor_id")
         intake_id = _require_uuid(state.get("intake_id"), "intake_id")
-        workflow_id = state.get("workflow_id")
 
         owns_session = self._session_factory is None
         session = self._open_session()
@@ -100,17 +99,6 @@ class RealRecordsRetrievalService:
             if owns_session:
                 session.close()
 
-        duration_ms = (time.perf_counter() - started) * 1000
-        logger.info(
-            "Records retrieval completed (workflow_id=%s, encounter_id=%s, "
-            "stage=records_retrieval, outcome=success, document_count=%s, "
-            "appointment_count=%s, duration_ms=%.1f)",
-            workflow_id,
-            encounter_id,
-            len(result["clinical_documents"]),
-            len(result["appointments"]),
-            duration_ms,
-        )
         return result
 
     def _open_session(self) -> Session:
@@ -196,9 +184,7 @@ class RealRecordsRetrievalService:
             raise InvalidWorkflowStateError("Workflow actor is missing or invalid.")
 
         bounded = min(max(limit, 1), MAX_COLLECTION_SIZE)
-        encounter = EncounterService(session).get_scoped_encounter(
-            encounter_id, current_user=actor
-        )
+        encounter = EncounterService(session).get_scoped_encounter(encounter_id, current_user=actor)
         patient = PatientRepository(session).get_demographic_by_id(encounter.patient_id)
         if patient is None:
             raise PatientNotFoundError()

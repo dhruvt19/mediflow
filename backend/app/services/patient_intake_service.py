@@ -380,7 +380,6 @@ class PatientIntakeService:
             action=AuditAction.PATIENT_CREATED.value,
             entity_type="patient",
             entity_id=patient.id,
-            metadata={"last_name": patient.last_name},
         )
         return patient, "created"
 

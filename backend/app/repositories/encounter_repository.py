@@ -131,7 +131,7 @@ class EncounterRepository:
             statement = statement.where(Encounter.created_at >= created_from)
         if created_to is not None:
             statement = statement.where(Encounter.created_at < created_to)
-        statement = statement.order_by(
-            Encounter.created_at.desc(), Encounter.id.desc()
-        ).limit(limit)
+        statement = statement.order_by(Encounter.created_at.desc(), Encounter.id.desc()).limit(
+            limit
+        )
         return list(self._session.execute(statement).scalars().all())

@@ -11,7 +11,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.core.exceptions import DuplicateEmailError, InactiveUserError, InvalidCredentialsError
+from app.core.exceptions import (
+    DuplicateEmailError,
+    InactiveUserError,
+    InvalidCredentialsError,
+    PermissionDeniedError,
+)
+from app.models.enums import UserRole
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import UserCreate
@@ -27,21 +33,27 @@ class AuthService:
         self._users = UserRepository(session)
 
     def register_user(self, payload: UserCreate) -> User:
-        """Create a new user account.
+        """Public self-service registration permits only the doctor role."""
+        if payload.role is not UserRole.DOCTOR:
+            raise PermissionDeniedError("Administrator accounts require trusted provisioning.")
+        return self._create_user(payload, role=UserRole.DOCTOR)
 
-        Note (Phase 1 scope): there is no admin-provisioning UI yet, so this
-        endpoint is intentionally open so the platform is bootstrappable and
-        testable. Restricting account creation to admin-only provisioning is
-        a natural hardening step for a later phase, not a Phase 1 concern.
+    def provision_admin(self, payload: UserCreate) -> User:
+        """Operator-only use case, exposed solely through the local provisioning CLI.
+
+        Filesystem/database operator access is the trust boundary. This method
+        is never called by a public route, and the role is assigned here.
         """
+        return self._create_user(payload, role=UserRole.ADMIN)
 
+    def _create_user(self, payload: UserCreate, *, role: UserRole) -> User:
         password_hash = hash_password(payload.password)
         try:
             user = self._users.create(
                 email=payload.email,
                 password_hash=password_hash,
                 full_name=payload.full_name,
-                role=payload.role,
+                role=role,
             )
         except IntegrityError as exc:
             self._session.rollback()

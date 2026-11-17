@@ -74,6 +74,10 @@ _REQUIRED_FIELDS = frozenset(
 class CounsellingSessionService:
     """Use cases for recording and correcting a patient's counselling history."""
 
+    def authorize_patient(self, patient_id: uuid.UUID, *, current_user: User) -> None:
+        """Check patient visibility without generating, mutating, or auditing."""
+        self._access.require_read(patient_id, current_user=current_user)
+
     def __init__(self, session: Session) -> None:
         self._session = session
         self._sessions = CounsellingSessionRepository(session)

@@ -51,6 +51,7 @@ class WorkflowActionContext:
     assigned_doctor_id: uuid.UUID
     actor: User
     parameters: ActionParameters
+    correlation_id: str | None = None
 
 
 @dataclass(frozen=True)

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 
 from app.api.v1.idempotency_helper import run_idempotent
 from app.dependencies.idempotency import get_idempotency_key
@@ -37,6 +37,7 @@ router = APIRouter(prefix="/workflows", tags=["workflows"])
 @router.post("", status_code=status.HTTP_201_CREATED)
 def start_workflow(
     payload: WorkflowStartRequest,
+    request: Request,
     current_user: User = Depends(require_any_role),
     orchestration_service: WorkflowOrchestrationService = Depends(
         get_workflow_orchestration_service
@@ -54,7 +55,9 @@ def start_workflow(
 
     def _operation() -> tuple[int, dict]:
         workflow = orchestration_service.start_workflow(
-            payload.encounter_id, current_user=current_user
+            payload.encounter_id,
+            current_user=current_user,
+            correlation_id=request.state.correlation_id,
         )
         return status.HTTP_201_CREATED, workflow.model_dump(mode="json")
 
@@ -64,6 +67,9 @@ def start_workflow(
         endpoint="POST /api/v1/workflows",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: orchestration_service.authorize_encounter(
+            payload.encounter_id, current_user=current_user
+        ),
     )
 
 
@@ -127,6 +133,7 @@ def resume_workflow(
             decision=payload.decision,
             rejection_reason=payload.rejection_reason,
             regenerate=payload.regenerate,
+            expected_regeneration_attempt=payload.expected_regeneration_attempt,
             current_user=current_user,
         )
         return status.HTTP_200_OK, workflow.model_dump(mode="json")
@@ -135,6 +142,16 @@ def resume_workflow(
         idempotency_service,
         idempotency_key=idempotency_key,
         endpoint=f"POST /api/v1/workflows/{workflow_id}/resume",
-        payload=payload.model_dump(mode="json"),
+        payload=payload.model_dump(
+            mode="json",
+            exclude=(
+                {"expected_regeneration_attempt"}
+                if "expected_regeneration_attempt" not in payload.model_fields_set
+                else set()
+            ),
+        ),
         operation=_operation,
+        authorize=lambda: orchestration_service.authorize_resume(
+            workflow_id, current_user=current_user, decision=payload.decision
+        ),
     )

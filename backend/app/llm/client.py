@@ -6,9 +6,13 @@ Retries are applied by :func:`app.llm.structured.complete_structured`, not here.
 
 from __future__ import annotations
 
+import json
 import tomllib
 import uuid
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from functools import lru_cache
+from math import ceil
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -20,9 +24,21 @@ from app.core.exceptions import (
     LlmNotConfiguredError,
     LlmProviderError,
     LlmRateLimitError,
+    LlmSchemaError,
     LlmTimeoutError,
+    LlmUnavailableError,
+)
+from app.core.observability import observed
+from app.core.traffic import (
+    ProviderInputTooLarge,
+    TrafficControls,
+    TrafficUnavailable,
+    enabled,
+    get_traffic_controls,
+    provider_actor,
 )
 from app.llm.fake import FakeLlmClient
+from app.llm.output_contract import groq_response_format
 from app.llm.types import LlmRequest, LlmResult, LlmUsage
 
 _TRANSIENT_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
@@ -57,6 +73,8 @@ class OpenAICompatibleLlmClient:
         temperature: float | None = None,
         http_client: httpx.Client | None = None,
         opencode_routing: bool = False,
+        controls: TrafficControls | None = None,
+        settings: Settings | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
@@ -66,6 +84,8 @@ class OpenAICompatibleLlmClient:
         self._http = http_client
         self._opencode_routing = opencode_routing
         self._sessions: dict[str, str] = {}
+        self._controls = controls
+        self._settings = settings
 
     @property
     def timeout_seconds(self) -> float:
@@ -73,7 +93,14 @@ class OpenAICompatibleLlmClient:
 
         return self._timeout
 
+    @observed("llm.provider")
     def complete(self, request: LlmRequest) -> LlmResult:
+        if self._controls is None and self._settings is not None and enabled(self._settings):
+            self._controls = TrafficControls(self._settings)
+        controls = self._controls or (get_traffic_controls() if self._settings is None else None)
+        if controls is None and self._http is None:
+            # Test mode may inject a fake transport; it never enables bare live dispatch.
+            raise TrafficUnavailable()
         payload: dict[str, Any] = {
             "model": self.model_name,
             "messages": [
@@ -81,8 +108,23 @@ class OpenAICompatibleLlmClient:
                 {"role": "user", "content": request.user_prompt},
             ],
         }
+        response_format = groq_response_format(
+            request.output_schema, base_url=self._base_url, model=self.model_name
+        )
+        if response_format is not None:
+            payload["response_format"] = response_format
+        if controls is not None:
+            size = len(request.system_prompt.encode("utf-8")) + len(
+                request.user_prompt.encode("utf-8")
+            )
+            if response_format is not None:
+                size += len(json.dumps(response_format, ensure_ascii=False).encode("utf-8"))
+            if size > controls.settings.provider_max_input_bytes:
+                raise ProviderInputTooLarge()
         if self._temperature is not None:
             payload["temperature"] = self._temperature
+        if controls is not None:
+            payload["max_tokens"] = controls.settings.provider_max_output_tokens
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
@@ -93,19 +135,32 @@ class OpenAICompatibleLlmClient:
         url = f"{self._base_url}/chat/completions"
         owns_client = self._http is None
         client = self._http or httpx.Client(timeout=self._timeout)
+        lease = None
+        terminal = False
         try:
+            if controls is not None:
+                lease = controls.reserve_provider(provider_actor.get())
             try:
-                response = client.post(url, json=payload, headers=headers)
+                response = client.post(url, json=payload, headers=headers, timeout=self._timeout)
+                terminal = True  # A complete HTTP response ended this attempt.
             except httpx.TimeoutException as exc:
                 raise LlmTimeoutError() from exc
             except httpx.HTTPError as exc:
                 raise LlmProviderError() from exc
         finally:
-            if owns_client:
-                client.close()
+            try:
+                if controls is not None and lease is not None:
+                    controls.finish_provider(lease, terminal=terminal)
+            finally:
+                if owns_client:
+                    client.close()
 
         if response.status_code == 429:
             raise LlmRateLimitError()
+        if response.status_code == 503:
+            raise LlmUnavailableError(
+                retry_after=_retry_after_seconds(response.headers.get("Retry-After"))
+            )
         if response.status_code in _TRANSIENT_STATUS:
             raise LlmProviderError()
         if response.status_code >= 400:
@@ -113,15 +168,27 @@ class OpenAICompatibleLlmClient:
 
         try:
             body = response.json()
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             raise LlmProviderError() from exc
 
         try:
-            content = body["choices"][0]["message"]["content"]
+            choice = body["choices"][0]
+            message = choice["message"]
         except (KeyError, IndexError, TypeError) as exc:
             raise LlmProviderError() from exc
+        if not isinstance(message, dict):
+            raise LlmProviderError()
+        if message.get("refusal"):
+            raise LlmFatalProviderError("The language model declined to generate this draft.")
+        content = message.get("content")
         if not isinstance(content, str):
             raise LlmProviderError()
+        finish_reason = choice.get("finish_reason")
+        if finish_reason is not None and finish_reason != "stop":
+            # Parseable JSON can still be a truncated or filtered completion.
+            raise LlmSchemaError("The language model did not finish the structured response.")
+        if response_format is not None and finish_reason != "stop":
+            raise LlmSchemaError("The language model omitted completion status.")
 
         usage_raw = body.get("usage") if isinstance(body.get("usage"), dict) else {}
         usage = LlmUsage(
@@ -153,6 +220,22 @@ class OpenAICompatibleLlmClient:
         return session
 
 
+def _retry_after_seconds(value: str | None) -> int | None:
+    """Parse bounded HTTP delay/date metadata without exposing provider bodies."""
+    if value is None or len(value) > 128:
+        return None
+    value = value.strip()
+    if value.isascii() and value.isdigit():
+        return int(value)
+    try:
+        instant = parsedate_to_datetime(value)
+        if instant.tzinfo is None:
+            return None
+        return max(0, ceil((instant - datetime.now(UTC)).total_seconds()))
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
 def _optional_int(value: object) -> int | None:
     if isinstance(value, int) and not isinstance(value, bool):
         return value
@@ -174,6 +257,7 @@ def create_llm_client(settings: Settings | None = None) -> LlmClient:
         timeout_seconds=settings.llm_timeout_seconds,
         temperature=settings.llm_temperature,
         opencode_routing=_is_opencode(settings),
+        settings=settings,
     )
 
 

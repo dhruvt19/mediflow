@@ -42,11 +42,13 @@ commits, then re-reads the now-updated state and is cleanly rejected with
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
 
 from langgraph.types import StateSnapshot
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+import app.db.session as app_db_session
 from app.core.config import get_settings
 from app.core.exceptions import (
     ClinicalDocumentNotFoundError,
@@ -69,6 +71,8 @@ from app.core.exceptions import (
     WorkflowRejectionReasonRequiredError,
 )
 from app.core.logging import get_logger
+from app.core.observability import trace_scope
+from app.core.traffic import ProviderInputTooLarge, TrafficRejected, TrafficUnavailable
 from app.models.document_revision import DocumentRevision
 from app.models.enums import AuditAction, ClinicalDocumentType, UserRole
 from app.models.user import User
@@ -101,14 +105,27 @@ _HUMAN_REVIEW_INTERRUPT_TYPE = "human_review_required"
 class WorkflowOrchestrationService:
     """Use cases for starting, inspecting, and resuming Phase 3 workflows.
 
-    NOTE ON TRANSACTION BOUNDARIES: this service's own SQLAlchemy writes
-    are limited to audit events (via ``AuditService``, on the caller's
-    existing session/transaction — see ``PatientService`` docstring for
-    why mutating services never call ``session.commit()`` themselves).
-    LangGraph's own checkpoint persistence is a *separate* transaction,
-    committed internally by the PostgreSQL checkpointer on each
-    ``invoke()`` call — it is not, and cannot be, coupled to the
-    SQLAlchemy session's commit boundary (spec Section 53).
+    NOTE ON TRANSACTION BOUNDARIES: ``start_workflow`` and
+    ``resume_workflow`` (including regeneration) never call
+    ``session.commit()``. Their caller owns the request transaction - over
+    HTTP that is ``IdempotencyService.run``, which commits the domain rows,
+    audit events and stored replay response together, and which also
+    releases the transaction-scoped advisory lock at that commit. A direct
+    caller must commit (or roll back) the session itself.
+
+    One write is deliberately outside the request transaction: the audit
+    event for a refused regeneration (limit reached) is committed in its own
+    short transaction, because the refusal must stay audited while the
+    request transaction - including any idempotency reservation - rolls
+    back with the error.
+
+    The read paths (``get_workflow``, ``list_revisions``) commit their own
+    compensating writes; they are not idempotent mutations.
+
+    The session-bound runtime uses this session's psycopg connection for
+    checkpoint reads and writes. Checkpoints cannot commit ahead of domain
+    records, audit events or the idempotent response. Startup alone owns
+    the library's schema setup; binding a request performs no DDL.
     """
 
     def __init__(
@@ -117,9 +134,11 @@ class WorkflowOrchestrationService:
         graph_runtime: GraphRuntime,
         *,
         regeneration_policy: RegenerationPolicy | None = None,
+        audit_session_factory: Callable[[], Session] | None = None,
     ) -> None:
         self._session = session
-        self._runtime = graph_runtime
+        self._runtime = graph_runtime.for_session(session)
+        self._audit_session_factory = audit_session_factory
         self._encounters = EncounterService(session)
         self._intake_records = IntakeRecordRepository(session)
         self._audit = AuditService(session)
@@ -131,7 +150,24 @@ class WorkflowOrchestrationService:
 
     # --- start -----------------------------------------------------------
 
-    def start_workflow(self, encounter_id: uuid.UUID, *, current_user: User) -> WorkflowPublic:
+    def authorize_encounter(self, encounter_id: uuid.UUID, *, current_user: User) -> None:
+        """Check current encounter assignment without testing mutation state."""
+        self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+
+    def start_workflow(
+        self,
+        encounter_id: uuid.UUID,
+        *,
+        current_user: User,
+        correlation_id: str | None = None,
+    ) -> WorkflowPublic:
+        """Checkpoint the origin request trace alongside the workflow identity.
+
+        Non-HTTP callers may omit the trace and receive a generated identifier.
+        Resume and recovery read this field from persisted state; they never
+        replace it with the correlation header of a later request. Historical
+        checkpoints without it remain readable without inventing an origin.
+        """
         encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
         if encounter.status not in ACTIVE_ENCOUNTER_STATUSES:
             raise InvalidStateTransitionError(
@@ -165,7 +201,7 @@ class WorkflowOrchestrationService:
             clinical_document_id=None,
             current_stage=WorkflowStage.INTAKE.value,
             human_review_decision=None,
-            correlation_id=None,
+            correlation_id=correlation_id or str(uuid.uuid4()),
             error=None,
             regeneration_attempt=0,
             reviewer_feedback=None,
@@ -175,14 +211,16 @@ class WorkflowOrchestrationService:
 
         try:
             self._runtime.start(initial_state, workflow_id=workflow_id)
+        except (TrafficRejected, TrafficUnavailable, ProviderInputTooLarge):
+            raise
         except Exception as exc:  # noqa: BLE001 - translated into a safe AppError below
-            logger.exception("Workflow start failed (workflow_id=%s)", workflow_id)
             raise WorkflowExecutionError() from exc
 
         started = self._safe_get_state(workflow_id)
-        self._persist_revision_from_snapshot(started, current_user=current_user)
+        revision = self._persist_revision_from_snapshot(started, current_user=current_user)
 
         self._audit.record(
+            correlation_id=initial_state["correlation_id"],
             actor_id=current_user.id,
             action=AuditAction.WORKFLOW_STARTED.value,
             entity_type="workflow",
@@ -191,6 +229,7 @@ class WorkflowOrchestrationService:
         )
         if _is_real_draft((started.values or {}).get("documentation_context")):
             self._audit.record(
+                correlation_id=initial_state["correlation_id"],
                 actor_id=current_user.id,
                 action=AuditAction.WORKFLOW_DRAFT_GENERATED.value,
                 entity_type="workflow",
@@ -198,9 +237,7 @@ class WorkflowOrchestrationService:
                 metadata={
                     "encounter_id": str(encounter_id),
                     "generation_attempt": 0,
-                    "revision_id": (self._safe_get_state(workflow_id).values or {}).get(
-                        "current_revision_id"
-                    ),
+                    "revision_id": str(revision.id) if revision is not None else None,
                 },
             )
 
@@ -215,6 +252,10 @@ class WorkflowOrchestrationService:
 
         encounter_id = uuid.UUID(snapshot.values["encounter_id"])
         encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+        # Historical checkpoints may need compensating writes. Serialize their
+        # check/create path too; simultaneous GETs must not create two documents.
+        self._acquire_workflow_lock(workflow_id)
+        snapshot = self._safe_get_state(workflow_id)
         dirty = False
         if self._needs_compensating_revision(snapshot):
             self._persist_revision_from_snapshot(snapshot, current_user=current_user)
@@ -232,7 +273,38 @@ class WorkflowOrchestrationService:
 
         return self._build_public(workflow_id, encounter_id=encounter_id, snapshot=snapshot)
 
+    def get_workflow_for_encounter(
+        self, encounter_id: uuid.UUID, *, current_user: User
+    ) -> WorkflowPublic:
+        """Read the workflow belonging to an encounter (one per encounter).
+
+        Authorizes the encounter FIRST — before any workflow state is read —
+        then delegates to ``get_workflow`` (which re-authorizes through the
+        same choke point). A missing workflow and an unauthorized encounter
+        are indistinguishable: both surface as ``WorkflowNotFoundError``
+        (404, non-disclosing), consistent with the Phase 2 access policy.
+        """
+
+        self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+        return self.get_workflow(compute_workflow_id(encounter_id), current_user=current_user)
+
     # --- resume ------------------------------------------------------------
+
+    def authorize_resume(
+        self, workflow_id: uuid.UUID, *, current_user: User, decision: ReviewDecision
+    ) -> None:
+        """Authorize a replay without recovery writes or a state transition."""
+        snapshot = self._safe_get_state(workflow_id)
+        if not snapshot.values:
+            raise WorkflowNotFoundError()
+        encounter = self._encounters.get_scoped_encounter(
+            uuid.UUID(snapshot.values["encounter_id"]), current_user=current_user
+        )
+        if decision is ReviewDecision.APPROVE and (
+            current_user.role is not UserRole.DOCTOR
+            or current_user.id != encounter.assigned_doctor_id
+        ):
+            raise WorkflowApproveNotAllowedError()
 
     def resume_workflow(
         self,
@@ -242,6 +314,7 @@ class WorkflowOrchestrationService:
         rejection_reason: str | None,
         current_user: User,
         regenerate: bool = False,
+        expected_regeneration_attempt: int | None = None,
     ) -> WorkflowPublic:
         # Snapshot before the lock so a concurrent winner is detected as a
         # stale review cycle (CAS). Sequential retries after success read
@@ -266,6 +339,12 @@ class WorkflowOrchestrationService:
             raise WorkflowNotResumableError()
 
         latest = self._revisions.latest_for_workflow(workflow_id)
+        if (
+            expected_regeneration_attempt is not None
+            and (latest.generation_attempt if latest is not None else 0)
+            != expected_regeneration_attempt
+        ):
+            raise ConcurrentModificationError()
         if (latest.id if latest is not None else None) != pre_revision_id:
             raise ConcurrentModificationError()
 
@@ -292,9 +371,14 @@ class WorkflowOrchestrationService:
             )
 
         try:
-            self._runtime.resume(decision.value, workflow_id=workflow_id)
+            with trace_scope(
+                correlation_id=snapshot.values.get("correlation_id"),
+                workflow_id=str(workflow_id),
+            ):
+                self._runtime.resume(decision.value, workflow_id=workflow_id)
+        except (TrafficRejected, TrafficUnavailable, ProviderInputTooLarge):
+            raise
         except Exception as exc:  # noqa: BLE001 - translated into a safe AppError below
-            logger.exception("Workflow resume failed (workflow_id=%s)", workflow_id)
             raise WorkflowExecutionError() from exc
 
         audit_metadata: dict[str, object] = {
@@ -307,6 +391,7 @@ class WorkflowOrchestrationService:
         if persisted_id:
             audit_metadata["clinical_document_id"] = persisted_id
         self._audit.record(
+            correlation_id=snapshot.values.get("correlation_id"),
             actor_id=current_user.id,
             action=AuditAction.WORKFLOW_HUMAN_REVIEW_DECIDED.value,
             entity_type="workflow",
@@ -322,15 +407,9 @@ class WorkflowOrchestrationService:
             current_user=current_user,
         )
 
-        # Unlike ``start_workflow`` (committed by ``IdempotencyService`` —
-        # spec Section 32 deliberately keeps ``resume`` out of that HTTP
-        # idempotency wrapper), this service owns its own commit here: it
-        # both persists the audit events written above AND releases the
-        # transaction-scoped advisory lock taken in
-        # ``_acquire_workflow_lock`` so the next waiting request can
-        # proceed and observe this resume's already-applied result.
-        self._session.commit()
-
+        # No commit here: the caller's commit persists these writes with the
+        # stored replay response and releases the advisory lock, so a waiting
+        # request observes this resume only once its response is replayable.
         return self._build_public(workflow_id, encounter_id=encounter_id, snapshot=updated_snapshot)
 
     def list_revisions(
@@ -346,6 +425,8 @@ class WorkflowOrchestrationService:
             raise WorkflowNotFoundError()
         encounter_id = uuid.UUID(snapshot.values["encounter_id"])
         self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
+        self._acquire_workflow_lock(workflow_id)
+        snapshot = self._safe_get_state(workflow_id)
         if self._needs_compensating_revision(snapshot):
             self._persist_revision_from_snapshot(snapshot, current_user=current_user)
             self._session.commit()
@@ -382,7 +463,8 @@ class WorkflowOrchestrationService:
                 encounter_id,
                 current_attempt,
             )
-            self._audit.record(
+            self._record_audit_in_own_transaction(
+                correlation_id=values.get("correlation_id"),
                 actor_id=current_user.id,
                 action=AuditAction.WORKFLOW_REGENERATION_LIMIT_REACHED.value,
                 entity_type="workflow",
@@ -397,10 +479,10 @@ class WorkflowOrchestrationService:
                     "feedback_present": True,
                 },
             )
-            self._session.commit()
             raise
 
         self._audit.record(
+            correlation_id=values.get("correlation_id"),
             actor_id=current_user.id,
             action=AuditAction.WORKFLOW_REGENERATION_REQUESTED.value,
             entity_type="workflow",
@@ -427,14 +509,10 @@ class WorkflowOrchestrationService:
             LlmTimeoutError,
             LlmSchemaError,
         ):
-            logger.exception(
-                "Documentation regeneration LLM failed (workflow_id=%s, generation_attempt=%s)",
-                workflow_id,
-                current_attempt,
-            )
+            raise
+        except (TrafficRejected, TrafficUnavailable, ProviderInputTooLarge):
             raise
         except Exception as exc:  # noqa: BLE001 - translated into a safe AppError below
-            logger.exception("Documentation regeneration failed (workflow_id=%s)", workflow_id)
             raise WorkflowExecutionError() from exc
 
         next_attempt = current_attempt + 1
@@ -447,6 +525,15 @@ class WorkflowOrchestrationService:
             reviewer_feedback=rejection_reason,
             reviewer_id=current_user.id,
         )
+        self._runtime.update_state(
+            {
+                "documentation_context": dict(new_draft),
+                "regeneration_attempt": next_attempt,
+                "reviewer_feedback": rejection_reason,
+                "current_revision_id": str(revision.id),
+            },
+            workflow_id=workflow_id,
+        )
         logger.info(
             "Regeneration completed (workflow_id=%s, encounter_id=%s, "
             "revision_id=%s, generation_attempt=%s, review_decision=reject)",
@@ -456,6 +543,7 @@ class WorkflowOrchestrationService:
             next_attempt,
         )
         self._audit.record(
+            correlation_id=values.get("correlation_id"),
             actor_id=current_user.id,
             action=AuditAction.WORKFLOW_REGENERATION_COMPLETED.value,
             entity_type="workflow",
@@ -468,7 +556,6 @@ class WorkflowOrchestrationService:
                 "feedback_present": True,
             },
         )
-        self._session.commit()
         return self._build_public(
             workflow_id,
             encounter_id=encounter_id,
@@ -477,6 +564,25 @@ class WorkflowOrchestrationService:
 
     # --- helpers -------------------------------------------------------
 
+    def _record_audit_in_own_transaction(self, **event: object) -> None:
+        """Commit one audit event independently of the request transaction.
+
+        For a refusal that must stay audited although the request (and any
+        idempotency reservation in it) rolls back. If this commit fails, the
+        error propagates: the refusal is not reported without its audit.
+        """
+
+        factory = self._audit_session_factory or app_db_session.SessionLocal
+        session = factory()
+        try:
+            AuditService(session).record(**event)  # type: ignore[arg-type]
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()
+
     def _acquire_workflow_lock(self, workflow_id: uuid.UUID) -> None:
         """Block until this request holds the exclusive right to resume
         ``workflow_id``.
@@ -484,8 +590,8 @@ class WorkflowOrchestrationService:
         ``pg_advisory_xact_lock`` is transaction-scoped: it is released
         automatically when this request's session commits OR rolls back
         (including the implicit rollback ``get_db()`` triggers on
-        ``session.close()`` if an error is raised before the explicit
-        commit above), so no manual unlock/cleanup path is needed. The
+        ``session.close()`` if an error is raised before the caller's
+        commit), so no manual unlock/cleanup path is needed. The
         lock key is derived from ``workflow_id`` via ``hashtext`` (a
         stable, uniformly distributed 32-bit hash Postgres provides
         specifically for this "lock key from an identifier" use case) —
@@ -501,8 +607,9 @@ class WorkflowOrchestrationService:
     def _safe_get_state(self, workflow_id: uuid.UUID) -> StateSnapshot:
         try:
             return self._runtime.get_state(workflow_id=workflow_id)
+        except (TrafficRejected, TrafficUnavailable, ProviderInputTooLarge):
+            raise
         except Exception as exc:  # noqa: BLE001 - translated into a safe AppError below
-            logger.exception("Workflow state lookup failed (workflow_id=%s)", workflow_id)
             raise WorkflowExecutionError() from exc
 
     @staticmethod
@@ -565,6 +672,7 @@ class WorkflowOrchestrationService:
             action = AuditAction.WORKFLOW_COMPLETED
 
         self._audit.record(
+            correlation_id=(snapshot.values or {}).get("correlation_id"),
             actor_id=current_user.id,
             action=action.value,
             entity_type="workflow",
@@ -714,11 +822,15 @@ class WorkflowOrchestrationService:
 
         payload = ClinicalDocumentCreate(document_type=document_type, content=content)
         document = self._clinical_documents.create_document(
-            encounter_id, payload, current_user=current_user
+            encounter_id,
+            payload,
+            current_user=current_user,
+            correlation_id=values.get("correlation_id"),
         )
-        self._runtime.update_state(
-            {"clinical_document_id": str(document.id)}, workflow_id=workflow_id
-        )
+        with trace_scope(correlation_id=values.get("correlation_id"), workflow_id=str(workflow_id)):
+            self._runtime.update_state(
+                {"clinical_document_id": str(document.id)}, workflow_id=workflow_id
+            )
         revision = latest or self._revisions.latest_for_workflow(workflow_id)
         if revision is not None:
             self._revisions.link_clinical_document(revision, document.id)

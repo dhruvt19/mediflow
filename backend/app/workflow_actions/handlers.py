@@ -43,6 +43,7 @@ class CreateFollowUpAppointmentHandler:
                 reason=params.reason,
             ),
             current_user=context.actor,
+            correlation_id=context.correlation_id,
         )
         try:
             self._appointment_rows.link_action_execution(appointment, context.execution_id)
@@ -74,6 +75,7 @@ class CreatePatientTaskHandler:
             description=params.description,
             due_at=params.due_at,
             actor=context.actor,
+            correlation_id=context.correlation_id,
         )
         return WorkflowActionOutcome(resource_type="patient_task", resource_id=task.id)
 
@@ -99,5 +101,6 @@ class GeneratePatientCommunicationDraftHandler:
             subject=params.subject,
             body=params.body,
             actor=context.actor,
+            correlation_id=context.correlation_id,
         )
         return WorkflowActionOutcome(resource_type="communication_draft", resource_id=draft.id)

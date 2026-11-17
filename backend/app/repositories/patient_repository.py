@@ -95,6 +95,43 @@ class PatientRepository:
         statement = select(Patient).where(or_(*conditions)).order_by(Patient.last_name).limit(25)
         return list(self._session.execute(statement).scalars().all())
 
+    def find_confirmed_identity_candidates(
+        self,
+        *,
+        last_name: str,
+        date_of_birth: date | None,
+        phone_number: str,
+        email: str,
+    ) -> list[Patient]:
+        """Return up to two confirmed identities, independently of UI candidate limits.
+
+        Registration needs to distinguish no match, one match and ambiguity.
+        Apply both demographic and strong-identifier predicates before limiting;
+        unrelated household-phone matches must not hide an existing identity.
+        """
+        if not last_name or date_of_birth is None:
+            return []
+        strong = []
+        if phone_number:
+            strong.append(
+                literal_column(SQL_PHONE.format(column="patients.phone_number")) == phone_number
+            )
+        if email:
+            strong.append(literal_column(SQL_EMAIL.format(column="patients.email")) == email)
+        if not strong:
+            return []
+        statement = (
+            select(Patient)
+            .where(
+                literal_column(SQL_LAST_NAME.format(column="patients.last_name")) == last_name,
+                Patient.date_of_birth == date_of_birth,
+                or_(*strong),
+            )
+            .order_by(Patient.id)
+            .limit(2)
+        )
+        return list(self._session.execute(statement).scalars().all())
+
     def get_demographic_by_id(self, patient_id: uuid.UUID) -> PatientDemographicRow | None:
         """Load only the demographic columns Records Retrieval is allowed
         to surface. Contact details and administrative fields stay in the

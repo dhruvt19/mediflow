@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.llm.fact_assertion import FactEvidence, FactVerdict, classify_fact
+from app.core.observability import observed
+from app.llm.citation_grounding import CitationGroundingValidator
+from app.llm.fact_assertion import FactEvidence, FactVerdict, analyze_text, classify_fact
+from app.llm.patient_grounding import PatientRecordGroundingValidator, patient_record_evidence
 from app.llm.schemas import (
     ClaimedFactOutput,
     DocumentationDraftOutput,
@@ -80,6 +83,7 @@ def record_fact_corpus(records: RecordsRetrievalResult | None) -> str:
     return "\n".join(parts).casefold()
 
 
+@observed("grounding.validate")
 def ground_documentation_draft(
     draft: DocumentationDraftOutput,
     *,
@@ -88,10 +92,17 @@ def ground_documentation_draft(
 ) -> dict[str, Any]:
     chunk_ids = allowed_chunk_ids(knowledge)
     patient_ids = allowed_patient_source_ids(records)
-    evidence = FactEvidence.from_records(records, knowledge)
+    # Claimed facts describe this patient; generic knowledge is not evidence
+    # of a patient's attributes, even when its source ID resolves.
+    evidence = patient_record_evidence(records)
     evidence_found = bool(knowledge and knowledge.get("evidence_found"))
+    citation_validator = CitationGroundingValidator(knowledge)
+    patient_validator = PatientRecordGroundingValidator(records)
 
-    sections = [_ground_section(item, chunk_ids, patient_ids) for item in draft.sections]
+    sections = [
+        _ground_section(item, chunk_ids, patient_ids, citation_validator, patient_validator)
+        for item in draft.sections
+    ]
     sections = _ensure_soap_sections(sections, draft.document_type)
     # A fact survives grounding only when the authorized evidence positively
     # establishes it. A contradicted or unverifiable fact is dropped: keeping it
@@ -151,12 +162,15 @@ def _ground_section(
     section: DraftSectionOutput,
     chunk_ids: set[str],
     patient_ids: set[str],
+    citation_validator: CitationGroundingValidator,
+    patient_validator: PatientRecordGroundingValidator,
 ) -> DraftSectionOutput:
     name = section.name.strip().casefold()
     citations = [item for item in section.citation_ids if item in chunk_ids]
     sources = [item for item in section.patient_source_ids if item in patient_ids]
     provenance = section.provenance
     text = section.text
+    trusted_fallback = False
 
     if name in _JUDGMENT_SECTIONS:
         provenance = (
@@ -164,10 +178,37 @@ def _ground_section(
         )
         if provenance is FieldProvenance.CLINICIAN_REQUIRED:
             text = _ASSESSMENT_PLACEHOLDER if name == "assessment" else _PLAN_PLACEHOLDER
+            trusted_fallback = True
         citations = []
 
-    if provenance is FieldProvenance.KNOWLEDGE_EVIDENCE and not citations:
+    if (
+        (name not in _JUDGMENT_SECTIONS or provenance is not FieldProvenance.CLINICIAN_REQUIRED)
+        and (section.citation_ids or provenance is FieldProvenance.KNOWLEDGE_EVIDENCE)
+        and not citation_validator.evaluate(section).claim_supported
+    ):
+        text = "Insufficient evidence to support this section. Clinician review required."
         provenance = FieldProvenance.INSUFFICIENT_EVIDENCE
+        citations = []
+        sources = []
+        trusted_fallback = True
+    # Inspect meaning before concept normalization erases the subject. Model
+    # provenance and valid knowledge citations never exempt patient assertions.
+    needs_patient_support = (
+        analyze_text(text).requires_patient_evidence
+        or section.provenance is FieldProvenance.PATIENT_RECORD
+        or bool(section.patient_source_ids)
+        or not (section.citation_ids or section.provenance is FieldProvenance.KNOWLEDGE_EVIDENCE)
+    )
+    if (
+        not trusted_fallback
+        and text.strip()
+        and needs_patient_support
+        and not patient_validator.supports(text, section.patient_source_ids)
+    ):
+        text = "Insufficient evidence in the available patient record; clinician review required."
+        provenance = FieldProvenance.INSUFFICIENT_EVIDENCE
+        citations = []
+        sources = []
     if provenance is FieldProvenance.PATIENT_RECORD and not sources and not text.strip():
         provenance = FieldProvenance.UNAVAILABLE
 

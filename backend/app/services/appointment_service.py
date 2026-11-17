@@ -64,16 +64,30 @@ class AppointmentService:
         self._users = UserRepository(session)
         self._audit = AuditService(session)
 
-    def create_appointment(self, payload: AppointmentCreate, *, current_user: User) -> Appointment:
+    def create_appointment(
+        self,
+        payload: AppointmentCreate,
+        *,
+        current_user: User,
+        correlation_id: str | None = None,
+    ) -> Appointment:
         try:
-            return self._create_appointment(payload, current_user=current_user)
+            return self._create_appointment(
+                payload, current_user=current_user, correlation_id=correlation_id
+            )
         except DBAPIError as exc:
             if not is_retryable_transaction_error(exc):
                 raise
             self._session.rollback()
             raise TransactionRetryableError() from exc
 
-    def _create_appointment(self, payload: AppointmentCreate, *, current_user: User) -> Appointment:
+    def _create_appointment(
+        self,
+        payload: AppointmentCreate,
+        *,
+        current_user: User,
+        correlation_id: str | None = None,
+    ) -> Appointment:
         if payload.scheduled_end <= payload.scheduled_start:
             raise InvalidSchedulingDataError("scheduled_end must be after scheduled_start.")
 
@@ -117,6 +131,7 @@ class AppointmentService:
         self._audit.record(
             actor_id=current_user.id,
             action=AuditAction.APPOINTMENT_CREATED.value,
+            correlation_id=correlation_id,
             entity_type="appointment",
             entity_id=appointment.id,
             metadata={"doctor_id": str(doctor.id), "patient_id": str(patient.id)},
@@ -198,9 +213,7 @@ def _constraint_name(exc: BaseException) -> str | None:
 def is_appointment_overlap_violation(exc: IntegrityError) -> bool:
     """True only for this table's doctor-time exclusion constraint."""
 
-    return (
-        _sqlstate(exc) == _EXCLUSION_SQLSTATE and _constraint_name(exc) == _OVERLAP_CONSTRAINT
-    )
+    return _sqlstate(exc) == _EXCLUSION_SQLSTATE and _constraint_name(exc) == _OVERLAP_CONSTRAINT
 
 
 def is_retryable_transaction_error(exc: DBAPIError) -> bool:

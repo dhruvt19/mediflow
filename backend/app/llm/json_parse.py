@@ -27,8 +27,13 @@ def parse_json_object(raw: str) -> dict[str, Any]:
             raise LlmSchemaError("The language model response was not valid JSON.") from None
         try:
             parsed = json.loads(text[start : end + 1])
-        except json.JSONDecodeError as exc:
+        except (ValueError, RecursionError) as exc:
             raise LlmSchemaError("The language model response was not valid JSON.") from exc
+    except (ValueError, RecursionError) as exc:
+        # Python rejects oversized integer literals and excessive nesting with
+        # exceptions other than JSONDecodeError. Keep these on the same bounded
+        # schema-retry path rather than leaking them as unexpected failures.
+        raise LlmSchemaError("The language model response was not valid JSON.") from exc
     if not isinstance(parsed, dict):
         raise LlmSchemaError("The language model response was not a JSON object.")
     return parsed

@@ -54,6 +54,9 @@ def record_medication(
         endpoint="POST /api/v1/medication-records",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: medication_service.authorize_patient(
+            payload.patient_id, current_user=current_user
+        ),
     )
 
 
@@ -110,4 +113,5 @@ def update_medication(
         endpoint=f"PATCH /api/v1/medication-records/{record_id}",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: medication_service.get_medication(record_id, current_user=current_user),
     )

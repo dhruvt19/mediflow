@@ -82,6 +82,7 @@ def start_intake(
         endpoint="POST /api/v1/patient-intake",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 
@@ -113,6 +114,7 @@ def submit_demographics(
         endpoint=f"POST /api/v1/patient-intake/{session_id}/demographics",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 
@@ -135,6 +137,7 @@ def submit_symptoms(
         endpoint=f"POST /api/v1/patient-intake/{session_id}/symptoms",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: intake_service.get_state(session_id, current_user=current_user),
     )
 
 
@@ -156,6 +159,7 @@ def request_next_question(
         endpoint=f"POST /api/v1/patient-intake/{session_id}/next-question",
         payload={"session_id": str(session_id)},
         operation=_operation,
+        authorize=lambda: intake_service.get_state(session_id, current_user=current_user),
     )
 
 
@@ -178,6 +182,7 @@ def submit_answer(
         endpoint=f"POST /api/v1/patient-intake/{session_id}/answers",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: intake_service.get_state(session_id, current_user=current_user),
     )
 
 
@@ -202,6 +207,7 @@ def decline_question(
         endpoint=f"POST /api/v1/patient-intake/{session_id}/decline",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: intake_service.get_state(session_id, current_user=current_user),
     )
 
 
@@ -248,6 +254,7 @@ def complete_intake(
         endpoint=f"POST /api/v1/patient-intake/{session_id}/complete",
         payload={"session_id": str(session_id)},
         operation=_operation,
+        authorize=lambda: intake_service.get_state(session_id, current_user=current_user),
     )
 
 
@@ -269,4 +276,5 @@ def abandon_intake(
         endpoint=f"POST /api/v1/patient-intake/{session_id}/abandon",
         payload={"session_id": str(session_id)},
         operation=_operation,
+        authorize=lambda: intake_service.get_state(session_id, current_user=current_user),
     )

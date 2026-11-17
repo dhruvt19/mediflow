@@ -40,6 +40,7 @@ class PatientTaskService:
         description: str,
         due_at: datetime | None,
         actor: User,
+        correlation_id: str | None = None,
     ) -> PatientTask:
         encounter = self._encounters.get_by_id(encounter_id)
         if encounter is None or encounter.patient_id != patient_id:
@@ -60,6 +61,7 @@ class PatientTaskService:
         self._audit.record(
             actor_id=actor.id,
             action=AuditAction.PATIENT_TASK_CREATED.value,
+            correlation_id=correlation_id,
             entity_type="patient_task",
             entity_id=task.id,
             metadata={

@@ -14,7 +14,12 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+from app.schemas.resource_budgets import (
+    MAX_INTAKE_LIST_ITEMS,
+    validate_intake_fields,
+)
 
 # ---------------------------------------------------------------------------
 # 1. Patient identification
@@ -151,15 +156,22 @@ class SymptomReport(BaseModel):
     onset: str | None = Field(default=None, max_length=255)
     duration: str | None = Field(default=None, max_length=255)
     severity: str | None = Field(default=None, max_length=255)
-    patient_stated_associated_symptoms: tuple[str, ...] = ()
-    patient_stated_concerns: tuple[str, ...] = ()
+    patient_stated_associated_symptoms: tuple[str, ...] = Field(
+        default=(), max_length=MAX_INTAKE_LIST_ITEMS
+    )
+    patient_stated_concerns: tuple[str, ...] = Field(default=(), max_length=MAX_INTAKE_LIST_ITEMS)
 
 
 class SymptomIntake(BaseModel):
     """Structured patient-reported reason for the visit."""
 
     chief_concern: str = Field(min_length=1, max_length=2000)
-    symptoms: tuple[SymptomReport, ...] = ()
+    symptoms: tuple[SymptomReport, ...] = Field(default=(), max_length=MAX_INTAKE_LIST_ITEMS)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _validate_resource_budget(cls, value: object) -> object:
+        return validate_intake_fields(value)
 
 
 # ---------------------------------------------------------------------------

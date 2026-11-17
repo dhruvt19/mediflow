@@ -40,8 +40,8 @@ from app.evaluation.routing import label_coverage
 from app.evaluation.version import EVALUATOR_VERSION, NONDETERMINISM_NOTE
 from app.llm.assertion_lexicon import ASSERTION_LEXICON_VERSION
 from app.llm.prompts import (
-    PROMPT_DOCUMENTATION_DRAFT_V1,
-    PROMPT_DOCUMENTATION_REVISION_V1,
+    PROMPT_DOCUMENTATION_DRAFT_V2,
+    PROMPT_DOCUMENTATION_REVISION_V2,
     PROMPT_KNOWLEDGE_QUERY_V1,
 )
 from app.rag.ingestion import CORPUS_VERSION
@@ -95,8 +95,8 @@ def manifest_from_settings(
         llm_model=settings.llm_model,
         prompt_versions=(
             PROMPT_KNOWLEDGE_QUERY_V1,
-            PROMPT_DOCUMENTATION_DRAFT_V1,
-            PROMPT_DOCUMENTATION_REVISION_V1,
+            PROMPT_DOCUMENTATION_DRAFT_V2,
+            PROMPT_DOCUMENTATION_REVISION_V2,
         ),
         live_llm=live_llm,
         ranking_source=ranking_source,
@@ -197,6 +197,8 @@ def _report(
     manifest: RunManifest,
     suites: list[str],
     execution_records: Sequence[ExecutionRecord] = (),
+    run_id: str | None = None,
+    created_at: str | None = None,
 ) -> EvaluationRunReport:
     metrics: dict[str, MetricValue] = aggregate_metrics(rows)
     sample_sizes_by_metric = sample_sizes(rows)
@@ -231,8 +233,8 @@ def _report(
         for case_id, evaluator, item in rows
     ]
     return EvaluationRunReport(
-        run_id=str(uuid.uuid4()),
-        created_at=datetime.now(UTC).isoformat(),
+        run_id=run_id if run_id is not None else str(uuid.uuid4()),
+        created_at=created_at if created_at is not None else datetime.now(UTC).isoformat(),
         dataset={"name": dataset.name, "version": dataset.version},
         model={"provider": manifest.llm_provider, "model": manifest.llm_model},
         corpus_version=manifest.corpus_version,
@@ -329,6 +331,8 @@ def assemble_report(
     manifest: RunManifest,
     suites: list[str],
     execution_records: Sequence[ExecutionRecord] = (),
+    run_id: str | None = None,
+    created_at: str | None = None,
 ) -> EvaluationRunReport:
     """Build a report from already collected rows. Does not persist records."""
 
@@ -339,6 +343,8 @@ def assemble_report(
         manifest=manifest,
         suites=suites,
         execution_records=execution_records,
+        run_id=run_id,
+        created_at=created_at,
     )
 
 

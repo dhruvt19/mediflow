@@ -66,6 +66,9 @@ class WorkflowResumeRequest(BaseModel):
     decision: ReviewDecision
     rejection_reason: str | None = Field(default=None, min_length=1, max_length=2000)
     regenerate: bool = False
+    # Legacy clients can review round zero. Later rounds must identify the
+    # draft they reviewed rather than silently applying a stale regeneration.
+    expected_regeneration_attempt: int = Field(default=0, ge=0)
 
 
 class HumanReviewRequestPublic(BaseModel):

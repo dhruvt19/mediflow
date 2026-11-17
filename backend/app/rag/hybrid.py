@@ -13,6 +13,7 @@ from typing import Any
 
 from app.core.exceptions import KnowledgeBackendUnavailableError
 from app.core.logging import get_logger
+from app.core.observability import observed
 from app.rag.contracts import RerankerClient
 from app.rag.fusion import reciprocal_rank_fusion
 from app.rag.models import (
@@ -177,6 +178,7 @@ def _fuse(
     return reciprocal_rank_fusion([semantic_hits, lexical_hits], rrf_k=rrf_k)
 
 
+@observed("retrieval.rerank")
 def _apply_rerank(
     reranker: RerankerClient,
     query: str,

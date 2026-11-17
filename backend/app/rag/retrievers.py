@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.core.exceptions import AppError, KnowledgeBackendUnavailableError
+from app.core.observability import observed
 from app.rag.contracts import EmbeddingClient, LexicalIndex, SemanticIndex
 from app.rag.models import RetrievalFilters, RetrievedCandidate
 
@@ -12,6 +13,7 @@ class SemanticRetriever:
         self._index = index
         self._embeddings = embeddings
 
+    @observed("retrieval.qdrant")
     def retrieve(
         self, query: str, *, top_k: int, filters: RetrievalFilters
     ) -> list[RetrievedCandidate]:
@@ -28,6 +30,7 @@ class LexicalRetriever:
     def __init__(self, index: LexicalIndex) -> None:
         self._index = index
 
+    @observed("retrieval.elasticsearch")
     def retrieve(
         self, query: str, *, top_k: int, filters: RetrievalFilters
     ) -> list[RetrievedCandidate]:

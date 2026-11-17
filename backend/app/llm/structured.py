@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from random import uniform
 from typing import TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -15,16 +16,21 @@ from app.core.exceptions import (
     LlmRateLimitError,
     LlmSchemaError,
     LlmTimeoutError,
+    LlmUnavailableError,
 )
+from app.core.logging import get_logger
+from app.core.observability import observed
 from app.llm.json_parse import parse_json_object
 from app.llm.observability import log_llm_failure, log_llm_success
 from app.llm.types import LlmRequest, LlmResult
 
 T = TypeVar("T", bound=BaseModel)
+logger = get_logger(__name__)
 
 _RETRYABLE = (LlmTimeoutError, LlmRateLimitError, LlmProviderError, LlmSchemaError)
 
 
+@observed("llm.complete")
 def complete_structured(
     client: object,
     request: LlmRequest,
@@ -47,6 +53,12 @@ def complete_structured(
             try:
                 structured = model_type.model_validate(parsed)
             except ValidationError as exc:
+                # Pydantic messages/context can include clinical values. Only
+                # structural error codes are safe for routine diagnostics.
+                logger.info(
+                    "LLM output schema validation failed (error_types=%s)",
+                    sorted({item["type"] for item in exc.errors(include_input=False)}),
+                )
                 raise LlmSchemaError() from exc
             result = LlmResult(
                 content=raw.content,
@@ -61,7 +73,15 @@ def complete_structured(
             )
             log_llm_success(result, validation="ok")
             return structured, result
-        except LlmNotConfiguredError:
+        except LlmNotConfiguredError as exc:
+            log_llm_failure(
+                request,
+                model=model_name,
+                latency_ms=(time.perf_counter() - started) * 1000,
+                attempt=attempt + 1,
+                retry_count=attempt,
+                error_code=exc.error_code,
+            )
             raise
         except LlmFatalProviderError as exc:
             log_llm_failure(
@@ -85,5 +105,12 @@ def complete_structured(
             )
             if attempt >= attempts - 1:
                 raise
+            if isinstance(exc, LlmUnavailableError):
+                # Do not turn a long provider cooldown into an early retry or
+                # an unbounded request. Keep the original attempt ceiling.
+                hint = getattr(exc, "retry_after", 0)
+                if hint > 10:
+                    raise
+                time.sleep(max(hint, 2 ** (attempt + 1) + uniform(0, 0.5)))
     assert last_error is not None
     raise last_error

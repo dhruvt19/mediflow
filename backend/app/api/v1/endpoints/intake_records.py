@@ -46,6 +46,7 @@ def create_intake_record(
         endpoint=f"POST /api/v1/encounters/{encounter_id}/intake-records",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )
 
 
@@ -101,4 +102,5 @@ def update_intake_record(
         endpoint=f"PATCH /api/v1/encounters/{encounter_id}/intake-records/{intake_id}",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: require_admin(current_user),
     )

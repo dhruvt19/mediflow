@@ -20,6 +20,7 @@ from app.api.v1.idempotency_helper import run_idempotent
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.rbac import require_any_role, require_doctor
 from app.dependencies.services import get_clinical_document_service, get_idempotency_service
+from app.models.enums import ClinicalDocumentStatus
 from app.models.user import User
 from app.schemas.clinical_document import (
     ClinicalDocumentCreate,
@@ -60,6 +61,9 @@ def create_clinical_document(
         endpoint=f"POST /api/v1/encounters/{encounter_id}/clinical-documents",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: document_service.authorize_encounter(
+            encounter_id, current_user=current_user
+        ),
     )
 
 
@@ -72,6 +76,35 @@ def list_clinical_documents(
 ) -> Page[ClinicalDocumentPublic]:
     items, total = document_service.list_for_encounter(
         encounter_id, limit=pagination.limit, offset=pagination.offset, current_user=current_user
+    )
+    return Page(
+        items=[ClinicalDocumentPublic.model_validate(item) for item in items],
+        total=total,
+        limit=pagination.limit,
+        offset=pagination.offset,
+    )
+
+
+@document_router.get("", response_model=Page[ClinicalDocumentPublic])
+def list_clinical_documents_scoped(
+    status_filter: ClinicalDocumentStatus | None = None,
+    pagination: PaginationParams = Depends(pagination_params),
+    current_user: User = Depends(require_any_role),
+    document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
+) -> Page[ClinicalDocumentPublic]:
+    """Cross-encounter document list — the review queue.
+
+    Doctors receive only documents on encounters assigned to them; admins
+    receive all. Ordered longest-waiting first (``updated_at ASC``) so the
+    queue drains FIFO. Read-only: no audit event, matching every other
+    list endpoint.
+    """
+
+    items, total = document_service.list_scoped(
+        status=status_filter,
+        limit=pagination.limit,
+        offset=pagination.offset,
+        current_user=current_user,
     )
     return Page(
         items=[ClinicalDocumentPublic.model_validate(item) for item in items],
@@ -111,6 +144,7 @@ def update_clinical_document(
         endpoint=f"PATCH /api/v1/clinical-documents/{document_id}",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: document_service.get_document(document_id, current_user=current_user),
     )
 
 
@@ -136,6 +170,7 @@ def submit_clinical_document(
         endpoint=f"POST /api/v1/clinical-documents/{document_id}/submit",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: document_service.get_document(document_id, current_user=current_user),
     )
 
 
@@ -161,6 +196,7 @@ def finalize_clinical_document(
         endpoint=f"POST /api/v1/clinical-documents/{document_id}/finalize",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: document_service.get_document(document_id, current_user=current_user),
     )
 
 
@@ -186,6 +222,7 @@ def reject_clinical_document(
         endpoint=f"POST /api/v1/clinical-documents/{document_id}/reject",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: document_service.get_document(document_id, current_user=current_user),
     )
 
 
@@ -209,4 +246,5 @@ def reopen_clinical_document(
         endpoint=f"POST /api/v1/clinical-documents/{document_id}/reopen",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: document_service.get_document(document_id, current_user=current_user),
     )

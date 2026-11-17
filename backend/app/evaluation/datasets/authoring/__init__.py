@@ -31,9 +31,9 @@ from app.evaluation.datasets.authoring.retrieval import retrieval_expansion_case
 from app.evaluation.datasets.models import EvaluationDataset
 
 #: The version the expansion produces. A content change is a new version; the
-#: 1.0.0, 1.1.0 and 1.2.0 files remain on disk untouched. The minor component is
+#: previous versions remain on disk untouched. The minor component is
 #: what every previous semantic dataset-content change has bumped.
-EXPANSION_VERSION = "1.3.0"
+EXPANSION_VERSION = "1.4.0"
 
 #: The version the expansion is authored on top of.
 BASE_VERSION = "1.1.0"

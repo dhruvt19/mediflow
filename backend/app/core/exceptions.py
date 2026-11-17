@@ -14,6 +14,7 @@ from starlette import status
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import get_logger
+from app.core.validation_errors import safe_validation_details
 from app.schemas.common import ErrorResponse
 
 logger = get_logger(__name__)
@@ -578,6 +579,17 @@ class LlmProviderError(AppError):
         super().__init__(message)
 
 
+class LlmUnavailableError(LlmProviderError):
+    """A complete provider 503 response; retry only after bounded backoff."""
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+
+    def __init__(self, *, retry_after: int | None = None) -> None:
+        super().__init__("The AI provider is temporarily busy. Please try again shortly.")
+        if retry_after is not None:
+            self.retry_after = retry_after
+
+
 class LlmFatalProviderError(AppError):
     """Non-retryable provider failure (for example HTTP 401/400)."""
 
@@ -830,7 +842,13 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
 
     @app.exception_handler(AppError)
     async def handle_app_error(request, exc: AppError) -> JSONResponse:  # noqa: ANN001
+        from app.core.observability import error_category
+
+        request.state.error_category = error_category(exc)
         return JSONResponse(
+            headers={"Retry-After": str(exc.retry_after), "Cache-Control": "no-store"}
+            if hasattr(exc, "retry_after")
+            else None,
             status_code=exc.status_code,
             content=ErrorResponse(
                 error_code=exc.error_code,
@@ -843,15 +861,8 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
     async def handle_validation_error(  # noqa: ANN001
         request, exc: RequestValidationError
     ) -> JSONResponse:
-        # Pydantic v2 error dicts can carry a `ctx.error` entry holding the
-        # raw exception instance raised by a custom validator (e.g. a
-        # `field_validator` that does `raise ValueError(...)`) — that
-        # instance is not JSON-serializable, so it must be stripped before
-        # this response is rendered, or FastAPI/Starlette would raise a
-        # second, unhandled `TypeError` while building the 422 response.
-        sanitized_errors = [
-            {key: value for key, value in error.items() if key != "ctx"} for error in exc.errors()
-        ]
+        sanitized_errors = safe_validation_details(exc.errors(), exc.body)
+        request.state.error_category = "validation"
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content=ErrorResponse(
@@ -877,10 +888,24 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request, exc: Exception) -> JSONResponse:  # noqa: ANN001
-        # Never leak stack traces or internal details to the client. Log the
-        # full exception server-side with the correlation id for debugging.
+        # Emit safe diagnostics once; lower observed boundaries may already
+        # have recorded this failure. Never serialize an exception chain.
         correlation_id = _correlation_id_from(request)
-        logger.error("Unhandled exception (correlation_id=%s)", correlation_id, exc_info=exc)
+        chain = exc
+        logged = False
+        while chain is not None:
+            logged = logged or getattr(chain, "_telemetry_logged", False)
+            chain = chain.__cause__
+        if not logged:
+            logger.error(
+                "Unhandled exception",
+                extra={
+                    "event": "request.unexpected_error",
+                    "correlation_id": correlation_id,
+                    "error_type": type(exc).__name__,
+                    "error_category": "internal",
+                },
+            )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content=ErrorResponse(

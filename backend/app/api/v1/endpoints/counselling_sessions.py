@@ -56,6 +56,9 @@ def record_counselling_session(
         endpoint="POST /api/v1/counselling-sessions",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: counselling_service.authorize_patient(
+            payload.patient_id, current_user=current_user
+        ),
     )
 
 
@@ -114,4 +117,5 @@ def update_counselling_session(
         endpoint=f"PATCH /api/v1/counselling-sessions/{session_id}",
         payload=payload.model_dump(mode="json"),
         operation=_operation,
+        authorize=lambda: counselling_service.get_session(session_id, current_user=current_user),
     )

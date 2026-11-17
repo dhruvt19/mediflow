@@ -49,8 +49,14 @@ class AuditService:
         entity_id: uuid.UUID,
         outcome: AuditOutcome = AuditOutcome.SUCCESS,
         metadata: dict | None = None,
+        correlation_id: str | None = None,
     ) -> None:
-        safe_metadata = self._sanitize(metadata or {})
+        # Explicit durable context takes precedence over caller metadata. Never
+        # mutate the supplied dictionary or derive tracing from authorization.
+        event_metadata = dict(metadata or {})
+        if correlation_id is not None:
+            event_metadata["correlation_id"] = correlation_id
+        safe_metadata = self._sanitize(event_metadata)
         self._repository.create(
             actor_id=actor_id,
             action=action,
