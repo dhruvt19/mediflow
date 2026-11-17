@@ -101,11 +101,11 @@ Each staged set was also re-scanned for the real local secret values. `git statu
 | S1-03 | `SecurityFatalError` on the first build and dev run (prior E-01/E-13) | P1 | The Next 16.4 agent-upgrade gate and GHSA-mfr8-8qww-v76h on 16.4.3 | **Fixed** by 16.4.6 |
 | S1-04 | Plain pytest could run DDL on 5543 (prior E-03) | P1 | `.env.test` → 5543, plus an unguarded `create_all`/`drop_all` and `setup()` | **Fixed** by the R1 guard |
 | S1-05 | Dev-only `minimatch` DoS advisory GHSA-g3hv-75wg-m249 | P3 (moderate, dev only) | `@typescript-eslint/typescript-estree` → `minimatch <11.0.1` | Open. Needs a separate approval to move `typescript-eslint` |
-| S1-06 | `frontend/next-env.d.ts` keeps showing as modified | P3 | Next rewrites it differently for `dev` and `build`. It is tracked | Open. Proposed untracking in `GIT_CHANGE_AUDIT.md` |
+| S1-06 | `frontend/next-env.d.ts` keeps showing as modified | P3 | Next rewrites it differently for `dev` and `build`. It is tracked | **Fixed** (approved 12:38). Untracked and ignored. The file stays on disk and Next regenerates it. `tsc --noEmit` passes on a clean export without it |
 | S1-07 | Three PostgreSQL containers and one volume have no owner in the repository | P3 | Created manually 26 Sep–5 Oct, with no labels and no references | Open and recorded. Left untouched |
 | S1-08 | 5543 container has restart policy `no` | P3 | Created that way on 6 October | Open. After a Docker restart, run `docker start mediflow-phase12-test-pg`. Never recreate it |
 | S1-09 | Compose `db` is at Alembic `f3b7c1a84e20`, behind head `5a1f8c3b7d29` | P3 (informational) | It is an older database that is also unreachable from the host (S1-01) | Open. Not used by any current configuration |
-| S1-10 | The Compose `sonarqube` service has authentication disabled and publishes `${SONARQUBE_PORT:-9000}:9000` on all interfaces, contradicting its own "do not expose" comment | P2 if started on a shared network | The port mapping has no `127.0.0.1:` prefix | Open. Committed unchanged in `e8714c1`, as approved. Fix: bind to `127.0.0.1`. The service is not running and was not started |
+| S1-10 | The Compose `sonarqube` service has authentication disabled and publishes `${SONARQUBE_PORT:-9000}:9000` on all interfaces, contradicting its own "do not expose" comment | P2 if started on a shared network | The port mapping has no `127.0.0.1:` prefix | **Fixed** (approved 12:38). Now `127.0.0.1:${SONARQUBE_PORT:-9000}:9000`, confirmed with `docker compose config` (read-only). The service is not running and was not started |
 
 ## Stage 1 completion score
 
@@ -124,7 +124,7 @@ The remaining uncertainty is in the R2 ratio alone. It reaches 1.00 once one aut
 
 ## Remaining critical risks
 
-1. **The commits exist only on this machine.** `master` is 8 commits ahead of `origin/master`. Losing this disk still loses the work. Pushing needs the user's approval.
+1. **Remote copy.** The user approved pushing `master` at 12:38. Check `git status -sb` for the current remote state.
 2. **No authenticated end-to-end rehearsal has been done.** The login, session and logout paths have not been exercised in a browser against a live API.
 3. **The 5432 shadowing** can send `localhost:5432` defaults to the wrong server.
 4. **The 5547 physical copy** of the protected cluster is not covered by the port guard.

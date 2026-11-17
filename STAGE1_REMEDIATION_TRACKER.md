@@ -63,8 +63,8 @@ Date: 17 November 2026. `[x]` means done and verified in this session. `[ ]` mea
 - [x] **User approval obtained** (12:19), including the SonarQube slice and the prior audit reports
 - [x] Eight local commits, `bc3ed75` through commit 8. Each staged tree was exported and tested, and each staged set re-scanned for secrets (`GIT_CHANGE_AUDIT.md`, "Execution record")
 - [x] `git status` clean apart from ignored paths. No file removed, and nothing reset, stashed, amended or pushed
-- [ ] Follow-up, needs approval: push `master` (8 commits ahead of `origin/master`)
-- [ ] Follow-up, needs approval: untrack `frontend/next-env.d.ts` (S1-06) and bind SonarQube to `127.0.0.1` (S1-10)
+- [x] Follow-up fixes (approved 12:38), committed as a ninth commit: untrack `frontend/next-env.d.ts` (S1-06) and bind SonarQube to `127.0.0.1` (S1-10)
+- [x] Push of `master` to `origin` approved at 12:38 (normal push, no force)
 
 ## Regression and documentation
 

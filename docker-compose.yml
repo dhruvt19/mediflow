@@ -66,7 +66,7 @@ services:
       # mapping: `sonar.forceAuthentication` -> SONAR_FORCEAUTHENTICATION.
       SONAR_FORCEAUTHENTICATION: "false"
     ports:
-      - "${SONARQUBE_PORT:-9000}:9000"
+      - "127.0.0.1:${SONARQUBE_PORT:-9000}:9000"
     volumes:
       - mediflow_sonarqube_data:/opt/sonarqube/data
       - mediflow_sonarqube_extensions:/opt/sonarqube/extensions

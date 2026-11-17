@@ -145,8 +145,8 @@ Departures from the plan:
 - **`.gitignore` also ignores the two rendered PDFs** (`/EXECUTIVE_SUMMARY.pdf`, `/STAGE1_EXECUTIVE_SUMMARY.pdf`). Category E excluded them from git, but the proposed additions did not ignore them, so the tree could never have been clean.
 - **The two R1 hunks of `runtime.py` were staged without `git add -p`**, which is interactive. Instead, an index blob was built from the HEAD version plus exactly the import line and the guard call, then registered with `git update-index --cacheinfo`. The working-tree file was not touched. Commit 3 then staged the full file.
 - **The staged trees were verified with `git checkout-index` exports**, not a second worktree. The effect is the same, and no branch or worktree metadata was created.
-- **`frontend/next-env.d.ts` was committed in its current `.next/types` form.** Untracking it (category E) is still a separate proposal.
+- **`frontend/next-env.d.ts` was committed in its current `.next/types` form.** It was later untracked in a separately approved ninth commit, together with the SonarQube `127.0.0.1` bind (S1-06 and S1-10).
 
 ## Status
 
-R3 is complete. Every change is classified. Sensitive files, raw model output and quota records are excluded and ignored. The audited code is at HEAD in eight reviewable commits. After commit 8, `git status` lists nothing outside ignored paths. `master` is 8 commits ahead of `origin/master` and has **not been pushed**. Pushing needs separate approval.
+R3 is complete. Every change is classified. Sensitive files, raw model output and quota records are excluded and ignored. The audited code is at HEAD in eight reviewable commits. After commit 8, `git status` lists nothing outside ignored paths. A ninth commit applies the two approved follow-up fixes. Pushing `master` was approved at 12:38.
