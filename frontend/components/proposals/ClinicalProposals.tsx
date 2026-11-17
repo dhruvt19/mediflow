@@ -1,5 +1,7 @@
 "use client";
 
+import { clientFetch } from "@/lib/client-transport";
+
 import { useCallback, useRef, useState } from "react";
 
 import { DecisionDialog, type DecisionMode } from "@/components/proposals/DecisionDialog";
@@ -7,6 +9,7 @@ import { DecisionHistory } from "@/components/proposals/DecisionHistory";
 import { ProposalCard } from "@/components/proposals/ProposalCard";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useJsonMutation } from "@/lib/use-json-mutation";
+import { IdempotentSubmitter, jsonSubmissionFingerprint } from "@/lib/idempotent-submission";
 import { sortByCreatedAt } from "@/lib/proposals";
 import type {
   ClinicalProposal,
@@ -23,6 +26,10 @@ interface ClinicalProposalsProps {
 }
 
 type RequestState = "idle" | "submitting" | "error";
+
+const DECISION_NOT_SAVED = "Your decision was not saved.";
+const DECISION_OUTCOME_UNKNOWN =
+  "Your decision may have been saved, but this could not be confirmed. Submit the same decision again to confirm it - it will not be recorded twice.";
 
 /**
  * Clinician review surface for AI-suggested workflow actions.
@@ -45,12 +52,14 @@ export function ClinicalProposals({
     useState<Record<string, ProposalDecision[]>>(initialDecisions);
   const [requestState, setRequestState] = useState<RequestState>("idle");
   const [dialogFor, setDialogFor] = useState<{ id: string; mode: DecisionMode } | null>(null);
+  const [decisionDrafts, setDecisionDrafts] = useState<Record<string, string>>({});
   const [staleFor, setStaleFor] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // One request per interaction: a second click while submitting is ignored
   // outright rather than queued behind an idempotency key.
   const inFlight = useRef(false);
+  const [decisionSubmitter] = useState(() => new IdempotentSubmitter());
 
   const handleGenerate = useCallback(async () => {
     if (inFlight.current || generate.loading) return;
@@ -80,50 +89,50 @@ export function ClinicalProposals({
       setErrors((current) => ({ ...current, [proposal.id]: "" }));
       setStaleFor(null);
 
-      // The decision POST is issued directly rather than through
-      // `useJsonMutation` so the failure body is in scope when it resolves -
-      // the hook stores its error in state, which this closure would read
-      // stale. The idempotency key is generated exactly as the hook does.
-      const idempotencyKey =
-        typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random()}`;
-
-      let response: Response;
-      try {
-        response = await fetch(`/api/clinical-proposals/${proposal.id}/decision`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Idempotency-Key": idempotencyKey,
-          },
-          body: JSON.stringify({
-            decision: dialogFor?.mode ?? "accepted",
-            expected_version: proposal.version,
-            decision_reason: detail.reason ?? null,
-            modification: detail.modification ?? null,
+      // Issued through the submitter rather than `useJsonMutation` so the
+      // failure message is in scope when it resolves - the hook stores its
+      // error in state, which this closure would read stale.
+      const path = `/api/clinical-proposals/${proposal.id}/decision`;
+      const payload = {
+        decision: dialogFor?.mode ?? "accepted",
+        expected_version: proposal.version,
+        decision_reason: detail.reason ?? null,
+        modification: detail.modification ?? null,
+      };
+      const result = await decisionSubmitter.submit<ProposalDecisionResponse>(
+        { fingerprint: jsonSubmissionFingerprint("POST", path, payload) },
+        (idempotencyKey) =>
+          clientFetch(path, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Idempotency-Key": idempotencyKey,
+            },
+            body: JSON.stringify(payload),
           }),
-        });
-      } catch {
-        inFlight.current = false;
-        setDialogFor(null);
-        setRequestState("error");
-        setErrors((current) => ({
-          ...current,
-          [proposal.id]: "Your decision was not saved.",
-        }));
+        () => DECISION_NOT_SAVED
+      );
+
+      inFlight.current = false;
+      const draftKey = `${proposal.id}:${payload.decision}`;
+      setDecisionDrafts((current) => {
+        const next = { ...current };
+        if (result.kind === "failure" && result.uncertain) {
+          next[draftKey] = detail.reason ?? detail.modification ?? "";
+        } else if (result.kind !== "busy") {
+          delete next[draftKey];
+        }
+        return next;
+      });
+      setDialogFor(null);
+
+      if (result.kind === "busy") {
+        setRequestState("idle");
         return;
       }
 
-      const body = (await response.json().catch(() => null)) as
-        | ProposalDecisionResponse
-        | { message?: string }
-        | null;
-
-      inFlight.current = false;
-      setDialogFor(null);
-
-      if (response.ok && body && "proposal" in body) {
+      if (result.kind === "success" && "proposal" in result.data) {
+        const body = result.data;
         // Render the authoritative response - never a locally mutated copy.
         setProposals((current) =>
           current.map((item) => (item.id === body.proposal.id ? body.proposal : item))
@@ -140,7 +149,15 @@ export function ClinicalProposals({
       }
 
       setRequestState("error");
-      const message = body && "message" in body ? (body.message ?? "") : "";
+      if (result.kind === "failure" && result.uncertain) {
+        setErrors((current) => ({ ...current, [proposal.id]: DECISION_OUTCOME_UNKNOWN }));
+        return;
+      }
+      if (result.kind === "failure" && result.status === null) {
+        setErrors((current) => ({ ...current, [proposal.id]: result.message }));
+        return;
+      }
+      const message = result.kind === "failure" ? result.message : "";
       if (message.includes("decided by another request")) {
         setStaleFor(proposal.id);
         setErrors((current) => ({
@@ -149,13 +166,10 @@ export function ClinicalProposals({
             "This proposal changed before your decision was saved. Refresh to review the latest version.",
         }));
       } else {
-        setErrors((current) => ({
-          ...current,
-          [proposal.id]: "Your decision was not saved.",
-        }));
+        setErrors((current) => ({ ...current, [proposal.id]: DECISION_NOT_SAVED }));
       }
     },
-    [dialogFor]
+    [decisionSubmitter, dialogFor]
   );
 
   return (
@@ -216,6 +230,7 @@ export function ClinicalProposals({
                 mode={dialogFor.mode}
                 action={proposal.action}
                 submitting={requestState === "submitting"}
+                initialText={decisionDrafts[`${proposal.id}:${dialogFor.mode}`] ?? ""}
                 onCancel={() => setDialogFor(null)}
                 onConfirm={(detail) => void handleDecide(proposal, detail)}
               />
@@ -242,7 +257,7 @@ async function refreshProposal(
   setErrors: React.Dispatch<React.SetStateAction<Record<string, string>>>
 ) {
   try {
-    const response = await fetch(`/api/clinical-proposals/${proposalId}`, { cache: "no-store" });
+    const response = await clientFetch(`/api/clinical-proposals/${proposalId}`, { cache: "no-store" });
     if (!response.ok) {
       setErrors((current) => ({
         ...current,

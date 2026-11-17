@@ -3,6 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/Button";
+
+/**
+ * Signs out via this app's own auth proxy (which clears the httpOnly
+ * session cookie), then returns to the login screen.
+ */
 export function LogoutButton() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -19,8 +25,8 @@ export function LogoutButton() {
   }
 
   return (
-    <button type="button" className="secondary" onClick={handleLogout} disabled={loading}>
+    <Button variant="ghost" size="sm" onClick={handleLogout} disabled={loading}>
       {loading ? "Signing out…" : "Sign out"}
-    </button>
+    </Button>
   );
 }

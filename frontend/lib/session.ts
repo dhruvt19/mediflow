@@ -8,8 +8,10 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import { backendFetch } from "@/lib/backend";
+import { backendFetch, readBackendJson } from "@/lib/backend";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
+
+import { BackendTransportError } from "@/lib/transport-errors";
 
 export type UserRole = "doctor" | "admin";
 
@@ -43,9 +45,21 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     cache: "no-store",
   });
 
-  if (!response.ok) {
+  if (response.status === 401 || response.status === 403) {
+    await response.body?.cancel().catch(() => undefined);
     return null;
   }
-
-  return (await response.json()) as CurrentUser;
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new BackendTransportError("unavailable");
+  }
+  const body = await readBackendJson(response);
+  if (!body || typeof body !== "object") throw new BackendTransportError("invalid_response");
+  const user = body as Partial<CurrentUser>;
+  if (typeof user.id !== "string" || typeof user.email !== "string" ||
+      typeof user.full_name !== "string" || !["admin", "doctor"].includes(user.role ?? "") ||
+      typeof user.is_active !== "boolean" || typeof user.created_at !== "string") {
+    throw new BackendTransportError("invalid_response");
+  }
+  return user as CurrentUser;
 }

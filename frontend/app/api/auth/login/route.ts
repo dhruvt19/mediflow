@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { backendFetch } from "@/lib/backend";
+import { backendFetch, readBackendJson } from "@/lib/backend";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import { BackendTransportError } from "@/lib/transport-errors";
+import { transportFailureResponse, quotaResponseHeaders } from "@/lib/api-proxy";
 
 const SESSION_MAX_AGE_SECONDS = 60 * 30; // matches the backend's default access-token lifetime
 
@@ -25,25 +27,36 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   form.set("username", email);
   form.set("password", password);
 
-  const backendResponse = await backendFetch("/api/v1/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: form.toString(),
-  });
+  try {
+    const backendResponse = await backendFetch("/api/v1/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+      signal: request.signal,
+      cache: "no-store",
+    }, "read");
 
-  const body = await backendResponse.json();
+    const body = await readBackendJson(backendResponse) as Record<string, unknown> | null;
+    if (!body || typeof body !== "object") throw new BackendTransportError("invalid_response");
 
-  if (!backendResponse.ok) {
-    return NextResponse.json(body, { status: backendResponse.status });
+    if (!backendResponse.ok) {
+      return NextResponse.json(body, {
+        status: backendResponse.status,
+        headers: quotaResponseHeaders(backendResponse),
+      });
+    }
+
+    if (typeof body.access_token !== "string" || !body.access_token) throw new BackendTransportError("invalid_response");
+    const response = NextResponse.json({ ok: true });
+    response.cookies.set(SESSION_COOKIE_NAME, body.access_token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: SESSION_MAX_AGE_SECONDS,
+    });
+    return response;
+  } catch (error) {
+    return transportFailureResponse(error);
   }
-
-  const response = NextResponse.json({ ok: true });
-  response.cookies.set(SESSION_COOKIE_NAME, body.access_token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS,
-  });
-  return response;
 }

@@ -8,6 +8,7 @@ interface DecisionDialogProps {
   mode: DecisionMode;
   action: string;
   submitting: boolean;
+  initialText?: string;
   onCancel: () => void;
   onConfirm: (detail: { modification?: string; reason?: string }) => void;
 }
@@ -23,10 +24,11 @@ export function DecisionDialog({
   mode,
   action,
   submitting,
+  initialText = "",
   onCancel,
   onConfirm,
 }: DecisionDialogProps) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [touched, setTouched] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const firstFieldRef = useRef<HTMLTextAreaElement | HTMLButtonElement>(null);

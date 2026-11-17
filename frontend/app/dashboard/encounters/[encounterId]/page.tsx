@@ -4,9 +4,15 @@ import { notFound, redirect } from "next/navigation";
 import { ClinicalProposals } from "@/components/proposals/ClinicalProposals";
 import { EncounterStatusActions } from "@/components/EncounterStatusActions";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { PreVisitCopilot } from "@/components/pre-visit/PreVisitCopilot";
-import { StatusBadge } from "@/components/StatusBadge";
+import { buttonClasses } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/DataTable";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { WorkflowSection } from "@/components/workflow/WorkflowSection";
 import { apiGet } from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
 import type {
   ClinicalDocument,
@@ -35,9 +41,9 @@ export default async function EncounterDetailPage({
   }
   if (!encounterResult.ok || !encounterResult.data) {
     return (
-      <main className="page">
+      <div className="page-content">
         <ErrorBanner message={encounterResult.error?.message ?? "Failed to load encounter."} />
-      </main>
+      </div>
     );
   }
 
@@ -86,37 +92,68 @@ export default async function EncounterDetailPage({
   );
   const decisions = Object.fromEntries(decisionEntries) as Record<string, ProposalDecision[]>;
 
-  return (
-    <main className="page-wide">
-      <Link href="/dashboard/encounters" className="back-link">
-        &larr; All encounters
-      </Link>
+  const patient = patientResult.data ?? null;
+  const intakeRecords = intakeResult.data?.items ?? [];
+  const documents = documentsResult.data?.items ?? [];
 
-      <div className="page-header">
-        <div>
-          <h1>{encounter.reason}</h1>
-          <p className="muted">
-            Patient:{" "}
-            {patientResult.data ? (
-              <Link href={`/dashboard/patients/${encounter.patient_id}`}>
-                {patientResult.data.last_name}, {patientResult.data.first_name}
-              </Link>
-            ) : (
-              "—"
-            )}
-          </p>
-          <StatusBadge status={encounter.status} />
+  return (
+    <div className="page-content">
+      <PageHeader
+        title={encounter.reason}
+        description={
+          <>
+            Encounter · created {formatDateTime(encounter.created_at)}
+          </>
+        }
+        actions={<EncounterStatusActions encounterId={encounter.id} status={encounter.status} />}
+      />
+
+      <div className="record-head" aria-label="Encounter context">
+        <div className="record-head-top">
+          <div>
+            <div className="record-title">
+              {patient ? (
+                <Link href={`/dashboard/patients/${patient.id}`}>
+                  {patient.last_name}, {patient.first_name}
+                </Link>
+              ) : (
+                "Patient unavailable"
+              )}
+            </div>
+            <div className="record-meta">
+              {patient && <span>DOB {patient.date_of_birth}</span>}
+              <span>
+                Status <StatusBadge status={encounter.status} />
+              </span>
+              <span>
+                Assigned doctor{" "}
+                {user.id === encounter.assigned_doctor_id ? (
+                  "you"
+                ) : (
+                  <span className="mono" title={encounter.assigned_doctor_id}>
+                    {encounter.assigned_doctor_id.slice(0, 8)}
+                  </span>
+                )}
+              </span>
+              <span className="mono" title={`Encounter ${encounter.id}`}>
+                ENC {encounter.id.slice(0, 8)}
+              </span>
+            </div>
+          </div>
         </div>
-        <EncounterStatusActions encounterId={encounter.id} status={encounter.status} />
       </div>
+
+      <WorkflowSection
+        encounter={encounter}
+        user={user}
+        hasIntake={intakeRecords.length > 0}
+      />
 
       <PreVisitCopilot
         patientId={encounter.patient_id}
         encounterId={encounter.id}
         patientLabel={
-          patientResult.data
-            ? `${patientResult.data.last_name}, ${patientResult.data.first_name}`
-            : "Patient"
+          patient ? `${patient.last_name}, ${patient.first_name}` : "Patient"
         }
         encounterLabel={encounter.reason}
         initialSummaries={summaries}
@@ -129,91 +166,98 @@ export default async function EncounterDetailPage({
         initialDecisions={decisions}
       />
 
-      <section>
-        <div className="section-title">
+      <section className="section">
+        <div className="section-head">
           <h2>Intake records</h2>
           {user.role === "admin" && isActive && (
-            <Link href={`/dashboard/encounters/${encounterId}/intake/new`} className="button">
+            <Link
+              href={`/dashboard/encounters/${encounterId}/intake/new`}
+              className={buttonClasses({ variant: "secondary", size: "sm" })}
+            >
               Record intake
             </Link>
           )}
         </div>
         <ErrorBanner message={intakeResult.error?.message ?? null} />
-        {intakeResult.data && intakeResult.data.items.length === 0 && (
-          <p className="empty-state">No intake recorded yet.</p>
+        {intakeResult.data && intakeRecords.length === 0 && (
+          <EmptyState
+            title="No intake recorded"
+            body="Intake captured for this encounter will appear here."
+          />
         )}
-        {intakeResult.data && intakeResult.data.items.length > 0 && (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Chief complaint</th>
-                <th>Validation</th>
-                <th>Recorded</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {intakeResult.data.items.map((intake) => (
-                <tr key={intake.id}>
-                  <td>{String(intake.structured_fields.chief_complaint ?? "—")}</td>
-                  <td>
-                    <StatusBadge status={intake.validation_status} />
-                  </td>
-                  <td>{new Date(intake.created_at).toLocaleString()}</td>
-                  <td>
-                    {user.role === "admin" && isActive && (
-                      <Link href={`/dashboard/encounters/${encounterId}/intake/${intake.id}/edit`}>
-                        Edit
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {intakeRecords.length > 0 && (
+          <DataTable
+            label="Intake records"
+            columns={[
+              { key: "chief", header: "Chief complaint" },
+              { key: "validation", header: "Validation" },
+              { key: "recorded", header: "Recorded" },
+              ...(user.role === "admin" && isActive ? [{ key: "actions", header: "" }] : []),
+            ]}
+            rows={intakeRecords}
+            rowKey={(intake) => intake.id}
+            renderRow={(intake) => [
+              String(intake.structured_fields.chief_complaint ?? "—"),
+              <StatusBadge key="v" status={intake.validation_status} />,
+              formatDateTime(intake.created_at),
+              ...(user.role === "admin" && isActive
+                ? [
+                    <Link
+                      key="e"
+                      href={`/dashboard/encounters/${encounterId}/intake/${intake.id}/edit`}
+                    >
+                      Edit
+                    </Link>,
+                  ]
+                : []),
+            ]}
+          />
         )}
       </section>
 
-      <section>
-        <div className="section-title">
+      <section className="section">
+        <div className="section-head">
           <h2>Clinical documents</h2>
           {canDraftDocument && (
-            <Link href={`/dashboard/encounters/${encounterId}/documents/new`} className="button">
+            <Link
+              href={`/dashboard/encounters/${encounterId}/documents/new`}
+              className={buttonClasses({ variant: "secondary", size: "sm" })}
+            >
               New document
             </Link>
           )}
         </div>
         <ErrorBanner message={documentsResult.error?.message ?? null} />
-        {documentsResult.data && documentsResult.data.items.length === 0 && (
-          <p className="empty-state">No clinical documents yet.</p>
+        {documentsResult.data && documents.length === 0 && (
+          <EmptyState
+            title="No clinical documents"
+            body="Documents authored for this encounter will appear here."
+          />
         )}
-        {documentsResult.data && documentsResult.data.items.length > 0 && (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Updated</th>
-              </tr>
-            </thead>
-            <tbody>
-              {documentsResult.data.items.map((document) => (
-                <tr key={document.id}>
-                  <td>
-                    <Link href={`/dashboard/documents/${document.id}`}>
-                      {document.document_type.replace(/_/g, " ")}
-                    </Link>
-                  </td>
-                  <td>
-                    <StatusBadge status={document.status} />
-                  </td>
-                  <td>{new Date(document.updated_at).toLocaleString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {documents.length > 0 && (
+          <DataTable
+            label="Clinical documents"
+            columns={[
+              { key: "type", header: "Type" },
+              { key: "status", header: "Status" },
+              { key: "version", header: "Version" },
+              { key: "updated", header: "Updated" },
+            ]}
+            rows={documents}
+            rowKey={(document) => document.id}
+            renderRow={(document) => [
+              <Link key="t" href={`/dashboard/documents/${document.id}`}>
+                {document.document_type.replace(/_/g, " ")}
+              </Link>,
+              <StatusBadge key="s" status={document.status} />,
+              <span key="v" className="mono">
+                v{document.version}
+              </span>,
+              formatDateTime(document.updated_at),
+            ]}
+          />
         )}
       </section>
-    </main>
+    </div>
   );
 }

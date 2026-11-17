@@ -1,5 +1,7 @@
 "use client";
 
+import { clientFetch } from "@/lib/client-transport";
+import { BackendTransportError } from "@/lib/transport-errors";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
@@ -16,20 +18,27 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await clientFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
-      });
+      }, true);
 
+      const body = await response.json().catch(() => null);
       if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        setError(body?.message ?? "Login failed. Please check your credentials.");
+        setError(body?.message ?? "Sign-in could not be confirmed. Try again later.");
         return;
       }
 
+      if (body?.ok !== true) {
+        setError("Sign-in could not be confirmed. Try again later.");
+        return;
+      }
       router.push("/dashboard");
       router.refresh();
+    } catch (error) {
+      if (!(error instanceof BackendTransportError)) throw error;
+      setError("The sign-in service could not be reached. Your session has not been cleared. Try again later.");
     } finally {
       setSubmitting(false);
     }
@@ -40,7 +49,7 @@ export default function LoginPage() {
       <h1>Sign in to MediFlow</h1>
       <p>Use your doctor or administrator account.</p>
 
-      <form className="form" onSubmit={handleSubmit}>
+      <form className="form" method="post" onSubmit={handleSubmit}>
         <label>
           Email
           <input

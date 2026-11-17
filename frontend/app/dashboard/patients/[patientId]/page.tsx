@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { PageHeader } from "@/components/layout/PageHeader";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { PatientContextHeader } from "@/components/patient/PatientContextHeader";
 import { PatientSectionNav } from "@/components/PatientSectionNav";
-import { StatusBadge } from "@/components/StatusBadge";
+import { buttonClasses } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/DataTable";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
 import type { Encounter, Page as ApiPage, Patient } from "@/lib/types";
 
@@ -25,9 +31,9 @@ export default async function PatientDetailPage({
 
   if (!patientResult.ok || !patientResult.data) {
     return (
-      <main className="page">
+      <div className="page-content">
         <ErrorBanner message={patientResult.error?.message ?? "Failed to load patient."} />
-      </main>
+      </div>
     );
   }
 
@@ -37,80 +43,91 @@ export default async function PatientDetailPage({
     limit: 50,
   });
 
-  return (
-    <main className="page-wide">
-      <Link href="/dashboard/patients" className="back-link">
-        &larr; All patients
-      </Link>
+  const encounters = encountersResult.data?.items ?? [];
 
-      <div className="page-header">
-        <div>
-          <h1>
+  return (
+    <div className="page-content">
+      <PageHeader
+        title={
+          <>
             {patient.last_name}, {patient.first_name}
-          </h1>
-          <p className="muted">
-            DOB {patient.date_of_birth} &middot; {patient.sex}
-          </p>
-        </div>
-        {user.role === "admin" && (
-          <div className="button-row">
-            <Link href={`/dashboard/patients/${patient.id}/edit`} className="button secondary">
-              Edit
-            </Link>
-            <Link href={`/dashboard/encounters/new?patientId=${patient.id}`} className="button">
-              New encounter
-            </Link>
-          </div>
-        )}
-      </div>
+          </>
+        }
+        description="Patient record"
+        actions={
+          user.role === "admin" ? (
+            <>
+              <Link
+                href={`/dashboard/patients/${patient.id}/edit`}
+                className={buttonClasses({ variant: "secondary" })}
+              >
+                Edit
+              </Link>
+              <Link
+                href={`/dashboard/encounters/new?patientId=${patient.id}`}
+                className={buttonClasses({})}
+              >
+                New encounter
+              </Link>
+            </>
+          ) : undefined
+        }
+      />
+
+      <PatientContextHeader patient={patient} />
 
       <PatientSectionNav patientId={patient.id} current="overview" />
 
-      <section className="card">
-        <h2>Contact</h2>
-        <dl>
-          <dt>Phone</dt>
-          <dd>{patient.phone_number}</dd>
-          <dt>Email</dt>
-          <dd>{patient.email ?? "—"}</dd>
-          <dt>Address</dt>
-          <dd>{patient.address ?? "—"}</dd>
-        </dl>
+      <section className="section">
+        <div className="section-head">
+          <h2>Contact</h2>
+        </div>
+        <div className="section-body">
+          <dl className="dl">
+            <dt>Phone</dt>
+            <dd>{patient.phone_number}</dd>
+            <dt>Email</dt>
+            <dd>{patient.email ?? "—"}</dd>
+            <dt>Address</dt>
+            <dd>{patient.address ?? "—"}</dd>
+          </dl>
+        </div>
       </section>
 
-      <section>
-        <div className="section-title">
+      <section className="section">
+        <div className="section-head">
           <h2>Encounters</h2>
+          {encountersResult.data && (
+            <span className="section-meta">{encountersResult.data.total} on record</span>
+          )}
         </div>
         <ErrorBanner message={encountersResult.error?.message ?? null} />
-        {encountersResult.data && encountersResult.data.items.length === 0 && (
-          <p className="empty-state">No encounters yet.</p>
+        {encountersResult.data && encounters.length === 0 && (
+          <EmptyState
+            title="No encounters on record"
+            body="Encounters for this patient will appear here once scheduled."
+          />
         )}
-        {encountersResult.data && encountersResult.data.items.length > 0 && (
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Reason</th>
-                <th>Status</th>
-                <th>Created</th>
-              </tr>
-            </thead>
-            <tbody>
-              {encountersResult.data.items.map((encounter) => (
-                <tr key={encounter.id}>
-                  <td>
-                    <Link href={`/dashboard/encounters/${encounter.id}`}>{encounter.reason}</Link>
-                  </td>
-                  <td>
-                    <StatusBadge status={encounter.status} />
-                  </td>
-                  <td>{new Date(encounter.created_at).toLocaleString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {encounters.length > 0 && (
+          <DataTable
+            label="Patient encounters"
+            columns={[
+              { key: "reason", header: "Reason" },
+              { key: "status", header: "Status" },
+              { key: "created", header: "Created" },
+            ]}
+            rows={encounters}
+            rowKey={(encounter) => encounter.id}
+            renderRow={(encounter) => [
+              <Link key="r" href={`/dashboard/encounters/${encounter.id}`}>
+                {encounter.reason}
+              </Link>,
+              <StatusBadge key="s" status={encounter.status} />,
+              formatDateTime(encounter.created_at),
+            ]}
+          />
         )}
       </section>
-    </main>
+    </div>
   );
 }

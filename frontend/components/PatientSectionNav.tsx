@@ -16,16 +16,13 @@ interface PatientSectionNavProps {
 }
 
 /**
- * The sections of one patient's record.
- *
- * Purely presentational: every section page renders it, so moving between
- * them never means going back to the patient list first. Which sections a
- * given user may open is decided by the backend, not here — a link that leads
- * to a 403 or a 404 is still the correct outcome.
+ * Section tabs within one patient's record. Purely presentational: which
+ * sections a given user may open is decided by the backend, not here — a
+ * link that leads to a 403 or a 404 is still the correct outcome.
  */
 export function PatientSectionNav({ patientId, current }: PatientSectionNavProps) {
   return (
-    <nav className="main-nav" aria-label="Patient record sections">
+    <nav className="tabs" aria-label="Patient record sections">
       {SECTIONS.map((section) => (
         <Link
           key={section.key}

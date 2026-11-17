@@ -11,6 +11,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { InvoiceCreateForm } from "@/components/InvoiceCreateForm";
 import type { Invoice } from "@/lib/types";
+import { RecordPaymentForm } from "@/components/RecordPaymentForm";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 
@@ -95,7 +96,7 @@ describe("InvoiceCreateForm", () => {
     expect(body.lines[0].unit_price_minor).toBe(25);
   });
 
-  it("drops lines with no description", () => {
+  it("sends exactly the entered charge", () => {
     const body = submitWithLine("Consultation", "1", "12.34");
 
     // The second, untouched line must not become a zero-value charge.
@@ -113,5 +114,62 @@ describe("InvoiceCreateForm", () => {
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(body.tax_minor).toBe(550);
+  });
+});
+
+describe("strict billing form inputs", () => {
+  it.each(["1e3", "-1.23", "12.345", "1,234.56", "Infinity"])("shows invalid price %s without sending a request", (price) => {
+    render(<InvoiceCreateForm patientId={PATIENT_ID} />);
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Charge" } });
+    fireEvent.change(screen.getByLabelText("Unit price"), { target: { value: price } });
+    fireEvent.submit(screen.getByRole("button", { name: /Create draft invoice/ }).closest("form")!);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect((screen.getByLabelText("Unit price") as HTMLInputElement).value).toBe(price);
+  });
+
+  it.each([["JPY", "1234", 1234], ["KWD", "1.234", 1234]])("sends %s invoice amounts in the right units", (currency, price, expected) => {
+    render(<InvoiceCreateForm patientId={PATIENT_ID} />);
+    fireEvent.change(screen.getByLabelText("Currency"), { target: { value: currency } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Charge" } });
+    fireEvent.change(screen.getByLabelText("Unit price"), { target: { value: price } });
+    fireEvent.submit(screen.getByRole("button", { name: /Create draft invoice/ }).closest("form")!);
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.currency).toBe(currency);
+    expect(body.lines[0].unit_price_minor).toBe(expected);
+  });
+
+  it("rejects tax that takes the aggregate beyond the safe integer boundary", () => {
+    render(<InvoiceCreateForm patientId={PATIENT_ID} />);
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Charge" } });
+    fireEvent.change(screen.getByLabelText("Quantity"), { target: { value: "9007" } });
+    fireEvent.change(screen.getByLabelText("Unit price"), { target: { value: "10000000000" } });
+    fireEvent.change(screen.getByLabelText(/^Tax/), { target: { value: "1992547409.92" } });
+    fireEvent.submit(screen.getByRole("button", { name: /Create draft invoice/ }).closest("form")!);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain("exact supported range");
+  });
+
+  it.each([["JPY", "1234", 1234], ["KWD", "1.234", 1234]])("sends %s payments in the invoice currency scale", (currency, amount, expected) => {
+    render(<RecordPaymentForm invoice={invoice({ currency: String(currency) })} />);
+    fireEvent.change(screen.getByLabelText(/^Amount/), { target: { value: amount } });
+    fireEvent.submit(screen.getByRole("button", { name: /Record payment/ }).closest("form")!);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).amount_minor).toBe(expected);
+  });
+
+  it.each(["", "0", "1e3", "-1.23", "1.234", "10000000000.01"])("rejects invalid payment %s visibly", (amount) => {
+    render(<RecordPaymentForm invoice={invoice()} />);
+    fireEvent.change(screen.getByLabelText(/^Amount/), { target: { value: amount } });
+    fireEvent.submit(screen.getByRole("button", { name: /Record payment/ }).closest("form")!);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toBeTruthy();
+  });
+
+  it("refuses to guess the scale of an unsupported legacy invoice", () => {
+    render(<RecordPaymentForm invoice={invoice({ currency: "ZZZ" })} />);
+    fireEvent.change(screen.getByLabelText(/^Amount/), { target: { value: "1" } });
+    fireEvent.submit(screen.getByRole("button", { name: /Record payment/ }).closest("form")!);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain("Unsupported billing currency");
   });
 });

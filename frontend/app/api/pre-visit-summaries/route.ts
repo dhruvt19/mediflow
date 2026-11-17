@@ -20,5 +20,5 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const value = searchParams.get(key);
     if (value) params[key] = value;
   }
-  return proxyQuery("/api/v1/pre-visit-summaries", params);
+  return proxyQuery("/api/v1/pre-visit-summaries", params, request.signal);
 }

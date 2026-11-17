@@ -1,9 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { PageHeader } from "@/components/layout/PageHeader";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PaginationControls } from "@/components/PaginationControls";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/DataTable";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { apiGet } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
 import type { Page as ApiPage, Patient } from "@/lib/types";
 
@@ -19,15 +24,22 @@ export default async function PatientsPage({
 
   const { search, offset: offsetParam } = await searchParams;
 
+  // The patient directory and search are admin-only server-side; doctors
+  // reach patient records through their assigned encounters instead.
   if (user.role !== "admin") {
     return (
-      <main className="page-wide">
-        <h1>Patients</h1>
-        <p className="muted">
-          Doctors can view a patient&apos;s details from one of their assigned encounters.
-          The full patient directory and search are available to administrators.
-        </p>
-      </main>
+      <div className="page-content">
+        <PageHeader title="Patients" />
+        <EmptyState
+          title="The patient directory is limited to administrators"
+          body="Open one of your assigned encounters to view the patient record attached to it."
+          action={
+            <Link href="/dashboard/encounters" className={buttonClasses({ variant: "secondary" })}>
+              Go to encounters
+            </Link>
+          }
+        />
+      </div>
     );
   }
 
@@ -38,61 +50,77 @@ export default async function PatientsPage({
     offset,
   });
 
-  return (
-    <main className="page-wide">
-      <div className="page-header">
-        <div>
-          <h1>Patients</h1>
-          <p className="muted">{result.data?.total ?? 0} total</p>
-        </div>
-        <Link href="/dashboard/patients/new" className="button">
-          New patient
-        </Link>
-      </div>
+  const patients = result.data?.items ?? [];
 
-      <form className="filter-bar" method="GET">
+  return (
+    <div className="page-content">
+      <PageHeader
+        title="Patients"
+        description={result.data ? `${result.data.total} on record` : undefined}
+        actions={
+          <Link href="/dashboard/patients/new" className={buttonClasses({})}>
+            New patient
+          </Link>
+        }
+      />
+
+      <form className="filter-bar" method="GET" role="search" aria-label="Search patients">
         <input
           type="search"
           name="search"
           placeholder="Search by name"
           defaultValue={search ?? ""}
+          aria-label="Search by name"
         />
-        <button type="submit" className="secondary">
+        <Button type="submit" variant="secondary">
           Search
-        </button>
+        </Button>
       </form>
 
       <ErrorBanner message={result.error?.message ?? null} />
 
-      {result.data && result.data.items.length === 0 && (
-        <p className="empty-state">No patients found.</p>
+      {result.data && patients.length === 0 && (
+        <EmptyState
+          title={search ? `No patients match “${search}”` : "No patients on record"}
+          body={
+            search
+              ? "Check the spelling, or register the patient if they are new."
+              : "Register the first patient to start building the directory."
+          }
+          action={
+            <Link href="/dashboard/patients/new" className={buttonClasses({ variant: "secondary" })}>
+              New patient
+            </Link>
+          }
+        />
       )}
 
-      {result.data && result.data.items.length > 0 && (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Date of birth</th>
-              <th>Phone</th>
-              <th>Sex</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.data.items.map((patient) => (
-              <tr key={patient.id}>
-                <td>
-                  <Link href={`/dashboard/patients/${patient.id}`}>
-                    {patient.last_name}, {patient.first_name}
-                  </Link>
-                </td>
-                <td>{patient.date_of_birth}</td>
-                <td>{patient.phone_number}</td>
-                <td>{patient.sex}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {patients.length > 0 && (
+        <DataTable
+          label="Patients"
+          columns={[
+            { key: "name", header: "Name" },
+            { key: "dob", header: "Date of birth" },
+            { key: "sex", header: "Sex" },
+            { key: "phone", header: "Phone" },
+            { key: "added", header: "Added" },
+          ]}
+          rows={patients}
+          rowKey={(patient) => patient.id}
+          renderRow={(patient) => [
+            <Link key="n" href={`/dashboard/patients/${patient.id}`}>
+              {patient.last_name}, {patient.first_name}
+            </Link>,
+            patient.date_of_birth,
+            <span key="s" style={{ textTransform: "capitalize" }}>
+              {patient.sex}
+            </span>,
+            patient.phone_number,
+            <span key="a" className="cell-muted">
+              {formatDate(patient.created_at)}
+            </span>,
+          ]}
+        />
       )}
 
       {result.data && (
@@ -104,6 +132,6 @@ export default async function PatientsPage({
           extraParams={{ search }}
         />
       )}
-    </main>
+    </div>
   );
 }

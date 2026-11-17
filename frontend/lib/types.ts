@@ -115,6 +115,99 @@ export interface UserSummary {
   created_at: string;
 }
 
+/* --- Orchestration workflows (LangGraph, Phases 3–6) ---------------------- */
+
+/** Orchestration status — a separate vocabulary from ClinicalDocumentStatus. */
+export type WorkflowStatus =
+  | "created"
+  | "running"
+  | "waiting_for_human_review"
+  | "completed"
+  | "rejected"
+  | "failed";
+
+export interface DocumentationSection {
+  name: string;
+  text: string;
+  provenance: string;
+  citation_ids: string[];
+  patient_source_ids: string[];
+}
+
+/** Review DTO for an AI-generated draft. Not a ClinicalDocument. */
+export interface DocumentationDraft {
+  document_type: string;
+  content: string;
+  sections: DocumentationSection[];
+  missing_information: string[];
+  document_insufficient: boolean;
+  prompt_version: string | null;
+  llm_model: string | null;
+}
+
+export interface KnowledgePassage {
+  chunk_id: string;
+  document_id: string;
+  title: string;
+  section: string;
+  version: string;
+  source_reference: string;
+  final_rank: number | null;
+}
+
+export interface KnowledgeEvidence {
+  evidence_found: boolean;
+  query: string | null;
+  passages: KnowledgePassage[];
+}
+
+export interface HumanReviewRequest {
+  type: string;
+  workflow_id: string;
+  encounter_id: string;
+  clinical_document_id: string | null;
+  message: string;
+}
+
+export interface Workflow {
+  workflow_id: string;
+  encounter_id: string;
+  status: WorkflowStatus;
+  current_stage: string | null;
+  updated_at: string | null;
+  pending_review: HumanReviewRequest | null;
+  clinical_document_id: string | null;
+  documentation_draft: DocumentationDraft | null;
+  knowledge_evidence: KnowledgeEvidence | null;
+  regeneration_attempt: number;
+  max_regeneration_attempts: number;
+  regeneration_limit_reached: boolean;
+  current_revision_id: string | null;
+}
+
+/** One immutable generated draft version. Not a ClinicalDocument. */
+export interface DocumentRevision {
+  id: string;
+  workflow_id: string;
+  encounter_id: string;
+  clinical_document_id: string | null;
+  version_number: number;
+  generation_attempt: number;
+  content: string;
+  document_type: string | null;
+  sections: DocumentationSection[];
+  missing_information: string[];
+  document_insufficient: boolean;
+  prompt_version: string | null;
+  llm_model: string | null;
+  source_revision_id: string | null;
+  reviewer_feedback: string | null;
+  reviewer_id: string | null;
+  created_at: string | null;
+}
+
+export type ReviewDecision = "approve" | "reject";
+
 /* --- Phase 11A: appointment & patient intake ---------------------------- */
 
 export type PatientMatchStatus = "matched" | "new" | "ambiguous";

@@ -7,9 +7,9 @@ import { proxyQuery } from "@/lib/api-proxy";
  * through the API - only decided, which is a separate explicit action.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ proposalId: string }> }
 ): Promise<NextResponse> {
   const { proposalId } = await params;
-  return proxyQuery(`/api/v1/clinical-proposals/${proposalId}`);
+  return proxyQuery(`/api/v1/clinical-proposals/${proposalId}`, undefined, request.signal);
 }

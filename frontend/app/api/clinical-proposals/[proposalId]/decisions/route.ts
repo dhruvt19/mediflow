@@ -7,9 +7,9 @@ import { proxyQuery } from "@/lib/api-proxy";
  * history is append-only and can never be edited or deleted.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ proposalId: string }> }
 ): Promise<NextResponse> {
   const { proposalId } = await params;
-  return proxyQuery(`/api/v1/clinical-proposals/${proposalId}/decisions`);
+  return proxyQuery(`/api/v1/clinical-proposals/${proposalId}/decisions`, undefined, request.signal);
 }

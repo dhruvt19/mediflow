@@ -319,8 +319,8 @@ describe("failure handling", () => {
   it("does not render a proposal as decided when the request fails", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(
-        JSON.stringify({ error_code: "server_error", message: "boom", correlation_id: "x" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+        JSON.stringify({ error_code: "permission_denied", message: "boom", correlation_id: "x" }),
+        { status: 403, headers: { "Content-Type": "application/json" } }
       )
     );
 

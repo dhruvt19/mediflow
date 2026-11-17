@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { Button } from "@/components/ui/Button";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { Appointment, AppointmentStatus } from "@/lib/types";
 
@@ -38,17 +39,16 @@ export function AppointmentStatusActions({
 
   return (
     <div>
-      <div className="button-row">
+      <div className="button-row mt-0">
         {options.map((option) => (
-          <button
+          <Button
             key={option.status}
-            type="button"
-            className={option.status === "cancelled" ? "secondary" : undefined}
+            variant={option.status === "cancelled" ? "secondary" : "primary"}
             onClick={() => handleTransition(option.status)}
             disabled={loading}
           >
             {option.label}
-          </button>
+          </Button>
         ))}
       </div>
       <ErrorBanner message={error} />

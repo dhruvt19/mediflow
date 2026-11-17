@@ -1,0 +1,7 @@
+{
+  "currencies": { "USD": 2, "EUR": 2, "GBP": 2, "INR": 2, "JPY": 0, "KWD": 3 },
+  "maxInputMinor": 1000000000000,
+  "maxSafeMinor": 9007199254740991,
+  "maxQuantity": 100000,
+  "maxLines": 200
+}

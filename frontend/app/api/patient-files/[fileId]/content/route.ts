@@ -8,9 +8,9 @@ import { proxyBinaryGet } from "@/lib/api-proxy";
  * never derives one from the request.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ fileId: string }> }
 ): Promise<NextResponse> {
   const { fileId } = await params;
-  return proxyBinaryGet(`/api/v1/patient-files/${fileId}/content`);
+  return proxyBinaryGet(`/api/v1/patient-files/${fileId}/content`, request.signal);
 }

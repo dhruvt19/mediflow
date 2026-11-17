@@ -13,8 +13,9 @@
 
 import "server-only";
 
-import { backendFetch } from "@/lib/backend";
+import { backendFetch, readBackendJson } from "@/lib/backend";
 import { getSessionToken } from "@/lib/session";
+import { BackendTransportError } from "@/lib/transport-errors";
 import type { ApiErrorBody } from "@/lib/types";
 
 export interface ApiResult<T> {
@@ -54,25 +55,31 @@ export async function apiGet<T>(
     };
   }
 
-  const response = await backendFetch(`${path}${buildQueryString(params)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
+  try {
+    const response = await backendFetch(`${path}${buildQueryString(params)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
 
-  const body = await response.json().catch(() => null);
+    const body = await readBackendJson(response);
+    if (body === null || typeof body !== "object") throw new BackendTransportError("invalid_response");
 
-  if (!response.ok) {
-    return {
-      ok: false,
-      status: response.status,
-      data: null,
-      error: (body as ApiErrorBody) ?? {
-        error_code: "unknown_error",
-        message: "The request failed.",
-        correlation_id: "frontend",
-      },
-    };
+    if (!response.ok) {
+      return {
+        ok: false,
+        status: response.status,
+        data: null,
+        error: (body as ApiErrorBody) ?? {
+          error_code: "unknown_error",
+          message: "The request failed.",
+          correlation_id: "frontend",
+        },
+      };
+    }
+
+    return { ok: true, status: response.status, data: body as T, error: null };
+  } catch (error) {
+    if (!(error instanceof BackendTransportError)) throw error;
+    return { ok: false, status: error.status, data: null, error: error.body() };
   }
-
-  return { ok: true, status: response.status, data: body as T, error: null };
 }

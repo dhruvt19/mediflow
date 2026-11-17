@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
-import { parseMinorUnits } from "@/lib/format";
+import { parseBillingAmount } from "@/lib/money";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { Invoice, Payment, PaymentMethod } from "@/lib/types";
 
@@ -32,6 +32,7 @@ export function RecordPaymentForm({ invoice }: RecordPaymentFormProps) {
   const router = useRouter();
   const { mutate, loading, error } = useJsonMutation<Payment>();
 
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("card");
   const [reference, setReference] = useState("");
@@ -39,8 +40,16 @@ export function RecordPaymentForm({ invoice }: RecordPaymentFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    setValidationError(null);
+    let amountMinor;
+    try {
+      amountMinor = parseBillingAmount(amount, invoice.currency, true);
+    } catch (error) {
+      setValidationError(error instanceof Error ? error.message : "Check the payment amount.");
+      return;
+    }
     const result = await mutate(`/api/invoices/${invoice.id}/payments`, "POST", {
-      amount_minor: parseMinorUnits(amount),
+      amount_minor: amountMinor,
       method,
       reference: reference.trim() ? reference.trim() : null,
     });
@@ -58,9 +67,8 @@ export function RecordPaymentForm({ invoice }: RecordPaymentFormProps) {
         <label>
           Amount ({invoice.currency})
           <input
-            type="number"
-            min={0.01}
-            step="0.01"
+            type="text"
+            inputMode="decimal"
             required
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
@@ -86,7 +94,7 @@ export function RecordPaymentForm({ invoice }: RecordPaymentFormProps) {
         />
       </label>
 
-      <ErrorBanner message={error} />
+      <ErrorBanner message={validationError || error} />
 
       <button type="submit" disabled={loading}>
         {loading ? "Posting..." : "Record payment"}
