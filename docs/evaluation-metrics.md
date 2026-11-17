@@ -1054,8 +1054,8 @@ exists, and the normal test suite never makes an LLM or network call.
 | Field | Value |
 |---|---|
 | `EVALUATOR_VERSION` | `2.0.0` |
-| Assertion lexicon | `1.0.0` (recorded in run provenance; a change is a measurement-definition change) |
-| Dataset | `mediflow_ai_eval` `1.2.0` (Step 12 expansion); `1.0.0` and `1.1.0` preserved on disk |
+| Assertion lexicon | `1.2.0` (recorded in run provenance; a change is a measurement-definition change) |
+| Dataset | `mediflow_ai_eval` `1.4.0` (current default); earlier versions preserved on disk |
 | Retrieval expansion fixture | `mediflow_retrieval_expansion` `1.0.0` (separate; not the Phase 5 golden set) |
 | Corpus | `1.0.0` (unchanged) |
 | Prompts | `knowledge_query.v1`, `documentation_draft.v1`, `documentation_revision.v1` (unchanged) |
@@ -1092,19 +1092,21 @@ claim                ->  analyze_claim()              ->  ClaimAssertion[]
 claim + evidence     ->  classify_fact()              ->  FactClassification
 ```
 
-1. **Normalization.** NFKC, casefold, parenthetical annotations dropped,
+1. **Normalization.** NFKC, casefold, parenthetical clinical content retained,
    separators and whitespace unified, abbreviation expansion, stopword and
    structural-token removal. Concept identity is **content-token multiset
    equality** after alias resolution - never containment.
 2. **Assertion extraction** with a bounded grammar (below), yielding a concept,
    a polarity (`POSITIVE` / `NEGATED` / `UNCERTAIN`) and an optional
-   `ValueSignature` (`500 mg`, `13.1 g/dL`, `120/80`).
+   `ValueSignature` (`500 mg`, `13.1 g/dL`, `120/80`). Every recognized value
+   contributes an assertion; signed and compact forms use the shared grammar.
+   Temporal scope is retained separately. Ambiguous numeric forms fail closed.
 3. **Verdict** by the ordered cascade in `classify_fact`, one reason code per
    step so two steps can never overlap.
 
 #### Lexicon
 
-`app.llm.assertion_lexicon.ASSERTION_LEXICON_VERSION` = **`1.0.0`**. The
+`app.llm.assertion_lexicon.ASSERTION_LEXICON_VERSION` = **`1.2.0`**. The
 lexicon is closed, immutable and reviewed: negation, assertion and uncertainty
 cues, pseudo-negations, lexicalised absent states (`afebrile` -> `fever`),
 field-level negations (`none`, `nka`), unparseable triggers, safe alias
@@ -1158,22 +1160,23 @@ never supported. The one permitted weakening is the **value dimension**:
 
 **Conflicting evidence is never adjudicated.** When authorized assertions
 contradict each other and no precedence information exists - including across
-encounters - the verdict is UNVERIFIABLE (`U3`). No temporal or authority
-reasoning is applied.
+encounters - the verdict is UNVERIFIABLE (`U3`). Explicit temporal scope is
+compared conservatively; no source-authority precedence is inferred.
 
 #### Known limitations
 
 - **Concept granularity.** Laterality and other modifiers change the concept:
   `left chest pain` and `chest pain` are `RELATED`, not identical. Conservative
   and fail-closed, at the cost of recall.
-- **Temporal semantics.** `history of asthma` supports `asthma`; historical and
-  current states are not distinguished. Deferred by scope.
+- **Temporal semantics.** Explicit historical/current markers are distinguished;
+  unscoped evidence does not establish currentness. General temporal reasoning
+  beyond the bounded parser remains out of scope.
 - **Experiencer.** `mother has diabetes` would support `diabetes`. Experiencer
   detection is deferred by scope.
 - **Lexicon coverage.** Unseen abbreviations and local jargon fall through to
   UNVERIFIABLE or UNSUPPORTED - safe, but recall is bounded by the lexicon.
-- **`ValueSignature` extraction** takes the first measurement in a phrase. A
-  claim carrying only a later number in the same phrase is UNVERIFIABLE.
+- **`ValueSignature` extraction** checks all recognized measurements. Ambiguous
+  concept/value association or unrecognized numeric syntax is withheld.
 - **Structured field labels only.** Field enforcement applies where the source
   records a clinical field (`intake_context.structured_fields`); demographic and
   encounter attributes have no `ClaimedFactField` and are matched

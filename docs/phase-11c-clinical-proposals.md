@@ -2,6 +2,12 @@
 
 Status: implemented.
 
+Current grounding behavior supersedes the earlier phase-specific lexicon and
+expected-failure notes below. The instruction regression is closed under lexicon
+1.2.0; see [instruction grounding](phase-12-instruction-grounding.md) and the
+[current demonstration guide](phase-12-closeout.md). Historical baseline results
+are not measurements for the changed lexicon.
+
 Phase 11B answers *"what does the patient record say?"*. Phase 11C answers
 *"based on that record, what workflow/review action could the clinician
 consider?"* — and the answer is a **proposal**, never a clinical conclusion.

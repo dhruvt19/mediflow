@@ -3,10 +3,38 @@
 AI-Powered Healthcare Workflow Automation Platform — academic project.
 
 This repository is built **phase by phase** following the MediFlow Project
-Requirement / Roadmap document. Only the phase currently under development is
-implemented; later phases are intentionally absent until their turn.
+Requirement / Roadmap document. The current delivery scope is Phase 12.
 
-## Current status: Phase 6 — Real LLM-powered agents
+## Current delivery: Phase 12 academic demonstration
+
+The implementation includes persistent orchestration, encounter-scoped records,
+Hybrid RAG, grounded documentation, human review, the separate deterministic
+Workflow Action API, MCP read capabilities, versioned evaluation, patient-record
+extensions, security regressions, and privacy-conscious operational logging.
+Approval creates a drafted document; submission/finalization remain explicit
+human operations. The graph's mock action node is distinct from the real action API.
+
+Use the [closeout and demonstration guide](docs/phase-12-closeout.md) for current
+setup, role provisioning, synthetic workflows, safe validation commands, and
+limitations. The phase narratives below record incremental implementation history;
+their phase-specific exclusions are not a current feature inventory.
+
+**Existing Phase-12 storage is protected:** use the schema-preserving runner in
+`backend/phase12_e2e`, never ordinary pytest schema fixtures, migrations, or normal
+application startup against `127.0.0.1:5543/mediflow_test`. Normal graph startup
+initializes package checkpoint tables; the guarded lifecycle uses existing storage.
+Automated acceptance does not establish production healthcare deployment readiness.
+
+**MF-05 usage controls:** before restarting the API, configure a private
+`TRAFFIC_KEY_SECRET` (at least 32 characters) and one persistent local-disk
+`TRAFFIC_STORE_PATH` shared by every worker. Initialize that **new quota file**
+once with `python -m app.usage_controls initialize`. This touches no PostgreSQL
+schema. Missing/locked/corrupt stores fail closed; `/api/v1/health` remains live
+and `/api/v1/ready` reports admission readiness. Start Uvicorn with
+`--no-proxy-headers`; the application owns its explicit trusted-proxy policy.
+See [MF-05 configuration and operating limits](docs/mf05-usage-controls.md).
+
+## Historical Phase 6 — Real LLM-powered agents
 
 Phase 1 delivered the foundation (auth, RBAC, config, DB infra, `User`
 model). Phase 2 built the **complete manual clinical workflow**. Phase 3
@@ -278,6 +306,7 @@ is provably safe, not "safe by accident."
 |--------|------------------------------------|---------------------------------------------|
 | POST   | `/api/v1/workflows`                | Start a workflow for an encounter (`Idempotency-Key` supported) |
 | GET    | `/api/v1/workflows/{workflow_id}`  | Read current status + pending review payload |
+| GET    | `/api/v1/encounters/{encounter_id}/workflow` | Read the workflow belonging to an encounter (404 when none started) — the natural lookup for encounter-scoped clients |
 | POST   | `/api/v1/workflows/{workflow_id}/resume` | Apply an `approve`/`reject` decision  |
 
 Responses are explicit Pydantic schemas (`WorkflowPublic`,
@@ -1013,6 +1042,12 @@ a clean `409 Conflict`, never silent data loss. Verified by
 using two real threads and two real DB sessions (`raw_session_factory`),
 not sleeps.
 
+**Review queue:** `GET /api/v1/clinical-documents?status_filter=pending_review`
+returns the cross-encounter document list — doctors receive only documents
+on encounters assigned to them (query-level scoping via the same
+assignment rule as `get_scoped_encounter`), admins receive all. Ordering
+is FIFO (`updated_at ASC, id ASC`): longest-waiting first.
+
 ## Appointment overlap prevention
 
 Appointments are validated for invalid time ranges (end ≤ start) and
@@ -1023,13 +1058,31 @@ doctor for overlapping time windows is enforced **twice**:
    (`AppointmentRepository.find_overlapping`), giving a friendly
    `409 Conflict` / domain error in the common case.
 2. **Database layer** — a PostgreSQL `EXCLUDE USING gist` constraint (via
-   the `btree_gist` extension) on `(doctor_id, tsrange(scheduled_start,
-   scheduled_end))`, which is the actual race-safety guarantee: two
-   concurrent requests that both pass the service-layer check (TOCTOU) will
-   still have one rejected at the DB level with an `IntegrityError`, which
-   the service maps back to a clean `409`. Verified by
-   `tests/test_appointments.py::test_concurrent_overlapping_appointments_only_one_succeeds`
-   using two real threads.
+   the `btree_gist` extension) on `(doctor_id, tstzrange(scheduled_start,
+   scheduled_end))`, scoped to scheduled appointments. This is the
+   race-safety guarantee: competing bookings for an overlapping doctor/time
+   window can commit **at most one scheduled appointment**.
+
+An overlap found by the pre-check, or SQLSTATE `23P01` from
+`ex_appointments_doctor_time_overlap`, produces terminal
+`409 appointment_overlap`. Transaction contention (`40P01` deadlock,
+`40001` serialization failure, or `25P02` aborted transaction) rolls back
+the transaction and produces `503 transaction_retryable`. A concurrent
+loser therefore does not necessarily receive `409` on its first attempt.
+
+The server does **not** automatically retry appointment creation. A caller
+receiving `503` may explicitly resubmit the **same logical payload** in a
+**fresh transaction**, preserving the **same idempotency key** when one was
+supplied. Once the competing appointment has committed, recovery for the
+overlapping slot resolves to `409 appointment_overlap`. Successful same-key,
+same-payload replay returns the stored `201` result without another appointment
+or success audit; changed-payload key reuse is rejected. Without a key, no
+stored-success replay is guaranteed; overlap prevention still applies.
+
+Verified by
+`backend/tests/test_appointments.py::test_concurrent_overlapping_appointment_requests_only_one_succeeds`
+using two independent transactions synchronized after their pre-checks, and
+`backend/tests/test_appointment_contract.py` for HTTP recovery and replay.
 
 ```
 Doctor's day  ──────────────────────────────────────────▶
@@ -1087,7 +1140,7 @@ Mediflow/
 ## Prerequisites
 
 - Python 3.11+
-- Node.js 18+
+- Node.js 20.9+ (Next.js 16 requirement; closeout checked with Node.js 22.19)
 - Docker Desktop (for local PostgreSQL, Qdrant, and Elasticsearch) — or a
   local PostgreSQL 14+ instance if Docker is unavailable on your machine
   for the database only. Qdrant and Elasticsearch are still required for
@@ -1096,6 +1149,11 @@ Mediflow/
   automatically via `CREATE EXTENSION IF NOT EXISTS btree_gist`.
 
 ## Getting started
+
+These installation/migration instructions are for a **fresh, isolated local
+development database**. Inspect service/volume identity first. Do not run them
+against preserved Phase-12 storage or any historical database. Start only the
+required Compose services; SonarQube is optional local analysis infrastructure.
 
 ### 1. Start local infrastructure
 
@@ -1118,10 +1176,10 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate            # Windows
 # source .venv/bin/activate       # macOS/Linux
-pip install -e ".[dev]"
+pip install -c constraints-security.txt -e ".[dev]"
 cp .env.example .env               # then edit values as needed
 alembic upgrade head
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --no-proxy-headers
 ```
 
 API docs (OpenAPI/Swagger): http://localhost:8000/docs
@@ -1183,6 +1241,10 @@ npm run build
 ```
 
 ## Testing
+
+The ordinary pytest commands below require disposable storage: their legacy
+fixtures create/drop schema. For the preserved Phase-12 database use only the
+[guarded validation commands](docs/phase-12-closeout.md#guarded-backend-verification).
 
 Backend tests run against a **dedicated, disposable** PostgreSQL database —
 never the development database. Configure it via `backend/.env.test`
