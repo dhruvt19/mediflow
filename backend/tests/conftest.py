@@ -23,7 +23,9 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
 _BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-load_dotenv(os.path.join(_BACKEND_ROOT, ".env.test"), override=True)
+# Operator/CI values already in the process environment win (e.g. a Stage 2
+# disposable TEST_DATABASE_URL). .env.test only fills gaps.
+load_dotenv(os.path.join(_BACKEND_ROOT, ".env.test"), override=False)
 
 _DEFAULT_TEST_DB_URL = "postgresql+psycopg://mediflow:change-me@localhost:5432/mediflow_test"
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", _DEFAULT_TEST_DB_URL)

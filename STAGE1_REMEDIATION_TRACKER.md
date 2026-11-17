@@ -36,7 +36,7 @@ Date: 17 November 2026. `[x]` means done and verified in this session. `[ ]` mea
 - [x] 5543 unchanged: same catalog MD5, 0 tuple writes
 - [ ] Follow-up, Stage 2: point `backend/.env.test` at a disposable database (R5/R13)
 
-## R2: Next.js upgrade (weight 30%), **Implemented and verified, except authenticated browser flows (BLOCKED)**
+## R2: Next.js upgrade (weight 30%), **Implemented and verified. The authenticated browser flows were closed in Stage 2 (R6).**
 
 - [x] Installed versions and compatibility captured
 - [x] Advisory researched at the source Next uses. Target 16.4.6 chosen
@@ -49,7 +49,7 @@ Date: 17 November 2026. `[x]` means done and verified in this session. `[ ]` mea
 - [x] First-invocation `next build` exits 0 with no security fatal
 - [x] Production dependencies: 0 advisories
 - [x] Browser: startup, login render, unauthenticated redirect, transport-failure alert, protected API 401
-- [ ] **BLOCKED**: valid login, session, post-login navigation, logout, API connectivity. Needs a running API on a disposable database plus a synthetic user (Stage 2 R5)
+- [x] Valid login, session, post-login navigation, logout, API connectivity and the bad-credentials 401. Closed in Stage 2 (R6) against disposable DB 5561. Open follow-up: the login page ignores `?from=` (`R6_SYNTHETIC_E2E_WORKFLOW_REPORT.md`, F1)
 - [ ] Follow-up, needs separate approval: dev-only `minimatch` advisory GHSA-g3hv-75wg-m249 via `typescript-eslint`
 
 ## R3: commit boundary (weight 20%), **Verified complete**

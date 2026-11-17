@@ -41,7 +41,7 @@ Environment: Windows 10.0.26300, PowerShell. Python 3.12.2 (`backend/.venv`), py
 | W3 | Sign-in with synthetic credentials while the API is down | **Pass**: alert "The backend is temporarily unavailable. Try again later." `POST /api/auth/login` returned 503 |
 | W4 | `GET /api/protected/doctor` without a cookie | **Pass**: 401 `not_authenticated` |
 | W5 | `GET /dashboard/patients` without a cookie | **Pass**: 307 |
-| W6 | Valid login, session, post-login navigation, logout, API connectivity, backend 401 for bad credentials | **BLOCKED**: needs a running API on a disposable database (Stage 2 R5) and a known synthetic user |
+| W6 | Valid login, session, post-login navigation, logout, API connectivity, backend 401 for bad credentials | **PASS (closed in Stage 2, 2026-11-17)**, on the Next dev server against a real API on disposable DB 5561, with synthetic users. One gap: the login page ignores `?from=` (F1). Evidence: `R6_SYNTHETIC_E2E_WORKFLOW_REPORT.md`, steps 1 and 10 to 12 |
 
 ## Infrastructure and data safety
 

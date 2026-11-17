@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PatientForm } from "@/components/PatientForm";
 import { PatientHistoryPanel } from "@/components/PatientHistoryPanel";
 import { ProgressiveQuestion } from "@/components/ProgressiveQuestion";
 import { SymptomIntakeForm } from "@/components/SymptomIntakeForm";
+import { Button } from "@/components/ui/Button";
 import { INTAKE_STEP_LABELS, intakeStepNumber, isTerminalStatus } from "@/lib/intake-steps";
+import { IdempotentSubmitter, jsonSubmissionFingerprint } from "@/lib/idempotent-submission";
+import { clientFetch } from "@/lib/client-transport";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { IntakeStateView, PatientHistory } from "@/lib/types";
 
@@ -174,8 +177,12 @@ export function PatientIntakeWorkflow({ sessionId, initialView }: PatientIntakeW
       {view.status === "completed" && (
         <section className="card">
           <h2>Intake complete</h2>
-          <p>The structured intake is persisted and ready for the clinician workflow.</p>
+          <p>
+            Completing the interview does <strong>not</strong> create an encounter intake record.
+            An administrator must transfer it to a specific encounter below.
+          </p>
           {view.state.patient_id && <p className="muted">Patient record: {view.state.patient_id}</p>}
+          <TransferToEncounterForm sessionId={sessionId} />
         </section>
       )}
 
@@ -265,5 +272,77 @@ function HistorySection({ sessionId }: { sessionId: string }) {
         <PatientHistoryPanel history={state.history} />
       )}
     </section>
+  );
+}
+
+type TransferResult = {
+  encounter_id: string;
+  intake_record_id: string;
+  replayed: boolean;
+};
+
+function TransferToEncounterForm({ sessionId }: { sessionId: string }) {
+  const [submitter] = useState(() => new IdempotentSubmitter());
+  const [encounterId, setEncounterId] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<TransferResult | null>(null);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (pending || submitter.busy || !encounterId.trim()) return;
+    setPending(true);
+    setError(null);
+    const path = `/api/patient-intake/${sessionId}/transfer-to-encounter`;
+    const payload = { encounter_id: encounterId.trim() };
+    const response = await submitter.submit<TransferResult>(
+      { fingerprint: jsonSubmissionFingerprint("POST", path, { payload }) },
+      (idempotencyKey) =>
+        clientFetch(path, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey,
+          },
+          body: JSON.stringify(payload),
+        }),
+      () => "The interview could not be transferred to that encounter."
+    );
+    setPending(false);
+    if (response.kind === "failure") {
+      setError(response.message);
+      return;
+    }
+    setResult(response.data);
+  }
+
+  return (
+    <form className="stack-form" onSubmit={onSubmit} aria-label="Transfer interview to encounter">
+      <p className="field-hint">
+        Paste the encounter ID for this same patient. Cross-patient transfers are refused. A
+        duplicate transfer to the same encounter replays the prior intake record.
+      </p>
+      <label className="field">
+        <span className="field-label">Encounter ID</span>
+        <input
+          className="input"
+          value={encounterId}
+          onChange={(e) => setEncounterId(e.target.value)}
+          required
+          placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+          disabled={pending}
+        />
+      </label>
+      <Button type="submit" disabled={pending || !encounterId.trim()}>
+        {pending ? "Transferring…" : "Transfer to encounter intake"}
+      </Button>
+      {error && <ErrorBanner message={error} />}
+      {result && (
+        <p className="field-hint" role="status">
+          {result.replayed ? "Replayed" : "Created"} intake {result.intake_record_id.slice(0, 8)}…
+          on encounter {result.encounter_id.slice(0, 8)}…
+        </p>
+      )}
+    </form>
   );
 }

@@ -37,6 +37,8 @@ from app.schemas.patient_intake import (
     PatientIdentifyResponse,
     PatientMatchResult,
     SymptomIntake,
+    TransferIntakeToEncounterRequest,
+    TransferIntakeToEncounterResponse,
 )
 from app.services.idempotency_service import IdempotencyService
 from app.services.patient_history_service import (
@@ -233,6 +235,40 @@ def get_patient_history(
         encounter_limit=encounter_limit,
         created_from=created_from,
         created_to=created_to,
+    )
+
+
+@router.post(
+    "/{session_id}/transfer-to-encounter",
+    response_model=TransferIntakeToEncounterResponse,
+)
+def transfer_intake_to_encounter(
+    session_id: uuid.UUID,
+    payload: TransferIntakeToEncounterRequest,
+    current_user: User = Depends(require_admin),
+    intake_service: PatientIntakeService = Depends(get_patient_intake_service),
+    idempotency_service: IdempotencyService = Depends(get_idempotency_service),
+    idempotency_key: str | None = Depends(get_idempotency_key),
+):
+    """Explicitly copy a completed interview into encounter intake.
+
+    Completing the interview never creates an IntakeRecord. This request is
+    the only supported transfer path.
+    """
+
+    def _operation() -> tuple[int, dict]:
+        result = intake_service.transfer_to_encounter(
+            session_id, payload.encounter_id, current_user=current_user
+        )
+        return status.HTTP_200_OK, result.model_dump(mode="json")
+
+    return run_idempotent(
+        idempotency_service,
+        idempotency_key=idempotency_key,
+        endpoint=f"POST /api/v1/patient-intake/{session_id}/transfer-to-encounter",
+        payload=payload.model_dump(mode="json"),
+        operation=_operation,
+        authorize=lambda: intake_service.get_state(session_id, current_user=current_user),
     )
 
 

@@ -21,6 +21,7 @@ from app.core.middleware import correlation_id_middleware
 from app.core.observability import metrics
 from app.core.payload_limits import ClinicalPayloadLimitMiddleware
 from app.core.traffic_middleware import TrafficLimitMiddleware
+from app.db.startup import verify_database_at_head
 from app.mcp.runtime import MediFlowMcpRuntime
 from app.orchestration.runtime import GraphRuntime
 from app.rag.runtime import RagRuntime
@@ -42,6 +43,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
 
     settings = get_settings()
+    identity = verify_database_at_head(settings.database_url)
+    logger.info("Database verified for startup", extra=identity.as_log_extra())
     app.state.mcp_runtime = MediFlowMcpRuntime.create(settings)
     with ExitStack() as cleanup:
         rag_runtime = RagRuntime.create(settings)

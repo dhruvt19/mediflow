@@ -69,8 +69,8 @@ Run against the production build (`next start --hostname 127.0.0.1 --port 3000`)
 | Protected route, no session | Pass | `/dashboard` redirected to `/login?from=%2Fdashboard`. `GET /dashboard/patients` returned 307 |
 | Protected API, no session | Pass | `GET /api/protected/doctor` returned 401 `not_authenticated` |
 | Sign-in while the backend is unreachable | Pass | Button showed "Signing in…" while disabled, then the alert "The backend is temporarily unavailable. Try again later." `POST /api/auth/login` returned 503 `backend_unavailable`. Screenshot: `audit/2026-11-17/stage1/stage1-login-api-down.png` |
-| Valid login, session cookie, post-login navigation, logout, API connectivity | **BLOCKED** | Needs a running API on a database where checkpoint setup is allowed (Stage 2 R5) and a synthetic user with a known password. No mock backend was substituted |
-| Invalid credentials rejected by the backend (401 path) | **BLOCKED** | Same reason. The UI's 401 handling is covered by the passing Vitest file `login-transport.test.tsx`, but that is not a browser check |
+| Valid login, session cookie, post-login navigation, logout, API connectivity | **PASS** (Stage 2, 2026-11-17) | Run on the Next 16.4.6 dev server against a real API on disposable DB 5561, with synthetic users. The full clinical flow worked through to finalize. The login page ignores the `from` return path (finding F1). See `R6_SYNTHETIC_E2E_WORKFLOW_REPORT.md` |
+| Invalid credentials rejected by the backend (401 path) | **PASS** (Stage 2, 2026-11-17) | `POST /auth/login` returned 401, and the UI showed "Incorrect email or password." Screenshot: `audit/2026-11-17/stage2/r6-09-bad-credentials.png` |
 
 These results match the roadmap's R2 acceptance wording, "the login browser check still passes", in the sense the prior audit used: render, unauthenticated redirect, and the transport alert. The master prompt's wider list of authenticated flows is blocked, not passed.
 

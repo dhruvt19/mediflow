@@ -35,6 +35,7 @@ from app.core.exceptions import (
     DuplicatePatientError,
     IntakeSessionNotFoundError,
     InvalidIntakeStateError,
+    InvalidStateTransitionError,
     PatientNotFoundError,
     PermissionDeniedError,
 )
@@ -43,6 +44,7 @@ from app.models.enums import AuditAction, PatientIntakeSessionStatus, UserRole
 from app.models.patient import Patient
 from app.models.patient_intake_session import PatientIntakeSession
 from app.models.user import User
+from app.repositories.intake_record_repository import IntakeRecordRepository
 from app.repositories.patient_intake_session_repository import (
     PatientIntakeSessionRepository,
 )
@@ -61,8 +63,10 @@ from app.schemas.patient_intake import (
     PatientMatchResult,
     PatientMatchStatus,
     SymptomIntake,
+    TransferIntakeToEncounterResponse,
 )
 from app.services.audit_service import AuditService
+from app.services.encounter_service import ACTIVE_ENCOUNTER_STATUSES, EncounterService
 from app.services.intake_questioning import (
     PLAN_FIELDS,
     AnswerInterpreter,
@@ -70,6 +74,7 @@ from app.services.intake_questioning import (
     QuestionPlanner,
     QuestionSelector,
 )
+from app.services.intake_service import REQUIRED_INTAKE_FIELDS, _compute_validation_status
 from app.services.patient_history_service import (
     DEFAULT_ENCOUNTER_LIMIT,
     PatientHistoryService,
@@ -193,6 +198,8 @@ class PatientIntakeService:
         self._session = session
         self._sessions = PatientIntakeSessionRepository(session)
         self._patients = PatientRepository(session)
+        self._intake_records = IntakeRecordRepository(session)
+        self._encounters = EncounterService(session)
         self._audit = AuditService(session)
         self._matching = PatientMatchingService(session)
         self._history = PatientHistoryService(session)
@@ -700,6 +707,153 @@ class PatientIntakeService:
             record.patient_id,
         )
         return self._view(record)
+
+    def transfer_to_encounter(
+        self,
+        session_id: uuid.UUID,
+        encounter_id: uuid.UUID,
+        *,
+        current_user: User,
+    ) -> TransferIntakeToEncounterResponse:
+        """Create an encounter IntakeRecord from a completed interview.
+
+        Completing the interview never does this. The caller must name the
+        encounter. Cross-patient targets are refused. Replaying the same
+        transfer returns the prior IntakeRecord without creating a second row.
+        """
+
+        if current_user.role is not UserRole.ADMIN:
+            raise PermissionDeniedError(
+                "Only an administrator can transfer a completed interview into encounter intake."
+            )
+        record = self._get_scoped_session(session_id, current_user=current_user)
+        self._require_operation_allowed(record, PatientIntakeSessionStatus.COMPLETED)
+        if record.patient_id is None:
+            raise DemographicsRequiredError(
+                "An intake cannot transfer without required demographics."
+            )
+
+        encounter = self._encounters.get_scoped_encounter(
+            encounter_id, current_user=current_user
+        )
+        if encounter.patient_id != record.patient_id:
+            raise PermissionDeniedError(
+                "Refusing to transfer interview data onto a different patient's encounter."
+            )
+        if encounter.status not in ACTIVE_ENCOUNTER_STATUSES:
+            raise InvalidStateTransitionError(
+                "Intake cannot be recorded for a completed or cancelled encounter."
+            )
+
+        state = dict(record.state)
+        prior_id = state.get("transferred_intake_record_id")
+        if record.encounter_id is not None and record.encounter_id != encounter_id:
+            raise InvalidIntakeStateError(
+                "This interview was already transferred to a different encounter."
+            )
+        if (
+            record.encounter_id == encounter_id
+            and isinstance(prior_id, str)
+            and prior_id
+        ):
+            existing = self._intake_records.get_by_id(uuid.UUID(prior_id))
+            if existing is not None and existing.encounter_id == encounter_id:
+                return TransferIntakeToEncounterResponse(
+                    session_id=record.id,
+                    encounter_id=encounter_id,
+                    intake_record_id=existing.id,
+                    patient_id=record.patient_id,
+                    replayed=True,
+                    view=self._view(record),
+                )
+
+        others, total = self._intake_records.list_for_encounter(
+            encounter_id, limit=1, offset=0
+        )
+        if total > 0:
+            raise InvalidIntakeStateError(
+                "The encounter already has an intake record; refusing a duplicate transfer."
+            )
+
+        structured = self._structured_fields_from_session(state)
+        if not REQUIRED_INTAKE_FIELDS.issubset(
+            {key for key, value in structured.items() if str(value).strip()}
+        ):
+            raise InvalidIntakeStateError(
+                "The completed interview does not contain a chief complaint to transfer."
+            )
+        validation_status = _compute_validation_status(structured)
+        intake = self._intake_records.create(
+            encounter_id=encounter.id,
+            structured_fields=structured,
+            validation_status=validation_status,
+            recorded_by_id=current_user.id,
+        )
+        state["transferred_intake_record_id"] = str(intake.id)
+        state["transferred_encounter_id"] = str(encounter.id)
+        expected_version = record.version
+        updated = self._sessions.update(
+            record,
+            expected_version=expected_version,
+            state=state,
+            encounter_id=encounter.id,
+        )
+        if not updated:
+            raise ConcurrentModificationError(
+                "This intake session was modified by another request. Reload and try again."
+            )
+        record.version = expected_version + 1
+        record.state = state
+        record.encounter_id = encounter.id
+        self._audit.record(
+            actor_id=current_user.id,
+            action=AuditAction.INTAKE_RECORD_CREATED.value,
+            entity_type="intake_record",
+            entity_id=intake.id,
+            metadata={
+                "encounter_id": str(encounter.id),
+                "validation_status": validation_status.value,
+                "source": "interview_transfer",
+                "intake_session_id": str(record.id),
+            },
+        )
+        self._audit.record(
+            actor_id=current_user.id,
+            action=AuditAction.INTAKE_SESSION_TRANSFERRED_TO_ENCOUNTER.value,
+            entity_type="patient_intake_session",
+            entity_id=record.id,
+            metadata={
+                "encounter_id": str(encounter.id),
+                "intake_record_id": str(intake.id),
+                "patient_id": str(record.patient_id),
+            },
+        )
+        return TransferIntakeToEncounterResponse(
+            session_id=record.id,
+            encounter_id=encounter.id,
+            intake_record_id=intake.id,
+            patient_id=record.patient_id,
+            replayed=False,
+            view=self._view(record),
+        )
+
+    @staticmethod
+    def _structured_fields_from_session(state: dict) -> dict[str, object]:
+        """Map interview known_information onto IntakeRecord structured_fields."""
+
+        known = dict(state.get("known_information") or {})
+        symptom = dict(known.get("symptom_intake") or {})
+        fields: dict[str, object] = {}
+        concern = symptom.get("chief_concern") or known.get("chief_concern")
+        if isinstance(concern, str) and concern.strip():
+            fields["chief_complaint"] = concern.strip()
+        allergies = known.get("known_allergies")
+        if isinstance(allergies, str) and allergies.strip():
+            fields["allergies"] = allergies.strip()
+        medications = known.get("current_medications")
+        if isinstance(medications, str) and medications.strip():
+            fields["current_medications"] = medications.strip()
+        return fields
 
     def abandon(self, session_id: uuid.UUID, *, current_user: User) -> IntakeStateView:
         """Explicitly close an interview. Never an accidental side effect."""

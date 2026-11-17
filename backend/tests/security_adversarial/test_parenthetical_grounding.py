@@ -168,7 +168,12 @@ def test_supported_grouping_is_withheld_when_scope_cannot_be_interpreted_safely(
 def test_supported_sentence_does_not_license_unsupported_remainder(text: str) -> None:
     result = _generate(text, fields={"chief_complaint": "Headache"}, knowledge=text)
 
-    _assert_withheld(result, text)
+    if text.startswith("The patient reports headache. "):
+        # Claim-level grounding (R9): a separate verified sentence is kept.
+        assert result["sections"][0]["text"] == "The patient reports headache."
+        assert result["document_insufficient"]
+    else:
+        _assert_withheld(result, text)
     assert "99.9" not in json.dumps(result)
 
 

@@ -33,10 +33,17 @@ def test_later_unsupported_quantity_never_survives(
         facts=[fact],
     )
 
-    _assert_withheld(result, text)
+    if separator == ". ":
+        # Claim-level grounding (R9): the verified sentence survives on its own.
+        section = result["sections"][0]
+        assert section["text"] == f"Base excess {first}{spacing}mmol/l."
+        assert result["document_insufficient"]
+        assert result["missing_information"] == []
+    else:
+        _assert_withheld(result, text)
+        assert result["missing_information"] == ["clinical_judgment"]
     assert "Lactate" not in json.dumps(result)
     assert result["claimed_facts"] == []
-    assert result["missing_information"] == ["clinical_judgment"]
 
 
 @pytest.mark.parametrize("separator", ["; ", ". ", " and "])

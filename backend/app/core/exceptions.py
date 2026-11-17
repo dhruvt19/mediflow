@@ -292,6 +292,16 @@ class TransactionRetryableError(AppError):
         super().__init__(message)
 
 
+class DatabaseUnavailableError(AppError):
+    """The application database cannot serve requests right now."""
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    error_code = "database_unavailable"
+
+    def __init__(self, message: str = "The database is unavailable. Try again later.") -> None:
+        super().__init__(message)
+
+
 class InvalidSchedulingDataError(AppError):
     status_code = status.HTTP_400_BAD_REQUEST
     error_code = "invalid_scheduling_data"

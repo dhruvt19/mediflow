@@ -48,6 +48,11 @@ class StructuredFormatter(logging.Formatter):
             "route",
             "method",
             "http_status",
+            # Set only from app.db.startup.DatabaseIdentity: host:port/db, no credentials.
+            "database_target",
+            "schema_revision",
+            "server_version",
+            "system_identifier",
         ):
             value = getattr(record, key, trace_context.get().get(key))
             if isinstance(value, str | int | float):

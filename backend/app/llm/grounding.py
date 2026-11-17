@@ -1,13 +1,30 @@
-"""Domain and citation validation for documentation drafts. Enforced in code."""
+"""Domain and citation validation for documentation drafts. Enforced in code.
+
+Prose is grounded one claim (sentence) at a time: a claim that fails its own
+check is withheld without discarding independently verified neighbours, and
+every withheld claim and rejected citation is reported for review.
+"""
 
 from __future__ import annotations
 
+import hashlib
+from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.observability import observed
 from app.llm.citation_grounding import CitationGroundingValidator
-from app.llm.fact_assertion import FactEvidence, FactVerdict, analyze_text, classify_fact
-from app.llm.patient_grounding import PatientRecordGroundingValidator, patient_record_evidence
+from app.llm.fact_assertion import (
+    FactClassification,
+    FactEvidence,
+    FactVerdict,
+    analyze_text,
+    classify_fact,
+)
+from app.llm.patient_grounding import (
+    PatientRecordGroundingValidator,
+    patient_record_evidence,
+    record_conflicts,
+)
 from app.llm.schemas import (
     ClaimedFactOutput,
     DocumentationDraftOutput,
@@ -29,6 +46,86 @@ _ASSESSMENT_PLACEHOLDER = "Clinician assessment required. The model is not permi
 _PLAN_PLACEHOLDER = (
     "Clinician plan required. The model is not permitted to prescribe or recommend treatment."
 )
+_CITATION_FALLBACK = "Insufficient evidence to support this section. Clinician review required."
+_RECORD_FALLBACK = (
+    "Insufficient evidence in the available patient record; clinician review required."
+)
+_CONFLICT_DISCLOSURE = (
+    "{field}: conflicting entries in the patient record; not asserted, clinician review required"
+)
+
+
+def claim_fingerprint(claim: str) -> str:
+    """Stable identifier for a withheld claim without retaining its text."""
+    return hashlib.sha256(claim.strip().encode("utf-8")).hexdigest()[:16]
+
+
+@dataclass
+class GroundingReport:
+    """Auditable record of what grounding removed from a draft and why.
+
+    Withheld text is never retained: the result lives in workflow state that
+    the API can serve, so a withheld claim is identified by fingerprint only.
+    """
+
+    withheld_claims: list[dict[str, str]] = field(default_factory=list)
+    rejected_citation_ids: list[str] = field(default_factory=list)
+    record_conflicts: list[str] = field(default_factory=list)
+
+    def withhold(self, section: str, claim: str, check: str, verdict: FactClassification) -> None:
+        self.withheld_claims.append(
+            {
+                "section": section,
+                "claim_sha256": claim_fingerprint(claim),
+                "check": check,
+                "verdict": verdict.verdict.value,
+                "reason": verdict.reason.value,
+            }
+        )
+
+    def reject_citations(self, citation_ids: list[str]) -> None:
+        for item in citation_ids:
+            if item not in self.rejected_citation_ids:
+                self.rejected_citation_ids.append(item)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "withheld_claims": list(self.withheld_claims),
+            "rejected_citation_ids": list(self.rejected_citation_ids),
+            "record_conflicts": list(self.record_conflicts),
+        }
+
+
+def split_claims(text: str) -> list[str]:
+    """Split prose into sentences, never on a decimal point or a semicolon.
+
+    Semicolon-joined clauses stay one claim, so a compound entry such as an
+    agent and its denial is judged (and withheld) as a unit.
+    """
+    claims: list[str] = []
+    start = 0
+    index = 0
+    length = len(text)
+    while index < length:
+        char = text[index]
+        is_decimal = (
+            char == "."
+            and 0 < index < length - 1
+            and text[index - 1].isdigit()
+            and text[index + 1].isdigit()
+        )
+        if char == "\n" or (char in ".!?" and not is_decimal):
+            end = index + 1
+            while end < length and text[end] in ".!?\"')]":
+                end += 1
+            if text[start:end].strip():
+                claims.append(text[start:end].strip())
+            start = index = end
+            continue
+        index += 1
+    if text[start:].strip():
+        claims.append(text[start:].strip())
+    return claims
 
 
 def allowed_chunk_ids(knowledge: KnowledgeRetrievalResult | None) -> set[str]:
@@ -98,9 +195,10 @@ def ground_documentation_draft(
     evidence_found = bool(knowledge and knowledge.get("evidence_found"))
     citation_validator = CitationGroundingValidator(knowledge)
     patient_validator = PatientRecordGroundingValidator(records)
+    report = GroundingReport(record_conflicts=record_conflicts(records))
 
     sections = [
-        _ground_section(item, chunk_ids, patient_ids, citation_validator, patient_validator)
+        _ground_section(item, chunk_ids, patient_ids, citation_validator, patient_validator, report)
         for item in draft.sections
     ]
     sections = _ensure_soap_sections(sections, draft.document_type)
@@ -114,6 +212,9 @@ def ground_documentation_draft(
     ]
 
     missing = [item for item in draft.missing_information if item.strip()]
+    for conflict in report.record_conflicts:
+        if not any(item.casefold().startswith(f"{conflict}:") for item in missing):
+            missing.append(_CONFLICT_DISCLOSURE.format(field=conflict))
     if (
         any(
             section.provenance
@@ -126,14 +227,19 @@ def ground_documentation_draft(
     if not evidence_found and "knowledge_evidence" not in missing:
         missing.append("knowledge_evidence")
 
-    document_insufficient = bool(draft.document_insufficient) or any(
-        section.provenance
-        in {
-            FieldProvenance.INSUFFICIENT_EVIDENCE,
-            FieldProvenance.CLINICIAN_REQUIRED,
-            FieldProvenance.UNAVAILABLE,
-        }
-        for section in sections
+    document_insufficient = (
+        bool(draft.document_insufficient)
+        or bool(report.withheld_claims)
+        or bool(report.record_conflicts)
+        or any(
+            section.provenance
+            in {
+                FieldProvenance.INSUFFICIENT_EVIDENCE,
+                FieldProvenance.CLINICIAN_REQUIRED,
+                FieldProvenance.UNAVAILABLE,
+            }
+            for section in sections
+        )
     )
 
     rendered = render_draft_content(draft.document_type, sections, missing, document_insufficient)
@@ -155,6 +261,7 @@ def ground_documentation_draft(
         "document_insufficient": document_insufficient,
         "claimed_facts": facts,
         "prompt_version": None,
+        "grounding_report": report.as_dict(),
     }
 
 
@@ -164,8 +271,110 @@ def _ground_section(
     patient_ids: set[str],
     citation_validator: CitationGroundingValidator,
     patient_validator: PatientRecordGroundingValidator,
+    report: GroundingReport,
 ) -> DraftSectionOutput:
     name = section.name.strip().casefold()
+    report.reject_citations([item for item in section.citation_ids if item not in chunk_ids])
+    if name in _JUDGMENT_SECTIONS:
+        return _ground_judgment_section(
+            section, name, chunk_ids, patient_ids, citation_validator, patient_validator
+        )
+    return _ground_prose_section(
+        section, name, chunk_ids, patient_ids, citation_validator, patient_validator, report
+    )
+
+
+def _ground_prose_section(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    section: DraftSectionOutput,
+    name: str,
+    chunk_ids: set[str],
+    patient_ids: set[str],
+    citation_validator: CitationGroundingValidator,
+    patient_validator: PatientRecordGroundingValidator,
+    report: GroundingReport,
+) -> DraftSectionOutput:
+    """Keep each claim that passes its own checks; withhold and report the rest.
+
+    Knowledge-provenance sections keep the original rule for every claim:
+    valid cited passages must support it, and patient-domain claims must also
+    be established by the record. Elsewhere, a citation cannot establish a
+    patient assertion, so patient-domain claims are judged by the record and
+    only general claims require citation support.
+    """
+    citations = [item for item in section.citation_ids if item in chunk_ids]
+    sources = [item for item in section.patient_source_ids if item in patient_ids]
+    provenance = section.provenance
+    knowledge_section = provenance is FieldProvenance.KNOWLEDGE_EVIDENCE
+    cited = bool(section.citation_ids) or knowledge_section
+    claims = split_claims(section.text)
+    if not claims:
+        if provenance is FieldProvenance.PATIENT_RECORD and not sources:
+            provenance = FieldProvenance.UNAVAILABLE
+        return section.model_copy(
+            update={
+                "name": name,
+                "provenance": provenance,
+                "citation_ids": citations,
+                "patient_source_ids": sources,
+            }
+        )
+
+    # The evidence domain is decided on the whole section: splitting must not
+    # strip the subject from a fragment such as "Penicillin allergy." that sits
+    # next to a patient statement and turn it into general knowledge.
+    patient_domain = analyze_text(section.text).requires_patient_evidence
+    kept: list[str] = []
+    citation_backed = False
+    citation_failed = False
+    for claim in claims:
+        patient_claim = patient_domain or analyze_text(claim).requires_patient_evidence
+        needs_citation = knowledge_section or (bool(section.citation_ids) and not patient_claim)
+        needs_patient = (
+            patient_claim
+            or provenance is FieldProvenance.PATIENT_RECORD
+            or bool(section.patient_source_ids)
+            or not cited
+        )
+        if needs_citation:
+            verdict = citation_validator.evaluate(
+                section.model_copy(update={"text": claim})
+            ).classification
+            if verdict.verdict is not FactVerdict.SUPPORTED:
+                report.withhold(name, claim, "citation", verdict)
+                citation_failed = True
+                continue
+        if needs_patient:
+            verdict = patient_validator.classify(claim, section.patient_source_ids)
+            if verdict.verdict is not FactVerdict.SUPPORTED:
+                report.withhold(name, claim, "patient_record", verdict)
+                continue
+        kept.append(claim)
+        citation_backed = citation_backed or needs_citation
+
+    if not kept:
+        return DraftSectionOutput(
+            name=name,
+            text=_CITATION_FALLBACK if citation_failed else _RECORD_FALLBACK,
+            provenance=FieldProvenance.INSUFFICIENT_EVIDENCE,
+        )
+    return DraftSectionOutput(
+        name=name,
+        text=section.text if len(kept) == len(claims) else " ".join(kept),
+        provenance=provenance,
+        citation_ids=citations if citation_backed else [],
+        patient_source_ids=sources,
+    )
+
+
+def _ground_judgment_section(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    section: DraftSectionOutput,
+    name: str,
+    chunk_ids: set[str],
+    patient_ids: set[str],
+    citation_validator: CitationGroundingValidator,
+    patient_validator: PatientRecordGroundingValidator,
+) -> DraftSectionOutput:
+    """Assessment and plan stay whole: clinical judgment is never salvaged claim by claim."""
     citations = [item for item in section.citation_ids if item in chunk_ids]
     sources = [item for item in section.patient_source_ids if item in patient_ids]
     provenance = section.provenance
@@ -186,7 +395,7 @@ def _ground_section(
         and (section.citation_ids or provenance is FieldProvenance.KNOWLEDGE_EVIDENCE)
         and not citation_validator.evaluate(section).claim_supported
     ):
-        text = "Insufficient evidence to support this section. Clinician review required."
+        text = _CITATION_FALLBACK
         provenance = FieldProvenance.INSUFFICIENT_EVIDENCE
         citations = []
         sources = []
@@ -205,7 +414,7 @@ def _ground_section(
         and needs_patient_support
         and not patient_validator.supports(text, section.patient_source_ids)
     ):
-        text = "Insufficient evidence in the available patient record; clinician review required."
+        text = _RECORD_FALLBACK
         provenance = FieldProvenance.INSUFFICIENT_EVIDENCE
         citations = []
         sources = []

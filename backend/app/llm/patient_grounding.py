@@ -16,8 +16,11 @@ from app.llm.fact_assertion import (
     KEY_FIELD,
     Concept,
     EvidenceAssertion,
+    FactClassification,
     FactEvidence,
+    FactVerdict,
     Polarity,
+    VerdictReason,
     classify_text,
 )
 from app.orchestration.state import RecordsRetrievalResult
@@ -63,6 +66,29 @@ def patient_record_evidence(records: RecordsRetrievalResult | None) -> FactEvide
     return replace(evidence, assertions=(*evidence.assertions, *denials))
 
 
+def record_conflicts(records: RecordsRetrievalResult | None) -> list[str]:
+    """Structured fields whose authorized entries assert and deny the same thing.
+
+    Derived from the record alone, never from model output, so a draft can
+    disclose the conflict even when the model ignored it.
+    """
+    evidence = patient_record_evidence(records)
+    conflicted: set[str] = set()
+    for denial in evidence.assertions:
+        if denial.field is None or denial.polarity is not Polarity.NEGATED:
+            continue
+        if any(
+            item.field is denial.field
+            and item.polarity is Polarity.POSITIVE
+            and (
+                denial.concept.is_field_level or item.concept.canonical == denial.concept.canonical
+            )
+            for item in evidence.assertions
+        ):
+            conflicted.add(denial.field.value)
+    return sorted(conflicted)
+
+
 class PatientRecordGroundingValidator:
     """Reuse the assertion cascade without trusting model field/provenance labels."""
 
@@ -85,24 +111,26 @@ class PatientRecordGroundingValidator:
 
     def supports(self, text: str, source_ids: list[str]) -> bool:
         """Every assertion must be established; any unresolved reference fails closed."""
-        if not source_ids:
-            evidence = self._all
-        else:
+        return self.classify(text, source_ids).is_supported
+
+    def classify(self, text: str, source_ids: list[str]) -> FactClassification:
+        """The verdict behind :meth:`supports`, kept for the grounding audit trail."""
+        overall = classify_text(text, self._all)
+        if not source_ids or not overall.is_supported:
             # A model-selected supporting source cannot hide conflicting
             # evidence elsewhere in the already-authorized record snapshot.
-            if not classify_text(text, self._all).is_supported:
-                return False
-            if any(ref not in self._sources or ref in self._ambiguous for ref in source_ids):
-                return False
-            selected = [self._sources[ref] for ref in dict.fromkeys(source_ids)]
-            evidence = _prose_evidence(
-                FactEvidence(
-                    assertions=tuple(item for source in selected for item in source.assertions),
-                    unparsed=frozenset(item for source in selected for item in source.unparsed),
-                    authorized_source_ids=frozenset(),
-                )
+            return overall
+        if any(ref not in self._sources or ref in self._ambiguous for ref in source_ids):
+            return FactClassification(FactVerdict.UNSUPPORTED, VerdictReason.UNAUTHORIZED_SOURCE)
+        selected = [self._sources[ref] for ref in dict.fromkeys(source_ids)]
+        evidence = _prose_evidence(
+            FactEvidence(
+                assertions=tuple(item for source in selected for item in source.assertions),
+                unparsed=frozenset(item for source in selected for item in source.unparsed),
+                authorized_source_ids=frozenset(),
             )
-        return classify_text(text, evidence).is_supported
+        )
+        return classify_text(text, evidence)
 
 
 def _prose_evidence(evidence: FactEvidence) -> FactEvidence:

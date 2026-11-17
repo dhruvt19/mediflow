@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { WorkflowActionPanel } from "@/components/workflow/WorkflowActionPanel";
 import { WorkflowReviewActions } from "@/components/workflow/WorkflowReviewActions";
 import { WorkflowStartButton } from "@/components/workflow/WorkflowStartButton";
 import { apiGet } from "@/lib/api";
@@ -105,6 +106,7 @@ export async function WorkflowSection({ encounter, user, hasIntake }: WorkflowSe
             workflow={workflow}
             canDecide={isAssignedDoctor}
             canReject={user.role === "admin" || isAssignedDoctor}
+            canExecuteActions={isAssignedDoctor}
           />
           {workflow.knowledge_evidence && (
             <EvidenceBlock evidence={workflow.knowledge_evidence} />
@@ -120,13 +122,16 @@ function WorkflowBody({
   workflow,
   canDecide,
   canReject,
+  canExecuteActions,
 }: {
   workflow: Workflow;
   canDecide: boolean;
   canReject: boolean;
+  canExecuteActions: boolean;
 }) {
   const awaitingReview = workflow.status === "waiting_for_human_review";
   const inFlight = workflow.status === "created" || workflow.status === "running";
+  const completed = workflow.status === "completed";
 
   return (
     <div className="review-grid">
@@ -184,7 +189,7 @@ function WorkflowBody({
           <p className="field-hint">Only the assigned doctor can approve or regenerate.</p>
         )}
 
-        {workflow.status === "completed" && workflow.clinical_document_id && (
+        {completed && workflow.clinical_document_id && (
           <div className="rail-group">
             <span className="rail-label">Result</span>
             <p className="field-hint">
@@ -195,6 +200,10 @@ function WorkflowBody({
               Open clinical document
             </Link>
           </div>
+        )}
+
+        {completed && (
+          <WorkflowActionPanel workflowId={workflow.workflow_id} canExecute={canExecuteActions} />
         )}
 
         {workflow.status === "rejected" && (

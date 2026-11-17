@@ -199,6 +199,14 @@ class DocumentationClaimState(TypedDict, total=False):
     source_id: str | None
 
 
+class GroundingReportState(TypedDict, total=False):
+    """Claims withheld by claim-level grounding, rejected citations and record conflicts."""
+
+    withheld_claims: list[dict[str, str]]
+    rejected_citation_ids: list[str]
+    record_conflicts: list[str]
+
+
 class DocumentationResult(TypedDict, total=False):
     """Documentation Agent structured draft (Phase 6). Lives in LangGraph
     state until the assigned doctor approves, at which point
@@ -217,6 +225,7 @@ class DocumentationResult(TypedDict, total=False):
     prompt_version: str | None
     llm_model: str | None
     generation_attempt: int
+    grounding_report: GroundingReportState
 
 
 class WorkflowActionResult(TypedDict):

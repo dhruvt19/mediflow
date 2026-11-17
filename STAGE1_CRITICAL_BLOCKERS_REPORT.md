@@ -77,7 +77,7 @@ Results:
 - Production dependencies have 0 advisories.
 - Browser checks on the production build pass: startup, login render, unauthenticated redirect, transport-failure alert, and protected API 401.
 
-The authenticated half of the browser check (valid login, session, navigation, logout) is **BLOCKED**. It needs an API on a disposable database (Stage 2 R5). No mock was substituted. Details are in `NEXTJS_UPGRADE_REPORT.md`.
+The authenticated half of the browser check (valid login, session, navigation, logout) was **BLOCKED** at the end of Stage 1. It needed an API on a disposable database (Stage 2 R5). No mock was substituted. **Update, Stage 2 (2026-11-17):** it now passes against disposable DB 5561. See `R6_SYNTHETIC_E2E_WORKFLOW_REPORT.md`. The one open gap is that the login page ignores `?from=`.
 
 ## R3: commit boundary. **Verified complete**
 

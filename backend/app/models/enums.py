@@ -150,6 +150,7 @@ class AuditAction(str, Enum):
     INTAKE_QUESTION_GENERATED = "intake_session.question_generated"
     INTAKE_ANSWER_RECORDED = "intake_session.answer_recorded"
     INTAKE_SESSION_COMPLETED = "intake_session.completed"
+    INTAKE_SESSION_TRANSFERRED_TO_ENCOUNTER = "intake_session.transferred_to_encounter"
     PRE_VISIT_SUMMARY_GENERATED = "pre_visit_summary.generated"
     PRE_VISIT_SUMMARY_DEGRADED = "pre_visit_summary.degraded"
     PRE_VISIT_SUMMARY_GENERATION_FAILED = "pre_visit_summary.generation_failed"

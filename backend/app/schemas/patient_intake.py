@@ -375,3 +375,24 @@ class IntakeStateView(BaseModel):
     demographics_review: DemographicsReview | None = None
     history: PatientHistory | None = None
     match: PatientMatchResult | None = None
+
+
+class TransferIntakeToEncounterRequest(BaseModel):
+    """Explicit link of a completed interview to one encounter's IntakeRecord.
+
+    Completing the interview never creates this link. The clinician must name
+    the target encounter; the server refuses cross-patient and silent creates.
+    """
+
+    encounter_id: uuid.UUID
+
+
+class TransferIntakeToEncounterResponse(BaseModel):
+    """Result of an explicit interview → encounter intake transfer."""
+
+    session_id: uuid.UUID
+    encounter_id: uuid.UUID
+    intake_record_id: uuid.UUID
+    patient_id: uuid.UUID
+    replayed: bool = False
+    view: IntakeStateView

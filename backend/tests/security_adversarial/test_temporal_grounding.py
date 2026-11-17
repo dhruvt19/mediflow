@@ -238,7 +238,12 @@ def test_cross_scope_allergy_conflict_is_withheld_in_draft_and_revision(
 
     _assert_withheld(result, text)
     assert result["claimed_facts"] == []
-    assert result["missing_information"] == ["clinical_judgment"]
+    # The record's own conflict is disclosed without naming the agent (R9).
+    assert result["missing_information"] == [
+        "allergies: conflicting entries in the patient record; not asserted, "
+        "clinician review required",
+        "clinical_judgment",
+    ]
 
 
 @pytest.mark.parametrize(

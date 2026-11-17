@@ -33,7 +33,7 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import WorkflowExecutionError
@@ -131,6 +131,16 @@ class GraphRuntime:
         graph = factory.build(checkpointer=checkpointer)
         logger.info("GraphRuntime initialized: PostgreSQL checkpointer ready.")
         return cls(pool, graph, factory.documentation_service)
+
+    def database_ready(self, *, timeout: float = 2.0) -> bool:
+        """Whether the pool can hand out a working connection within ``timeout``."""
+
+        try:
+            with self._pool.connection(timeout=timeout) as connection:
+                connection.execute("SELECT 1")
+        except (psycopg.Error, PoolTimeout):
+            return False
+        return True
 
     def close(self) -> None:
         """Release the connection pool. Called from the application's

@@ -108,6 +108,8 @@ def test_mock_documentation_service_never_touches_clinical_documents() -> None:
 
 def test_mock_workflow_action_service_never_claims_a_real_action() -> None:
     result = MockWorkflowActionService().execute(_base_state())
+    # Graph mock must never look like a real write or clinical side effect.
+    assert result["mock"] is True
 
     assert result["mock"] is True
     assert result["action_taken"] == "none"
