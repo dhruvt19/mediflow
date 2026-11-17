@@ -49,5 +49,15 @@ backend/data/evaluation/runs/
 qdrant_storage/
 elasticsearch_data/
 backend/.rag-indexes/
+backend/.runtime/
 huggingface_cache/
 .cache/huggingface/
+
+# --- Local audit evidence: raw model output, quota records, dumps (never commit) ---
+audit/
+
+# --- Generated reports ---
+backend/pylint_report.txt
+sonar-report.md
+/EXECUTIVE_SUMMARY.pdf
+/STAGE1_EXECUTIVE_SUMMARY.pdf
