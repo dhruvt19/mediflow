@@ -18,6 +18,7 @@ import app.models  # noqa: F401
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
+from app.db.safety import ensure_unprotected_database
 
 config = context.config
 
@@ -47,6 +48,9 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     """Run migrations against a live database connection."""
 
+    ensure_unprotected_database(
+        config.get_main_option("sqlalchemy.url"), operation="run Alembic migrations"
+    )
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

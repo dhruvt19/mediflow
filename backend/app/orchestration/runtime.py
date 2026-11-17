@@ -38,6 +38,7 @@ from psycopg_pool import ConnectionPool
 
 from app.core.exceptions import WorkflowExecutionError
 from app.core.logging import get_logger
+from app.db.safety import ensure_unprotected_database
 from app.llm.client import create_llm_client
 from app.orchestration.contracts import DocumentationService
 from app.orchestration.graph import GraphFactory
@@ -85,6 +86,7 @@ class GraphRuntime:
         setup, and compile the graph. Intended to be called exactly once
         per process, from the application's lifespan startup hook."""
 
+        ensure_unprotected_database(database_url, operation="initialize the LangGraph checkpointer")
         pool = ConnectionPool(
             conninfo=_to_psycopg_dsn(database_url),
             kwargs={"autocommit": True, "row_factory": dict_row},

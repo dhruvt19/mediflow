@@ -41,6 +41,7 @@ import app.db.session as app_db_session  # noqa: E402
 import app.orchestration.nodes as orchestration_nodes  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.db.base import Base  # noqa: E402
+from app.db.safety import DatabaseTargetError, ensure_unprotected_database  # noqa: E402
 from app.dependencies.db import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.mcp.runtime import MediFlowMcpRuntime  # noqa: E402
@@ -58,6 +59,20 @@ TestingSessionLocal = sessionmaker(
     bind=test_engine, autocommit=False, autoflush=False, expire_on_commit=False, future=True
 )
 
+_SCHEMA_LIFECYCLE = "run the pytest create_all/drop_all schema lifecycle"
+
+
+def pytest_configure() -> None:
+    """Abort the session before collection if the schema lifecycle below would
+    hit protected storage. A hook rather than an import-time check, because
+    ``phase12_e2e.regression_fixtures`` imports this module on that storage
+    without registering its DDL fixtures."""
+
+    try:
+        ensure_unprotected_database(settings.database_url, operation=_SCHEMA_LIFECYCLE)
+    except DatabaseTargetError as exc:
+        raise pytest.UsageError(str(exc)) from None
+
 
 @pytest.fixture(scope="session", autouse=True)
 def _apply_schema() -> Generator[None, None, None]:
@@ -65,6 +80,7 @@ def _apply_schema() -> Generator[None, None, None]:
     ``alembic upgrade head`` against the isolated test database) and drop
     it afterwards so the test database is left clean."""
 
+    ensure_unprotected_database(settings.database_url, operation=_SCHEMA_LIFECYCLE)
     Base.metadata.create_all(bind=test_engine)
     yield
     Base.metadata.drop_all(bind=test_engine)
