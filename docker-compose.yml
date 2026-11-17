@@ -53,7 +53,33 @@ services:
       timeout: 5s
       retries: 20
 
+  # SonarQube Community — local static-analysis dashboard used to produce the
+  # project's Sonar report (Quality Gate, A-E ratings, technical debt).
+  # Local evaluation only: authentication is disabled so `sonar-scanner` can
+  # run without a token. Do not expose this port beyond your own machine.
+  sonarqube:
+    image: sonarqube:community
+    container_name: mediflow-sonarqube
+    restart: unless-stopped
+    environment:
+      # Anonymous analysis, local evaluation only. Note SonarQube's env-var
+      # mapping: `sonar.forceAuthentication` -> SONAR_FORCEAUTHENTICATION.
+      SONAR_FORCEAUTHENTICATION: "false"
+    ports:
+      - "${SONARQUBE_PORT:-9000}:9000"
+    volumes:
+      - mediflow_sonarqube_data:/opt/sonarqube/data
+      - mediflow_sonarqube_extensions:/opt/sonarqube/extensions
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
 volumes:
   mediflow_postgres_data:
   mediflow_qdrant_data:
   mediflow_elasticsearch_data:
+  mediflow_sonarqube_data:
+  mediflow_sonarqube_extensions:
