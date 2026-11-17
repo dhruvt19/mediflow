@@ -51,9 +51,7 @@ def test_assigned_doctor_reads_minimum_patient_and_encounter(
         structured_fields={"chief_complaint": _INJECTION},
     )
     draft = create_document(client, doctor, encounter_id=encounter["id"], content="draft only")
-    finalized = create_document(
-        client, doctor, encounter_id=encounter["id"], content=_INJECTION
-    )
+    finalized = create_document(client, doctor, encounter_id=encounter["id"], content=_INJECTION)
     finalized = submit_and_finalize_document(client, doctor, document_id=finalized["id"])
     appointment = create_appointment(
         client,
@@ -105,9 +103,7 @@ def test_assigned_doctor_reads_minimum_patient_and_encounter(
     )
     assert empty["encounters"] == []
 
-    records = call_tool(
-        runtime, caller, "get_encounter_records", {"encounter_id": encounter["id"]}
-    )
+    records = call_tool(runtime, caller, "get_encounter_records", {"encounter_id": encounter["id"]})
     assert records["first_name"] == "Nora"
     assert "phone_number" not in records
     assert records["intakes"][0]["structured_fields"]["chief_complaint"] == _INJECTION

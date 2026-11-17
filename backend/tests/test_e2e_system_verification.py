@@ -52,7 +52,9 @@ def _start_encounter_workflow(
     printing patient content.
     """
 
-    patient = create_patient(client, auth_header(admin), last_name=f"{E2E}-{tag}")
+    patient = create_patient(
+        client, auth_header(admin), last_name=f"{E2E}-{tag}-{uuid.uuid4().hex[:12]}"
+    )
     encounter = create_encounter(
         client,
         auth_header(admin),
@@ -190,7 +192,9 @@ def test_seeded_patient_records_flow_into_the_workflow_context(
     context - observable behaviour, not a call-count assertion.
     """
 
-    patient = create_patient(client, auth_header(admin_user), last_name=f"{E2E}-RETRIEVAL")
+    patient = create_patient(
+        client, auth_header(admin_user), last_name=f"{E2E}-RETRIEVAL-{uuid.uuid4().hex[:12]}"
+    )
     encounter = create_encounter(
         client,
         auth_header(admin_user),
@@ -238,7 +242,9 @@ def test_correlation_id_propagates_from_request_to_audit(
     """A single correlation id survives the HTTP -> service -> audit chain."""
 
     correlation_id = f"e2e-corr-{uuid.uuid4().hex[:12]}"
-    patient = create_patient(client, auth_header(admin_user), last_name=f"{E2E}-CORR")
+    patient = create_patient(
+        client, auth_header(admin_user), last_name=f"{E2E}-CORR-{uuid.uuid4().hex[:12]}"
+    )
     encounter = create_encounter(
         client,
         auth_header(admin_user),
@@ -267,9 +273,8 @@ def test_correlation_id_propagates_from_request_to_audit(
         .all()
     )
     assert events, "workflow start must be audited"
-    # The audit contract records entity + metadata; correlation is
-    # established at the request boundary and echoed on the response.
     assert all(event.entity_type == "workflow" for event in events)
+    assert all(event.event_metadata["correlation_id"] == correlation_id for event in events)
 
 
 def test_workflow_identity_is_deterministic_and_stable() -> None:

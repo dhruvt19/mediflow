@@ -17,6 +17,7 @@ from app.core.exceptions import (
     LlmSchemaError,
     LlmTimeoutError,
 )
+from app.core.traffic import TrafficControls
 from app.evaluation.live_llm import create_opt_in_llm_client
 from app.evaluation.runner import manifest_from_settings
 from app.llm.client import (
@@ -26,9 +27,25 @@ from app.llm.client import (
     create_llm_client,
 )
 from app.llm.fake import FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V1, PROMPT_KNOWLEDGE_QUERY_V1
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_KNOWLEDGE_QUERY_V1
 from app.llm.structured import complete_structured
 from app.llm.types import LlmRequest
+
+
+@pytest.fixture(autouse=True)
+def isolated_default_controls(tmp_path, monkeypatch):
+    """Mock HTTP must never consume or strand the operator's real quota."""
+    controls = TrafficControls(
+        Settings(
+            _env_file=None,
+            app_env="test",
+            traffic_controls_enabled=True,
+            traffic_store_path=str(tmp_path / "default-quota.sqlite3"),
+            traffic_key_secret="synthetic-unit-test-key-" * 4,
+        ),
+        initialize=True,
+    )
+    monkeypatch.setattr("app.llm.client.get_traffic_controls", lambda: controls)
 
 
 class _Tiny(BaseModel):
@@ -65,14 +82,23 @@ def test_unconfigured_client_fails_explicitly() -> None:
         client.complete(_request())
 
 
-def test_openai_compatible_success_and_usage(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_openai_compatible_success_and_usage(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url.path.endswith("/chat/completions")
+        assert str(request.url) == (
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        )
         assert request.headers["authorization"] == "Bearer test-key"
+        payload = json.loads(request.content)
+        assert payload["model"] == "gemini-3.8-flash"
+        assert payload["messages"] == [
+            {"role": "system", "content": "sys"},
+            {"role": "user", "content": "user"},
+        ]
+        assert "x-opencode-session" not in request.headers
         return httpx.Response(
             200,
             json={
-                "model": "openai/gpt-oss-20b",
+                "model": "gemini-3.8-flash",
                 "choices": [{"message": {"content": '{"query": "contact isolation"}'}}],
                 "usage": {"prompt_tokens": 10, "completion_tokens": 4, "total_tokens": 14},
             },
@@ -80,15 +106,22 @@ def test_openai_compatible_success_and_usage(monkeypatch: pytest.MonkeyPatch) ->
 
     transport = httpx.MockTransport(handler)
     http = httpx.Client(transport=transport)
-    client = OpenAICompatibleLlmClient(
-        base_url="https://api.groq.com/openai/v1",
-        api_key="test-key",
-        model="openai/gpt-oss-20b",
-        timeout_seconds=5,
-        http_client=http,
+    configuration = Settings(
+        _env_file=None,
+        app_env=Environment.DEVELOPMENT,
+        llm_provider="gemini",
+        llm_base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        llm_model="gemini-3.8-flash",
+        llm_api_key="test-key",
+        traffic_store_path=str(tmp_path / "quota.sqlite"),
+        traffic_key_secret="synthetic-quota-key-" * 4,
     )
+    TrafficControls(configuration, initialize=True)
+    client = create_llm_client(configuration)
+    assert isinstance(client, OpenAICompatibleLlmClient)
+    monkeypatch.setattr(client, "_http", http)
     result = client.complete(_request())
-    assert result.model == "openai/gpt-oss-20b"
+    assert result.model == "gemini-3.8-flash"
     assert result.usage.total_tokens == 14
     http.close()
 
@@ -195,23 +228,20 @@ _OPENCODE_MODEL = "glm-5.3-flash"
 _PLACEHOLDER_KEY = "placeholder-not-a-real-key"
 
 
-def test_default_settings_remain_groq() -> None:
-    settings = Settings(
-        llm_provider="groq",
-        llm_base_url="https://api.groq.com/openai/v1",
-        llm_model="openai/gpt-oss-20b",
-        llm_api_key="",
-    )
-    assert settings.llm_provider == "groq"
-    assert settings.llm_base_url == "https://api.groq.com/openai/v1"
-    assert settings.llm_model == "openai/gpt-oss-20b"
+def test_default_settings_use_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("LLM_PROVIDER", "LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.llm_provider == "gemini"
+    assert settings.llm_base_url == "https://generativelanguage.googleapis.com/v1beta/openai"
+    assert settings.llm_model == "gemini-3.8-flash"
     assert settings.llm_api_key == ""
     manifest = manifest_from_settings(settings)
-    assert manifest.llm_provider == "groq"
-    assert manifest.llm_model == "openai/gpt-oss-20b"
+    assert manifest.llm_provider == "gemini"
+    assert manifest.llm_model == "gemini-3.8-flash"
 
 
-def test_opencode_go_configuration_selects_glm_without_replacing_groq_defaults() -> None:
+def test_opencode_go_configuration_selects_glm() -> None:
     selected = _opencode_settings()
     assert selected.llm_provider == "opencode"
     assert selected.llm_base_url == _OPENCODE_BASE
@@ -360,11 +390,11 @@ def test_documentation_default_uses_prompt_version() -> None:
     result = client.complete(
         LlmRequest(
             agent_name="documentation",
-            prompt_version=PROMPT_DOCUMENTATION_DRAFT_V1,
+            prompt_version=PROMPT_DOCUMENTATION_DRAFT_V2,
             system_prompt="s",
             user_prompt="u",
         )
     )
     body = json.loads(result.content)
     assert body["document_type"] == "soap_note"
-    assert result.prompt_version == PROMPT_DOCUMENTATION_DRAFT_V1
+    assert result.prompt_version == PROMPT_DOCUMENTATION_DRAFT_V2

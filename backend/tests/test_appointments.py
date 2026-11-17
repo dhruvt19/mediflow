@@ -5,13 +5,21 @@ from __future__ import annotations
 
 import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
-from app.models.enums import UserRole
+from app.core.exceptions import AppointmentOverlapError, TransactionRetryableError
+from app.models.appointment import Appointment
+from app.models.audit_event import AuditEvent
+from app.models.enums import AppointmentStatus, AuditAction, UserRole
+from app.models.idempotency_key import IdempotencyKey
 from app.models.user import User
+from app.schemas.appointment import AppointmentCreate, AppointmentPublic
 from app.services.appointment_service import AppointmentService
+from app.services.idempotency_service import IdempotencyService, compute_request_fingerprint
 from tests.conftest import auth_header
 from tests.helpers import create_appointment, create_patient
 from tests.raw_factories import make_patient, make_user
@@ -211,10 +219,7 @@ def test_back_to_back_non_overlapping_appointments_are_allowed(
 def test_concurrent_overlapping_appointment_requests_only_one_succeeds(
     raw_session_factory,
 ) -> None:
-    """The DB-level ``EXCLUDE USING gist`` constraint (Section 13) is the
-    real race-safe guarantee, not just the application-level pre-check.
-    Two genuinely concurrent transactions both attempt to book the same
-    doctor for overlapping windows; only one must succeed."""
+    """One committed winner; explicit same-key recovery after a retryable loser."""
 
     setup_session = raw_session_factory()
     admin = make_user(setup_session, role=UserRole.ADMIN)
@@ -227,65 +232,106 @@ def test_concurrent_overlapping_appointment_requests_only_one_succeeds(
     end = start + timedelta(minutes=30)
 
     barrier = threading.Barrier(2)
-    results: dict[str, object] = {}
+    endpoint = "POST /api/v1/appointments"
+    payloads = {
+        name: AppointmentCreate(
+            patient_id=patient_id,
+            doctor_id=doctor.id,
+            encounter_id=None,
+            scheduled_start=start,
+            scheduled_end=end,
+            reason="Concurrent booking attempt",
+        )
+        for name, patient_id in (("a", patient_a.id), ("b", patient_b.id))
+    }
+    keys = {name: str(uuid.uuid4()) for name in payloads}
 
-    def _attempt(name: str, patient_id: uuid.UUID) -> None:
+    def _attempt(name: str, *, synchronize: bool) -> dict | Exception:
         session = raw_session_factory()
         try:
             service = AppointmentService(session)
-            local_admin = session.get(type(admin), admin.id)
-            from app.schemas.appointment import AppointmentCreate
+            local_admin = session.get(User, admin.id)
+            assert local_admin is not None
+            payload = payloads[name]
+            if synchronize:
+                original_find = service._appointments.find_overlapping
 
-            payload = AppointmentCreate(
-                patient_id=patient_id,
-                doctor_id=doctor.id,
-                encounter_id=None,
-                scheduled_start=start,
-                scheduled_end=end,
-                reason="Concurrent booking attempt",
-            )
-            barrier.wait()
+                def _coordinated_precheck(**kwargs):
+                    conflict = original_find(**kwargs)
+                    assert conflict is None
+                    barrier.wait(timeout=10)
+                    return conflict
+
+                service._appointments.find_overlapping = _coordinated_precheck
+
+            def _operation() -> tuple[int, dict]:
+                appointment = service.create_appointment(payload, current_user=local_admin)
+                return 201, AppointmentPublic.model_validate(appointment).model_dump(mode="json")
+
             try:
-                service.create_appointment(payload, current_user=local_admin)
-                session.commit()
-                results[name] = "success"
-            except Exception as exc:  # noqa: BLE001
+                status_code, body = IdempotencyService(session).run(
+                    idempotency_key=keys[name],
+                    endpoint=endpoint,
+                    request_fingerprint=compute_request_fingerprint(
+                        payload.model_dump(mode="json")
+                    ),
+                    operation=_operation,
+                )
+                assert status_code == 201
+                return body
+            except TransactionRetryableError as exc:
+                assert (exc.status_code, exc.error_code) == (503, "transaction_retryable")
+                assert getattr(exc.__cause__.orig, "sqlstate", None) in {"40P01", "40001", "25P02"}
+                assert not session.in_transaction(), "service must roll back before recovery"
+                return exc
+            except AppointmentOverlapError as exc:
+                assert (exc.status_code, exc.error_code) == (409, "appointment_overlap")
                 session.rollback()
-                results[name] = exc
+                return exc
         finally:
             session.close()
 
-    thread_a = threading.Thread(target=_attempt, args=("a", patient_a.id))
-    thread_b = threading.Thread(target=_attempt, args=("b", patient_b.id))
-    thread_a.start()
-    thread_b.start()
-    thread_a.join(timeout=10)
-    thread_b.join(timeout=10)
+    # Future.result propagates unexpected worker errors instead of hiding them.
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = {name: executor.submit(_attempt, name, synchronize=True) for name in payloads}
+        results = {name: future.result(timeout=20) for name, future in futures.items()}
+    winners = [name for name, outcome in results.items() if isinstance(outcome, dict)]
+    losers = [name for name, outcome in results.items() if isinstance(outcome, Exception)]
+    assert len(winners) == len(losers) == 1, results
+    winner, loser = winners[0], losers[0]
+    if isinstance(results[loser], TransactionRetryableError):
+        # Caller action after both initial transactions have finished; new session,
+        # original key and payload, and no service-level retry.
+        recovery = _attempt(loser, synchronize=False)
+        assert isinstance(recovery, AppointmentOverlapError)
+        assert (recovery.status_code, recovery.error_code) == (409, "appointment_overlap")
+    else:
+        assert isinstance(results[loser], AppointmentOverlapError)
 
-    outcomes = list(results.values())
-    successes = [outcome for outcome in outcomes if outcome == "success"]
-    failures = [outcome for outcome in outcomes if not isinstance(outcome, str)]
-
-    assert len(successes) == 1, f"expected exactly one winner, got: {results}"
-    assert len(failures) == 1, f"expected exactly one loser, got: {results}"
-    assert type(failures[0]).__name__ == "AppointmentOverlapError"
-
-    verify_session = raw_session_factory()
-    from sqlalchemy import select
-
-    from app.models.appointment import Appointment
-
-    booked = (
-        verify_session.execute(
-            select(Appointment).where(
-                Appointment.doctor_id == doctor.id,
-                Appointment.scheduled_start == start,
+    with raw_session_factory() as verify:
+        booked = verify.scalars(select(Appointment).where(Appointment.doctor_id == doctor.id)).all()
+        assert len(booked) == 1
+        assert booked[0].status is AppointmentStatus.SCHEDULED
+        assert (booked[0].scheduled_start, booked[0].scheduled_end) == (start, end)
+        assert str(booked[0].id) == results[winner]["id"]
+        audits = verify.scalars(
+            select(AuditEvent).where(
+                AuditEvent.actor_id == admin.id,
+                AuditEvent.action == AuditAction.APPOINTMENT_CREATED.value,
             )
-        )
-        .scalars()
-        .all()
-    )
-    assert len(booked) == 1
+        ).all()
+        assert len(audits) == 1
+        assert audits[0].entity_id == booked[0].id
+        records = verify.scalars(
+            select(IdempotencyKey).where(
+                IdempotencyKey.endpoint == endpoint,
+                IdempotencyKey.idempotency_key.in_(keys.values()),
+            )
+        ).all()
+        assert len(records) == 1
+        assert records[0].idempotency_key == keys[winner]
+        assert records[0].response_status_code == 201
+        assert records[0].response_body == results[winner]
 
 
 # --- authorization / scoping ---------------------------------------------------

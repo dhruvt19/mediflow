@@ -213,9 +213,7 @@ def test_database_failure_is_not_an_empty_chart(db_session, doctor_user: User, m
 
 
 def test_timeout_and_internal_mapping() -> None:
-    timeout = map_exception(
-        OperationalError("SELECT pg_sleep(10)", {}, _SqlState("57014"))
-    )
+    timeout = map_exception(OperationalError("SELECT pg_sleep(10)", {}, _SqlState("57014")))
     assert timeout.code is McpErrorCode.TIMEOUT
     assert "pg_sleep" not in timeout.message
 

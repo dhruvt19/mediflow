@@ -37,6 +37,7 @@ def test_patient_creation_generates_audit_event(client: TestClient, admin_user: 
     assert event["entity_id"] == patient["id"]
     assert event["outcome"] == "success"
     assert "created_at" in event
+    assert event["event_metadata"] == {}
 
 
 def test_encounter_creation_generates_audit_event(

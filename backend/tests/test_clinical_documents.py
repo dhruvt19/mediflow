@@ -5,9 +5,13 @@ from __future__ import annotations
 
 import threading
 import uuid
+from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
+from sqlalchemy import update
+from sqlalchemy.orm import Session
 
+from app.models.clinical_document import ClinicalDocument
 from app.models.enums import ClinicalDocumentStatus, EncounterStatus, UserRole
 from app.models.user import User
 from app.services.clinical_document_service import ClinicalDocumentService
@@ -346,6 +350,137 @@ def test_get_nonexistent_document_returns_404(client: TestClient, doctor_user: U
 
     assert response.status_code == 404
     assert response.json()["error_code"] == "clinical_document_not_found"
+
+
+# --- cross-encounter review queue (GET /api/v1/clinical-documents) ----------
+
+
+def _register_doctor(client: TestClient) -> dict[str, str]:
+    email = f"doctor.{uuid.uuid4().hex[:8]}@mediflow.example.com"
+    register_response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": email,
+            "password": "AnotherStrongPass1",
+            "full_name": "Dr. Queue",
+            "role": "doctor",
+        },
+    )
+    assert register_response.status_code == 201, register_response.text
+    login_response = client.post(
+        "/api/v1/auth/login",
+        data={"username": email, "password": "AnotherStrongPass1"},
+    )
+    assert login_response.status_code == 200, login_response.text
+    return {"Authorization": f"Bearer {login_response.json()['access_token']}"}
+
+
+def _submit(
+    client: TestClient, headers: dict[str, str], document_id: str, *, version: int = 1
+) -> dict:
+    response = client.post(
+        f"/api/v1/clinical-documents/{document_id}/submit",
+        json={"version": version},
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_review_queue_shows_only_pending_review_documents(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    encounter = _make_encounter(client, admin_user, doctor_user)
+    drafted = create_document(client, auth_header(doctor_user), encounter_id=encounter["id"])
+    pending = create_document(client, auth_header(doctor_user), encounter_id=encounter["id"])
+    _submit(client, auth_header(doctor_user), pending["id"])
+
+    response = client.get(
+        "/api/v1/clinical-documents?status_filter=pending_review",
+        headers=auth_header(doctor_user),
+    )
+
+    assert response.status_code == 200
+    ids = [item["id"] for item in response.json()["items"]]
+    assert pending["id"] in ids
+    assert drafted["id"] not in ids
+
+
+def test_review_queue_is_scoped_to_the_assigned_doctor(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    own_encounter = _make_encounter(client, admin_user, doctor_user)
+    own_document = create_document(
+        client, auth_header(doctor_user), encounter_id=own_encounter["id"]
+    )
+    _submit(client, auth_header(doctor_user), own_document["id"])
+
+    other_headers = _register_doctor(client)
+    other_doctor_id = client.get("/api/v1/users/me", headers=other_headers).json()["id"]
+    other_encounter = create_encounter(
+        client,
+        auth_header(admin_user),
+        patient_id=create_patient(client, auth_header(admin_user))["id"],
+        assigned_doctor_id=other_doctor_id,
+    )
+    other_document = create_document(client, other_headers, encounter_id=other_encounter["id"])
+    _submit(client, other_headers, other_document["id"])
+
+    response = client.get(
+        "/api/v1/clinical-documents?status_filter=pending_review",
+        headers=auth_header(doctor_user),
+    )
+
+    ids = [item["id"] for item in response.json()["items"]]
+    assert own_document["id"] in ids
+    # Another doctor's pending document is invisible, not 404-on-access:
+    # list-level scoping means it was never in the result set at all.
+    assert other_document["id"] not in ids
+
+
+def test_review_queue_is_unscoped_for_admin(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    encounter = _make_encounter(client, admin_user, doctor_user)
+    document = create_document(client, auth_header(doctor_user), encounter_id=encounter["id"])
+    _submit(client, auth_header(doctor_user), document["id"])
+
+    response = client.get(
+        "/api/v1/clinical-documents?status_filter=pending_review",
+        headers=auth_header(admin_user),
+    )
+
+    assert response.status_code == 200
+    ids = [item["id"] for item in response.json()["items"]]
+    assert document["id"] in ids
+
+
+def test_review_queue_orders_longest_waiting_first(
+    client: TestClient, admin_user: User, doctor_user: User, db_session: Session
+) -> None:
+    encounter = _make_encounter(client, admin_user, doctor_user)
+    first = create_document(client, auth_header(doctor_user), encounter_id=encounter["id"])
+    second = create_document(client, auth_header(doctor_user), encounter_id=encounter["id"])
+    _submit(client, auth_header(doctor_user), first["id"])
+    _submit(client, auth_header(doctor_user), second["id"])
+
+    # The two submits land within the same Windows timer tick (~15 ms), so
+    # updated_at alone cannot order them — set an unambiguous gap to assert
+    # the FIFO ordering rule itself rather than UUID tiebreak luck.
+    db_session.execute(
+        update(ClinicalDocument)
+        .where(ClinicalDocument.id == uuid.UUID(second["id"]))
+        .values(updated_at=datetime.now(UTC) + timedelta(minutes=1))
+    )
+    db_session.flush()
+
+    response = client.get(
+        "/api/v1/clinical-documents?status_filter=pending_review",
+        headers=auth_header(doctor_user),
+    )
+
+    ids = [item["id"] for item in response.json()["items"]]
+    assert ids.index(first["id"]) < ids.index(second["id"])
 
 
 # --- concurrent-transition race (Phase 2 spec Section 11) -------------------

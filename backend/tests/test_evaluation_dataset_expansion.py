@@ -97,7 +97,7 @@ def _defect(payload: dict[str, object]) -> EvaluationCase:
 def test_1_dataset_schema_is_validated_and_a_malformed_case_is_rejected() -> None:
     dataset = load_dataset(dataset_path())
     assert dataset.name == "mediflow_ai_eval"
-    assert dataset.version == DATASET_VERSION == "1.3.0"
+    assert dataset.version == DATASET_VERSION == "1.4.0"
     for case in dataset.cases:
         EvaluationCase.model_validate(case.model_dump(mode="json"))
     with pytest.raises(ValidationError):

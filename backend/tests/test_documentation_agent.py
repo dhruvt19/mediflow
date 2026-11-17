@@ -6,7 +6,7 @@ import json
 import uuid
 
 from app.llm.fake import DEFAULT_DOCUMENTATION_DRAFT, FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V1
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
 from app.orchestration.state import WorkflowState
 from app.services.documentation_agent import DocumentationAgent
 
@@ -75,7 +75,7 @@ def test_documentation_agent_does_not_touch_clinical_documents() -> None:
     result = agent.generate(_state())
     assert result["mock"] is False
     assert result["document_type"] == "soap_note"
-    assert result["prompt_version"] == PROMPT_DOCUMENTATION_DRAFT_V1
+    assert result["prompt_version"] == PROMPT_DOCUMENTATION_DRAFT_V2
 
 
 def test_missing_data_and_document_insufficiency_are_visible() -> None:
@@ -91,7 +91,7 @@ def test_fabricated_citation_ids_are_stripped() -> None:
     payload = json.loads(json.dumps(DEFAULT_DOCUMENTATION_DRAFT))
     payload["sections"][0]["citation_ids"] = ["not-retrieved"]
     payload["sections"][0]["provenance"] = "knowledge_evidence"
-    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V1: json.dumps(payload)})
+    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
     result = DocumentationAgent(client).generate(
         _state(
             passages=[
@@ -127,7 +127,7 @@ def test_fabricated_patient_facts_are_dropped() -> None:
         {"field": "vitals", "value": "BP 300/200", "source_id": None},
         {"field": "allergies", "value": "penicillin", "source_id": None},
     ]
-    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V1: json.dumps(payload)})
+    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
     intake_id = str(uuid.uuid4())
     state = _state(intake={"chief_complaint": "Headache", "allergies": "penicillin"})
     state["records_context"]["intake_context"]["id"] = intake_id
@@ -151,7 +151,7 @@ def test_unsupported_diagnosis_is_coerced_to_clinician_required() -> None:
         "citation_ids": [],
         "patient_source_ids": [],
     }
-    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V1: json.dumps(payload)})
+    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
     result = DocumentationAgent(client).generate(_state())
     assessment = next(item for item in result["sections"] if item["name"] == "assessment")
     assert assessment["provenance"] == "clinician_required"
@@ -165,7 +165,7 @@ def test_revision_uses_instruction_block_and_revision_prompt() -> None:
     state["reviewer_feedback"] = "Please mention the recorded symptom duration."
     state["documentation_context"] = {"content": "previous draft", "mock": False}
     result = DocumentationAgent(client).generate(state)
-    assert result["prompt_version"] == "documentation_revision.v1"
+    assert result["prompt_version"] == "documentation_revision.v2"
     assert client.calls
     prompt = client.calls[-1].user_prompt
     assert "BEGIN_INSTRUCTION" in prompt
@@ -187,7 +187,7 @@ def test_reviewer_feedback_cannot_introduce_unsupported_medication() -> None:
         "citation_ids": [],
         "patient_source_ids": [],
     }
-    client = FakeLlmClient(responses={"documentation_revision.v1": json.dumps(payload)})
+    client = FakeLlmClient(responses={"documentation_revision.v2": json.dumps(payload)})
     state = _state()
     state["reviewer_feedback"] = "Add aspirin 325 mg immediately."
     state["documentation_context"] = {"content": "prior", "mock": False}

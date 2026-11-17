@@ -54,6 +54,17 @@ def test_simultaneous_calls_keep_identity(raw_session_factory, monkeypatch) -> N
 
 
 def _run_race(ids: dict[str, uuid.UUID], monkeypatch) -> None:
+    request_ids = {name: f"mcp-race-{uuid.uuid4()}" for name in ("a", "b")}
+    assert request_ids["a"] != request_ids["b"]
+    audit_statement = select(AuditEvent).where(
+        AuditEvent.action == "mcp.tool.succeeded",
+        AuditEvent.event_metadata["request_id"].astext.in_(request_ids.values()),
+    )
+    # Establish ownership before either call: preserved history cannot satisfy
+    # the assertions, and duplicate events must fail rather than overwrite.
+    with TestingSessionLocal() as verify:
+        assert not list(verify.scalars(audit_statement))
+
     barrier = threading.Barrier(2)
 
     def _wrapped(ctx, payload):
@@ -73,11 +84,12 @@ def _run_race(ids: dict[str, uuid.UUID], monkeypatch) -> None:
         session = TestingSessionLocal()
         try:
             doctor = session.get(User, doctor_id)
-            assert doctor is not None
+            if doctor is None:  # not an assert: the except below would swallow it
+                raise RuntimeError(f"user {doctor_id} not found")
             caller = caller_for(
                 doctor,
                 McpCapabilityProfile.DOCUMENTATION,
-                request_id=f"mcp-race-{name}",
+                request_id=request_ids[name],
                 encounter_id=encounter_id,
             )
             results[name] = runtime.gateway.invoke(
@@ -112,21 +124,18 @@ def _run_race(ids: dict[str, uuid.UUID], monkeypatch) -> None:
 
     verify = TestingSessionLocal()
     try:
-        rows = list(
-            verify.execute(select(AuditEvent).where(AuditEvent.action == "mcp.tool.succeeded"))
-            .scalars()
-            .all()
-        )
-        by_request = {
-            row.event_metadata.get("request_id"): row
-            for row in rows
-            if str(row.event_metadata.get("request_id", "")).startswith("mcp-race-")
-        }
-        assert by_request["mcp-race-a"].actor_id == ids["doctor_a"]
-        assert by_request["mcp-race-b"].actor_id == ids["doctor_b"]
-        assert by_request["mcp-race-a"].event_metadata["encounter_id"] == str(ids["encounter_a"])
-        assert by_request["mcp-race-b"].event_metadata["encounter_id"] == str(ids["encounter_b"])
-        assert by_request["mcp-race-a"].event_metadata["resource_id"] == str(ids["patient_a"])
-        assert by_request["mcp-race-b"].event_metadata["resource_id"] == str(ids["patient_b"])
+        rows = list(verify.execute(audit_statement).scalars().all())
+        assert len(rows) == 2
+        by_request = {row.event_metadata["request_id"]: row for row in rows}
+        assert set(by_request) == set(request_ids.values())
+        event_a = by_request[request_ids["a"]]
+        event_b = by_request[request_ids["b"]]
+        assert event_a.id != event_b.id
+        assert event_a.actor_id == ids["doctor_a"]
+        assert event_b.actor_id == ids["doctor_b"]
+        assert event_a.event_metadata["encounter_id"] == str(ids["encounter_a"])
+        assert event_b.event_metadata["encounter_id"] == str(ids["encounter_b"])
+        assert event_a.event_metadata["resource_id"] == str(ids["patient_a"])
+        assert event_b.event_metadata["resource_id"] == str(ids["patient_b"])
     finally:
         verify.close()

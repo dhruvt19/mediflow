@@ -66,6 +66,7 @@ def _regenerate(
     *,
     feedback: str = "Please include the documented symptom duration.",
     idempotency_key: str | None = None,
+    attempt: int = 0,
 ) -> TestClient:
     headers = auth_header(doctor_user)
     if idempotency_key:
@@ -76,6 +77,7 @@ def _regenerate(
             "decision": "reject",
             "rejection_reason": feedback,
             "regenerate": True,
+            "expected_regeneration_attempt": attempt,
         },
         headers=headers,
     )
@@ -195,14 +197,18 @@ def test_two_regenerations_then_limit_then_approve(
     first = _regenerate(client, doctor_user, started["workflow_id"], feedback="First pass.")
     assert first.status_code == 200
     assert first.json()["regeneration_attempt"] == 1
-    second = _regenerate(client, doctor_user, started["workflow_id"], feedback="Second pass.")
+    second = _regenerate(
+        client, doctor_user, started["workflow_id"], feedback="Second pass.", attempt=1
+    )
     assert second.status_code == 200
     assert second.json()["regeneration_attempt"] == 2
     assert second.json()["regeneration_limit_reached"] is True
     assert _list_revisions(client, doctor_user, started["workflow_id"])["total"] == 3
     assert _list_documents(client, doctor_user, encounter["id"])["total"] == 0
 
-    blocked = _regenerate(client, doctor_user, started["workflow_id"], feedback="Third pass.")
+    blocked = _regenerate(
+        client, doctor_user, started["workflow_id"], feedback="Third pass.", attempt=2
+    )
     assert blocked.status_code == 409
     assert blocked.json()["error_code"] == "workflow_regeneration_limit_reached"
     still = client.get(
@@ -216,7 +222,7 @@ def test_two_regenerations_then_limit_then_approve(
 
     approved = client.post(
         f"/api/v1/workflows/{started['workflow_id']}/resume",
-        json={"decision": "approve"},
+        json={"decision": "approve", "expected_regeneration_attempt": 2},
         headers=auth_header(doctor_user),
     )
     assert approved.status_code == 200, approved.text
@@ -233,10 +239,15 @@ def test_reject_to_terminate_remains_available_at_limit(
     encounter = _ready_encounter(client, admin_user, doctor_user)
     started = _start(client, doctor_user, encounter["id"])
     _regenerate(client, doctor_user, started["workflow_id"], feedback="First.")
-    _regenerate(client, doctor_user, started["workflow_id"], feedback="Second.")
+    _regenerate(client, doctor_user, started["workflow_id"], feedback="Second.", attempt=1)
     terminated = client.post(
         f"/api/v1/workflows/{started['workflow_id']}/resume",
-        json={"decision": "reject", "rejection_reason": "Stop here.", "regenerate": False},
+        json={
+            "decision": "reject",
+            "rejection_reason": "Stop here.",
+            "regenerate": False,
+            "expected_regeneration_attempt": 2,
+        },
         headers=auth_header(doctor_user),
     )
     assert terminated.status_code == 200
@@ -420,6 +431,6 @@ def test_no_clinical_document_during_regeneration_loop(
     assert _list_documents(client, doctor_user, encounter["id"])["total"] == 0
     _regenerate(client, doctor_user, started["workflow_id"], feedback="One.")
     assert _list_documents(client, doctor_user, encounter["id"])["total"] == 0
-    _regenerate(client, doctor_user, started["workflow_id"], feedback="Two.")
+    _regenerate(client, doctor_user, started["workflow_id"], feedback="Two.", attempt=1)
     assert _list_documents(client, doctor_user, encounter["id"])["total"] == 0
     assert compute_workflow_id(uuid.UUID(encounter["id"])) == uuid.UUID(started["workflow_id"])

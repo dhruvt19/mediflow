@@ -180,6 +180,83 @@ def test_starting_workflow_is_idempotent_with_the_same_key(
     assert first.json() == second.json()
 
 
+# --- lookup by encounter (GET /api/v1/encounters/{id}/workflow) --------------
+
+
+def test_get_workflow_by_encounter_is_404_before_start(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    encounter = _ready_encounter(client, admin_user, doctor_user)
+
+    response = client.get(
+        f"/api/v1/encounters/{encounter['id']}/workflow", headers=auth_header(doctor_user)
+    )
+
+    assert response.status_code == 404
+    assert response.json()["error_code"] == "workflow_not_found"
+
+
+def test_get_workflow_by_encounter_returns_the_started_workflow(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    encounter = _ready_encounter(client, admin_user, doctor_user)
+    started = client.post(
+        "/api/v1/workflows",
+        json={"encounter_id": encounter["id"]},
+        headers=auth_header(doctor_user),
+    )
+    assert started.status_code == 201, started.text
+
+    response = client.get(
+        f"/api/v1/encounters/{encounter['id']}/workflow", headers=auth_header(doctor_user)
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["workflow_id"] == started.json()["workflow_id"]
+    assert body["encounter_id"] == encounter["id"]
+    assert body["status"] == "waiting_for_human_review"
+
+
+def test_get_workflow_by_encounter_is_scoped_for_doctors(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    encounter = _ready_encounter(client, admin_user, doctor_user)
+    started = client.post(
+        "/api/v1/workflows",
+        json={"encounter_id": encounter["id"]},
+        headers=auth_header(doctor_user),
+    )
+    assert started.status_code == 201, started.text
+
+    other_doctor = _register_and_login(client, role="doctor")
+    response = client.get(f"/api/v1/encounters/{encounter['id']}/workflow", headers=other_doctor)
+
+    # Unassigned doctor: indistinguishable from "no such encounter" (404,
+    # non-disclosing) — and no workflow state is read before authorization.
+    assert response.status_code == 404
+    assert response.json()["error_code"] == "encounter_not_found"
+
+
+def test_get_workflow_by_encounter_admin_can_read(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    encounter = _ready_encounter(client, admin_user, doctor_user)
+    started = client.post(
+        "/api/v1/workflows",
+        json={"encounter_id": encounter["id"]},
+        headers=auth_header(doctor_user),
+    )
+    assert started.status_code == 201, started.text
+
+    response = client.get(
+        f"/api/v1/encounters/{encounter['id']}/workflow", headers=auth_header(admin_user)
+    )
+
+    assert response.status_code == 200
+    assert response.json()["workflow_id"] == started.json()["workflow_id"]
+
+
 # --- approve / reject ---------------------------------------------------
 
 

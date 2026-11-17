@@ -15,8 +15,10 @@ import uuid
 
 import pytest
 
+from app.llm.citation_grounding import CitationGroundingValidator
 from app.llm.fake import DEFAULT_DOCUMENTATION_DRAFT, FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V1, PROMPT_KNOWLEDGE_QUERY_V1
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_KNOWLEDGE_QUERY_V1
+from app.llm.schemas import DocumentationDraftOutput
 from app.orchestration.graph import GraphFactory
 from app.rag.embeddings import HashEmbeddingService
 from app.rag.hybrid import HybridRetriever, fail_if_backend_unhealthy
@@ -164,13 +166,22 @@ def test_real_qdrant_elasticsearch_knowledge_reaches_documentation_draft(
         "citation_ids": [chunk_id],
         "patient_source_ids": [],
     }
-    documentation = DocumentationAgent(
-        FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V1: json.dumps(draft_payload)})
-    ).generate(state)
+    documentation_llm = FakeLlmClient(
+        responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(draft_payload)}
+    )
+    documentation = DocumentationAgent(documentation_llm).generate(state)
 
     subjective = next(item for item in documentation["sections"] if item["name"] == "subjective")
-    assert chunk_id in subjective["citation_ids"]
-    assert subjective["provenance"] == "knowledge_evidence"
+    raw_section = DocumentationDraftOutput.model_validate(draft_payload).sections[0]
+    assessment = CitationGroundingValidator(knowledge).evaluate(raw_section)
+    assert assessment.citations[0].valid and not assessment.claim_supported
+    # Retrieved evidence reaches the actual model request; SEC-003 prevents a
+    # valid ID alone from certifying its generated, unestablished prose.
+    assert chunk_id in documentation_llm.calls[0].user_prompt
+    assert json.dumps(knowledge["passages"][0]["text"]) in documentation_llm.calls[0].user_prompt
+    assert subjective["citation_ids"] == []
+    assert subjective["provenance"] == "insufficient_evidence"
     assert documentation["mock"] is False
-    assert "Citations:" in documentation["content"]
-    assert chunk_id in documentation["content"]
+    assert documentation["document_insufficient"]
+    assert raw_section.text not in documentation["content"]
+    assert chunk_id not in documentation["content"]

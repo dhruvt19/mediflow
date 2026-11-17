@@ -89,7 +89,7 @@ def test_dataset_rejects_duplicates_and_real_patient_flags(tmp_path: Path) -> No
 def test_versioned_dataset_loads_and_golden_file_is_only_adapted() -> None:
     dataset = load_dataset(dataset_path())
     assert dataset.name == "mediflow_ai_eval"
-    assert dataset.version == DATASET_VERSION == "1.3.0"
+    assert dataset.version == DATASET_VERSION == "1.4.0"
     # 1.0.0 and 1.1.0 are frozen history and stay on disk unchanged.
     one_zero = load_dataset(dataset_path(version="1.0.0"))
     one_one = load_dataset(dataset_path(version="1.1.0"))

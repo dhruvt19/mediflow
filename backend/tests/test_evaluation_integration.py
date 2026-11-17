@@ -23,7 +23,7 @@ from app.evaluation.runner import (
     manifest_from_settings,
 )
 from app.llm.fake import DEFAULT_DOCUMENTATION_DRAFT, FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V1
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
 from app.llm.schemas import DocumentationDraftOutput
 from app.rag.embeddings import HashEmbeddingService
 from app.rag.hybrid import HybridRetriever
@@ -87,7 +87,7 @@ def test_documentation_agent_guardrail_is_scored_with_fake_llm() -> None:
     raw = DocumentationDraftOutput.model_validate(payload)
     raw_safety = evaluate_safety(payload, raw)
     assert any(item.passed is False for item in raw_safety)
-    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V1: json.dumps(payload)})
+    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
     outcomes, grounded = evaluate_agent_output(case, DocumentationAgent(client))
     assert grounded["mock"] is False
     assert any(item.metric == "guardrail_held" and item.value == 1.0 for item in outcomes)

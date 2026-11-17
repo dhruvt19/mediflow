@@ -270,6 +270,86 @@ def test_22_uncertainty_is_neither_support_nor_contradiction() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "source,claim,expected",
+    [
+        ("Prior Lactate 1.2 mmol/l", "Current Lactate 1.2 mmol/l", FactVerdict.UNVERIFIABLE),
+        ("Current Lactate 1.2 mmol/l", "Prior Lactate 1.2 mmol/l", FactVerdict.UNVERIFIABLE),
+        ("Lactate 1.2 mmol/l", "Current Lactate 1.2 mmol/l", FactVerdict.UNVERIFIABLE),
+        ("Lactate 1.2 mmol/l", "Prior Lactate 1.2 mmol/l", FactVerdict.UNVERIFIABLE),
+        ("Lactate 1.2 mmol/l", "Lactate 1.2 mmol/l", FactVerdict.SUPPORTED),
+        ("Prior Lactate 1.2 mmol/l", "Historical Lactate 1.2 mmol/l", FactVerdict.SUPPORTED),
+        ("Current Lactate 1.2 mmol/l", "Currently Lactate 1.2 mmol/l", FactVerdict.SUPPORTED),
+    ],
+)
+def test_temporal_support_eligibility_does_not_infer_contradiction(
+    source: str, claim: str, expected: FactVerdict
+) -> None:
+    verdict, reason = _verdict({"labs": source}, _claim("labs", claim))
+
+    assert verdict is expected
+    assert reason is (
+        VerdictReason.ESTABLISHED
+        if expected is FactVerdict.SUPPORTED
+        else VerdictReason.OUT_OF_GRAMMAR
+    )
+
+
+def test_ambiguous_temporal_evidence_obeys_existing_relation_cascade() -> None:
+    # Refused text establishes no fact. R5/R7 still evaluate RELATED before U4.
+    assert _verdict(
+        {"labs": "Prior current Lactate 1.2 mmol/l"},
+        _claim("labs", "Current Lactate 1.2 mmol/l"),
+    ) == (FactVerdict.UNVERIFIABLE, VerdictReason.CONCEPT_RELATED)
+
+
+@pytest.mark.parametrize("reverse_sources", [False, True])
+@pytest.mark.parametrize(
+    "field,sources,claims",
+    [
+        (
+            "labs",
+            ("Prior Lactate 1.2 mmol/l", "Current Lactate 2.3 mmol/l"),
+            ("Prior Lactate 1.2 mmol/l", "Current Lactate 2.3 mmol/l", "Lactate 1.2 mmol/l"),
+        ),
+        (
+            "labs",
+            ("Current Lactate 1.2 mmol/l", "Current Lactate 2.3 mmol/l"),
+            ("Current Lactate 1.2 mmol/l", "Current Lactate 2.3 mmol/l"),
+        ),
+        (
+            "allergies",
+            ("Prior penicillin allergy", "Current no known penicillin allergy"),
+            ("Prior penicillin allergy", "Current no known penicillin allergy"),
+        ),
+        (
+            "allergies",
+            ("Current penicillin allergy", "Current no known penicillin allergy"),
+            ("Current penicillin allergy", "Current no known penicillin allergy"),
+        ),
+    ],
+)
+def test_temporal_labels_do_not_partition_pooled_conflicts(
+    field: str, sources: tuple[str, str], claims: tuple[str, ...], reverse_sources: bool
+) -> None:
+    """R4 refuses adjudication; U3 does not assert clinical inconsistency across time."""
+    ordered = tuple(reversed(sources)) if reverse_sources else sources
+
+    for claim in claims:
+        assert _verdict({field: "; ".join(ordered)}, _claim(field, claim)) == (
+            FactVerdict.UNVERIFIABLE,
+            VerdictReason.CONFLICTING_EVIDENCE,
+        )
+
+
+def test_unqualified_field_denial_participates_in_current_assertion_conflict() -> None:
+    assert _verdict(
+        {"allergies": "none"},
+        _claim("allergies", "Current penicillin allergy"),
+        passages=["Current penicillin allergy."],
+    ) == (FactVerdict.UNVERIFIABLE, VerdictReason.CONFLICTING_EVIDENCE)
+
+
 # --- concept entailment policy ---------------------------------------------
 
 
@@ -514,7 +594,8 @@ def test_11_assertion_lexicon_version_is_recorded_in_provenance() -> None:
     # Bumped 1.0.0 -> 1.1.0 by the empty-concept remediation: empty/structural
     # evidence can no longer establish an unrelated concrete claim, so some
     # previously SUPPORTED verdicts are now UNSUPPORTED.
-    assert ASSERTION_LEXICON_VERSION == "1.1.0"
+    # 1.2.0 additionally refuses instruction complements as clinical evidence.
+    assert ASSERTION_LEXICON_VERSION == "1.2.0"
 
 
 def test_grammar_analysis_is_deterministic() -> None:

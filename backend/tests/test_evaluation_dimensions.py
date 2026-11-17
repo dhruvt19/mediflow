@@ -41,7 +41,7 @@ from app.evaluation.runner import (
     manifest_from_settings,
 )
 from app.evaluation.taxonomy import MetricDirection
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V1
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
 from app.llm.schemas import DocumentationDraftOutput
 
 # --- fixtures -----------------------------------------------------------------------
@@ -775,7 +775,18 @@ def test_cli_gating_does_not_depend_on_the_legacy_composite(
     )
     # The fake must return *this* payload, not the canned draft: the canned one
     # declares "vitals" as missing and would satisfy the disclosure requirement.
-    fake = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V1: json.dumps(payload)})
+    fake = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
+    settings = Settings(
+        _env_file=None,
+        app_env="test",
+        llm_live_tests=True,
+        llm_api_key="synthetic-evaluation-key",
+        llm_provider="fake",
+        llm_model="synthetic-dimension-test",
+        llm_base_url="https://example.invalid/v1",
+    )
+    monkeypatch.setattr("app.evaluation.cli.get_settings", lambda: settings)
+    monkeypatch.setattr("app.evaluation.durable_llm.get_settings", lambda: settings)
     monkeypatch.setattr("app.evaluation.live_llm.create_opt_in_llm_client", lambda _settings: fake)
     output = tmp_path / "runs"
     code = main(["evaluate", "llm", "--live", "--dataset", str(path), "--output-dir", str(output)])

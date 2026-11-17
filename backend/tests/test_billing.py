@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from app.models.enums import PaymentMethod
 from app.models.user import User
 from app.schemas.billing import InvoiceCreate, InvoiceLineCreate, PaymentCreate
+from app.schemas.billing_policy import MAX_INPUT_MINOR, MAX_SAFE_MINOR
 from app.services.billing_service import BillingService
 from tests.committed_cleanup import (
     committed_state,  # noqa: F401  (pytest fixture, used by name)
@@ -32,6 +33,56 @@ from tests.raw_factories import make_patient
 # so they must leave the shared database as they found it — see
 # ``tests.committed_cleanup``.
 pytestmark = pytest.mark.usefixtures("committed_state")
+
+
+@pytest.mark.parametrize("currency", ["USD", "JPY", "KWD"])
+def test_billing_currency_preserves_minor_units_through_settlement(
+    client: TestClient, admin_user: User, currency: str
+) -> None:
+    headers = auth_header(admin_user)
+    patient = create_patient(client, headers)
+    invoice = create_invoice(
+        client,
+        headers,
+        patient_id=patient["id"],
+        currency=currency,
+        lines=[{"description": "Exact charge", "unit_price_minor": 1234}],
+        tax_minor=1,
+    )
+    assert invoice["total_minor"] == 1235
+    assert invoice["currency"] == currency
+    response = client.post(f"/api/v1/invoices/{invoice['id']}/issue", headers=headers)
+    assert response.status_code == 200, response.text
+    payment = post_payment(client, headers, invoice_id=invoice["id"], amount_minor=1235)
+    assert payment["amount_minor"] == 1235
+    response = client.get(f"/api/v1/invoices/{invoice['id']}", headers=headers)
+    assert response.json()["balance_due_minor"] == 0
+    assert response.json()["status"] == "paid"
+
+
+def test_billing_largest_exact_total_round_trips_and_overflow_is_rejected(
+    client: TestClient, admin_user: User
+) -> None:
+    headers = auth_header(admin_user)
+    patient = create_patient(client, headers)
+    tax = MAX_SAFE_MINOR - 9007 * MAX_INPUT_MINOR
+    body = {
+        "patient_id": patient["id"],
+        "tax_minor": tax,
+        "lines": [
+            {"description": "Boundary", "quantity": 9007, "unit_price_minor": MAX_INPUT_MINOR}
+        ],
+    }
+    response = client.post("/api/v1/invoices", headers=headers, json=body)
+    assert response.status_code == 201, response.text
+    assert response.json()["total_minor"] == MAX_SAFE_MINOR
+    invoice_id = response.json()["id"]
+    response = client.get(f"/api/v1/invoices/{invoice_id}", headers=headers)
+    assert response.json()["total_minor"] == MAX_SAFE_MINOR
+    for changes in ({"tax_minor": tax + 1}, {"currency": "ZZZ"}, {"tax_minor": "1234"}):
+        response = client.post("/api/v1/invoices", headers=headers, json={**body, **changes})
+        assert response.status_code == 422, response.text
+
 
 # --- totals ------------------------------------------------------------------
 

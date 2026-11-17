@@ -37,6 +37,7 @@ def _approved_workflow(
             encounter_id, current_user=doctor
         )
         workflow_id = started.workflow_id
+        start_session.commit()
     finally:
         start_session.close()
 
@@ -50,6 +51,7 @@ def _approved_workflow(
             rejection_reason=None,
             current_user=doctor,
         )
+        resume_session.commit()
     finally:
         resume_session.close()
     return workflow_id
@@ -91,7 +93,8 @@ def test_concurrent_identical_task_creates_one_row(
         session = raw_session_factory()
         try:
             local_doctor = session.get(User, doctor_id)
-            assert local_doctor is not None
+            if local_doctor is None:  # not an assert: the except below would swallow it
+                raise RuntimeError(f"user {doctor_id} not found")
             service = WorkflowActionService(session, _shared_graph_runtime)
             barrier.wait()
             execution = service.execute(workflow_id, request, current_user=local_doctor)
@@ -162,7 +165,8 @@ def test_concurrent_identical_communication_draft_creates_one_row(
         session = raw_session_factory()
         try:
             local_doctor = session.get(User, doctor_id)
-            assert local_doctor is not None
+            if local_doctor is None:  # not an assert: the except below would swallow it
+                raise RuntimeError(f"user {doctor_id} not found")
             service = WorkflowActionService(session, _shared_graph_runtime)
             barrier.wait()
             execution = service.execute(workflow_id, request, current_user=local_doctor)
@@ -260,7 +264,8 @@ def test_concurrent_follow_ups_for_the_same_slot_only_one_books(
         session = raw_session_factory()
         try:
             local_doctor = session.get(User, doctor_id)
-            assert local_doctor is not None
+            if local_doctor is None:  # not an assert: the except below would swallow it
+                raise RuntimeError(f"user {doctor_id} not found")
             service = WorkflowActionService(session, _shared_graph_runtime)
             barrier.wait()
             execution = service.execute(workflow_id, request, current_user=local_doctor)

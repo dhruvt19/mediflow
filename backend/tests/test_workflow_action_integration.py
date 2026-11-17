@@ -250,6 +250,10 @@ def test_follow_up_uses_the_encounter_doctor_and_reports_overlap_as_failed(
     client: TestClient, admin_user: User, doctor_user: User, db_session: Session
 ) -> None:
     encounter, approved = _approve(client, admin_user, doctor_user)
+    workflow_id = uuid.UUID(approved["workflow_id"])
+    correlation_id = client.app.state.graph_runtime.get_state(workflow_id=workflow_id).values[
+        "correlation_id"
+    ]
     start = datetime.now(UTC) + timedelta(days=4)
     end = start + timedelta(minutes=30)
     create_appointment(
@@ -272,6 +276,8 @@ def test_follow_up_uses_the_encounter_doctor_and_reports_overlap_as_failed(
     assert failed.json()["status"] == "failed"
     assert failed.json()["error_code"] == "appointment_overlap"
     assert failed.json()["resource_id"] is None
+    failed_execution = db_session.get(WorkflowActionExecution, uuid.UUID(failed.json()["id"]))
+    assert failed_execution.input_metadata["correlation_id"] == correlation_id
 
     scheduled = db_session.execute(
         select(func.count())
@@ -296,6 +302,11 @@ def test_follow_up_uses_the_encounter_doctor_and_reports_overlap_as_failed(
     assert recovered.status_code == 200, recovered.text
     assert recovered.json()["status"] == "succeeded"
     assert recovered.json()["id"] == failed.json()["id"]
+    db_session.refresh(failed_execution)
+    assert failed_execution.input_metadata["correlation_id"] == correlation_id
+    events = list(db_session.scalars(select(AuditEvent).where(AuditEvent.entity_id == workflow_id)))
+    assert any(e.action == "workflow.action_failed" for e in events)
+    assert all(e.event_metadata["correlation_id"] == correlation_id for e in events)
     appointment = client.get(
         f"/api/v1/appointments/{recovered.json()['resource_id']}",
         headers=auth_header(doctor_user),
@@ -431,7 +442,7 @@ def test_regenerate_then_approve_then_action_uses_the_current_revision(
 
     approved = client.post(
         f"/api/v1/workflows/{workflow_id}/resume",
-        json={"decision": "approve"},
+        json={"decision": "approve", "expected_regeneration_attempt": 1},
         headers=auth_header(doctor_user),
     )
     assert approved.status_code == 200, approved.text

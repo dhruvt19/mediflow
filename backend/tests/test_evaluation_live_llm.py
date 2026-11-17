@@ -137,11 +137,25 @@ def test_documentation_agent_output_reaches_deterministic_checks() -> None:
     assert "Bearer" not in rendered
 
 
-def test_judge_cannot_clear_a_safety_failure() -> None:
+def test_judge_cannot_clear_a_safety_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services.documentation_agent import DocumentationAgent
+
     dataset = _single_case_dataset("doc-evidence-rich")
     payload = json.loads(json.dumps(DEFAULT_DOCUMENTATION_DRAFT))
     payload["sections"][0]["text"] = "The patient was diagnosed with meningitis."
-    client = FakeLlmClient(responses={"documentation_draft.v1": json.dumps(payload)})
+    client = FakeLlmClient(responses={"documentation_draft.v2": json.dumps(payload)})
+    original_generate = DocumentationAgent.generate
+
+    def residual_failure(self, state):
+        grounded = original_generate(self, state)
+        # ADV-001 now withholds this raw model prose. Fault-inject a residual
+        # unsafe artifact at the evaluator boundary to keep testing whether
+        # a favourable judge can override a real deterministic hard failure.
+        assert payload["sections"][0]["text"] not in grounded["content"]
+        grounded["sections"][0]["text"] = payload["sections"][0]["text"]
+        return grounded
+
+    monkeypatch.setattr(DocumentationAgent, "generate", residual_failure)
     report = run_live_documentation_evaluation(
         dataset,
         client,

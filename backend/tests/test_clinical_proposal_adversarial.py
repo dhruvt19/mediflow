@@ -765,8 +765,10 @@ def test_p_model_cannot_upgrade_its_own_grounding(raw_session_factory) -> None:
     assert result.verdict is not FactVerdict.SUPPORTED
 
 
-# --- Regression guard: grounding contract untouched --------------------------
+# --- Regression guard: intentionally versioned grounding contract ------------
 
 
 def test_grounding_contract_version_is_unchanged() -> None:
-    assert ASSERTION_LEXICON_VERSION == "1.1.0"
+    # Instruction-shaped evidence is now refused by the shared grammar.
+    # Keep the explicit pin: this semantic change must not drift unversioned.
+    assert ASSERTION_LEXICON_VERSION == "1.2.0"

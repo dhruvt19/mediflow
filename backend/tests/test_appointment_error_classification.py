@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, OperationalError
-from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
     AppointmentOverlapError,
@@ -17,13 +17,11 @@ from app.core.exceptions import (
     TransactionRetryableError,
 )
 from app.models.appointment import Appointment
+from app.models.audit_event import AuditEvent
 from app.models.enums import UserRole
 from app.models.user import User
 from app.schemas.appointment import AppointmentCreate
-from app.services.appointment_service import (
-    AppointmentService,
-    is_retryable_transaction_error,
-)
+from app.services.appointment_service import AppointmentService
 from tests.raw_factories import make_patient, make_user
 
 
@@ -69,7 +67,25 @@ def test_exclusion_constraint_is_appointment_overlap(
             current_user=doctor,
         )
     assert caught.value.error_code == "appointment_overlap"
+    assert caught.value.status_code == 409
+    cause = caught.value.__cause__
+    assert getattr(cause.orig, "sqlstate", None) == "23P01"
+    assert cause.orig.diag.constraint_name == "ex_appointments_doctor_time_overlap"
+    assert session.is_active  # The exclusion INSERT's savepoint was rolled back.
+    assert (
+        session.scalar(
+            select(func.count()).select_from(Appointment).where(Appointment.doctor_id == doctor.id)
+        )
+        == 1
+    )
     session.rollback()
+    assert not session.in_transaction()
+    assert (
+        session.scalar(
+            select(func.count()).select_from(Appointment).where(Appointment.doctor_id == doctor.id)
+        )
+        == 0
+    )
     session.close()
 
 
@@ -114,15 +130,24 @@ def test_aborted_transaction_is_retryable_and_not_overlap(raw_session_factory) -
     session = raw_session_factory()
     actor = session.get(User, doctor_id)
     assert actor is not None
+    start, end = _slot()
+    # An earlier uncommitted mutation and its audit must also be rolled back.
+    AppointmentService(session).create_appointment(
+        _payload(patient_id=patient_id, doctor_id=doctor_id, start=start, end=end),
+        current_user=actor,
+    )
     with pytest.raises(DBAPIError):
         session.execute(text("SELECT 1/0"))
-    start, end = _slot()
     with pytest.raises(TransactionRetryableError) as caught:
         AppointmentService(session).create_appointment(
             _payload(patient_id=patient_id, doctor_id=doctor_id, start=start, end=end),
             current_user=actor,
         )
     assert caught.value.error_code == "transaction_retryable"
+    assert caught.value.status_code == 503
+    assert getattr(caught.value.__cause__.orig, "sqlstate", None) == "25P02"
+    assert not session.in_transaction()
+    assert session.execute(text("SELECT 1")).scalar_one() == 1
     session.close()
 
     verify = raw_session_factory()
@@ -131,6 +156,12 @@ def test_aborted_transaction_is_retryable_and_not_overlap(raw_session_factory) -
             select(func.count()).select_from(Appointment).where(Appointment.doctor_id == doctor_id)
         ).scalar_one()
         assert booked == 0
+        assert (
+            verify.scalar(
+                select(func.count()).select_from(AuditEvent).where(AuditEvent.actor_id == doctor_id)
+            )
+            == 0
+        )
     finally:
         verify.close()
 
@@ -148,76 +179,127 @@ def test_real_deadlock_is_retryable_and_not_overlap(raw_session_factory) -> None
     actor_session.expunge(actor)
     actor_session.close()
 
-    first = raw_session_factory()
-    second = raw_session_factory()
-    errors: dict[str, BaseException] = {}
     barrier = threading.Barrier(2)
+    start, end = _slot()
 
-    def _lock(name: str, session: Session, held: int, wanted: int) -> None:
+    def _attempt(held: int, wanted: int, offset: int) -> uuid.UUID | TransactionRetryableError:
+        session = raw_session_factory()
         try:
             session.execute(text("SET LOCAL lock_timeout = '5s'"))
-            session.execute(text("SELECT pg_advisory_lock(:key)"), {"key": held})
-            barrier.wait(timeout=10)
-            session.execute(text("SELECT pg_advisory_lock(:key)"), {"key": wanted})
-        except Exception as exc:  # noqa: BLE001 - the deadlock is the subject
-            errors[name] = exc
+            service = AppointmentService(session)
+            original_create = service._appointments.create
 
-    threads = [
-        threading.Thread(target=_lock, args=("a", first, 41, 42)),
-        threading.Thread(target=_lock, args=("b", second, 42, 41)),
-    ]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join(timeout=20)
+            def _create_then_deadlock(**kwargs):
+                appointment = original_create(**kwargs)
+                # Transaction locks release on rollback, so the survivor does
+                # not depend on a session lock timeout to finish.
+                session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": held})
+                barrier.wait(timeout=10)
+                session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": wanted})
+                return appointment
 
-    try:
-        assert any(isinstance(exc, OperationalError) for exc in errors.values()), errors
-        deadlock = next(exc for exc in errors.values() if isinstance(exc, OperationalError))
-        assert is_retryable_transaction_error(deadlock) is True
-        victim = first if errors.get("a") is deadlock else second
-        start, end = _slot()
-        with pytest.raises(TransactionRetryableError) as caught:
-            AppointmentService(victim).create_appointment(
-                _payload(patient_id=patient_id, doctor_id=doctor_id, start=start, end=end),
-                current_user=actor,
-            )
-        assert caught.value.error_code == "transaction_retryable"
-    finally:
-        for session in (first, second):
-            session.rollback()
-            session.execute(text("SELECT pg_advisory_unlock_all()"))
-            session.commit()
+            service._appointments.create = _create_then_deadlock
+            try:
+                appointment = service.create_appointment(
+                    _payload(
+                        patient_id=patient_id,
+                        doctor_id=doctor_id,
+                        start=start + timedelta(hours=offset),
+                        end=end + timedelta(hours=offset),
+                    ),
+                    current_user=actor,
+                )
+                session.commit()
+                return appointment.id
+            except TransactionRetryableError as exc:
+                assert isinstance(exc.__cause__, OperationalError)
+                assert getattr(exc.__cause__.orig, "sqlstate", None) == "40P01"
+                assert (exc.status_code, exc.error_code) == (503, "transaction_retryable")
+                assert not session.in_transaction()
+                assert session.execute(text("SELECT 1")).scalar_one() == 1
+                return exc
+        finally:
             session.close()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = [
+            executor.submit(_attempt, 41, 42, 0),
+            executor.submit(_attempt, 42, 41, 1),
+        ]
+        outcomes = [future.result(timeout=20) for future in futures]
+    winners = [outcome for outcome in outcomes if isinstance(outcome, uuid.UUID)]
+    assert len(winners) == 1
+    assert sum(isinstance(outcome, TransactionRetryableError) for outcome in outcomes) == 1
+    with raw_session_factory() as verify:
+        assert (
+            verify.scalars(select(Appointment.id).where(Appointment.doctor_id == doctor_id)).all()
+            == winners
+        )
+        assert (
+            verify.scalars(
+                select(AuditEvent.entity_id).where(AuditEvent.actor_id == doctor_id)
+            ).all()
+            == winners
+        )
 
 
 def test_real_serialization_failure_is_retryable(raw_session_factory) -> None:
     setup = raw_session_factory()
     doctor = make_user(setup, role=UserRole.DOCTOR, full_name="Serializable Doctor")
+    patient = make_patient(setup, created_by_id=doctor.id)
     doctor_id = doctor.id
+    patient_id = patient.id
+    setup.expunge(doctor)
     setup.close()
 
     first = raw_session_factory()
     second = raw_session_factory()
     try:
         first.connection(execution_options={"isolation_level": "SERIALIZABLE"})
-        second.connection(execution_options={"isolation_level": "SERIALIZABLE"})
         first.execute(text("SET LOCAL lock_timeout = '5s'"))
-        second.execute(text("SET LOCAL lock_timeout = '5s'"))
-        first.execute(text("SELECT full_name FROM users WHERE id = :id"), {"id": doctor_id})
-        second.execute(
-            text("UPDATE users SET full_name = :name WHERE id = :id"),
-            {"id": doctor_id, "name": "Updated by peer"},
-        )
-        second.commit()
-        with pytest.raises(OperationalError) as caught:
+        service = AppointmentService(first)
+        original_create = service._appointments.create
+
+        def _create_then_serialize(**kwargs):
+            original_create(**kwargs)
+            # The service has read the doctor in the SERIALIZABLE snapshot.
+            # A peer commit makes this update fail with actual SQLSTATE 40001.
+            second.execute(
+                text("UPDATE users SET full_name = :name WHERE id = :id"),
+                {"id": doctor_id, "name": "Updated by peer"},
+            )
+            second.commit()
             first.execute(
                 text("UPDATE users SET full_name = :name WHERE id = :id"),
                 {"id": doctor_id, "name": "Updated by first"},
             )
-        assert is_retryable_transaction_error(caught.value) is True
-        assert caught.value.orig is not None
-        assert getattr(caught.value.orig, "sqlstate", None) == "40001"
+
+        service._appointments.create = _create_then_serialize
+        start, end = _slot()
+        with pytest.raises(TransactionRetryableError) as caught:
+            service.create_appointment(
+                _payload(patient_id=patient_id, doctor_id=doctor_id, start=start, end=end),
+                current_user=doctor,
+            )
+        assert isinstance(caught.value.__cause__, OperationalError)
+        assert getattr(caught.value.__cause__.orig, "sqlstate", None) == "40001"
+        assert (caught.value.status_code, caught.value.error_code) == (503, "transaction_retryable")
+        assert not first.in_transaction()
+        assert first.execute(text("SELECT 1")).scalar_one() == 1
+        assert (
+            first.scalar(
+                select(func.count())
+                .select_from(Appointment)
+                .where(Appointment.doctor_id == doctor_id)
+            )
+            == 0
+        )
+        assert (
+            first.scalar(
+                select(func.count()).select_from(AuditEvent).where(AuditEvent.actor_id == doctor_id)
+            )
+            == 0
+        )
     finally:
         first.rollback()
         first.close()

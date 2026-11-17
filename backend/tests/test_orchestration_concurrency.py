@@ -74,6 +74,7 @@ def test_concurrent_resume_only_one_winner(
     started = start_service.start_workflow(encounter_id, current_user=starter_doctor)
     assert started.status == WorkflowStatus.WAITING_FOR_HUMAN_REVIEW
     workflow_id = started.workflow_id
+    start_session.commit()
     start_session.close()
 
     assert workflow_id == compute_workflow_id(encounter_id)
@@ -94,6 +95,8 @@ def test_concurrent_resume_only_one_winner(
                     rejection_reason=None,
                     current_user=local_doctor,
                 )
+                # The caller owns the transaction; its commit releases the lock.
+                session.commit()
                 results[name] = "success"
             except Exception as exc:  # noqa: BLE001 - captured for cross-thread assertion
                 session.rollback()
@@ -209,6 +212,8 @@ def test_concurrent_regenerate_only_one_winner(
                     regenerate=True,
                     current_user=local_doctor,
                 )
+                # The caller owns the transaction; its commit releases the lock.
+                session.commit()
                 results[name] = "success"
             except Exception as exc:  # noqa: BLE001 - captured for cross-thread assertion
                 session.rollback()

@@ -175,3 +175,41 @@ def test_email_normalisation_is_case_insensitive(db_session: Session, admin_user
 
     assert result.status is PatientMatchStatus.MATCHED
     assert result.candidates[0].patient_id == patient.id
+
+
+def test_confirmed_duplicate_is_not_hidden_after_25_household_phone_candidates(
+    db_session: Session, admin_user
+) -> None:
+    tag = uuid4().hex
+    phone = f"+1-555-{uuid4().int % 10**8:08d}"
+    for number in range(30):
+        _make_patient(
+            db_session,
+            created_by_id=admin_user.id,
+            last_name=f"A-{tag}-{number:02d}",
+            phone_number=phone,
+        )
+    target = _make_patient(
+        db_session, created_by_id=admin_user.id, last_name=f"Z-{tag}", phone_number=phone
+    )
+    duplicates = PatientMatchingService(db_session).find_confirmed_duplicates(
+        _identity(last_name=target.last_name, phone_number=phone)
+    )
+    assert [patient.id for patient in duplicates] == [target.id]
+
+
+def test_confirmed_duplicate_probe_remains_ambiguous_for_two_real_matches(
+    db_session: Session, admin_user
+) -> None:
+    surname = f"Z-{uuid4().hex}"
+    phone = f"+1-555-{uuid4().int % 10**8:08d}"
+    expected = {
+        _make_patient(
+            db_session, created_by_id=admin_user.id, last_name=surname, phone_number=phone
+        ).id
+        for _ in range(2)
+    }
+    found = PatientMatchingService(db_session).find_confirmed_duplicates(
+        _identity(last_name=surname, phone_number=phone)
+    )
+    assert {patient.id for patient in found} == expected

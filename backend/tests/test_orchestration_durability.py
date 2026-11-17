@@ -64,7 +64,7 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
     start_response = client.post(
         "/api/v1/workflows",
         json={"encounter_id": encounter["id"]},
-        headers=auth_header(doctor_user),
+        headers={**auth_header(doctor_user), "X-Correlation-ID": "restart-origin"},
     )
     assert start_response.status_code == 201, start_response.text
     workflow_id = uuid.UUID(start_response.json()["workflow_id"])
@@ -74,6 +74,8 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
     # --- 2. Confirm a real checkpoint exists (spec Section 29.3 point 3). --
     original_runtime: GraphRuntime = main_module.app.state.graph_runtime
     pre_restart_snapshot = original_runtime.get_state(workflow_id=workflow_id)
+    correlation_id = start_response.headers["X-Correlation-ID"]
+    assert pre_restart_snapshot.values["correlation_id"] == correlation_id
     assert pre_restart_snapshot.next == ("human_review",)
     # Pre-interrupt output is already durably checkpointed — including the
     # real Phase 4 records payload, which must round-trip as plain
@@ -95,6 +97,7 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
         post_restart_snapshot = rebuilt_runtime.get_state(workflow_id=workflow_id)
         assert post_restart_snapshot.next == ("human_review",)
         assert post_restart_snapshot.values == pre_restart_snapshot.values
+        assert post_restart_snapshot.values["correlation_id"] == correlation_id
         assert post_restart_snapshot.values["current_stage"] == "human_review"
         # Confirm previously-completed nodes are NOT rerun: the mock
         # outputs recovered from the rebuilt runtime are byte-for-byte
@@ -115,7 +118,7 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
             resume_response = client.post(
                 f"/api/v1/workflows/{workflow_id}/resume",
                 json={"decision": "approve"},
-                headers=auth_header(doctor_user),
+                headers={**auth_header(doctor_user), "X-Correlation-ID": "restart-resume"},
             )
         finally:
             main_module.app.state.graph_runtime = previous_runtime
@@ -129,6 +132,7 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
         assert body["clinical_document_id"] is not None
 
         final_snapshot = rebuilt_runtime.get_state(workflow_id=workflow_id)
+        assert final_snapshot.values["correlation_id"] == correlation_id
         assert final_snapshot.next == ()
         assert final_snapshot.values["workflow_action_result"]["mock"] is True
         assert final_snapshot.values.get("clinical_document_id") == body["clinical_document_id"]
