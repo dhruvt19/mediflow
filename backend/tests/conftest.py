@@ -85,6 +85,21 @@ def _apply_schema() -> Generator[None, None, None]:
     ensure_unprotected_database(settings.database_url, operation=_SCHEMA_LIFECYCLE)
     Base.metadata.create_all(bind=test_engine)
     yield
+    # A leaked savepoint connection blocks DROP TABLE until the client dies.
+    # This database is the disposable pytest target, so close every other
+    # backend on it before the schema teardown.
+    from sqlalchemy import text
+
+    test_engine.dispose()
+    app_db_session.engine.dispose()
+    with test_engine.connect() as conn:
+        conn.execute(
+            text(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                "WHERE datname = current_database() AND pid <> pg_backend_pid()"
+            )
+        )
+        conn.commit()
     Base.metadata.drop_all(bind=test_engine)
 
 
@@ -101,7 +116,7 @@ def _clean_test_file_storage() -> Generator[None, None, None]:
 
 
 @pytest.fixture(scope="session")
-def _shared_graph_runtime() -> Generator[GraphRuntime, None, None]:
+def _shared_graph_runtime(_apply_schema: None) -> Generator[GraphRuntime, None, None]:
     """One real ``GraphRuntime`` (PostgreSQL connection pool + compiled
     LangGraph, backed by the same disposable ``mediflow_test`` database)
     shared across the whole test session.
@@ -124,6 +139,9 @@ def _shared_graph_runtime() -> Generator[GraphRuntime, None, None]:
     see ``tests/test_orchestration_durability.py``.
     """
 
+    # Depend on ``_apply_schema`` so this pool closes before ``drop_all``.
+    # An open checkpoint connection leaves ``DROP TABLE`` waiting forever.
+    del _apply_schema
     runtime = GraphRuntime.create(settings.database_url, min_size=1, max_size=3)
     yield runtime
     runtime.close()
@@ -188,7 +206,10 @@ def db_session(monkeypatch: pytest.MonkeyPatch) -> Generator[Session, None, None
     shared_session_local = sessionmaker(
         bind=connection, autocommit=False, autoflush=False, expire_on_commit=False, future=True
     )
-    monkeypatch.setattr(orchestration_nodes, "SessionLocal", shared_session_local)
+    # Intake reads the request session while a workflow is bound. This patch
+    # remains for any node path that still opens SessionLocal directly.
+    if hasattr(orchestration_nodes, "SessionLocal"):
+        monkeypatch.setattr(orchestration_nodes, "SessionLocal", shared_session_local)
     # Phase 4 Records Retrieval opens SessionLocal at call time via
     # ``app.db.session`` (same reason as intake_node: the compiled graph
     # cannot close over a request-scoped Session). Patch the factory the

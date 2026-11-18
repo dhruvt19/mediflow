@@ -10,10 +10,12 @@ It is reached via ``request.app.state.graph_runtime`` and a thin
 dependency (``app.dependencies.orchestration.get_graph_runtime``), never a
 mutable global variable.
 
-CHECKPOINTER: startup owns the pool and library schema setup. Orchestration
-services use a session-bound runtime: the supported ``PostgresSaver`` connection
-constructor receives the request's existing psycopg connection. Checkpoints,
-domain records, audit events and replay responses then share one transaction.
+CHECKPOINTER: startup owns the pool and library schema setup. A session-bound
+runtime keeps that same pool checkpointer. Graph nodes read domain rows through
+the request session so they see the caller's uncommitted transaction. The
+request connection is not shared with the checkpointer: the library's pipeline
+cursors leave that connection busy, and a second connection must be able to
+read a checkpoint after the request returns.
 
 ``PostgresSaver.setup()`` performs a one-time, idempotent creation of
 LangGraph's own checkpoint tables (``checkpoints``, ``checkpoint_writes``,
@@ -39,6 +41,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import WorkflowExecutionError
 from app.core.logging import get_logger
 from app.core.observability import observed
+from app.db.graph_session import bind_graph_session
 from app.db.safety import ensure_unprotected_database
 from app.llm.client import create_llm_client
 from app.orchestration.contracts import DocumentationService
@@ -77,27 +80,17 @@ class GraphRuntime:
         self._session = session
 
     def for_session(self, session: Session) -> GraphRuntime:
-        """Borrow the request transaction without owning its session or pool.
+        """Bind graph nodes to the request session without owning it or the pool.
 
-        Resolve its connection at each graph operation, not at construction:
-        an idempotency collision can roll back and replace that connection.
-        No setup, commit, rollback or connection close belongs to this view.
+        Checkpoints stay on the process pool. Sharing the request connection
+        with ``PostgresSaver`` leaves a command in progress, and the next ORM
+        read fails. No setup, commit, rollback or connection close belongs
+        to this view.
         """
         return GraphRuntime(self._pool, self._graph, self._documentation_service, session=session)
 
     def _transaction_graph(self) -> CompiledStateGraph:
-        if self._session is None:
-            return self._graph
-        connection = self._session.connection()
-        driver = connection.connection.driver_connection
-        if not isinstance(driver, psycopg.Connection) or driver.autocommit:
-            raise RuntimeError("Workflow transactions require a non-autocommit psycopg connection")
-        # SQLAlchemy's logical begin can precede PostgreSQL's physical BEGIN.
-        # Establish the outer transaction before the saver's pipeline fallback
-        # enters conn.transaction(), so that fallback can only own a savepoint.
-        if driver.info.transaction_status == psycopg.pq.TransactionStatus.IDLE:
-            connection.exec_driver_sql("SELECT 1")
-        return self._graph.copy(update={"checkpointer": PostgresSaver(driver)})
+        return self._graph
 
     @classmethod
     def create(
@@ -156,7 +149,26 @@ class GraphRuntime:
         ``END`` or pauses at the human-review interrupt."""
 
         config = thread_config(workflow_id)
-        return self._transaction_graph().invoke(initial_state, config)
+        with bind_graph_session(self._session):
+            try:
+                return self._transaction_graph().invoke(initial_state, config)
+            except Exception:
+                self._discard_thread(workflow_id)
+                raise
+
+    def _discard_thread(self, workflow_id: uuid.UUID) -> None:
+        """Remove a thread the pool checkpointer stored before a start failed.
+
+        The pool commits checkpoints on their own. Domain rows still roll
+        back with the request. Deleting the new thread keeps those two
+        outcomes together when start raises.
+        """
+
+        checkpointer = getattr(self._graph, "checkpointer", None)
+        delete = getattr(checkpointer, "delete_thread", None)
+        if not callable(delete):
+            return
+        delete(str(workflow_id))
 
     @observed("workflow.resume")
     def resume(self, resume_value: str, *, workflow_id: uuid.UUID) -> dict:
@@ -164,7 +176,8 @@ class GraphRuntime:
         reviewer's decision (``"approve"`` or ``"reject"``)."""
 
         config = thread_config(workflow_id)
-        return self._transaction_graph().invoke(Command(resume=resume_value), config)
+        with bind_graph_session(self._session):
+            return self._transaction_graph().invoke(Command(resume=resume_value), config)
 
     @observed("checkpoint.write")
     def update_state(self, values: dict, *, workflow_id: uuid.UUID) -> None:
@@ -175,16 +188,17 @@ class GraphRuntime:
         """
 
         config = thread_config(workflow_id)
-        graph = self._transaction_graph()
-        previous = graph.get_state(config)
-        graph.update_state(config, values)
-        # update_state replaces the interrupted task with a scheduled task.
-        # Re-enter only the pure human-review node to persist its new interrupt;
-        # otherwise a regenerated draft would appear non-resumable on retry.
-        if previous.interrupts and graph.get_state(config).next == (
-            WorkflowStage.HUMAN_REVIEW.value,
-        ):
-            graph.invoke(None, config)
+        with bind_graph_session(self._session):
+            graph = self._transaction_graph()
+            previous = graph.get_state(config)
+            graph.update_state(config, values)
+            # update_state replaces the interrupted task with a scheduled task.
+            # Re-enter only the pure human-review node to persist its new interrupt;
+            # otherwise a regenerated draft would appear non-resumable on retry.
+            if previous.interrupts and graph.get_state(config).next == (
+                WorkflowStage.HUMAN_REVIEW.value,
+            ):
+                graph.invoke(None, config)
 
     @observed("workflow.regenerate")
     def regenerate_documentation(self, state: WorkflowState) -> DocumentationResult:
@@ -203,4 +217,5 @@ class GraphRuntime:
         no checkpoint exists yet for this ``workflow_id``."""
 
         config = thread_config(workflow_id)
-        return self._transaction_graph().get_state(config)
+        with bind_graph_session(self._session):
+            return self._transaction_graph().get_state(config)

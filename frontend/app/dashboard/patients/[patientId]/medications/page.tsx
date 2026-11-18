@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PaginationControls } from "@/components/PaginationControls";
 import { PatientSectionNav } from "@/components/PatientSectionNav";
-import { StatusBadge } from "@/components/StatusBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";

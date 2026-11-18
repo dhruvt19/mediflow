@@ -58,6 +58,23 @@ def encode_password(plain_password: str) -> bytes:
     return encoded
 
 
+_DUMMY_PASSWORD_HASH: str | None = None
+
+
+def dummy_password_hash() -> str:
+    """Return a valid bcrypt hash for login attempts with no matching account.
+
+    The hash is created once per process from a fixed non-credential string.
+    Callers must still reject the attempt when no user row exists, even if
+    verification of this hash returns true.
+    """
+
+    global _DUMMY_PASSWORD_HASH
+    if _DUMMY_PASSWORD_HASH is None:
+        _DUMMY_PASSWORD_HASH = hash_password("not-a-user-account")
+    return _DUMMY_PASSWORD_HASH
+
+
 def hash_password(plain_password: str) -> str:
     """Hash a plaintext password for storage. Never store the plaintext.
 

@@ -62,6 +62,11 @@ def main() -> int:
         EVALUATION_LIVE="false",
         LLM_API_KEY="",
     )
+    # A developer .env can turn traffic controls on. The acceptance env file
+    # did not opt in. Leave an explicit acceptance choice alone, and otherwise
+    # keep the test default so one shared sqlite budget cannot fail later cases.
+    if "TRAFFIC_CONTROLS_ENABLED" not in values:
+        os.environ["TRAFFIC_CONTROLS_ENABLED"] = "false"
     os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-do-not-use-in-production")
     args.evidence_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="mediflow-phase12-files-") as file_storage:

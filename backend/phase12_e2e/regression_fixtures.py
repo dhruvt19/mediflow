@@ -95,19 +95,23 @@ def regression_lifespan(
 
     with ExitStack() as stack:
 
+        original_create = GraphRuntime.create
+
         def existing_runtime(database_url: str, **kwargs: object) -> GraphRuntime:
             target = make_url(database_url)
             expected = make_url(phase12_storage.database_url)
-            if (target.host, target.port, target.database) != (
+            if (target.host, target.port, target.database) == (
                 expected.host,
                 expected.port,
                 expected.database,
             ):
-                raise AssertionError("Regression runtime attempted a different database")
-            rebuilt, _ = stack.enter_context(
-                connected_runtime(phase12_storage, llm_client=FakeLlmClient())
-            )
-            return rebuilt
+                rebuilt, _ = stack.enter_context(
+                    connected_runtime(phase12_storage, llm_client=FakeLlmClient())
+                )
+                return rebuilt
+            # Safety tests call the real constructor with another URL and a
+            # mocked pool. Only the acceptance database is redirected.
+            return original_create(database_url, **kwargs)
 
         monkeypatch.setattr(app.router, "lifespan_context", lifespan)
         monkeypatch.setattr(GraphRuntime, "create", staticmethod(existing_runtime))

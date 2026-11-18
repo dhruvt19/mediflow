@@ -133,7 +133,7 @@ def test_case_id_is_never_sent_to_the_provider() -> None:
     seen: dict[str, object] = {}
 
     class _Http:
-        def post(self, url, json=None, headers=None):  # noqa: ANN001
+        def post(self, url, json=None, headers=None, timeout=None):  # noqa: ANN001
             seen["json"] = json
             seen["headers"] = headers
 

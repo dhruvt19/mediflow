@@ -16,8 +16,8 @@ from app.db.base import Base
 from app.db.session import SessionLocal
 from app.llm.fake import FakeLlmClient
 from app.llm.prompts import (
-    PROMPT_DOCUMENTATION_DRAFT_V1,
-    PROMPT_DOCUMENTATION_REVISION_V1,
+    PROMPT_DOCUMENTATION_DRAFT_V2,
+    PROMPT_DOCUMENTATION_REVISION_V2,
     PROMPT_KNOWLEDGE_QUERY_V1,
 )
 from app.models.audit_event import AuditEvent
@@ -352,12 +352,12 @@ class SyntheticCase:
             branch=branch,
         )
         complaint = str(intake["structured_fields"]["chief_complaint"])
-        self.llm.responses[PROMPT_DOCUMENTATION_DRAFT_V1] = scripted_draft(
+        self.llm.responses[PROMPT_DOCUMENTATION_DRAFT_V2] = scripted_draft(
             intake_id, complaint=complaint
         )
         if branch == "regeneration":
             self.llm.queue(
-                PROMPT_DOCUMENTATION_REVISION_V1,
+                PROMPT_DOCUMENTATION_REVISION_V2,
                 scripted_draft(intake_id, 1, complaint=complaint),
                 scripted_draft(intake_id, 2, complaint=complaint),
             )

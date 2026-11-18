@@ -19,7 +19,7 @@ from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.llm.citation_grounding import CitationGroundingValidator
 from app.llm.fake import FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V1
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
 from app.llm.schemas import DocumentationDraftOutput
 from app.main import create_app
 from app.mcp.runtime import MediFlowMcpRuntime
@@ -157,7 +157,7 @@ def assert_connected_review(case: SyntheticCase, branch: str, workflow: dict) ->
     call = next(
         c
         for c in case.llm.calls
-        if c.workflow_id == str(identifier) and c.prompt_version == PROMPT_DOCUMENTATION_DRAFT_V1
+        if c.workflow_id == str(identifier) and c.prompt_version == PROMPT_DOCUMENTATION_DRAFT_V2
     )
     assert CHUNK in call.user_prompt and case.ids["intakes"][branch] in call.user_prompt
     with PostgresSaver.from_conn_string(case.storage.dsn) as reader:

@@ -22,7 +22,7 @@ from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import UserCreate
 from app.security.jwt import create_access_token
-from app.security.password import hash_password, verify_password
+from app.security.password import dummy_password_hash, hash_password, verify_password
 
 
 class AuthService:
@@ -71,7 +71,14 @@ class AuthService:
         """
 
         user = self._users.get_by_email(email)
-        if user is None or not verify_password(password, user.password_hash):
+        # Always run the real verifier. Skipping it for an unknown email makes
+        # that path observably shorter than a wrong password for a real account.
+        stored_hash = user.password_hash if user is not None else dummy_password_hash()
+        try:
+            password_matches = verify_password(password, stored_hash)
+        except (TypeError, ValueError):
+            password_matches = False
+        if user is None or not password_matches:
             raise InvalidCredentialsError()
         if not user.is_active:
             raise InactiveUserError()

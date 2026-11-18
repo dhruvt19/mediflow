@@ -35,7 +35,7 @@ from langgraph.types import interrupt
 
 from app.core.logging import get_logger
 from app.core.observability import observed, record_operation, trace_scope
-from app.db.session import SessionLocal
+from app.db.graph_session import open_graph_session
 from app.models.intake_record import IntakeRecord
 from app.orchestration.contracts import (
     DocumentationService,
@@ -69,11 +69,8 @@ def intake_node(state: WorkflowState) -> dict:
     """
 
     intake_id = uuid.UUID(state["intake_id"])
-    session = SessionLocal()
-    try:
+    with open_graph_session() as session:
         record = session.get(IntakeRecord, intake_id)
-    finally:
-        session.close()
 
     if record is None or str(record.encounter_id) != state["encounter_id"]:
         logger.warning(

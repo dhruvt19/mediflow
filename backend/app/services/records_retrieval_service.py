@@ -32,6 +32,7 @@ from app.core.exceptions import (
 from app.core.logging import get_logger
 from app.core.observability import observed
 from app.db import session as db_session
+from app.db.graph_session import current_graph_session
 from app.models.appointment import Appointment
 from app.models.enums import ClinicalDocumentStatus
 from app.models.intake_record import IntakeRecord
@@ -86,8 +87,7 @@ class RealRecordsRetrievalService:
         actor_id = _require_uuid(state.get("actor_id"), "actor_id")
         intake_id = _require_uuid(state.get("intake_id"), "intake_id")
 
-        owns_session = self._session_factory is None
-        session = self._open_session()
+        session, owns_session = self._open_session()
         try:
             result = self._retrieve_authorized(
                 session,
@@ -101,10 +101,15 @@ class RealRecordsRetrievalService:
 
         return result
 
-    def _open_session(self) -> Session:
+    def _open_session(self) -> tuple[Session, bool]:
         if self._session_factory is not None:
-            return self._session_factory()
-        return db_session.SessionLocal()
+            return self._session_factory(), True
+        # A workflow bound to the request transaction must read that session.
+        # Closing it would end the caller's transaction.
+        bound = current_graph_session()
+        if bound is not None:
+            return bound, False
+        return db_session.SessionLocal(), True
 
     def _retrieve_authorized(
         self,

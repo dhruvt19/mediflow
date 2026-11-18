@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PatientSectionNav } from "@/components/PatientSectionNav";
-import { StatusBadge } from "@/components/StatusBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";

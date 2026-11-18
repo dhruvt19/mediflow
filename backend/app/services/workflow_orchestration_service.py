@@ -122,10 +122,11 @@ class WorkflowOrchestrationService:
     The read paths (``get_workflow``, ``list_revisions``) commit their own
     compensating writes; they are not idempotent mutations.
 
-    The session-bound runtime uses this session's psycopg connection for
-    checkpoint reads and writes. Checkpoints cannot commit ahead of domain
-    records, audit events or the idempotent response. Startup alone owns
-    the library's schema setup; binding a request performs no DDL.
+    Graph nodes read this session. Checkpoints stay on the process pool so a
+    later process can read them after commit. A start that raises deletes
+    that new thread first, so a rolled-back request does not leave one.
+    Startup alone owns the library's schema setup; binding a request
+    performs no DDL.
     """
 
     def __init__(

@@ -5,7 +5,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { InvoiceStatusActions } from "@/components/InvoiceStatusActions";
 import { PatientSectionNav } from "@/components/PatientSectionNav";
 import { RecordPaymentForm } from "@/components/RecordPaymentForm";
-import { StatusBadge } from "@/components/StatusBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { formatDateTime, formatDate, formatMoney } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";

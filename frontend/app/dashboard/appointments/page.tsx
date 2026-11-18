@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PaginationControls } from "@/components/PaginationControls";
-import { StatusBadge } from "@/components/StatusBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import type { Appointment, Page as ApiPage } from "@/lib/types";
