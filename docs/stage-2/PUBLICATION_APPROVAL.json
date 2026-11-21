@@ -1,0 +1,27 @@
+{
+  "actual_response": "Approve publication and branch policy",
+  "recorded_utc": "2026-11-21T21:26:25.934195+00:00",
+  "owner": "Sole project owner (GitHub dhruvt19)",
+  "approved_source_commit": "dbf7f1bdfc8e904485205a0b7a7feab15e86adf2",
+  "approved_patch_sha256": "8452e90ed5587041746001145ad1f2f2b8e42b0e8e4e74e2e641118b01453f4a",
+  "approved_plan_sha256": "9f19306b5f38473992b28d1ec36a14768b032edffd41967b911d025144623435",
+  "repository": "dhruvt19/mediflow",
+  "visibility": "private",
+  "remote_branch": "codex/stage-2-engineering-gates",
+  "base_branch": "master",
+  "authorized": [
+    "publish reviewed branch",
+    "open draft PR",
+    "bounded provider-free hosted CI and negative probes",
+    "scoped CI fixes and evidence follow-ups",
+    "require PR with zero external approvals",
+    "require conversation resolution",
+    "retain strict frontend quality and backend quality checks"
+  ],
+  "merge_authorized": false,
+  "deployment_authorized": false,
+  "paid_provider_calls_authorized": false,
+  "database_cutover_authorized": false,
+  "quota_release_authorized": false,
+  "authority": "Actual user response to the concrete Stage 2 publication and branch-policy question"
+}
