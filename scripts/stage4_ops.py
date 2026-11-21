@@ -244,7 +244,7 @@ def search_probe() -> None:
     config = values()
     auth = {"user": "stage4_app", "password": config["ELASTICSEARCH_PASSWORD"]}
     assert request("/")[0] == 401, "Anonymous access was not rejected"
-    assert request("/", user="stage4_app", password="invalid")[0] == 401
+    assert request("/", user="stage4_app", password=secrets.token_urlsafe(48))[0] == 401
     assert request("/", **auth)[0] == 200
     assert request("/_security/user", **auth)[0] == 403
     assert request("/unrelated_index", method="PUT", payload={}, **auth)[0] == 403
@@ -348,7 +348,7 @@ def rag_tests() -> None:
                 "TRAFFIC_CONTROLS_ENABLED": "false",
                 "HF_HUB_OFFLINE": "1",
                 "TRANSFORMERS_OFFLINE": "1",
-                "DATABASE_URL": "postgresql+psycopg://offline:offline@127.0.0.1:9/offline",
+                "DATABASE_URL": "postgresql+psycopg://offline@127.0.0.1:9/offline",
                 "QDRANT_URL": "http://127.0.0.1:6366",
                 "QDRANT_API_KEY": config["QDRANT_QUERY_KEY"],
                 "QDRANT_TEST_SIGNING_KEY": config["QDRANT_ADMIN_KEY"],

@@ -236,6 +236,8 @@ jobs:
           docker build --label "org.opencontainers.image.revision=$SOURCE_REVISION" --label com.mediflow.source-state=committed --tag mediflow-api:ci backend
           docker build --label "org.opencontainers.image.revision=$SOURCE_REVISION" --label com.mediflow.source-state=committed --tag mediflow-frontend:ci frontend
           python scripts/verify_engineering_images.py --backend mediflow-api:ci --frontend mediflow-frontend:ci --head "$SOURCE_REVISION" --output reports/ci/image-provenance.json
+      - name: Fetch pinned synthetic database image for startup
+        run: docker pull postgres@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
       - name: Start actual nonroot images with only a new synthetic database
         working-directory: backend
         run: python -m phase12_e2e.image_startup --backend mediflow-api:ci --frontend mediflow-frontend:ci --evidence-dir ../reports/ci/image-startup

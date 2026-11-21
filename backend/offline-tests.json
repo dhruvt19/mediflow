@@ -40,7 +40,8 @@
     "tests/test_stage1_reconciliation.py",
     "tests/test_stage1_rag_credentials.py",
     "tests/test_stage2_ephemeral_guards.py",
-    "tests/test_stage2_cors.py"
+    "tests/test_stage2_cors.py",
+    "tests/test_stage2_cli_boundaries.py"
   ],
   "deselect": [
     "tests/security_adversarial/test_documentation_trust_boundary.py::test_L_authorization_rejects_other_encounter_before_grounding"

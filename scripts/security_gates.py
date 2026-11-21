@@ -10,6 +10,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from engineering_workspace import EngineeringWorkspace
+
 
 def findings(report: dict[str, Any]) -> list[dict[str, str]]:
     """Retain every Trivy severity, including unknown and vendor-unfixed issues."""
@@ -106,6 +108,7 @@ def main() -> int:
     parser.add_argument("--scope", choices=("engineering", "production"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = EngineeringWorkspace().new_report(args.output)
     try:
         result = evaluate(
             json.loads(args.report.read_text(encoding="utf-8")),
@@ -114,7 +117,10 @@ def main() -> int:
             args.scope,
         )
     except (OSError, ValueError, KeyError, TypeError):
-        result = {"status": "FAIL", "reason": "Required scanner or decision evidence is invalid"}
+        result = {
+            "status": "FAIL",
+            "reason": "Required scanner or decision evidence is invalid",
+        }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps({key: value for key, value in result.items() if key != "unapproved_findings"}))

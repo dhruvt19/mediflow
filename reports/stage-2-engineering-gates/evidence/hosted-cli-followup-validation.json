@@ -1,0 +1,9 @@
+{
+  "boundary_tests": 3,
+  "script_tests": 30,
+  "ruff": "PASS",
+  "format": "PASS",
+  "provider_calls": 0,
+  "database_writes": 0,
+  "note": "Initial unguarded focused invocation selected shared fixtures and was rejected by PostgreSQL authentication; no session established. Corrected focused invocation uses --noconftest and ci_offline_guard."
+}

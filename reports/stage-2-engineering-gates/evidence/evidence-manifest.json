@@ -17,19 +17,19 @@
       "path": "actual-image-startup-cleanup.json",
       "sha256": "b9fe79f47ee46452b75d5af1f63153eb4037915c1bb4d46c2d249299e4c9c83c",
       "bytes": 176,
-      "original_private_sha256": null
+      "original_private_sha256": "b9fe79f47ee46452b75d5af1f63153eb4037915c1bb4d46c2d249299e4c9c83c"
     },
     {
       "path": "actual-image-startup.json",
       "sha256": "465600be7c2922856ab5196ba7593e69b56c1d9d27c91970d24f4327e7d8bc62",
       "bytes": 489,
-      "original_private_sha256": null
+      "original_private_sha256": "465600be7c2922856ab5196ba7593e69b56c1d9d27c91970d24f4327e7d8bc62"
     },
     {
       "path": "backend-engineering-security.json",
       "sha256": "7c0f4208f896972f2bb2320e9e6676237d795329dd81d87825d1a2040cf02fe4",
       "bytes": 236,
-      "original_private_sha256": null
+      "original_private_sha256": "7c0f4208f896972f2bb2320e9e6676237d795329dd81d87825d1a2040cf02fe4"
     },
     {
       "path": "baseline-manifest.json",
@@ -59,49 +59,49 @@
       "path": "connected.xml",
       "sha256": "8023690bbceae271629ad2e2b7fd6c1176d9221029b081da3480b4d9d2a48cb8",
       "bytes": 3789,
-      "original_private_sha256": null
+      "original_private_sha256": "8023690bbceae271629ad2e2b7fd6c1176d9221029b081da3480b4d9d2a48cb8"
     },
     {
       "path": "docker-recovery-result.json",
       "sha256": "5cefa4af2a6beb073143834130f7a66cfdc934c2ae838fe7c3a2a4f02dbb0148",
       "bytes": 4052,
-      "original_private_sha256": null
+      "original_private_sha256": "5cefa4af2a6beb073143834130f7a66cfdc934c2ae838fe7c3a2a4f02dbb0148"
     },
     {
       "path": "frontend-engineering-security.json",
       "sha256": "fbe58640572c8571ad9443f5c3d24f90975f4b6c9ef2e00405498735e53d07f3",
       "bytes": 235,
-      "original_private_sha256": null
+      "original_private_sha256": "fbe58640572c8571ad9443f5c3d24f90975f4b6c9ef2e00405498735e53d07f3"
     },
     {
       "path": "frontend-linux-checks.txt",
       "sha256": "75f8296aec2519cda375f43b32f4fafa9e3c6dee9aa702bc2cdbee7e10791c4c",
       "bytes": 683,
-      "original_private_sha256": null
+      "original_private_sha256": "75f8296aec2519cda375f43b32f4fafa9e3c6dee9aa702bc2cdbee7e10791c4c"
     },
     {
       "path": "frontend-linux.xml",
       "sha256": "4a116e7b9cfe419806283f31efc9e0c10f2d7943a516e70873b0068c337744a8",
       "bytes": 43113,
-      "original_private_sha256": null
+      "original_private_sha256": "4a116e7b9cfe419806283f31efc9e0c10f2d7943a516e70873b0068c337744a8"
     },
     {
       "path": "frontend-production-security-blocked.json",
       "sha256": "49dc5e21a04984f5f52854814c55d21074708820f1e3c2b8f4edba0c84f74828",
       "bytes": 15298,
-      "original_private_sha256": null
+      "original_private_sha256": "49dc5e21a04984f5f52854814c55d21074708820f1e3c2b8f4edba0c84f74828"
     },
     {
       "path": "frontend-transport-result.json",
       "sha256": "9fbe16ed67c42654c12c2369b762e82efea55c464b2a1970bd07d7521faef070",
       "bytes": 67,
-      "original_private_sha256": null
+      "original_private_sha256": "9fbe16ed67c42654c12c2369b762e82efea55c464b2a1970bd07d7521faef070"
     },
     {
       "path": "host-dns-remediation.json",
       "sha256": "b9c5bf72a6aa204f95f40003a38cc1a5f4e9df412907d0515919561c71a51e9d",
       "bytes": 389,
-      "original_private_sha256": null
+      "original_private_sha256": "b9c5bf72a6aa204f95f40003a38cc1a5f4e9df412907d0515919561c71a51e9d"
     },
     {
       "path": "hosted-baseline-byte-repair.json",
@@ -110,9 +110,21 @@
       "original_private_sha256": null
     },
     {
+      "path": "hosted-cli-followup-validation.json",
+      "sha256": "900c22facef0d0e83503cc53f0a79d6fe7504640a1f747ae0753262c224c32f9",
+      "bytes": 357,
+      "original_private_sha256": null
+    },
+    {
       "path": "hosted-cycle-identity.json",
       "sha256": "6fd20fc363fdaba13f62de91e77f457bebee8de0d71f5caf38afa3ca041359bc",
       "bytes": 673,
+      "original_private_sha256": null
+    },
+    {
+      "path": "hosted-third-run-summary.json",
+      "sha256": "14b498a533049706174f7c711dffd1fc6e38dbf1fdb3e0dd906e66a49d405ea2",
+      "bytes": 1131,
       "original_private_sha256": null
     },
     {
@@ -125,13 +137,13 @@
       "path": "legacy-forensic-preservation.json",
       "sha256": "1df02623fd668c72bf2fa3e784ebcec25ec6d95224c3cc4e3d140a4cbdc88416",
       "bytes": 726,
-      "original_private_sha256": null
+      "original_private_sha256": "1df02623fd668c72bf2fa3e784ebcec25ec6d95224c3cc4e3d140a4cbdc88416"
     },
     {
       "path": "legacy-recovery-candidate.json",
       "sha256": "7b1bd720073c9f8fd89a4029ed6e84020a12f46101e5b650c4f4fc604f15f401",
       "bytes": 1535,
-      "original_private_sha256": null
+      "original_private_sha256": "7b1bd720073c9f8fd89a4029ed6e84020a12f46101e5b650c4f4fc604f15f401"
     },
     {
       "path": "lifecycle-cleanup.json",
@@ -155,151 +167,151 @@
       "path": "lifecycle.xml",
       "sha256": "1e968be0f31f011d847905a757bc9309c9e04aa253798fabdf56ee9a73f1e01b",
       "bytes": 3278,
-      "original_private_sha256": null
+      "original_private_sha256": "1fbeca620c67c46f5dbfaeb3dcf7ff67c9d6d0a67b7343424170056d08a50532"
     },
     {
       "path": "linux-installed-dependency-gate.json",
       "sha256": "376aae00aced59a7b1315fa9a0332b0fb0aaab5c8b914fb5cf965b339bdf2219",
       "bytes": 4894,
-      "original_private_sha256": null
+      "original_private_sha256": "376aae00aced59a7b1315fa9a0332b0fb0aaab5c8b914fb5cf965b339bdf2219"
     },
     {
       "path": "linux-offline-and-guards.txt",
       "sha256": "ab7263fd2ecc1f1abbd599573540a7ebe6909fbf1bf9f6742f825345f868e83a",
       "bytes": 3985,
-      "original_private_sha256": null
+      "original_private_sha256": "ab7263fd2ecc1f1abbd599573540a7ebe6909fbf1bf9f6742f825345f868e83a"
     },
     {
       "path": "linux-offline.xml",
       "sha256": "a4b7eeb87949a2571c34aa3b4a6830067296a34f6fc818a73a2fde7377ced3dd",
       "bytes": 238198,
-      "original_private_sha256": null
+      "original_private_sha256": "e008a1cd5f235a226dc42c2ca74a23f60c7f022ab261760c30f7f3ffaf087c74"
     },
     {
       "path": "mypy-linux.txt",
       "sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
       "bytes": 44,
-      "original_private_sha256": null
+      "original_private_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76"
     },
     {
       "path": "negative-backend-typing.txt",
       "sha256": "a4a7997578b40ab07c15d9ba35d14bc2d0e02c0af6175ebcfbd56a96990cfa2f",
       "bytes": 243,
-      "original_private_sha256": null
+      "original_private_sha256": "a4a7997578b40ab07c15d9ba35d14bc2d0e02c0af6175ebcfbd56a96990cfa2f"
     },
     {
       "path": "negative-empty-mandatory-suite.txt",
       "sha256": "b100c4d562a72eda789a26f0378c0c67e78c19369072ac1b6766e8d777f9cd4e",
       "bytes": 108,
-      "original_private_sha256": null
+      "original_private_sha256": "b100c4d562a72eda789a26f0378c0c67e78c19369072ac1b6766e8d777f9cd4e"
     },
     {
       "path": "negative-eslint.txt",
       "sha256": "78a97ea8387dc21a7b2aeea15ada2112d854088a28520012b5f1d211351b792d",
       "bytes": 1356,
-      "original_private_sha256": null
+      "original_private_sha256": "78a97ea8387dc21a7b2aeea15ada2112d854088a28520012b5f1d211351b792d"
     },
     {
       "path": "negative-gate-results.json",
       "sha256": "e3ade8b42c4ff191afbfd511a5d267d5ad9974f5cee56f56e9dc2194d9e14513",
       "bytes": 2742,
-      "original_private_sha256": null
+      "original_private_sha256": "e3ade8b42c4ff191afbfd511a5d267d5ad9974f5cee56f56e9dc2194d9e14513"
     },
     {
       "path": "negative-import-integrity.txt",
       "sha256": "c7af3cca26ec4b9015226823c301caa90ceed3f46c490f8082afa9d8f83f766c",
       "bytes": 162,
-      "original_private_sha256": null
+      "original_private_sha256": "c7af3cca26ec4b9015226823c301caa90ceed3f46c490f8082afa9d8f83f766c"
     },
     {
       "path": "negative-missing-release-evidence.txt",
       "sha256": "490e0ee83c0a15601d54b4523b1e234d61e692610dd78d162aeaa38d51d6c063",
       "bytes": 110,
-      "original_private_sha256": null
+      "original_private_sha256": "490e0ee83c0a15601d54b4523b1e234d61e692610dd78d162aeaa38d51d6c063"
     },
     {
       "path": "negative-pytest-assertion.txt",
       "sha256": "a698a5a090958fe28481125ca4d124d4fa7239940ee89b4594dbb9906eb495a2",
       "bytes": 603,
-      "original_private_sha256": null
+      "original_private_sha256": "a698a5a090958fe28481125ca4d124d4fa7239940ee89b4594dbb9906eb495a2"
     },
     {
       "path": "negative-required-service.txt",
       "sha256": "5fdca88199b53e3ccd640aa60124d34f48dd4b9967afc5ce9addac2a532c4b6c",
       "bytes": 2545,
-      "original_private_sha256": null
+      "original_private_sha256": "5fdca88199b53e3ccd640aa60124d34f48dd4b9967afc5ce9addac2a532c4b6c"
     },
     {
       "path": "negative-ruff-format.txt",
       "sha256": "0198ae144a8bd7fd3d4aa232487b5424e7586248cff74b1d1dda7fc838ac4a07",
       "bytes": 120,
-      "original_private_sha256": null
+      "original_private_sha256": "0198ae144a8bd7fd3d4aa232487b5424e7586248cff74b1d1dda7fc838ac4a07"
     },
     {
       "path": "negative-ruff-lint.txt",
       "sha256": "fe01a514a48641a3df56630a113b66c7617fdc798cd937b6c36beb2a35291b51",
       "bytes": 284,
-      "original_private_sha256": null
+      "original_private_sha256": "fe01a514a48641a3df56630a113b66c7617fdc798cd937b6c36beb2a35291b51"
     },
     {
       "path": "negative-typescript.txt",
       "sha256": "cc22da32cbd5d2ec3f93615719e797f413f6f40243066916f0404a0306c35383",
       "bytes": 138,
-      "original_private_sha256": null
+      "original_private_sha256": "cc22da32cbd5d2ec3f93615719e797f413f6f40243066916f0404a0306c35383"
     },
     {
       "path": "negative-unexpected-skip.txt",
       "sha256": "92cfb7c7125981cfe214aa706d8e0bbd808844ed441f9c3b7ac4be5020487fe2",
       "bytes": 732,
-      "original_private_sha256": null
+      "original_private_sha256": "92cfb7c7125981cfe214aa706d8e0bbd808844ed441f9c3b7ac4be5020487fe2"
     },
     {
       "path": "negative-vitest.txt",
       "sha256": "faba4586b02cd05ba5ea8bcc3f39388b4b61cbf08092d385d087c770df273a5a",
       "bytes": 1340,
-      "original_private_sha256": null
+      "original_private_sha256": "faba4586b02cd05ba5ea8bcc3f39388b4b61cbf08092d385d087c770df273a5a"
     },
     {
       "path": "post-resume-service-checks.json",
       "sha256": "8e3aa6d59ee94584cf9b5d0426e81364b2e4590789c011055c8a464d3a0b315b",
       "bytes": 998,
-      "original_private_sha256": null
+      "original_private_sha256": "8e3aa6d59ee94584cf9b5d0426e81364b2e4590789c011055c8a464d3a0b315b"
     },
     {
       "path": "preserved-input-commit.json",
       "sha256": "e21ac1a5da5408c67300b3f62cf53abbd94bc12fc7cee395265460c98b428d2a",
       "bytes": 11264,
-      "original_private_sha256": null
+      "original_private_sha256": "e21ac1a5da5408c67300b3f62cf53abbd94bc12fc7cee395265460c98b428d2a"
     },
     {
       "path": "public-model-integrity.json",
       "sha256": "bb1ffd2b2f4b6eedd8203a16058cdfc00d76afc444c0c4f15333003ae1f34541",
       "bytes": 552,
-      "original_private_sha256": null
+      "original_private_sha256": "bb1ffd2b2f4b6eedd8203a16058cdfc00d76afc444c0c4f15333003ae1f34541"
     },
     {
       "path": "pylint-current-diagnostics.json",
       "sha256": "6012b10237bac0300141173db8fdc40e2ae0fe752c53afb77c1d6c37b949bd88",
       "bytes": 29246,
-      "original_private_sha256": null
+      "original_private_sha256": "6012b10237bac0300141173db8fdc40e2ae0fe752c53afb77c1d6c37b949bd88"
     },
     {
       "path": "pylint-regression-gate.json",
       "sha256": "3828ef79e28e1d09941381727e078ffd4c99e52cc761a27fc08786d3acab5771",
       "bytes": 102,
-      "original_private_sha256": null
+      "original_private_sha256": "3828ef79e28e1d09941381727e078ffd4c99e52cc761a27fc08786d3acab5771"
     },
     {
       "path": "rag-plumbing.xml",
       "sha256": "995ae49147c520025e3ff0fd6381ba959aecd0ce38fc6212a82b5d2e6516552c",
       "bytes": 877,
-      "original_private_sha256": null
+      "original_private_sha256": "995ae49147c520025e3ff0fd6381ba959aecd0ce38fc6212a82b5d2e6516552c"
     },
     {
       "path": "real-model-corpus-ingestion.json",
       "sha256": "7414c27c6fae35dd498df1b57d10d1f723efef5c872b762e4008307618ac3160",
       "bytes": 326,
-      "original_private_sha256": null
+      "original_private_sha256": "7414c27c6fae35dd498df1b57d10d1f723efef5c872b762e4008307618ac3160"
     },
     {
       "path": "scoped-file-changes.json",
@@ -311,13 +323,13 @@
       "path": "script-tests.txt",
       "sha256": "c1ac4a05cdda575d6f83f17d061d9e3b77260d7630e1ee70aa1e122c69cabbb7",
       "bytes": 3559,
-      "original_private_sha256": null
+      "original_private_sha256": "c1ac4a05cdda575d6f83f17d061d9e3b77260d7630e1ee70aa1e122c69cabbb7"
     },
     {
       "path": "second-desktop-recovery.json",
       "sha256": "4d76c00bc2aa6925cda8068038b985d68003c92686049207a13596d9a9018d4e",
       "bytes": 859,
-      "original_private_sha256": null
+      "original_private_sha256": "4d76c00bc2aa6925cda8068038b985d68003c92686049207a13596d9a9018d4e"
     },
     {
       "path": "security-cleanup.json",
@@ -341,7 +353,7 @@
       "path": "security.xml",
       "sha256": "5f0ee90d6597d54b4c918f179b6c69f23729ad01d1809069c95887e57f8f8a4d",
       "bytes": 30048,
-      "original_private_sha256": null
+      "original_private_sha256": "5f0ee90d6597d54b4c918f179b6c69f23729ad01d1809069c95887e57f8f8a4d"
     },
     {
       "path": "separate-work-preservation.json",
@@ -359,31 +371,31 @@
       "path": "source-ruff-format.txt",
       "sha256": "14cd9920e1b6bbaae446bb9a28789d278bea54c3ba8b471d60ca57d57b13c420",
       "bytes": 28,
-      "original_private_sha256": null
+      "original_private_sha256": "14cd9920e1b6bbaae446bb9a28789d278bea54c3ba8b471d60ca57d57b13c420"
     },
     {
       "path": "source-ruff-lint.txt",
       "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
       "bytes": 19,
-      "original_private_sha256": null
+      "original_private_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
     },
     {
       "path": "source-workflow-policy-ci.txt",
       "sha256": "744fd00e654e79b8dc093dea5508ed52fa3b5aac9bb54fdb476bcc46c24e69ec",
       "bytes": 180,
-      "original_private_sha256": null
+      "original_private_sha256": "744fd00e654e79b8dc093dea5508ed52fa3b5aac9bb54fdb476bcc46c24e69ec"
     },
     {
       "path": "source-workflow-policy-release.txt",
       "sha256": "1812aa601c3d1d74d3a6ca7d1e3a64ff7be7ca0f513b88edaab1859c6561302f",
       "bytes": 99,
-      "original_private_sha256": null
+      "original_private_sha256": "1812aa601c3d1d74d3a6ca7d1e3a64ff7be7ca0f513b88edaab1859c6561302f"
     },
     {
       "path": "torch-public-advisories.json",
       "sha256": "5c591e81d416d50c8cb1c44e3f880ecdd042b04c32b587f7c719ff1f3b207546",
       "bytes": 85,
-      "original_private_sha256": null
+      "original_private_sha256": "5c591e81d416d50c8cb1c44e3f880ecdd042b04c32b587f7c719ff1f3b207546"
     },
     {
       "path": "transport-cleanup.json",
@@ -401,7 +413,7 @@
       "path": "transport.xml",
       "sha256": "5322bce6e1a3c9ce7ea14d714332e9810055762e18eed15df96bf3dba80c5404",
       "bytes": 387,
-      "original_private_sha256": null
+      "original_private_sha256": "5322bce6e1a3c9ce7ea14d714332e9810055762e18eed15df96bf3dba80c5404"
     },
     {
       "path": "verified-scanner-executables.json",
@@ -413,19 +425,19 @@
       "path": "windows-installed-dependency-gate.json",
       "sha256": "df190594fc99c547e453dda9cc3da6a6eb180be7b6e1b9a195a0fab53335a377",
       "bytes": 4093,
-      "original_private_sha256": null
+      "original_private_sha256": "df190594fc99c547e453dda9cc3da6a6eb180be7b6e1b9a195a0fab53335a377"
     },
     {
       "path": "windows-offline.xml",
       "sha256": "e807f516ac6c70614a858a757d08780f41796d27d13ca421803e570d32424673",
       "bytes": 237935,
-      "original_private_sha256": null
+      "original_private_sha256": "b2a91544459b41f89f5e3740420f891922cc042af0f523f7ad9d52363417467f"
     },
     {
       "path": "workflow-actionlint.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "bytes": 0,
-      "original_private_sha256": null
+      "original_private_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
   "followup_note": "Host failures and scoped repairs are retained separately; no old approval or source evidence was rewritten."

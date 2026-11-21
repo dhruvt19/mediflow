@@ -67,8 +67,15 @@ class EphemeralStorageConfig(StorageConfig):
     def verify_container(self) -> None:
         """Refuse identity, label, mount, binding and image substitution."""
         receipt = self.receipt()
+        run_id = receipt.get("run_id", "")
+        container_name = receipt.get("container_name", "")
+        if (
+            not re.fullmatch(r"[a-f0-9]{16}", run_id)
+            or container_name != "mediflow-stage2-" + run_id + "-db"
+        ):
+            raise ValueError("Docker inspection requires a valid owned container name")
         result = subprocess.run(
-            ["docker", "inspect", receipt["container_name"]],
+            ["docker", "inspect", "--", container_name],
             capture_output=True,
             text=True,
             check=True,
