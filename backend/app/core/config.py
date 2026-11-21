@@ -287,7 +287,8 @@ class Settings(BaseSettings):
         if self.app_env not in (Environment.PRODUCTION, Environment.STAGING):
             return self
 
-        jwt_default = str(type(self).model_fields["jwt_secret_key"].default)
+        field_definitions = dict(type(self).model_fields)
+        jwt_default = str(field_definitions["jwt_secret_key"].default)
         minimum_bytes = {"HS256": 32, "HS384": 48, "HS512": 64}[self.jwt_algorithm]
         if _insecure_secret(self.jwt_secret_key, default=jwt_default, minimum_bytes=minimum_bytes):
             _reject_setting(
@@ -296,7 +297,7 @@ class Settings(BaseSettings):
                 "jwt_signing_configuration",
                 "Secure explicit JWT signing configuration is required for staging/production.",
             )
-        database_default = str(type(self).model_fields["database_url"].default)
+        database_default = str(field_definitions["database_url"].default)
         if _insecure_database_url(self.database_url, default=database_default):
             _reject_setting(
                 type(self),

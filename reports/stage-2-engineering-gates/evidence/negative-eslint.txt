@@ -1,0 +1,14 @@
+
+C:\Users\USER\Downloads\Mediflow\frontend\components\EngineeringNegative.tsx
+  1:32  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\USER\Downloads\Mediflow\frontend\components\EngineeringNegative.tsx:1:32
+> 1 | export function Broken() { if (Math.random()) { useState(0); } return null; }
+    |                                ^^^^^^^^^^^^^ Cannot call impure function
+  2 |  react-hooks/purity
+  1:49  error  React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render                                                                                                                                                                                                                                                                                                                                                                                                                                                                   react-hooks/rules-of-hooks
+
+✖ 2 problems (2 errors, 0 warnings)
+

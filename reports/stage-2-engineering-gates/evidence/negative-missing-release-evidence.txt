@@ -1,0 +1,1 @@
+{"status": "FAIL", "gate": "release", "reason": "Required evidence/configuration is unavailable or invalid"}

@@ -1,0 +1,27 @@
+PASS: operator provisioned collection; anonymous denied and scoped query access verified
+PASS: operator provisioned collection; anonymous denied and scoped query access verified
+test_archival_not_run_requires_an_exact_explicit_policy (test_engineering_gates.EngineeringEvidenceTests.test_archival_not_run_requires_an_exact_explicit_policy) ... ok
+test_every_mandatory_ci_job_blocks_on_non_success_or_absence (test_engineering_gates.EngineeringEvidenceTests.test_every_mandatory_ci_job_blocks_on_non_success_or_absence) ... ok
+test_release_rejects_missing_or_other_commit_evaluation (test_engineering_gates.EngineeringEvidenceTests.test_release_rejects_missing_or_other_commit_evaluation) ... ok
+test_successful_test_report_preserves_actual_count (test_engineering_gates.EngineeringEvidenceTests.test_successful_test_report_preserves_actual_count) ... ok
+test_test_report_rejects_empty_skipped_failed_and_error_cases (test_engineering_gates.EngineeringEvidenceTests.test_test_report_rejects_empty_skipped_failed_and_error_cases) ... ok
+test_advisory_decision_is_exact_expiring_and_scope_bound (test_security_gates.SecurityGateTests.test_advisory_decision_is_exact_expiring_and_scope_bound) ... ok
+test_empty_or_wrong_artifact_scan_cannot_pass (test_security_gates.SecurityGateTests.test_empty_or_wrong_artifact_scan_cannot_pass) ... ok
+test_receipts_and_credential_values_are_not_published (test_security_gates.SecurityGateTests.test_receipts_and_credential_values_are_not_published) ... ok
+test_unverified_cpu_wheel_cannot_use_public_release_audit (test_security_gates.SecurityGateTests.test_unverified_cpu_wheel_cannot_use_public_release_audit) ... ok
+test_actual_final_owner_acceptance_passes (test_stage0_contract.StageZeroContractTests.test_actual_final_owner_acceptance_passes) ... ok
+test_complete_metadata_is_not_always_rejected_but_stale_evidence_is (test_stage0_contract.StageZeroContractTests.test_complete_metadata_is_not_always_rejected_but_stale_evidence_is) ... ok
+test_current_partial_owner_approval_does_not_pass_full_gate (test_stage0_contract.StageZeroContractTests.test_current_partial_owner_approval_does_not_pass_full_gate) ... ok
+test_empty_approval_groups_cannot_bypass_gate (test_stage0_contract.StageZeroContractTests.test_empty_approval_groups_cannot_bypass_gate) ... ok
+test_modified_document_cannot_reuse_unchanged_manifest (test_stage0_contract.StageZeroContractTests.test_modified_document_cannot_reuse_unchanged_manifest) ... ok
+test_original_score_contract_is_accepted (test_stage0_contract.StageZeroContractTests.test_original_score_contract_is_accepted) ... ok
+test_owner_acceptance_cannot_fabricate_clinical_or_runtime_proof (test_stage0_contract.StageZeroContractTests.test_owner_acceptance_cannot_fabricate_clinical_or_runtime_proof) ... ok
+test_reweighting_and_denominator_substitution_are_rejected (test_stage0_contract.StageZeroContractTests.test_reweighting_and_denominator_substitution_are_rejected) ... ok
+test_existing_collection_requires_no_mutation (test_stage1_operator_tools.VectorProvisioningTests.test_existing_collection_requires_no_mutation) ... ok
+test_mismatched_existing_collection_is_never_replaced (test_stage1_operator_tools.VectorProvisioningTests.test_mismatched_existing_collection_is_never_replaced) ... ok
+test_missing_collection_is_created_only_by_operator (test_stage1_operator_tools.VectorProvisioningTests.test_missing_collection_is_created_only_by_operator) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.121s
+
+OK

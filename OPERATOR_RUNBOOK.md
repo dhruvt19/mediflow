@@ -144,4 +144,11 @@ Logs are also retained in Docker; sanitized validation evidence lives under `aud
 
 ## Reproducibility limits
 
+Stage 2 adds a separate receipt-bound disposable acceptance path and pinned Linux
+amd64 toolchain. Follow [the Stage 2 commands](docs/stage-2/ENVIRONMENT_COMMANDS.md)
+for that environment. The frontend production image now runs the same pinned Node
+binary in a minimal nonroot image with no shell or package manager; perform changes
+through a reviewed rebuild, rather than an interactive runtime package installation.
+Historical Stage 4 commands and results below retain their original scope.
+
 Fresh containers and dedicated storage are used for the Stage 4 checks. Historical synthetic E2E and guarded acceptance evidence are prerequisite evidence, not a claim that a new engineer completed this runbook. Final execution outcomes and any unverified clean-machine steps are recorded in `STAGE4_TEST_EXECUTION_REPORT.md`.

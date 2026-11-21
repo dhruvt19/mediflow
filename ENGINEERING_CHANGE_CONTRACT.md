@@ -1,0 +1,17 @@
+# MediFlow engineering change contract
+
+Every meaningful change must explain the problem, scope, affected components, rationale, test evidence, security considerations, compatibility, migrations, rollback/recovery and documentation. The PR template supplies those sections; the CI policy gate rejects missing sections. Evidence must identify the tested source revision and actual outcomes. Missing resources, unexpected skips and unavailable mandatory reports are failures or blocked dependencies.
+
+Changes should be small and cohesive. Preserve existing dirty work before editing; never reset another change or silently replace shared services. Document forward migration, data-preservation assumptions, rollback limitations and disposable-resource results before changing a database. Historical migrations must not be rewritten casually.
+
+The sole owner reviews the concrete diff and evidence before merging. CODEOWNERS records that actual owner. A zero external-reviewer model is an explicit personal-project governance choice; it is not a claim of independent professional review. Hosted branch enforcement must be verified from the actual repository. The proposed policy requires a PR, current mandatory checks, administrator enforcement and resolved conversations, with zero required outside approvals because there is only one developer. Until separately authorized and applied, a proposed policy is not an enforced rule.
+
+Ordinary PR jobs have read-only repository permissions and no production/provider credentials. Their fixtures own their containers, temporary data and identities. Port 5543 and every shared service remain protected from test migrations and cleanup. A specific exceptional Docker recovery approval does not authorize database resets, data rollback, credential rotation or future maintenance.
+
+Formatting, lint, static-analysis regression, strict typing at the declared boundary, provider-free backend/frontend tests, fresh connected acceptance, builds, dependency scans, secret scans, provenance checks and negative gate tests must pass. Existing Pylint debt is itemized by diagnostic/function; new diagnostics or worsened counts fail. No global suppression, failed assertion removal or mandatory continue-on-error may replace remediation.
+
+AI changes—including provider adapters, prompts, retrieval, orchestration, quota accounting, model configuration and clinical decisions—need relevant evaluation evidence beyond isolated unit tests. CI performs real local-model retrieval and synthetic clinical workflow checks without hosted inference. Credentialed evaluations remain separately guarded, bounded, owner-authorized and tied to the exact approved source. Missing real-provider/model/performance evidence must block a production release; synthetic checks never stand in for clinical/provider certification.
+
+Security exceptions require the advisory/artifact/package/version, exposure uncertainty, mitigation, accountable owner, expiry/reassessment condition and actual approval. The scanner remains enabled; new/unapproved findings fail. A local engineering risk decision is not production/clinical deployment approval.
+
+Published artifacts have source identifiers, checksums and limited retention. Never publish real environment files, raw database dumps, clinical data, complete Docker environments, provider keys or private approval material. Keep audit diagnostics private and deliver only explicitly sanitized evidence. Production deployment remains subject to the Stage 0 contract and subsequent roadmap gates.

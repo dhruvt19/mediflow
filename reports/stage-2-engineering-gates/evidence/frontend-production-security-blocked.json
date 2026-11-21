@@ -1,0 +1,551 @@
+{
+  "status": "FAIL",
+  "profile": "frontend",
+  "scope": "production",
+  "reported_findings": 54,
+  "accepted_findings": 0,
+  "unapproved_findings": [
+    {
+      "id": "CVE-2026-102010",
+      "package": "gcc-14-base",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-102010"
+    },
+    {
+      "id": "CVE-2026-114690",
+      "package": "gcc-14-base",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-114690"
+    },
+    {
+      "id": "CVE-2026-114691",
+      "package": "gcc-14-base",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-114691"
+    },
+    {
+      "id": "CVE-2026-115455",
+      "package": "gcc-14-base",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115455"
+    },
+    {
+      "id": "CVE-2026-125709",
+      "package": "gcc-14-base",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-125709"
+    },
+    {
+      "id": "CVE-2026-95619",
+      "package": "gcc-14-base",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-95619"
+    },
+    {
+      "id": "CVE-2026-115456",
+      "package": "gcc-14-base",
+      "installed": "14.2.0-19",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115456"
+    },
+    {
+      "id": "CVE-2026-115819",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115819"
+    },
+    {
+      "id": "CVE-2026-84243",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-84243"
+    },
+    {
+      "id": "CVE-2010-4756",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2010-4756"
+    },
+    {
+      "id": "CVE-2018-20796",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2018-20796"
+    },
+    {
+      "id": "CVE-2019-1010022",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2019-1010022"
+    },
+    {
+      "id": "CVE-2019-1010023",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2019-1010023"
+    },
+    {
+      "id": "CVE-2019-1010024",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2019-1010024"
+    },
+    {
+      "id": "CVE-2019-1010025",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2019-1010025"
+    },
+    {
+      "id": "CVE-2019-9192",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2019-9192"
+    },
+    {
+      "id": "CVE-2026-100290",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-100290"
+    },
+    {
+      "id": "CVE-2026-126765",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-126765"
+    },
+    {
+      "id": "CVE-2026-121757",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "UNKNOWN",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-121757"
+    },
+    {
+      "id": "CVE-2026-121758",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "UNKNOWN",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-121758"
+    },
+    {
+      "id": "CVE-2026-124024",
+      "package": "libc6",
+      "installed": "2.41-12+deb13u5",
+      "severity": "UNKNOWN",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-124024"
+    },
+    {
+      "id": "CVE-2026-102010",
+      "package": "libgcc-s1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-102010"
+    },
+    {
+      "id": "CVE-2026-114690",
+      "package": "libgcc-s1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-114690"
+    },
+    {
+      "id": "CVE-2026-114691",
+      "package": "libgcc-s1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-114691"
+    },
+    {
+      "id": "CVE-2026-115455",
+      "package": "libgcc-s1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115455"
+    },
+    {
+      "id": "CVE-2026-125709",
+      "package": "libgcc-s1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-125709"
+    },
+    {
+      "id": "CVE-2026-95619",
+      "package": "libgcc-s1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-95619"
+    },
+    {
+      "id": "CVE-2026-115456",
+      "package": "libgcc-s1",
+      "installed": "14.2.0-19",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115456"
+    },
+    {
+      "id": "CVE-2026-102010",
+      "package": "libgomp1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-102010"
+    },
+    {
+      "id": "CVE-2026-114690",
+      "package": "libgomp1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-114690"
+    },
+    {
+      "id": "CVE-2026-114691",
+      "package": "libgomp1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-114691"
+    },
+    {
+      "id": "CVE-2026-115455",
+      "package": "libgomp1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115455"
+    },
+    {
+      "id": "CVE-2026-125709",
+      "package": "libgomp1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-125709"
+    },
+    {
+      "id": "CVE-2026-95619",
+      "package": "libgomp1",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-95619"
+    },
+    {
+      "id": "CVE-2026-115456",
+      "package": "libgomp1",
+      "installed": "14.2.0-19",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115456"
+    },
+    {
+      "id": "CVE-2026-124709",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "HIGH",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-124709"
+    },
+    {
+      "id": "CVE-2026-107496",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-107496"
+    },
+    {
+      "id": "CVE-2026-121482",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-121482"
+    },
+    {
+      "id": "CVE-2026-35190",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-35190"
+    },
+    {
+      "id": "CVE-2026-84786",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-84786"
+    },
+    {
+      "id": "CVE-2026-95690",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-95690"
+    },
+    {
+      "id": "CVE-2026-95691",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-95691"
+    },
+    {
+      "id": "CVE-2026-95692",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-95692"
+    },
+    {
+      "id": "CVE-2026-107493",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-107493"
+    },
+    {
+      "id": "CVE-2026-121481",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-121481"
+    },
+    {
+      "id": "CVE-2026-88822",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-88822"
+    },
+    {
+      "id": "CVE-2026-88823",
+      "package": "libssl3t64",
+      "installed": "3.5.7-1~deb13u3",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-88823"
+    },
+    {
+      "id": "CVE-2026-102010",
+      "package": "libstdc++6",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-102010"
+    },
+    {
+      "id": "CVE-2026-114690",
+      "package": "libstdc++6",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-114690"
+    },
+    {
+      "id": "CVE-2026-114691",
+      "package": "libstdc++6",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-114691"
+    },
+    {
+      "id": "CVE-2026-115455",
+      "package": "libstdc++6",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115455"
+    },
+    {
+      "id": "CVE-2026-125709",
+      "package": "libstdc++6",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-125709"
+    },
+    {
+      "id": "CVE-2026-95619",
+      "package": "libstdc++6",
+      "installed": "14.2.0-19",
+      "severity": "MEDIUM",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-95619"
+    },
+    {
+      "id": "CVE-2026-115456",
+      "package": "libstdc++6",
+      "installed": "14.2.0-19",
+      "severity": "LOW",
+      "fixed": "",
+      "class": "os-pkgs",
+      "type": "debian",
+      "reference": "https://avd.aquasec.com/nvd/cve-2026-115456"
+    }
+  ],
+  "ignored_severities": [],
+  "production_security_certified": false
+}

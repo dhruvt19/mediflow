@@ -1,0 +1,9 @@
+s                                                                        [100%]FAIL: unexpected offline test skips: AppData/Local/Temp/mediflow-negative-3fokwnu5/test_skip.py::test_missing
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 skipped, 1 warning in 0.37s

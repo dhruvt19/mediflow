@@ -21,7 +21,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-import mcp.types as types
+from mcp import types
 from mcp.server.lowlevel.server import Server
 from mcp.shared.exceptions import McpError
 

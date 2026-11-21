@@ -50,6 +50,10 @@ class StorageConfig:
         )
         return url.render_as_string(hide_password=False)
 
+    def missing_namespace_probe(self) -> StorageConfig:
+        """Retain target guards while probing a namespace that must not exist."""
+        return type(self)(self.database_url, "phase12_nonexistent_lifecycle_probe")
+
     @property
     def dsn(self) -> str:
         return self.routed_url.replace("postgresql+psycopg://", "postgresql://", 1)

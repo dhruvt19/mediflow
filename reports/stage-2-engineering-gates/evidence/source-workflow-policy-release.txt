@@ -1,0 +1,1 @@
+{"status": "PASS", "result": {"jobs": ["release-evidence"], "permissions": {"contents": "read"}}}

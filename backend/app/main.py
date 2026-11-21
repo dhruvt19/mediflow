@@ -31,7 +31,7 @@ logger = get_logger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     """Application-scoped resource lifecycle (Phase 3, spec Sections 10,
     18-19, 53).
 
@@ -45,17 +45,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     identity = verify_database_at_head(settings.database_url)
     logger.info("Database verified for startup", extra=identity.as_log_extra())
-    app.state.mcp_runtime = MediFlowMcpRuntime.create(settings)
+    application.state.mcp_runtime = MediFlowMcpRuntime.create(settings)
     with ExitStack() as cleanup:
         rag_runtime = RagRuntime.create(settings)
         cleanup.callback(rag_runtime.close)
-        app.state.rag_runtime = rag_runtime
+        application.state.rag_runtime = rag_runtime
         graph_runtime = GraphRuntime.create(
             settings.database_url,
             knowledge_app_service=KnowledgeRetrievalApplicationService(rag_runtime),
         )
         cleanup.callback(graph_runtime.close)
-        app.state.graph_runtime = graph_runtime
+        application.state.graph_runtime = graph_runtime
         yield
 
 
@@ -70,7 +70,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
 
-    app = FastAPI(
+    application = FastAPI(
         title=settings.app_name,
         description=(
             "MediFlow backend API — Phase 9: in-process MCP tool access over "
@@ -79,10 +79,10 @@ def create_app() -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
-    app.state.operational_metrics = metrics
+    application.state.operational_metrics = metrics
 
-    app.add_middleware(TrafficLimitMiddleware)
-    app.add_middleware(
+    application.add_middleware(TrafficLimitMiddleware)
+    application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.backend_cors_origins,
         allow_credentials=True,
@@ -90,14 +90,14 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         expose_headers=["Retry-After"],
     )
-    app.add_middleware(ClinicalPayloadLimitMiddleware)
-    app.middleware("http")(correlation_id_middleware)
+    application.add_middleware(ClinicalPayloadLimitMiddleware)
+    application.middleware("http")(correlation_id_middleware)
 
-    register_exception_handlers(app)
+    register_exception_handlers(application)
 
-    app.include_router(api_router)
+    application.include_router(api_router)
 
-    return app
+    return application
 
 
 app = create_app()

@@ -761,7 +761,7 @@ class PatientIntakeService:
                     view=self._view(record),
                 )
 
-        others, total = self._intake_records.list_for_encounter(encounter_id, limit=1, offset=0)
+        _, total = self._intake_records.list_for_encounter(encounter_id, limit=1, offset=0)
         if total > 0:
             raise InvalidIntakeStateError(
                 "The encounter already has an intake record; refusing a duplicate transfer."

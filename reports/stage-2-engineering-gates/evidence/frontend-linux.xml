@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="209" failures="0" errors="0" time="6.703886357">
+    <testsuite name="tests/clinical-proposals.test.tsx" timestamp="2026-11-21T20:35:52.315Z" hostname="1435d24fd57b" tests="20" failures="0" errors="0" skipped="0" time="0.834837849">
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; labels the suggestion as AI-generated, never as a clinical fact" time="0.06721292">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; renders grounding with human wording and its reason" time="0.018090033">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; labels a contradicted proposal accurately" time="0.01333848">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; labels an unsupported proposal accurately" time="0.009750824">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; renders evidence with source and date, without internal reference strings" time="0.02472054">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; renders an empty state when there is no evidence" time="0.008876013">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; renders information gaps without turning them into negatives" time="0.011824363">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; renders conflicts neutrally" time="0.019875672">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; renders provenance separately from evidence" time="0.022983446">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="rendering &gt; renders immutable decision history" time="0.179119617">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="terminal states &gt; disables decision controls once a decision is recorded" time="0.033111441">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="decision interaction &gt; accepts and renders the authoritative response" time="0.097104666">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="decision interaction &gt; requires text before a modification can be submitted" time="0.058211667">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="decision interaction &gt; rejects a modification that reads as a record-changing instruction" time="0.049663967">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="decision interaction &gt; requires a reason before rejection and never fabricates one" time="0.0362223">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="decision interaction &gt; cancelling the dialog leaves the proposal unchanged" time="0.057697072">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="failure handling &gt; surfaces a stale-version message instead of a generic error" time="0.05676841">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="failure handling &gt; does not render a proposal as decided when the request fails" time="0.056170032">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="empty state &gt; does not claim there are no clinical issues" time="0.003967468">
+        </testcase>
+        <testcase classname="tests/clinical-proposals.test.tsx" name="information hygiene &gt; writes no proposal or patient content to storage or the console" time="0.006386366">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/counselling-session-form.test.tsx" timestamp="2026-11-21T20:35:52.367Z" hostname="1435d24fd57b" tests="6" failures="0" errors="0" skipped="0" time="0.657752096">
+        <testcase classname="tests/counselling-session-form.test.tsx" name="CounsellingSessionForm &gt; records what was discussed and what was observed" time="0.335202858">
+        </testcase>
+        <testcase classname="tests/counselling-session-form.test.tsx" name="CounsellingSessionForm &gt; defaults the counsellor to the signed-in user" time="0.044136437">
+        </testcase>
+        <testcase classname="tests/counselling-session-form.test.tsx" name="CounsellingSessionForm &gt; refuses a flagged follow-up whose notes are only whitespace" time="0.110374116">
+        </testcase>
+        <testcase classname="tests/counselling-session-form.test.tsx" name="CounsellingSessionForm &gt; does not submit a flagged follow-up with empty notes" time="0.050444726">
+        </testcase>
+        <testcase classname="tests/counselling-session-form.test.tsx" name="CounsellingSessionForm &gt; accepts a flagged follow-up that says what it is for" time="0.06992922">
+        </testcase>
+        <testcase classname="tests/counselling-session-form.test.tsx" name="CounsellingSessionForm &gt; sends no follow-up notes when none is flagged" time="0.04481355">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/direct-fetch-idempotency.test.tsx" timestamp="2026-11-21T20:35:52.385Z" hostname="1435d24fd57b" tests="30" failures="0" errors="0" skipped="0" time="1.972791572">
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision &gt; restores rejection text after an uncertain outcome so an unchanged retry replays" time="0.377576029">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision &gt; retries a committed decision with a lost response under the same key, with one record" time="0.104403033">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision &gt; sends a changed decision under a new key and keeps the version check" time="0.097049531">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision &gt; sends one request when the confirm control is activated twice in the same tick" time="0.053262826">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision &gt; uses a new key for the next decision after a confirmed one" time="0.165468435">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after 500 with an error body, and the retry reuses the key" time="0.07772705">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after 502 with an unreadable body, and the retry reuses the key" time="0.070751268">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after 503, and the retry reuses the key" time="0.088273413">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after 504, and the retry reuses the key" time="0.112387942">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after 408, and the retry reuses the key" time="0.071792022">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after 429, and the retry reuses the key" time="0.058457826">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after 409 replay in progress, and the retry reuses the key" time="0.049411574">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after 200 with an unreadable body, and the retry reuses the key" time="0.057436507">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; says the decision may have been saved after a dropped connection, and the retry reuses the key" time="0.086867383">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; keeps the definitive message after 403, and the next attempt uses a new key" time="0.06555726">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; keeps the definitive message after 404, and the next attempt uses a new key" time="0.067832862">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; keeps the definitive message after 422, and the next attempt uses a new key" time="0.054994806">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="clinical proposal decision outcome messages &gt; keeps the stale-version message for a definitive version conflict" time="0.039677247">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow start &gt; retries a committed start with a lost response under the same key, starting one workflow" time="0.014618897">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow start &gt; sends a start for a different encounter under a new key" time="0.015357798">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow start &gt; sends one request when the button is activated twice in the same tick" time="0.007571219">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow start &gt; uses a new key after a confirmed start, so the backend - not a replay - answers" time="0.015744648">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow start &gt; shows an uncertain outcome for an error without a readable body" time="0.008059153">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow review decision &gt; retries a committed regeneration with a lost response under the same key, regenerating once" time="0.0518405">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow review decision &gt; retries a committed approval with a lost response as a replay, not a conflict" time="0.019520317">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow review decision &gt; sends a changed rejection reason under a new key" time="0.033158868">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow review decision &gt; sends one request when approve is activated twice in the same tick" time="0.012661929">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow review decision &gt; uses a new key for the same reason on the next draft after a confirmed regeneration" time="0.044035451">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow review decision &gt; treats the same reason on the next draft as new even after an unconfirmed regeneration" time="0.038289533">
+        </testcase>
+        <testcase classname="tests/direct-fetch-idempotency.test.tsx" name="workflow review decision &gt; shows an uncertain outcome for an error without a readable body" time="0.009293611">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/format.test.ts" timestamp="2026-11-21T20:35:52.457Z" hostname="1435d24fd57b" tests="24" failures="0" errors="0" skipped="0" time="0.017894717">
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; parses two decimal places exactly" time="0.002944947">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; pads a short fraction rather than dropping it" time="0.00046142">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; treats a whole number as major units" time="0.000188985">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; treats blank as zero" time="0.000273792">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: 1,234.56" time="0.000895455">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: 1e3" time="0.000313804">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: -1.23" time="0.00024129">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: +1" time="0.000182328">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: 12.345" time="0.000585444">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: 1.2.3" time="0.00029119">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: NaN" time="0.000154098">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: Infinity" time="0.000130364">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: €12" time="0.000476056">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: 1 00" time="0.00020536">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; rejects invalid or ambiguous text: ." time="0.000133898">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; uses the selected currency scale without rounding" time="0.000485474">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="parseMinorUnits &gt; accepts the exact safe boundary and rejects its successor" time="0.000197001">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="formatMoney &gt; renders minor units at the currency&apos;s own scale" time="0.004638098">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="formatMoney &gt; renders zero" time="0.00030361">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="formatMoney &gt; renders zero- and three-decimal currencies" time="0.000711039">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="formatMoney &gt; keeps every minor unit at the largest supported total" time="0.000666436">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="formatMoney &gt; labels unsupported legacy amounts without crashing or guessing a scale" time="0.000370484">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="formatFileSize &gt; renders bytes without a unit conversion" time="0.000177874">
+        </testcase>
+        <testcase classname="tests/format.test.ts" name="formatFileSize &gt; renders kilobytes and megabytes" time="0.000119353">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/idempotent-submission.test.tsx" timestamp="2026-11-21T20:35:52.515Z" hostname="1435d24fd57b" tests="44" failures="0" errors="0" skipped="0" time="0.300054575">
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; retries a committed request with a lost response under the same key, with one effect" time="0.039103044">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; treats a reordered but equivalent payload as the same submission" time="0.00510075">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; gives a changed payload a different key, even after an ambiguous failure" time="0.006907108">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; keeps an uncertain submission recoverable after a different submission (A lost, B, retry A)" time="0.005739867">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; keeps several uncertain submissions recoverable at once" time="0.006724962">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; gives a new submission after success a different key" time="0.004796277">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; shares one request between concurrent identical submissions and refuses a different one" time="0.003631167">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; keeps the key while the server is still processing a disconnected attempt" time="0.003518155">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; starts a new key for a new hook instance (unmount, navigation, reload)" time="0.006496977">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="JSON mutations &gt; writes no key or payload to browser storage" time="0.010633913">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after transport failure" time="0.002836093">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after timeout" time="0.002192022">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after abort" time="0.003829173">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after 2xx with unreadable body" time="0.00240787">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after 409 replay in progress" time="0.001791915">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after 408 request timeout" time="0.001961631">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after 429 rate limited" time="0.001741361">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after 500 server error" time="0.00244646">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after 502 provider failure" time="0.003213369">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after 503 retryable" time="0.002020213">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; retains the key after 504 timeout" time="0.002873003">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; issues a new key after 400 invalid data" time="0.002778341">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; issues a new key after 422 validation" time="0.003215523">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; issues a new key after 401 session ended" time="0.004670102">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; issues a new key after 403 forbidden" time="0.003180969">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; issues a new key after 404 not found" time="0.0020181">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; issues a new key after 409 domain conflict" time="0.002314189">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; issues a new key after 409 key reused" time="0.002523755">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; issues a new key after 413 too large" time="0.002590075">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="retry policy &gt; reports uncertainty when an error body is unreadable" time="0.003903053">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; retries a lost upload response with the same key and equivalent contents, storing once" time="0.008874474">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; gives a different file or field a different key" time="0.00415358">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; never shares a key between different bytes with identical metadata (sequential)" time="0.004883473">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; never shares an in-flight result between different bytes with identical metadata" time="0.053479718">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; shares one request between concurrent uploads of identical bytes" time="0.05258495">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; retries an unchanged upload after an uncertain 5xx with the same key, storing once" time="0.003922489">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; refuses an unreadable file without sending a request or using a key" time="0.006810332">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; fails closed without Web Crypto hashing (no crypto.subtle): zero requests, zero keys" time="0.003321828">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; fails closed without Web Crypto hashing (subtle without digest): zero requests, zero keys" time="0.002791213">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="uploads &gt; follows the same retry policy as JSON mutations" time="0.003536443">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="unresolved submission limit &gt; refuses a new submission at the limit and never evicts an uncertain one" time="0.001964872">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="unresolved submission limit &gt; frees an entry on a final 4xx but not on an uncertain 5xx" time="0.001762934">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="unresolved submission limit &gt; retains keys for both transport failure and unreadable HTTP error bodies" time="0.000785225">
+        </testcase>
+        <testcase classname="tests/idempotent-submission.test.tsx" name="fingerprints &gt; scope a key to method and path as well as payload" time="0.000351598">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/invoice-create-form.test.tsx" timestamp="2026-11-21T20:35:52.604Z" hostname="1435d24fd57b" tests="22" failures="0" errors="0" skipped="0" time="1.221348852">
+        <testcase classname="tests/invoice-create-form.test.tsx" name="InvoiceCreateForm &gt; converts a typed price to exact integer minor units" time="0.478011166">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="InvoiceCreateForm &gt; carries no total at all" time="0.110503168">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="InvoiceCreateForm &gt; multiplies quantity against the price as integers" time="0.074277322">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="InvoiceCreateForm &gt; sends exactly the entered charge" time="0.062858083">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="InvoiceCreateForm &gt; sends tax in minor units too" time="0.036232226">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; shows invalid price 1e3 without sending a request" time="0.045925878">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; shows invalid price -1.23 without sending a request" time="0.045190922">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; shows invalid price 12.345 without sending a request" time="0.033169153">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; shows invalid price 1,234.56 without sending a request" time="0.034289086">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; shows invalid price Infinity without sending a request" time="0.03156766">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; sends JPY invoice amounts in the right units" time="0.030754982">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; sends KWD invoice amounts in the right units" time="0.036724465">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; rejects tax that takes the aggregate beyond the safe integer boundary" time="0.044266407">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; sends JPY payments in the invoice currency scale" time="0.012761582">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; sends KWD payments in the invoice currency scale" time="0.009762166">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; rejects invalid payment  visibly" time="0.015107562">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; rejects invalid payment 0 visibly" time="0.019207226">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; rejects invalid payment 1e3 visibly" time="0.018325321">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; rejects invalid payment -1.23 visibly" time="0.022422255">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; rejects invalid payment 1.234 visibly" time="0.021094367">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; rejects invalid payment 10000000000.01 visibly" time="0.020768251">
+        </testcase>
+        <testcase classname="tests/invoice-create-form.test.tsx" name="strict billing form inputs &gt; refuses to guess the scale of an unsupported legacy invoice" time="0.015179745">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/login-transport.test.tsx" timestamp="2026-11-21T20:35:52.673Z" hostname="1435d24fd57b" tests="5" failures="0" errors="0" skipped="0" time="0.327577915">
+        <testcase classname="tests/login-transport.test.tsx" name="sign-in transport behavior &gt; shows a service failure rather than blaming credentials on a network failure" time="0.233508902">
+        </testcase>
+        <testcase classname="tests/login-transport.test.tsx" name="sign-in transport behavior &gt; preserves a confirmed credential error" time="0.035289719">
+        </testcase>
+        <testcase classname="tests/login-transport.test.tsx" name="sign-in transport behavior &gt; only navigates after a readable successful sign-in response" time="0.021964658">
+        </testcase>
+        <testcase classname="tests/login-transport.test.tsx" name="sign-in transport behavior &gt; does not navigate after a truncated successful response" time="0.023684347">
+        </testcase>
+        <testcase classname="tests/login-transport.test.tsx" name="sign-in transport behavior &gt; renders a safe retry boundary without exposing server exception details" time="0.011119613">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/medication-record-form.test.tsx" timestamp="2026-11-21T20:35:52.688Z" hostname="1435d24fd57b" tests="6" failures="0" errors="0" skipped="0" time="0.489738325">
+        <testcase classname="tests/medication-record-form.test.tsx" name="MedicationRecordForm &gt; asks for a name only" time="0.094342936">
+        </testcase>
+        <testcase classname="tests/medication-record-form.test.tsx" name="MedicationRecordForm &gt; submits only the name when nothing else is filled in" time="0.221561689">
+        </testcase>
+        <testcase classname="tests/medication-record-form.test.tsx" name="MedicationRecordForm &gt; posts to the collection when creating" time="0.038604528">
+        </testcase>
+        <testcase classname="tests/medication-record-form.test.tsx" name="MedicationRecordForm &gt; patches the record when correcting one" time="0.042605544">
+        </testcase>
+        <testcase classname="tests/medication-record-form.test.tsx" name="MedicationRecordForm &gt; prefills a correction with what is already recorded" time="0.0568318">
+        </testcase>
+        <testcase classname="tests/medication-record-form.test.tsx" name="MedicationRecordForm &gt; sends an explicit null to clear a field, not an empty string" time="0.032412733">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/pre-visit-copilot.test.tsx" timestamp="2026-11-21T20:35:52.702Z" hostname="1435d24fd57b" tests="14" failures="0" errors="0" skipped="0" time="0.705928992">
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="generation states &gt; initial state explains the feature and does not imply absence of history" time="0.060080382">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="generation states &gt; complete summary renders narrative and status" time="0.037567211">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="generation states &gt; degraded summary never presents a fabricated narrative as an AI summary" time="0.014409166">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="evidence and provenance &gt; renders claims with their source and source type" time="0.020332229">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="evidence and provenance &gt; renders a claim with no provenance without breaking" time="0.01102131">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="evidence and provenance &gt; separates model synthesis from retrieved record" time="0.023669158">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="information gaps &gt; renders every supported gap status without reinterpreting it" time="0.028522834">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="conflicts &gt; renders divergent values with ordering and source dates" time="0.019829672">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="conflicts &gt; renders an explicit empty state when there is no conflict" time="0.013086816">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="history bounds &gt; surfaces truncation when the backend flagged it" time="0.012010437">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="generation &gt; sends exactly one request for repeated clicks and shows the returned summary" time="0.394244895">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="generation &gt; failed generation shows an error and no fabricated content" time="0.033994112">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="immutability and information hygiene &gt; exposes no mutation action against a summary" time="0.026968112">
+        </testcase>
+        <testcase classname="tests/pre-visit-copilot.test.tsx" name="immutability and information hygiene &gt; does not leak the reason a summary is unavailable" time="0.006222099">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/quota-proxy.test.ts" timestamp="2026-11-21T20:35:52.733Z" hostname="1435d24fd57b" tests="5" failures="0" errors="0" skipped="0" time="0.026283535">
+        <testcase classname="tests/quota-proxy.test.ts" name="quota guidance through Next.js &gt; relays 429 Retry-After for mutation" time="0.013018148">
+        </testcase>
+        <testcase classname="tests/quota-proxy.test.ts" name="quota guidance through Next.js &gt; relays 429 Retry-After for query" time="0.001470224">
+        </testcase>
+        <testcase classname="tests/quota-proxy.test.ts" name="quota guidance through Next.js &gt; relays 429 Retry-After for upload" time="0.005340404">
+        </testcase>
+        <testcase classname="tests/quota-proxy.test.ts" name="quota guidance through Next.js &gt; relays 429 Retry-After for binary" time="0.002422252">
+        </testcase>
+        <testcase classname="tests/quota-proxy.test.ts" name="quota guidance through Next.js &gt; relays 429 Retry-After for login" time="0.001965528">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/transport-consumers.test.ts" timestamp="2026-11-21T20:35:52.744Z" hostname="1435d24fd57b" tests="21" failures="0" errors="0" skipped="0" time="0.075057686">
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; resolves a readable authenticated user without changing the cookie" time="0.016931099">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; does not contact the backend when no session cookie exists" time="0.002587853">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; recognizes confirmed authentication refusal 401" time="0.003312853">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; recognizes confirmed authentication refusal 403" time="0.001730811">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; does not convert upstream 429 into signed-out state" time="0.002049798">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; does not convert upstream 500 into signed-out state" time="0.00140568">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; does not convert upstream 503 into signed-out state" time="0.000868442">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; returns a typed read failure and preserves the session on connection refusal" time="0.001306125">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; does not accept malformed 200 responses as a user or successful data" time="0.00234261">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; does not relay an unexpected upstream debug/error object" time="0.002632263">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; maps connection refusal through mutation" time="0.004641034">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; maps connection refusal through query" time="0.001282018">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; maps connection refusal through upload" time="0.00887408">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; maps connection refusal through binary" time="0.001203584">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; maps connection refusal through login" time="0.001764184">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; retains a same-key retry after the backend commits but its body is lost" time="0.006483697">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; retains cancelled proxy submissions even though HTTP 499 is a 4xx" time="0.000757505">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; maps a body deadline to a safe uncertain 504 without another dispatch" time="0.007101038">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; joins simultaneous same-payload submissions while the upstream body is pending" time="0.001830456">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; does not rewrite headers or append JSON after a binary stream fails" time="0.002230933">
+        </testcase>
+        <testcase classname="tests/transport-consumers.test.ts" name="outage-safe consumers using the actual transport &gt; drops compressed Content-Length when forwarding a decoded file body" time="0.001134629">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/transport.test.ts" timestamp="2026-11-21T20:35:52.783Z" hostname="1435d24fd57b" tests="12" failures="0" errors="0" skipped="0" time="0.074620243">
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; preserves status, headers and JSON, and cleans caller listeners" time="0.042179824">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; maps a refused connection without retaining its sensitive cause" time="0.002939074">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; bounds header waits even if fetch ignores AbortSignal" time="0.006170063">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; keeps the deadline after headers and aborts a stalled body" time="0.002477591">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; errors a partial binary stream without adding JSON or buffering the rest" time="0.002396732">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; composes caller cancellation: before" time="0.001651947">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; composes caller cancellation: headers" time="0.001532264">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; composes caller cancellation: body" time="0.001369943">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; cleans up when a downstream consumer cancels a download" time="0.002219607">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; disposes a late response after the header deadline" time="0.005890333">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; rejects malformed JSON instead of returning successful null data" time="0.001485072">
+        </testcase>
+        <testcase classname="tests/transport.test.ts" name="whole transport deadline &gt; uses reviewed request-class defaults and configurable bounds" time="0.001832524">
+        </testcase>
+    </testsuite>
+</testsuites>

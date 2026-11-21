@@ -1,0 +1,15 @@
+{
+  "plan": "docs/stage-2/DOCKER_RECOVERY_PLAN.md",
+  "actor": "Sole project owner in this chat; personal name not supplied",
+  "actual_response": "Approve this recovery maintenance",
+  "approved_scope": "Restart unresponsive Docker Desktop, including temporary interruption of protected PostgreSQL 5543 and other Docker workloads; retain volumes/configuration and recover only previously running containers as specified in the plan",
+  "fresh_5543_backup_unavailable_disclosed": true,
+  "database_reset_authorized": false,
+  "migration_authorized": false,
+  "volume_deletion_authorized": false,
+  "quota_release_authorized": false,
+  "repository_publication_authorized": false,
+  "external_signature_claimed": false,
+  "recorded_utc": "2026-11-20T06:36:10.032066+00:00",
+  "plan_sha256": "3aba2d6f1a7db62aaba7c2792731028f41b41aa7c9492c4e18071b723c2692bd"
+}

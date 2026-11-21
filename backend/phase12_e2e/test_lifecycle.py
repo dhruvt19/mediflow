@@ -88,9 +88,7 @@ def test_database_guard_rejects_other_targets_without_connecting(url: str) -> No
 
 
 def test_missing_checkpoint_namespace_fails_closed(phase12_storage: StorageConfig) -> None:
-    missing = type(phase12_storage)(
-        phase12_storage.database_url, "phase12_nonexistent_lifecycle_probe"
-    )
+    missing = phase12_storage.missing_namespace_probe()
     with pytest.raises(RuntimeError, match="Missing or shadowed"):
         missing.validate()
 

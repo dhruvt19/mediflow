@@ -1,0 +1,12 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________________________________ test_failure _________________________________
+
+    def test_failure():
+>       assert False
+E       assert False
+
+..\..\..\AppData\Local\Temp\mediflow-negative-3fokwnu5\test_assertion.py:2: AssertionError
+=========================== short test summary info ===========================
+FAILED ..\..\..\AppData\Local\Temp\mediflow-negative-3fokwnu5\test_assertion.py::test_failure
+1 failed in 1.94s

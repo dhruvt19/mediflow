@@ -2,6 +2,11 @@
 
 AI-Powered Healthcare Workflow Automation Platform — academic project.
 
+For the current Stage 2 engineering environment, use the
+[reproduction commands](docs/stage-2/ENVIRONMENT_COMMANDS.md) and
+[verification report](reports/stage-2-engineering-gates/STAGE_2_FINAL_VERIFICATION.md).
+Local checks, hosted CI and production approval are reported separately.
+
 For verified disposable-stack setup, generated secrets, CI checks and safe shutdown,
 use the [operator runbook](OPERATOR_RUNBOOK.md) and
 [Stage 4 execution report](STAGE4_TEST_EXECUTION_REPORT.md).

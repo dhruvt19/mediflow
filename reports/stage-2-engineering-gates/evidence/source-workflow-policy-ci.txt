@@ -1,0 +1,1 @@
+{"status": "PASS", "result": {"jobs": ["acceptance", "backend", "backend-checks", "frontend", "image-security", "negative-gates", "policy"], "permissions": {"contents": "read"}}}

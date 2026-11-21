@@ -1,0 +1,22 @@
+{
+  "actual_response": "Approve engineering testing only",
+  "owner": "Sole project owner (GitHub dhruvt19)",
+  "recorded_utc": "2026-11-21T20:55:37.489189+00:00",
+  "scopes": [
+    "engineering"
+  ],
+  "expires": "2026-12-22",
+  "exceptions_sha256": "f9c19ac73aed7462a6e8996a39e1a9631d7dd2075660b483c8112da86bc5590c",
+  "approved_instances": {
+    "backend": 316,
+    "frontend": 54
+  },
+  "approved_high_severity_instances": 108,
+  "critical_instances": 0,
+  "registry_before_approval_sha256": "38a7749c216505c06a198caa9c912d145ff428c715ff02b5a8968083a7a8aacf",
+  "review_document_before_approval_sha256": "437a752126d31c55e2e7c283b2aa4d71ae65be40b4cf0d1f7ad5623cee4e8997",
+  "production_authorized": false,
+  "clinical_use_authorized": false,
+  "internet_exposed_deployment_authorized": false,
+  "authority": "Actual user response to the exact residual advisory review question in this chat"
+}

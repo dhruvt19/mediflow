@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "profile": "frontend",
+  "scope": "engineering",
+  "reported_findings": 54,
+  "accepted_findings": 54,
+  "unapproved_findings": [],
+  "ignored_severities": [],
+  "production_security_certified": false
+}

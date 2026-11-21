@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "architecture": "amd64",
+  "package": "libc6",
+  "version": "2.41-12+deb13u5",
+  "sha256": "b59b0625cd1a791375d40dab23a4d5d3d0641e3d0a773501becdc3725b7f99cf",
+  "source": "Debian trixie signed APT package metadata"
+}

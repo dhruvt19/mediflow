@@ -14,7 +14,11 @@ import { IdempotentSubmitter } from "@/lib/idempotent-submission";
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe.skipIf(!process.env.MF25_CONNECTED)("guarded PostgreSQL transport recovery", () => {
+if (!process.env.MF25_CONNECTED) {
+  throw new Error("Run this integration test through the guarded Python acceptance harness");
+}
+
+describe("guarded PostgreSQL transport recovery", () => {
   it("replays one committed patient and audit after losing the response body", async () => {
     const base = process.env.BACKEND_API_URL!;
     expect(new URL(base).hostname === "127.0.0.1").toBe(true);

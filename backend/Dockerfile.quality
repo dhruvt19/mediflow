@@ -1,0 +1,26 @@
+ARG RUNTIME_IMAGE=mediflow-api:stage2-review
+FROM ${RUNTIME_IMAGE}
+USER root
+WORKDIR /workspace/backend
+COPY pyproject.toml constraints-runtime-py312-linux.txt constraints-ci.txt constraints-bootstrap.txt README.md alembic.ini ./
+COPY app ./app
+COPY alembic ./alembic
+RUN python -m pip install --no-cache-dir -c constraints-runtime-py312-linux.txt -c constraints-ci.txt -c constraints-bootstrap.txt -e ".[dev]" \
+    && python -m pip check
+COPY --from=engineering requirements-audit.txt /workspace/scripts/requirements-audit.txt
+RUN python -m pip install --no-cache-dir -r /workspace/scripts/requirements-audit.txt \
+        -c constraints-runtime-py312-linux.txt -c constraints-ci.txt -c constraints-bootstrap.txt \
+    && python -m pip check
+COPY tests ./tests
+COPY phase12_e2e ./phase12_e2e
+COPY data/knowledge ./data/knowledge
+COPY data/evaluation ./data/evaluation
+COPY ci_offline_guard.py run_offline_tests.py offline-tests.json pylint-baseline.json third-party-artifacts.json ./
+COPY --from=engineering *.py *.json *.txt /workspace/scripts/
+COPY --from=frontend lib/billing-policy.json /workspace/frontend/lib/billing-policy.json
+COPY --from=frontend runtime_os_patch.py /workspace/frontend/runtime_os_patch.py
+ENV APP_ENV=test LLM_LIVE_TESTS=false EVALUATION_LIVE=false HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TRAFFIC_CONTROLS_ENABLED=false MYPY_CACHE_DIR=/tmp/mediflow-mypy
+USER mediflow
+HEALTHCHECK NONE
+ENTRYPOINT ["python"]
+CMD ["run_offline_tests.py"]

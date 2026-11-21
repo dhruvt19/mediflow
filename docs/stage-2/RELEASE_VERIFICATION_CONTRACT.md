@@ -1,0 +1,17 @@
+# Guarded release verification contract
+
+Status: BLOCKED until the environment, collector and real evidence below exist. This contract does not authorize deployment or clinical use.
+
+The ordinary PR workflow supplies no hosted-provider key. It requires source/secret policy, frontend lint/types/tests/build, backend lint/format/types/Pylint/import/offline tests, dependency coverage, real negative checks, fresh database/search/vector acceptance, and actual nonroot production-image builds/startup/scans. Its final `backend quality` context fails if any mandatory prerequisite fails, is cancelled or is skipped.
+
+The manual `Guarded release evidence` workflow is a separate evidence validator. It is **not an implemented provider-evaluation collector**. It cannot prove a provider, model or performance result merely by starting. Missing evidence blocks it. Configure the `release-verification` GitHub environment with sole-owner approval and permitted release branches before using it; do not assume an absent environment creates an approval boundary.
+
+An approved evidence collector must run on a selected exact 40-character source commit, produce a successful manually triggered run in this repository, and publish an artifact named `guarded-release-evidence`. Its `release-evidence.json` must contain the same `head_sha` and all five gate objects: `provider`, `rag`, `database`, `model_regression`, `performance_smoke`. Each gate must be PASS with a relative `artifact` path and the actual file's `artifact_sha256`. Every referenced file must remain inside the bundle. Failed, skipped, missing, mismatched or altered artifacts block validation.
+
+Before implementing/enabling a collector, the sole owner must approve the test-only provider account, supported model/configuration, synthetic dataset and provider data-use terms, explicit maximum requests/tokens/cost, timeouts/retry policy, cancellation and uncertain-reservation handling. Use the normal admission/quota controls. Do not copy the existing developer key into CI, release the three uncertain reservations, raise their limits, or create another quota namespace around that existing key. A separately provisioned account needs its own explicit owner budget decision. Secrets belong in the guarded environment only.
+
+The collector must retain actual execution records, counts, configuration/model/data revisions, metrics, thresholds, failures and artifact hashes for the exact source. Retrieval must exercise real local embedding/reranking and authenticated services. Model regression must preserve safety hard gates. Database verification must use owned identities/resources and cover migration and transaction/checkpoint behavior. Performance must report complete response times and the defined workload; first-token or idle-connection measurements are insufficient.
+
+The validator checks source/run identity, the fixed collector workflow path, an actual configured environment reviewer, required gate status and artifact integrity. Those checks cannot independently establish that a gate's contents are truthful or clinically valid. Restrict collector branches, protect workflow ownership and review the actual reports before production release enforcement can be accepted.
+
+No paid release evaluation, production environment approval, clinical validation, availability test or release deployment is claimed by Stage 2 local testing. Historical provider artifacts remain historical and cannot satisfy an exact-head gate.

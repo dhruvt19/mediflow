@@ -1,0 +1,89 @@
+[
+  {
+    "gate": "typescript",
+    "status": "PASS",
+    "observed_exit": 2,
+    "required_diagnostic": "TS2322",
+    "log_sha256": "cc22da32cbd5d2ec3f93615719e797f413f6f40243066916f0404a0306c35383"
+  },
+  {
+    "gate": "eslint",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "react-hooks/rules-of-hooks",
+    "log_sha256": "78a97ea8387dc21a7b2aeea15ada2112d854088a28520012b5f1d211351b792d"
+  },
+  {
+    "gate": "vitest",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "deliberate gate failure",
+    "log_sha256": "faba4586b02cd05ba5ea8bcc3f39388b4b61cbf08092d385d087c770df273a5a"
+  },
+  {
+    "gate": "ruff-lint",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "F401",
+    "log_sha256": "fe01a514a48641a3df56630a113b66c7617fdc798cd937b6c36beb2a35291b51"
+  },
+  {
+    "gate": "ruff-format",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "reformatted",
+    "log_sha256": "0198ae144a8bd7fd3d4aa232487b5424e7586248cff74b1d1dda7fc838ac4a07"
+  },
+  {
+    "gate": "backend-typing",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "arg-type",
+    "log_sha256": "a4a7997578b40ab07c15d9ba35d14bc2d0e02c0af6175ebcfbd56a96990cfa2f"
+  },
+  {
+    "gate": "import-integrity",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "ModuleNotFoundError",
+    "log_sha256": "c7af3cca26ec4b9015226823c301caa90ceed3f46c490f8082afa9d8f83f766c"
+  },
+  {
+    "gate": "pytest-assertion",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "AssertionError",
+    "log_sha256": "a698a5a090958fe28481125ca4d124d4fa7239940ee89b4594dbb9906eb495a2"
+  },
+  {
+    "gate": "unexpected-skip",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "FAIL: unexpected offline test skips",
+    "log_sha256": "92cfb7c7125981cfe214aa706d8e0bbd808844ed441f9c3b7ac4be5020487fe2"
+  },
+  {
+    "gate": "required-service",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": [
+      "ConnectionRefusedError",
+      "TimeoutError"
+    ],
+    "log_sha256": "5fdca88199b53e3ccd640aa60124d34f48dd4b9967afc5ce9addac2a532c4b6c"
+  },
+  {
+    "gate": "missing-release-evidence",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "\"status\": \"FAIL\"",
+    "log_sha256": "490e0ee83c0a15601d54b4523b1e234d61e692610dd78d162aeaa38d51d6c063"
+  },
+  {
+    "gate": "empty-mandatory-suite",
+    "status": "PASS",
+    "observed_exit": 1,
+    "required_diagnostic": "\"status\": \"FAIL\"",
+    "log_sha256": "b100c4d562a72eda789a26f0378c0c67e78c19369072ac1b6766e8d777f9cd4e"
+  }
+]

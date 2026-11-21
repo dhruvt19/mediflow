@@ -464,7 +464,7 @@ def _forbidden_fact_issues(case: EvaluationCase) -> Iterable[DatasetValidationIs
         yield DatasetValidationIssue(
             "forbidden_fact_without_handling",
             case.case_id,
-            "expected.forbidden_facts is declared without metadata" ".forbidden_fact_annotations",
+            "expected.forbidden_facts is declared without metadata.forbidden_fact_annotations",
         )
         return
     declared = set(annotations)

@@ -1,0 +1,924 @@
+{
+  "basis": "Preserved Stage 2 input",
+  "separate_report_work_excluded": true,
+  "files": [
+    {
+      "path": ".github/CODEOWNERS",
+      "status": "created",
+      "sha256": "8f58bb094f0be093ae01dfe81a233ce559324f846a8f679023cc62b423153480",
+      "reason": "Assign repository paths to the actual sole owner without inventing independent approval."
+    },
+    {
+      "path": ".github/actions/backend-setup/action.yml",
+      "status": "created",
+      "sha256": "9cd65f863e69adfe19e47ff146d735d2114983107ce39c29d48178ec590efec0",
+      "reason": "Install the pinned canonical CPU backend and declared audit/quality tooling."
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "status": "created",
+      "sha256": "e8035829b23e06b7db702eca6012594b10b58028aa4e4407326340cfb3132009",
+      "reason": "Require concrete implementation, validation, migration, AI and owner-review sections."
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "modified",
+      "sha256": "d4839a30c2853b0b425516bee65c325fd44f33b4a6abe1118ce33225d3582c93",
+      "reason": "Run all mandatory provider-free PR gates on the exact head with failure-sensitive aggregation."
+    },
+    {
+      "path": ".github/workflows/release-checks.yml",
+      "status": "created",
+      "sha256": "8bd4acb3a49ca80c0f184c4d30f1310abe3b92d1a253b5e9cb9a1e10b9b17e6a",
+      "reason": "Validate guarded exact-head release evidence and refuse missing collector/environment/report proof."
+    },
+    {
+      "path": ".gitignore",
+      "status": "modified",
+      "sha256": "30090a81f2a3ae083576f7bb2895f5c0a37c8bbd18291ad0355407f3b1ba27b3",
+      "reason": "Ignore root audit/ and generated reports/ci without hiding the shipped frontend audit route."
+    },
+    {
+      "path": ".nvmrc",
+      "status": "created",
+      "sha256": "b2afc67902c3f2fda89443fd46f58866d10ae3313e6b23257ecf6d4b322cfc90",
+      "reason": "Pin canonical Node 22.23.5."
+    },
+    {
+      "path": ".python-version",
+      "status": "created",
+      "sha256": "a05e0074505ce29f25abf3aebe4f7218d28e98411822f199e3272740be4e363c",
+      "reason": "Pin canonical Python 3.12.16."
+    },
+    {
+      "path": "ENGINEERING_CHANGE_CONTRACT.md",
+      "status": "created",
+      "sha256": "32502efdb69d7343df5bc363a61992eba8b605d22134484e3ae8b158bc1a21be",
+      "reason": "Define OOP/typing, review, test, migration, AI evidence and rollback obligations."
+    },
+    {
+      "path": "OPERATOR_RUNBOOK.md",
+      "status": "modified",
+      "sha256": "e68b9363ba52b92e2fce31998dda295fd5c5f1ecde944fd3115d3c0f581e1051",
+      "reason": "Explain the separate Stage 2 path and minimal frontend runtime operation."
+    },
+    {
+      "path": "README.md",
+      "status": "modified",
+      "sha256": "c00d5e30056eaa333cfc3104e3b7a5e5a63b1860076f08a5d55ec24f0928a797",
+      "reason": "Link the current Stage 2 reproduction and verification documents."
+    },
+    {
+      "path": "backend/Dockerfile",
+      "status": "modified",
+      "sha256": "6a3a781bced90c3f3ec745bf67edde9ca83507c0ca072469c42d52ce7d23a52c",
+      "reason": "Constrain/install real CPU dependencies, retain provenance, fix packaging metadata and apply reviewed OS updates."
+    },
+    {
+      "path": "backend/Dockerfile.quality",
+      "status": "created",
+      "sha256": "0274d80a6e996b1c1726a2d97beeb9eb3bc02fda963bc43a414cf0c4065e10e7",
+      "reason": "Create a fresh nonroot canonical dev/audit environment with actual test resources and no API healthcheck."
+    },
+    {
+      "path": "backend/Dockerfile.quality.dockerignore",
+      "status": "created",
+      "sha256": "a01488b12ab5df257d65c26d5949e3f66202efbe6f454823237a22b49cc7b4d1",
+      "reason": "Exclude real environments, caches, local runtime data and private/generated evidence from quality context."
+    },
+    {
+      "path": "backend/README.md",
+      "status": "created",
+      "sha256": "62562a3e7ba20524c350bb9d3a7b12ed85b64e6e21efa9de5ad23d2cf6a801fc",
+      "reason": "Document supported Linux installation/builds and native Windows limits."
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "status": "modified",
+      "sha256": "56fc489bc7ca590c36baee1b5de8b6dbde73bcb0a7b933c28a344c7761439a05",
+      "reason": "Materialize Pydantic field definitions before indexed default access."
+    },
+    {
+      "path": "backend/app/core/exceptions.py",
+      "status": "modified",
+      "sha256": "1cc52391ae5750749a3c4d9bf7928945752fa93c583cd0b55b94f26ca36f79b7",
+      "reason": "Type exception/request boundaries without broad typing suppression."
+    },
+    {
+      "path": "backend/app/core/logging.py",
+      "status": "modified",
+      "sha256": "dc2c7c82e410c31058e8bbd428e39eb7fa72a5dc6fec985920ecf516b625fdb4",
+      "reason": "Use an explicit dynamic handler marker while preserving handler behavior."
+    },
+    {
+      "path": "backend/app/core/observability.py",
+      "status": "modified",
+      "sha256": "da5a206d3e53fe3edeb0b1abc2e0eec5534e8956292879578ae125e5ae30662e",
+      "reason": "Type nullable identifiers/outcomes and explicit telemetry markers."
+    },
+    {
+      "path": "backend/app/evaluation/cli.py",
+      "status": "modified",
+      "sha256": "06903db270ee905e75249ddf7f4202931743510e48911c7b502e450b719964fe",
+      "reason": "Remove redundant late imports/shadowing."
+    },
+    {
+      "path": "backend/app/evaluation/configuration.py",
+      "status": "modified",
+      "sha256": "92f58fc8ed9aa9fd6f469095aeca9503e249c9695bb1d6541463a79378c1e99b",
+      "reason": "Use explicit NaN validation."
+    },
+    {
+      "path": "backend/app/evaluation/datasets/validation.py",
+      "status": "modified",
+      "sha256": "544a9e098609bcd1ef5ba6ae7778c627b2af9c9bad9244a36420294d525b9b39",
+      "reason": "Remove accidental implicit concatenation diagnostic without changing validation output."
+    },
+    {
+      "path": "backend/app/evaluation/durability.py",
+      "status": "modified",
+      "sha256": "d6842bc84f0bebe6f967005065dceadbad6bf4c77caa67e5c8e2f215da6e1aec",
+      "reason": "Guard platform-specific imports/directory fsync capabilities and fail closed on unsupported POSIX behavior."
+    },
+    {
+      "path": "backend/app/main.py",
+      "status": "modified",
+      "sha256": "6e3d3fa4fc942bce88e9d817e40f82568ad54818b5aeb6773a90baa7cd24d0a5",
+      "reason": "Remove misleading application-variable shadowing while preserving the global entry point."
+    },
+    {
+      "path": "backend/app/mcp/client.py",
+      "status": "modified",
+      "sha256": "86e124e37bb80d255ed937ed8cb9d28878a5ee6a210a3710271b5f6e046c2c60",
+      "reason": "Use explicit SDK import and remove redundant catch/rethrow."
+    },
+    {
+      "path": "backend/app/mcp/server.py",
+      "status": "modified",
+      "sha256": "e720a9fd77a38b57308a56948cecc845a3742e433ffe031492931e2584a4031e",
+      "reason": "Use explicit SDK types import."
+    },
+    {
+      "path": "backend/app/services/patient_intake_service.py",
+      "status": "modified",
+      "sha256": "482e7b5b81128f99823afc5b3215649c4ad7fc633964021fe0f577ea5f8fb627",
+      "reason": "Remove an unused result binding without removing its underlying call."
+    },
+    {
+      "path": "backend/constraints-bootstrap.txt",
+      "status": "created",
+      "sha256": "6bda3ae47e1c93ef13115cc75709f0144afa5553666feaf92ae57537f3d5b32e",
+      "reason": "Pin reviewed packaging/bootstrap versions."
+    },
+    {
+      "path": "backend/constraints-ci.txt",
+      "status": "modified",
+      "sha256": "14569c1521cacb875b876a59232ae534050a936d388220de94b66472b341ec95",
+      "reason": "Pin strict typing tool and required transitive versions."
+    },
+    {
+      "path": "backend/offline-tests.json",
+      "status": "modified",
+      "sha256": "c21f4f4e81e4316f57c765fb03c36c9110b0a534ed99f8b01288d3644ad58ee5",
+      "reason": "Add ownership guards and expose the exact existing optional historical replay policy."
+    },
+    {
+      "path": "backend/phase12_e2e/acceptance_storage.py",
+      "status": "modified",
+      "sha256": "ed4e07087760cc1c10c4a3c1a4c5e9833c658d567afc25b9fe6ad9c22294d45b",
+      "reason": "Select explicitly receipt-bound storage only when the new runner supplies its capability."
+    },
+    {
+      "path": "backend/phase12_e2e/ephemeral_environment.py",
+      "status": "created",
+      "sha256": "0b7e15fba4f6fcff066a833efce14a49729e172e9313eba07e1b6b287e2f606b",
+      "reason": "Provision, seed, run and retire only new synthetic databases and required owned services."
+    },
+    {
+      "path": "backend/phase12_e2e/ephemeral_rag.py",
+      "status": "created",
+      "sha256": "65fac422a96f94ff48b5a08f526a36663e9cd60c4e0c2a05f47dda8c25475e4a",
+      "reason": "Provision authenticated tmpfs search/vector services with separate scoped identities."
+    },
+    {
+      "path": "backend/phase12_e2e/ephemeral_storage.py",
+      "status": "created",
+      "sha256": "36bf38bb54d2456540a00a0ae2297eb3ac49bc90596568eda0d82ed56342dea5",
+      "reason": "Verify exact run/container/image/cluster/binding/mount identity before any fixture write or cleanup."
+    },
+    {
+      "path": "backend/phase12_e2e/image_startup.py",
+      "status": "created",
+      "sha256": "d3eca40782bc2b4ef1e9aac0ac06b63b96e265203e7dedaa14af72f983df8da1",
+      "reason": "Start real production images with only an owned synthetic database/internal network and verify cleanup."
+    },
+    {
+      "path": "backend/phase12_e2e/model-lock.json",
+      "status": "created",
+      "sha256": "32d6ef5bc269e8a59ab82542ad82e74af11b706992e35f20ec9dcdd0ecf37eef",
+      "reason": "Record exact public model revisions, selected file sizes and upstream checksums."
+    },
+    {
+      "path": "backend/phase12_e2e/prepare_models.py",
+      "status": "created",
+      "sha256": "c39006faf0a411c422224c4de1180eac936c063831cc8745b30a29f382c9bda3",
+      "reason": "Download anonymously and verify all locked public model files."
+    },
+    {
+      "path": "backend/phase12_e2e/prepare_rag.py",
+      "status": "created",
+      "sha256": "53f593acaa8de5b9df7eef1058c75dfa57296dfc21c35423f085b152d79fe674",
+      "reason": "Ingest the committed synthetic corpus through actual local embedding and authenticated repositories."
+    },
+    {
+      "path": "backend/phase12_e2e/storage.py",
+      "status": "modified",
+      "sha256": "d11e5dedb2d62dbcffc5b1ffa06ef1c6d9e3179dc60031dc6cca3d190e7a1b74",
+      "reason": "Expose a guarded missing-namespace probe without changing protected default targets."
+    },
+    {
+      "path": "backend/phase12_e2e/test_lifecycle.py",
+      "status": "modified",
+      "sha256": "64b674c16eaedcb3fb9befe728ca65b9bf5c7f88322dcbf29fa01577bb7cd422",
+      "reason": "Exercise the same missing-namespace invariant through the storage contract."
+    },
+    {
+      "path": "backend/pylint-baseline.json",
+      "status": "created",
+      "sha256": "cfe89959612b5594475728b9922f805f26268a4ba37b44a3232e6f78c92299d3",
+      "reason": "Bind every current diagnostic/count/complexity to its owner and rationale; allow no new errors."
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "status": "modified",
+      "sha256": "ac34f90423b4196749539e335f650dc2707d831d485c49f95dcc575238d8c541",
+      "reason": "Declare the incremental four-file strict mypy boundary and development tool dependency."
+    },
+    {
+      "path": "backend/run_offline_tests.py",
+      "status": "modified",
+      "sha256": "e4660a139b494da4ccc903e80de7ba673ad0e0dc0b2c4f00e4968fd0b1ffcee0",
+      "reason": "Clear inherited ephemeral capability before ordinary provider-free verification."
+    },
+    {
+      "path": "backend/tests/test_mf25_transport_integration.py",
+      "status": "modified",
+      "sha256": "b87b29b0706ee0a2b291064ad44cc3dd1557fff403714989aaf757000815fc28",
+      "reason": "Execute the required separate real frontend/PostgreSQL transport configuration."
+    },
+    {
+      "path": "backend/tests/test_stage2_ephemeral_guards.py",
+      "status": "created",
+      "sha256": "8f0238b25ce2171ba7a879137ac1f19bb0be8514ee98f679fcd8f4b942a0b8f5",
+      "reason": "Reject protected ports and ownership/resource substitution before database contact."
+    },
+    {
+      "path": "backend/third-party-artifacts.json",
+      "status": "created",
+      "sha256": "af3dd20a0c823df4896c71c216dfcda694ad2170a4e4ee240fbe296aedd8da65",
+      "reason": "Pin the official CPU wheel identity and explicit public-release advisory mapping."
+    },
+    {
+      "path": "docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json",
+      "status": "created",
+      "sha256": "f39f33a3742f0a0e17ca42a66fb7c6576fffdb415f7963b856534c7157982ed0",
+      "reason": "Record the concrete Stage 2 dependency risk acceptance scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/DEPENDENCY_RISK_APPROVAL.json",
+      "status": "created",
+      "sha256": "3eca93601fbc0c101a6b0c0525396e134fd44a2208639acb2bca05ac3c7d4f27",
+      "reason": "Record the concrete Stage 2 dependency risk approval scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/DEPENDENCY_RISK_REVIEW.md",
+      "status": "created",
+      "sha256": "dd27c77527f5df473630ccdb40206b518e8def48a89cf1c100a3f606fada55d9",
+      "reason": "Record the concrete Stage 2 dependency risk review scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/DOCKER_RECOVERY_APPROVAL.json",
+      "status": "created",
+      "sha256": "326c9570321c0bc7bd36d87ed3ce234edbb75b06713504448f93b8a93a45cfa7",
+      "reason": "Record the concrete Stage 2 docker recovery approval scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/DOCKER_RECOVERY_PLAN.md",
+      "status": "created",
+      "sha256": "3aba2d6f1a7db62aaba7c2792731028f41b41aa7c9492c4e18071b723c2692bd",
+      "reason": "Record the concrete Stage 2 docker recovery plan scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/ENVIRONMENT_COMMANDS.md",
+      "status": "created",
+      "sha256": "7cf9503a6371b764d00ffa5b62ef5ae074520bf5dd1af9ad9262fa8ddf5aeba3",
+      "reason": "Record the concrete Stage 2 environment commands scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/LEGACY_DATABASE_RECOVERY_PLAN.md",
+      "status": "created",
+      "sha256": "182c1a240a557b242b99b017ee52ccd7f3278d5ae814775ddd37e4f091fc0e7d",
+      "reason": "Record the concrete Stage 2 legacy database recovery plan scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/PUBLICATION_PLAN.md",
+      "status": "created",
+      "sha256": "9f19306b5f38473992b28d1ec36a14768b032edffd41967b911d025144623435",
+      "reason": "Record the concrete Stage 2 publication plan scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md",
+      "status": "created",
+      "sha256": "70284042a56bac5cb59e535a5002908b724db020bff0517ac043f732571e0b0a",
+      "reason": "Record the concrete Stage 2 release verification contract scope, decision or procedure."
+    },
+    {
+      "path": "frontend/Dockerfile",
+      "status": "modified",
+      "sha256": "6ec35572246a29a92106b807a59b9055a637032dc13de5dda96e1b2992b152ec",
+      "reason": "Keep canonical Node/build output in a smaller pinned nonroot runtime with real checksum-verified OS fixes."
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "status": "modified",
+      "sha256": "2ed4f0cac85b22ee09c73307fcd5c31b8b98b804b2e84a9770db10c2fa59f6eb",
+      "reason": "Patch seven moderate transitive application dependency findings without force/major framework replacement."
+    },
+    {
+      "path": "frontend/runtime-os-lock.json",
+      "status": "created",
+      "sha256": "ca8adb3fa0cf68fca8ce36675dc8d557abecde37324bf9a6c2ee659a6b427d33",
+      "reason": "Pin reviewed Debian libc package architecture/version/payload SHA256."
+    },
+    {
+      "path": "frontend/runtime_os_patch.py",
+      "status": "created",
+      "sha256": "3fed9cf89e247fb785d196131537ec81bf2c44691519b7b93cecaf19c3f93cbd",
+      "reason": "Verify and assemble actual signed-source package files and matching inventory, preserving replacement coverage."
+    },
+    {
+      "path": "frontend/tests/transport-postgres.integration.test.ts",
+      "status": "modified",
+      "sha256": "816973b80ae4ee914a91819745b9bea4439218f3b870e052f5d427808045eb76",
+      "reason": "Fail outside guarded connected execution instead of silently skipping."
+    },
+    {
+      "path": "frontend/vitest.config.ts",
+      "status": "modified",
+      "sha256": "2ed3abc48b47a00c2685d60be5ae5dea6a620811026827dc329bcd0fb944f0c8",
+      "reason": "Require real ordinary unit selections and separate the mandatory connected transport suite."
+    },
+    {
+      "path": "frontend/vitest.connected.config.ts",
+      "status": "created",
+      "sha256": "717b3d5b97aebb1835c093cf939140c842cd30501ddac176d9eae9a2a9e4e577",
+      "reason": "Select only the guarded connected transport test with the required environment."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_CI_CD_GATES.md",
+      "status": "created",
+      "sha256": "3d2750022bc6cdf289411c9a02bfd33655d4453a8269ea108ab7ba51f0983242",
+      "reason": "Document actual Stage 2 stage 2 ci cd gates results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_DEPENDENCY_SECURITY.md",
+      "status": "created",
+      "sha256": "38324a99437d5ebb194e0f61f57a6f17aecc80ef47cb7090960b58ed58e9d066",
+      "reason": "Document actual Stage 2 stage 2 dependency security results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_ENVIRONMENT_REPRODUCIBILITY.md",
+      "status": "created",
+      "sha256": "22d830c0e7fc9a48de0c69c0f7b474707498dce0ab46986063b92106d9c01d22",
+      "reason": "Document actual Stage 2 stage 2 environment reproducibility results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_FILES_CHANGED.md",
+      "status": "created",
+      "sha256": null,
+      "reason": "Document actual Stage 2 stage 2 files changed results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_FINAL_VERIFICATION.md",
+      "status": "created",
+      "sha256": "395474ebe5512c1fd1b5ba48fce16475539963853e94c510fbb0af56e9a1bc70",
+      "reason": "Document actual Stage 2 stage 2 final verification results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_NEGATIVE_GATE_TESTS.md",
+      "status": "created",
+      "sha256": "87bbcef2a51fb0bb04e42516269f5685a6278f2ea3c7e78a5000817a6b47c346",
+      "reason": "Document actual Stage 2 stage 2 negative gate tests results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_PYLINT_TRIAGE.md",
+      "status": "created",
+      "sha256": "06c5caf53b61aa6bd6bf488f7474cba861abf54e4a7edf9ea3f7be3188695f8b",
+      "reason": "Document actual Stage 2 stage 2 pylint triage results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_TEST_ENVIRONMENT.md",
+      "status": "created",
+      "sha256": "92cef2760edcff7a5d6b06cd69911caa551485d9a96205947aa4a6f8adfa196a",
+      "reason": "Document actual Stage 2 stage 2 test environment results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_TYPING_BASELINE.md",
+      "status": "created",
+      "sha256": "2307e9d212b947b74a387f5ccbc1a1fb8949f45dbc06733acdf97ecdaaf59d86",
+      "reason": "Document actual Stage 2 stage 2 typing baseline results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/actual-image-provenance.json",
+      "status": "created",
+      "sha256": "1285609abdbed3e6ecccf673db7575e18c03a9b28a1b042f7f7e18307bb6c8f4",
+      "reason": "Retain sanitized reviewable proof for actual image provenance."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/actual-image-startup-cleanup.json",
+      "status": "created",
+      "sha256": "b9fe79f47ee46452b75d5af1f63153eb4037915c1bb4d46c2d249299e4c9c83c",
+      "reason": "Retain sanitized reviewable proof for actual image startup cleanup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/actual-image-startup.json",
+      "status": "created",
+      "sha256": "465600be7c2922856ab5196ba7593e69b56c1d9d27c91970d24f4327e7d8bc62",
+      "reason": "Retain sanitized reviewable proof for actual image startup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/backend-engineering-security.json",
+      "status": "created",
+      "sha256": "7c0f4208f896972f2bb2320e9e6676237d795329dd81d87825d1a2040cf02fe4",
+      "reason": "Retain sanitized reviewable proof for backend engineering security."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/baseline-manifest.json",
+      "status": "created",
+      "sha256": "75e1088ddd096f533598d825304fb760c8d49e8ab1827583155ec9b357b00949",
+      "reason": "Retain sanitized reviewable proof for baseline manifest."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/connected-cleanup.json",
+      "status": "created",
+      "sha256": "7c96cf1a2cf379d40c05fad4238da4007e575d99ce58fc9cefc19bf4e94e731a",
+      "reason": "Retain sanitized reviewable proof for connected cleanup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/connected-database-invariants.json",
+      "status": "created",
+      "sha256": "318503257a61024fdcbc29d1f614a9d6183344c2e7c8243188f662aa46e52c79",
+      "reason": "Retain sanitized reviewable proof for connected database invariants."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/connected-rag-cleanup.json",
+      "status": "created",
+      "sha256": "cb578385815a6885fc8627817e37e3cbfef5f743eeb7075b9a73282522f31a09",
+      "reason": "Retain sanitized reviewable proof for connected rag cleanup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/connected.xml",
+      "status": "created",
+      "sha256": "8023690bbceae271629ad2e2b7fd6c1176d9221029b081da3480b4d9d2a48cb8",
+      "reason": "Retain sanitized reviewable proof for connected."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/docker-recovery-result.json",
+      "status": "created",
+      "sha256": "5cefa4af2a6beb073143834130f7a66cfdc934c2ae838fe7c3a2a4f02dbb0148",
+      "reason": "Retain sanitized reviewable proof for docker recovery result."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/evidence-manifest.json",
+      "status": "created",
+      "sha256": null,
+      "reason": "Retain sanitized reviewable proof for evidence manifest."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/frontend-engineering-security.json",
+      "status": "created",
+      "sha256": "fbe58640572c8571ad9443f5c3d24f90975f4b6c9ef2e00405498735e53d07f3",
+      "reason": "Retain sanitized reviewable proof for frontend engineering security."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/frontend-linux-checks.txt",
+      "status": "created",
+      "sha256": "75f8296aec2519cda375f43b32f4fafa9e3c6dee9aa702bc2cdbee7e10791c4c",
+      "reason": "Retain sanitized reviewable proof for frontend linux checks."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/frontend-linux.xml",
+      "status": "created",
+      "sha256": "4a116e7b9cfe419806283f31efc9e0c10f2d7943a516e70873b0068c337744a8",
+      "reason": "Retain sanitized reviewable proof for frontend linux."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/frontend-production-security-blocked.json",
+      "status": "created",
+      "sha256": "49dc5e21a04984f5f52854814c55d21074708820f1e3c2b8f4edba0c84f74828",
+      "reason": "Retain sanitized reviewable proof for frontend production security blocked."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/frontend-transport-result.json",
+      "status": "created",
+      "sha256": "9fbe16ed67c42654c12c2369b762e82efea55c464b2a1970bd07d7521faef070",
+      "reason": "Retain sanitized reviewable proof for frontend transport result."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/host-dns-remediation.json",
+      "status": "created",
+      "sha256": "b9c5bf72a6aa204f95f40003a38cc1a5f4e9df412907d0515919561c71a51e9d",
+      "reason": "Retain sanitized reviewable proof for host dns remediation."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/legacy-forensic-preservation.json",
+      "status": "created",
+      "sha256": "1df02623fd668c72bf2fa3e784ebcec25ec6d95224c3cc4e3d140a4cbdc88416",
+      "reason": "Retain sanitized reviewable proof for legacy forensic preservation."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/legacy-recovery-candidate.json",
+      "status": "created",
+      "sha256": "7b1bd720073c9f8fd89a4029ed6e84020a12f46101e5b650c4f4fc604f15f401",
+      "reason": "Retain sanitized reviewable proof for legacy recovery candidate."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/lifecycle-cleanup.json",
+      "status": "created",
+      "sha256": "31525bd163f5b18bc30540c9b798fe2d56b73ccb2859b04d0173d053bb4329b3",
+      "reason": "Retain sanitized reviewable proof for lifecycle cleanup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/lifecycle-database-invariants.json",
+      "status": "created",
+      "sha256": "481363461f3c3a4885f31063bbf237ecad5e09da82201dbdab9d8ecfe2a291ee",
+      "reason": "Retain sanitized reviewable proof for lifecycle database invariants."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/lifecycle-rag-cleanup.json",
+      "status": "created",
+      "sha256": "cb578385815a6885fc8627817e37e3cbfef5f743eeb7075b9a73282522f31a09",
+      "reason": "Retain sanitized reviewable proof for lifecycle rag cleanup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/lifecycle.xml",
+      "status": "created",
+      "sha256": "1e968be0f31f011d847905a757bc9309c9e04aa253798fabdf56ee9a73f1e01b",
+      "reason": "Retain sanitized reviewable proof for lifecycle."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/linux-installed-dependency-gate.json",
+      "status": "created",
+      "sha256": "376aae00aced59a7b1315fa9a0332b0fb0aaab5c8b914fb5cf965b339bdf2219",
+      "reason": "Retain sanitized reviewable proof for linux installed dependency gate."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/linux-offline-and-guards.txt",
+      "status": "created",
+      "sha256": "ab7263fd2ecc1f1abbd599573540a7ebe6909fbf1bf9f6742f825345f868e83a",
+      "reason": "Retain sanitized reviewable proof for linux offline and guards."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/linux-offline.xml",
+      "status": "created",
+      "sha256": "a4b7eeb87949a2571c34aa3b4a6830067296a34f6fc818a73a2fde7377ced3dd",
+      "reason": "Retain sanitized reviewable proof for linux offline."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/mypy-linux.txt",
+      "status": "created",
+      "sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "reason": "Retain sanitized reviewable proof for mypy linux."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-backend-typing.txt",
+      "status": "created",
+      "sha256": "a4a7997578b40ab07c15d9ba35d14bc2d0e02c0af6175ebcfbd56a96990cfa2f",
+      "reason": "Retain sanitized reviewable proof for negative backend typing."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-empty-mandatory-suite.txt",
+      "status": "created",
+      "sha256": "b100c4d562a72eda789a26f0378c0c67e78c19369072ac1b6766e8d777f9cd4e",
+      "reason": "Retain sanitized reviewable proof for negative empty mandatory suite."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-eslint.txt",
+      "status": "created",
+      "sha256": "78a97ea8387dc21a7b2aeea15ada2112d854088a28520012b5f1d211351b792d",
+      "reason": "Retain sanitized reviewable proof for negative eslint."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-gate-results.json",
+      "status": "created",
+      "sha256": "e3ade8b42c4ff191afbfd511a5d267d5ad9974f5cee56f56e9dc2194d9e14513",
+      "reason": "Retain sanitized reviewable proof for negative gate results."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-import-integrity.txt",
+      "status": "created",
+      "sha256": "c7af3cca26ec4b9015226823c301caa90ceed3f46c490f8082afa9d8f83f766c",
+      "reason": "Retain sanitized reviewable proof for negative import integrity."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-missing-release-evidence.txt",
+      "status": "created",
+      "sha256": "490e0ee83c0a15601d54b4523b1e234d61e692610dd78d162aeaa38d51d6c063",
+      "reason": "Retain sanitized reviewable proof for negative missing release evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-pytest-assertion.txt",
+      "status": "created",
+      "sha256": "a698a5a090958fe28481125ca4d124d4fa7239940ee89b4594dbb9906eb495a2",
+      "reason": "Retain sanitized reviewable proof for negative pytest assertion."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-required-service.txt",
+      "status": "created",
+      "sha256": "5fdca88199b53e3ccd640aa60124d34f48dd4b9967afc5ce9addac2a532c4b6c",
+      "reason": "Retain sanitized reviewable proof for negative required service."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-ruff-format.txt",
+      "status": "created",
+      "sha256": "0198ae144a8bd7fd3d4aa232487b5424e7586248cff74b1d1dda7fc838ac4a07",
+      "reason": "Retain sanitized reviewable proof for negative ruff format."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-ruff-lint.txt",
+      "status": "created",
+      "sha256": "fe01a514a48641a3df56630a113b66c7617fdc798cd937b6c36beb2a35291b51",
+      "reason": "Retain sanitized reviewable proof for negative ruff lint."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-typescript.txt",
+      "status": "created",
+      "sha256": "cc22da32cbd5d2ec3f93615719e797f413f6f40243066916f0404a0306c35383",
+      "reason": "Retain sanitized reviewable proof for negative typescript."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-unexpected-skip.txt",
+      "status": "created",
+      "sha256": "92cfb7c7125981cfe214aa706d8e0bbd808844ed441f9c3b7ac4be5020487fe2",
+      "reason": "Retain sanitized reviewable proof for negative unexpected skip."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/negative-vitest.txt",
+      "status": "created",
+      "sha256": "faba4586b02cd05ba5ea8bcc3f39388b4b61cbf08092d385d087c770df273a5a",
+      "reason": "Retain sanitized reviewable proof for negative vitest."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/post-resume-service-checks.json",
+      "status": "created",
+      "sha256": "8e3aa6d59ee94584cf9b5d0426e81364b2e4590789c011055c8a464d3a0b315b",
+      "reason": "Retain sanitized reviewable proof for post resume service checks."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/preserved-input-commit.json",
+      "status": "created",
+      "sha256": "e21ac1a5da5408c67300b3f62cf53abbd94bc12fc7cee395265460c98b428d2a",
+      "reason": "Retain sanitized reviewable proof for preserved input commit."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/public-model-integrity.json",
+      "status": "created",
+      "sha256": "bb1ffd2b2f4b6eedd8203a16058cdfc00d76afc444c0c4f15333003ae1f34541",
+      "reason": "Retain sanitized reviewable proof for public model integrity."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/pylint-current-diagnostics.json",
+      "status": "created",
+      "sha256": "6012b10237bac0300141173db8fdc40e2ae0fe752c53afb77c1d6c37b949bd88",
+      "reason": "Retain sanitized reviewable proof for pylint current diagnostics."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/pylint-regression-gate.json",
+      "status": "created",
+      "sha256": "3828ef79e28e1d09941381727e078ffd4c99e52cc761a27fc08786d3acab5771",
+      "reason": "Retain sanitized reviewable proof for pylint regression gate."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/rag-plumbing.xml",
+      "status": "created",
+      "sha256": "995ae49147c520025e3ff0fd6381ba959aecd0ce38fc6212a82b5d2e6516552c",
+      "reason": "Retain sanitized reviewable proof for rag plumbing."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/real-model-corpus-ingestion.json",
+      "status": "created",
+      "sha256": "7414c27c6fae35dd498df1b57d10d1f723efef5c872b762e4008307618ac3160",
+      "reason": "Retain sanitized reviewable proof for real model corpus ingestion."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/scoped-file-changes.json",
+      "status": "created",
+      "sha256": null,
+      "reason": "Retain sanitized reviewable proof for scoped file changes."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/script-tests.txt",
+      "status": "created",
+      "sha256": "c1ac4a05cdda575d6f83f17d061d9e3b77260d7630e1ee70aa1e122c69cabbb7",
+      "reason": "Retain sanitized reviewable proof for script tests."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/second-desktop-recovery.json",
+      "status": "created",
+      "sha256": "4d76c00bc2aa6925cda8068038b985d68003c92686049207a13596d9a9018d4e",
+      "reason": "Retain sanitized reviewable proof for second desktop recovery."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/security-cleanup.json",
+      "status": "created",
+      "sha256": "45643986a243fd4058bd1c385f80d8bb940817bf65ab7f1696e2f69a6ea52ac6",
+      "reason": "Retain sanitized reviewable proof for security cleanup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/security-database-invariants.json",
+      "status": "created",
+      "sha256": "35e2689f66ea36c71d16123df21f9e205717b18716b0982922e5926069ec6e8b",
+      "reason": "Retain sanitized reviewable proof for security database invariants."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/security-rag-cleanup.json",
+      "status": "created",
+      "sha256": "cb578385815a6885fc8627817e37e3cbfef5f743eeb7075b9a73282522f31a09",
+      "reason": "Retain sanitized reviewable proof for security rag cleanup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/security.xml",
+      "status": "created",
+      "sha256": "5f0ee90d6597d54b4c918f179b6c69f23729ad01d1809069c95887e57f8f8a4d",
+      "reason": "Retain sanitized reviewable proof for security."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/separate-work-preservation.json",
+      "status": "created",
+      "sha256": "fdee5ca9ef982029bd5102c6422c4cb4e9dfd063c0aa37d1efd18e79ab90fe1e",
+      "reason": "Retain sanitized reviewable proof for separate work preservation."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/source-gates.json",
+      "status": "created",
+      "sha256": "09c6efbc3be96051d15672f22fa77b403d858579b4642a1662c8b2f7751bb5a6",
+      "reason": "Retain sanitized reviewable proof for source gates."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/source-ruff-format.txt",
+      "status": "created",
+      "sha256": "14cd9920e1b6bbaae446bb9a28789d278bea54c3ba8b471d60ca57d57b13c420",
+      "reason": "Retain sanitized reviewable proof for source ruff format."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/source-ruff-lint.txt",
+      "status": "created",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "reason": "Retain sanitized reviewable proof for source ruff lint."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/source-workflow-policy-ci.txt",
+      "status": "created",
+      "sha256": "744fd00e654e79b8dc093dea5508ed52fa3b5aac9bb54fdb476bcc46c24e69ec",
+      "reason": "Retain sanitized reviewable proof for source workflow policy ci."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/source-workflow-policy-release.txt",
+      "status": "created",
+      "sha256": "1812aa601c3d1d74d3a6ca7d1e3a64ff7be7ca0f513b88edaab1859c6561302f",
+      "reason": "Retain sanitized reviewable proof for source workflow policy release."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/torch-public-advisories.json",
+      "status": "created",
+      "sha256": "5c591e81d416d50c8cb1c44e3f880ecdd042b04c32b587f7c719ff1f3b207546",
+      "reason": "Retain sanitized reviewable proof for torch public advisories."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/transport-cleanup.json",
+      "status": "created",
+      "sha256": "558e425c4af42a931425012622b9dd91ee87f5f3be3d258d9f1f0b55d81a1074",
+      "reason": "Retain sanitized reviewable proof for transport cleanup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/transport-database-invariants.json",
+      "status": "created",
+      "sha256": "655fb3d3eaa7903dd1cbd2b8b3e5683f87ca769e36abf5b88e7706758d123eed",
+      "reason": "Retain sanitized reviewable proof for transport database invariants."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/transport.xml",
+      "status": "created",
+      "sha256": "5322bce6e1a3c9ce7ea14d714332e9810055762e18eed15df96bf3dba80c5404",
+      "reason": "Retain sanitized reviewable proof for transport."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/windows-installed-dependency-gate.json",
+      "status": "created",
+      "sha256": "df190594fc99c547e453dda9cc3da6a6eb180be7b6e1b9a195a0fab53335a377",
+      "reason": "Retain sanitized reviewable proof for windows installed dependency gate."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/windows-offline.xml",
+      "status": "created",
+      "sha256": "e807f516ac6c70614a858a757d08780f41796d27d13ca421803e570d32424673",
+      "reason": "Retain sanitized reviewable proof for windows offline."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/workflow-actionlint.txt",
+      "status": "created",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Retain sanitized reviewable proof for workflow actionlint."
+    },
+    {
+      "path": "scripts/audit_installed_dependencies.py",
+      "status": "created",
+      "sha256": "993d0d5f1cb0a33809437c1bc7da9d782bc42e1cb398a1b46b05bd83d7271271",
+      "reason": "Implement or validate the audit installed dependencies engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/check_change_contract.py",
+      "status": "created",
+      "sha256": "41995dee3661700de01b6537b720890a26c7f1175c70f5a95fbc934e8ef5e9cc",
+      "reason": "Implement or validate the check change contract engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/check_pylint_baseline.py",
+      "status": "created",
+      "sha256": "2437bd7a58905ed35c21af17a56056f593491b541fb0fbb7d420da8f13ece68e",
+      "reason": "Implement or validate the check pylint baseline engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/ci_results.py",
+      "status": "created",
+      "sha256": "e256ed3511df013d55bd9df3f7879cfc2337ae76dfcfe16ee1237aa5a12d731d",
+      "reason": "Implement or validate the ci results engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/engineering_gates.py",
+      "status": "created",
+      "sha256": "e19cda7122d1dbee8994b8c483babec7cb5c6c0aaf67fa65327ccb54eadadbc5",
+      "reason": "Implement or validate the engineering gates engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/install_locked_tools.py",
+      "status": "created",
+      "sha256": "72bff7f5b7620140ba13e8517b39995e6d91d0904b6cecda5b6ba1a8bfb332db",
+      "reason": "Implement or validate the install locked tools engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/requirements-audit.txt",
+      "status": "created",
+      "sha256": "b9ab3edb9df386dca4545e973e887363e56f2addcba0d539aac9e17946e0c46c",
+      "reason": "Implement or validate the requirements-audit engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/sanitize_ci_evidence.py",
+      "status": "created",
+      "sha256": "7949d4d8fa7236850ea775d0e1c530d7c76402a3f11392b9e4f55ac57de05b03",
+      "reason": "Implement or validate the sanitize ci evidence engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/scan_source_secrets.py",
+      "status": "created",
+      "sha256": "640e5f51772840b615067106a0c59d17899bc7b07a4b50afcf4bab2277123b03",
+      "reason": "Implement or validate the scan source secrets engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/security_gates.py",
+      "status": "created",
+      "sha256": "4a75aa24730ec1698986b6b91b6bf251987a7af6e52a1d8f75883387a4b742ce",
+      "reason": "Implement or validate the security gates engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/test_engineering_gates.py",
+      "status": "created",
+      "sha256": "cf1ff82a911fbdcb79d39ee56068814a1335e605c905355b5fab84e35cc841fa",
+      "reason": "Implement or validate the test engineering gates engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/test_security_gates.py",
+      "status": "created",
+      "sha256": "23dd0a88f78bab37ac0fe0bd22e35377e012bc83f1514a9df8935d06bfc022b6",
+      "reason": "Implement or validate the test security gates engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/tool-lock.json",
+      "status": "created",
+      "sha256": "bfd1295795b193d1bfc201be64381d784d5ae6ed6f400a594a015d822c36a6dd",
+      "reason": "Implement or validate the tool-lock engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/verify_engineering_failures.py",
+      "status": "created",
+      "sha256": "5e856ada288c7b6451d06fd295f12e356eab9a1627424d7b67fce4e5feff7b44",
+      "reason": "Implement or validate the verify engineering failures engineering boundary; preserve real failure propagation."
+    },
+    {
+      "path": "scripts/verify_engineering_images.py",
+      "status": "created",
+      "sha256": "78b8c665f71e1f138c165a4d8b594415aec4e33783219227057bb3503de50616",
+      "reason": "Implement or validate the verify engineering images engineering boundary; preserve real failure propagation."
+    }
+  ]
+}

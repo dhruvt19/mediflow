@@ -38,10 +38,15 @@
     "tests/test_stage4_observability.py",
     "tests/test_startup_cleanup.py",
     "tests/test_stage1_reconciliation.py",
-    "tests/test_stage1_rag_credentials.py"
+    "tests/test_stage1_rag_credentials.py",
+    "tests/test_stage2_ephemeral_guards.py"
   ],
   "deselect": [
     "tests/security_adversarial/test_documentation_trust_boundary.py::test_L_authorization_rejects_other_encounter_before_grounding"
   ],
-  "separate_guard_suite": "phase12_e2e/test_acceptance_guards.py"
+  "separate_guard_suite": "phase12_e2e/test_acceptance_guards.py",
+  "optional_archival_replays": [
+    "tests.test_evaluation_dimensions::test_step5_aggregation_replays_the_real_artifact_with_unchanged_safety"
+  ],
+  "optional_archival_policy": "Historical raw provider artifact is not distributed in clean source checkouts. This exact optional replay is NOT_RUN when absent; all unexpected skips fail. Live-provider and complete archival replay suites remain separate guarded evaluations."
 }

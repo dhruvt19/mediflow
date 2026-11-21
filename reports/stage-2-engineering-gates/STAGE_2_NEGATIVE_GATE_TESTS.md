@@ -1,0 +1,15 @@
+# Stage 2 negative gate verification
+
+Status: PASS locally for 12 real failure scenarios; hosted failure/merge-blocking proof is pending publication authorization.
+
+Command: `python scripts/verify_engineering_failures.py --evidence-dir audit/stage-2/negative-gates-third`. The result has 12 observed failures with real nonzero tool exits, expected diagnostic markers and log hashes. It does not replace tool execution with mocked success.
+
+The scenarios are: TypeScript assignment error; React hook lint violation; Vitest assertion failure; Ruff unused import; Ruff formatting failure; mypy argument mismatch against the actual embedding protocol; missing backend import; pytest assertion failure; unexpected mandatory test skip; unavailable required service; missing exact-head release evidence; empty mandatory JUnit suite. Temporary source probes are uniquely named, existing-path checks prevent overwrite, and cleanup verifies their original probe bytes before removal. Required-service refusal accepts either connection refusal or timeout as a real unavailable-service outcome.
+
+Earlier probe-run failures are retained: the first formatting probe lacked observable diagnostic text, and a later unavailable-service probe encountered timeout instead of immediate refusal. The probes were corrected to observe actual supported failures. This history does not change their underlying mandatory failure semantics.
+
+Additional unit checks reject all-skipped/error/failure/empty evidence, mismatched source or missing release evaluations, and an archival skip without its exact existing policy. JUnit validation requires reported counts to match actual testcase records and inspects failure/error elements. The actual canonical Pylint baseline command passes with 73 existing diagnostics; comparison probes reject new fingerprints and any error. Security tests reject a new fix, changed severity, expired approval, altered exception list and an engineering approval used for production. Unverified CPU-wheel provenance cannot use the public-release advisory mapping. Sanitization tests remove private receipts and redact diagnostic credentials. All 20 repository script tests passed; nine directly exercise the new evidence/security boundary.
+
+The ordinary offline Linux artifact has exactly one pre-existing optional historical replay NOT_RUN because the generated raw provider artifact is absent from a clean source checkout. That case is named explicitly in the manifest and guard policy. It is not counted as an executed pass. Every unexpected skip still fails. The real connected frontend test is now a separate mandatory selection rather than a silently skipped ordinary unit test.
+
+To complete hosted proof after authorization: create a bounded deliberate failing revision in the working PR without touching production or protected data, observe the mandatory check fail and branch protection report the missing/failed required context, then revert by an ordinary follow-up commit and verify all checks against the final exact head. Do not force-push, merge, or infer hosted enforcement from local results.

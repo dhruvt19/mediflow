@@ -1,0 +1,42 @@
+{
+  "legacy_main_database_before_stage2": {
+    "health": "healthy",
+    "restart_count": 0,
+    "started_at": "2026-11-20T05:57:57.542219685Z"
+  },
+  "checks": [
+    {
+      "service": "configured_application_database_5545",
+      "status": "PASS",
+      "system_identifier": "7703449829303410722",
+      "public_tables": 27,
+      "access": "read-only"
+    },
+    {
+      "service": "configured_elasticsearch",
+      "status": "PASS",
+      "documents": 43,
+      "anonymous_status": 401
+    },
+    {
+      "service": "configured_qdrant",
+      "status": "PASS",
+      "points": 43,
+      "anonymous_status": 401
+    },
+    {
+      "service": "sonarqube_operator",
+      "status": "PASS",
+      "projects": 1,
+      "anonymous_status": 401
+    },
+    {
+      "service": "original_quota_store",
+      "status": "PASS",
+      "original_uncertain_leases_retained": 3,
+      "live_provider_calls": 0,
+      "reconciliations": 0
+    }
+  ],
+  "status": "PASS"
+}

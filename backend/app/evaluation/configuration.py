@@ -24,6 +24,7 @@ versioned with the evaluation dataset, not with the deployment environment.
 from __future__ import annotations
 
 import json
+from math import isnan
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -80,7 +81,7 @@ class MetricThreshold(BaseModel):
     def _bounds_are_coherent(self) -> MetricThreshold:
         for field_name in ("minimum", "maximum", "maximum_regression"):
             value = getattr(self, field_name)
-            if value is not None and value != value:  # NaN
+            if value is not None and isnan(value):
                 raise ValueError(f"{field_name} must not be NaN")
         if self.minimum is not None and self.maximum is not None and self.minimum > self.maximum:
             raise ValueError(f"minimum {self.minimum} is greater than maximum {self.maximum}")

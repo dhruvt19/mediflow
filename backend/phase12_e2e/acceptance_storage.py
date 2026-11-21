@@ -60,6 +60,11 @@ class AcceptanceStorageConfig(StorageConfig):
 
 def configured_storage(database_url: str, checkpoint_schema: str) -> StorageConfig:
     """Selecting acceptance is explicit; the original guard is never bypassed."""
+    receipt = os.environ.get("PHASE12_EPHEMERAL_RECEIPT")
+    if receipt:
+        from phase12_e2e.ephemeral_storage import EphemeralStorageConfig
+
+        return EphemeralStorageConfig(database_url, checkpoint_schema, Path(receipt))
     config_type = (
         AcceptanceStorageConfig
         if os.environ.get("PHASE12_ISOLATED_ACCEPTANCE") == "1"

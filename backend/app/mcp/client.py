@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from datetime import date, datetime, timedelta
 from typing import Any, Protocol
 
-import mcp.types as types
+from mcp import types
 from mcp.shared.exceptions import McpError
 from mcp.shared.memory import create_connected_server_and_client_session
 
@@ -132,8 +132,6 @@ def _from_protocol(exc: McpError) -> McpToolError:
 def _plain_arguments(arguments: Mapping[str, object]) -> dict[str, Any]:
     try:
         encoded = json.dumps(_jsonable(dict(arguments)))
-    except McpToolError:
-        raise
     except (TypeError, ValueError) as exc:
         raise McpToolError(
             McpErrorCode.VALIDATION_ERROR,

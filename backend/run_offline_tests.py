@@ -20,6 +20,7 @@ def main() -> int:
     manifest = json.loads((ROOT / "offline-tests.json").read_text())
     with tempfile.TemporaryDirectory(prefix="mediflow-offline-") as temporary:
         env = dict(os.environ)
+        env.pop("PHASE12_EPHEMERAL_RECEIPT", None)
         env.update(
             {
                 "APP_ENV": "test",
