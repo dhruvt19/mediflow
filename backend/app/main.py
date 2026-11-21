@@ -82,15 +82,16 @@ def create_app() -> FastAPI:
     application.state.operational_metrics = metrics
 
     application.add_middleware(TrafficLimitMiddleware)
+    application.add_middleware(ClinicalPayloadLimitMiddleware)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.backend_cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["Retry-After"],
+        expose_headers=["Retry-After", "X-Correlation-ID"],
     )
-    application.add_middleware(ClinicalPayloadLimitMiddleware)
+    # Transparent tracing remains outside CORS so preflight responses retain an ID.
     application.middleware("http")(correlation_id_middleware)
 
     register_exception_handlers(application)

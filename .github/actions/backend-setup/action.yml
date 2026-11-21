@@ -33,7 +33,7 @@ runs:
       shell: bash
       working-directory: backend
       run: |
-        python -m pip install -c constraints-runtime-py312-linux.txt -c constraints-ci.txt -c constraints-bootstrap.txt -e ".[dev]" --report ../reports/ci/backend-install.json
+        python -m pip install --no-build-isolation -c constraints-runtime-py312-linux.txt -c constraints-ci.txt -c constraints-bootstrap.txt -e ".[dev]" --report ../reports/ci/backend-install.json
         python -m pip check
     - name: Install advisory tools
       if: inputs.audit-tools == 'true'

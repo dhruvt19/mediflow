@@ -25,8 +25,8 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
   TRAFFIC_CONTROLS_ENABLED: "false"
   JWT_SECRET_KEY: test-only-secret-key-do-not-use-in-production
-  TEST_DATABASE_URL: postgresql+psycopg://offline:offline@127.0.0.1:9/offline
-  DATABASE_URL: postgresql+psycopg://offline:offline@127.0.0.1:9/offline
+  TEST_DATABASE_URL: postgresql+psycopg://offline@127.0.0.1:9/offline
+  DATABASE_URL: postgresql+psycopg://offline@127.0.0.1:9/offline
 
 jobs:
   policy:
