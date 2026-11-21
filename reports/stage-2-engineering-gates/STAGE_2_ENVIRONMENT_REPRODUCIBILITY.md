@@ -30,3 +30,5 @@ The final patched-image startup now passed, including database/usage readiness, 
 The user explicitly approved the documented Docker recovery interruption, including 5543. No protected-schema migration, quota reconciliation or persistent resource deletion was performed. The configured 5545 application cluster and scoped search/vector services passed read-only post-recovery checks. Legacy `mediflow-postgres` has a checkpoint fault; source and forensic archive are retained, and a new unexposed recovery candidate was tested. See the recovery decision document. The initial baseline was healthy; root cause is not established.
 
 Current local checks test the preserved working-tree content. The baseline commit alone is not the revision of those edits. Exact final commit, built-image IDs, source-content manifest and hosted run URLs remain required; no unexecuted hosted run is claimed here.
+
+Curated evidence has a path-specific `-text` Git attribute, so its actual bytes and recorded hashes survive Windows/Linux checkouts. Ordinary source text keeps the repository's normal line-ending policy. These two integrity meanings are kept distinct.

@@ -2,6 +2,7 @@
 
 All entries below are relative to the preserved 917-file input, not a claim of authorship for earlier Stage 0/1 changes. Separate docs/project-report work is preserved and excluded. No source file was silently reset.
 
+- **modified** `.gitattributes` — Preserve exact curated evidence bytes and checksums across Windows/Linux checkouts.
 - **created** `.github/CODEOWNERS` — Assign repository paths to the actual sole owner without inventing independent approval.
 - **created** `.github/actions/backend-setup/action.yml` — Install the pinned canonical CPU backend and declared audit/quality tooling.
 - **created** `.github/pull_request_template.md` — Require concrete implementation, validation, migration, AI and owner-review sections.

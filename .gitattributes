@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Curated execution evidence is checksum-bound; retain exact bytes on every OS.
+reports/stage-2-engineering-gates/evidence/** -text !eol

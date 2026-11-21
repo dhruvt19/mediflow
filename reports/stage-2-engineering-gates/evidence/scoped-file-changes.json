@@ -3,6 +3,12 @@
   "separate_report_work_excluded": true,
   "files": [
     {
+      "path": ".gitattributes",
+      "status": "modified",
+      "sha256": "d2e291214ad26eda2c502ea41388ec2401bdff8802afd114c41c0578b3e52965",
+      "reason": "Preserve exact curated evidence bytes and checksums across Windows/Linux checkouts."
+    },
+    {
       "path": ".github/CODEOWNERS",
       "status": "created",
       "sha256": "8f58bb094f0be093ae01dfe81a233ce559324f846a8f679023cc62b423153480",
@@ -389,7 +395,7 @@
     {
       "path": "reports/stage-2-engineering-gates/STAGE_2_ENVIRONMENT_REPRODUCIBILITY.md",
       "status": "created",
-      "sha256": "22d830c0e7fc9a48de0c69c0f7b474707498dce0ab46986063b92106d9c01d22",
+      "sha256": "14622ce4fa24ec62db8fc744ad5766dd780383a72b92c1f19cd017e9c8372670",
       "reason": "Document actual Stage 2 stage 2 environment reproducibility results, limitations and traceable evidence."
     },
     {

@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-11-21T21:19:58.296058+00:00",
+  "created_utc": "2026-11-21T21:22:02.035725+00:00",
   "sanitization": {
     "private_files_removed": 0,
     "diagnostics_redacted": 3
@@ -285,8 +285,8 @@
     },
     {
       "path": "scoped-file-changes.json",
-      "sha256": "5f46b7f536cd1cb0599eb3ded5a7bf9425c00ad023d55ba285bf2c0bbecb2d61",
-      "bytes": 44415,
+      "sha256": "18d6f9e233f3023cbc63f42cceeaeb3ba7a366db7dd1fb237222bd4d5b910ae5",
+      "bytes": 44680,
       "original_private_sha256": null
     },
     {
