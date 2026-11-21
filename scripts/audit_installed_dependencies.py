@@ -13,6 +13,8 @@ import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from engineering_workspace import EngineeringWorkspace
+
 
 def name(value: str) -> str:
     """Use the packaging specification's distribution-name normalization."""
@@ -20,7 +22,7 @@ def name(value: str) -> str:
 
 
 def audit_locked_local_build(
-    key: str, version: str, provenance: Path, auditor: str, output: Path
+    key: str, version: str, provenance: Path, output: Path
 ) -> tuple[dict, dict]:
     """Audit a public release only after proving the exact official CPU wheel identity."""
     root = Path(__file__).resolve().parents[1]
@@ -46,13 +48,13 @@ def audit_locked_local_build(
         raise ValueError(
             "Installed local-build artifact does not match the reviewed official wheel"
         )
-    report_path = output.with_name(key + "-public-advisories.json")
+    report_path = output.with_name(output.stem + "-" + key + "-public-advisories.json")
     with tempfile.TemporaryDirectory(prefix="mediflow-public-advisory-") as directory:
         requirement = Path(directory) / "public-release.txt"
         requirement.write_text(f"{key}=={lock['advisory_version']}\n", encoding="utf-8")
         result = subprocess.run(
             [
-                auditor,
+                sys.executable,
                 "-m",
                 "pip_audit",
                 "--requirement",
@@ -94,10 +96,10 @@ def audit_locked_local_build(
 def main() -> int:
     """Only the first-party editable source is covered by source gates instead."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--auditor-python", default=sys.executable)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--artifact-provenance", type=Path)
     args = parser.parse_args()
+    args.output = EngineeringWorkspace().new_report(args.output)
     site = sysconfig.get_path("purelib")
     installed = {}
     for distribution in importlib.metadata.distributions(path=[site]):
@@ -109,7 +111,7 @@ def main() -> int:
     raw = args.output.with_suffix(".raw.json")
     process = subprocess.run(
         [
-            args.auditor_python,
+            sys.executable,
             "-m",
             "pip_audit",
             "--path",
@@ -144,7 +146,7 @@ def main() -> int:
                 first_party.append(key)
             elif key == "torch" and args.artifact_provenance is not None:
                 row, mapping = audit_locked_local_build(
-                    key, version, args.artifact_provenance, args.auditor_python, args.output
+                    key, version, args.artifact_provenance, args.output
                 )
                 mappings.append(mapping)
             else:

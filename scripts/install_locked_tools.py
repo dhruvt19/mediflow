@@ -17,6 +17,8 @@ def install(destination: Path, selected: str | None = None) -> None:
     """Accept only the reviewed upstream release archive for this platform."""
     platform = "windows" if os.name == "nt" else "linux"
     lock = json.loads(Path(__file__).with_name("tool-lock.json").read_text(encoding="utf-8"))
+    if destination.exists() and any(destination.iterdir()):
+        raise ValueError("Choose a fresh empty tool directory; existing files must be preserved")
     destination.mkdir(parents=True, exist_ok=True)
     for name, tool in lock.items():
         if selected is not None and name != selected:
@@ -37,6 +39,12 @@ def install(destination: Path, selected: str | None = None) -> None:
             else:
                 with tarfile.open(archive) as bundle:
                     bundle.extractall(destination, filter="data")
+        if source.get("binary_sha256"):
+            executable = destination / (name + (".exe" if platform == "windows" else ""))
+            with executable.open("rb") as stream:
+                actual = hashlib.file_digest(stream, "sha256").hexdigest()
+            if actual != source["binary_sha256"]:
+                raise ValueError("Installed verification executable checksum mismatch")
         print(json.dumps({"tool": name, "version": tool["version"], "integrity": "PASS"}))
 
 

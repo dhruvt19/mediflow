@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "reason": "Same existing directed import cycle attached to a different file on the hosted runner",
+  "original_attachment": "app/api/v1/endpoints/clinical_documents.py",
+  "hosted_attachment": "app/schemas/encounter.py",
+  "unchanged_cycle": "Cyclic import (app.evaluation.durability -> app.evaluation.publication)",
+  "old_fingerprint": "30744988e1019734e2fae84cdba731dd01661d1d377ce667304b459fbf1a8e74",
+  "canonical_fingerprint": "f37f61419fb06ecfb3834c26850748d5ffb8cae7aceecc262eac61748e23af83",
+  "count_allowed": 1,
+  "new_cycles_allowed": false,
+  "errors_allowed": false,
+  "diagnostics_before": 73,
+  "diagnostics_after": 73
+}

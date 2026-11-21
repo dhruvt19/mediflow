@@ -1,6 +1,6 @@
 # Stage 2 final verification
 
-Current decision: **BLOCKED for full Stage 2 exit.** Local engineering work has substantial passing evidence. Exact-head hosted CI and enforcement have not yet been published/observed, and the credentialed release collector/environment remain unavailable. This report does not claim 100% completion, a clean runtime security scan, clinical approval or production readiness.
+Current decision: **BLOCKED for full Stage 2 exit.** Local engineering work has substantial passing evidence. Authorized hosted CI is now running on draft PR #1 with real failures retained and scoped repairs underway; a final complete pass and deliberate probe/revert have not yet been observed. The credentialed release collector/environment remain unavailable. This report does not claim 100% completion, a clean runtime security scan, clinical approval or production readiness.
 
 Updated for the continuation on 22 November 2026, Asia/Calcutta. Earlier execution records retain their actual 19–20 November dates. Current image scans and dependency decisions use the refreshed feed on 22 November.
 
@@ -55,7 +55,7 @@ The sole owner explicitly answered **“Approve engineering testing only.”** T
 
 Private repository: `https://github.com/dhruvt19/mediflow`. Default master was verified at the original baseline. Existing policy requires strict `frontend quality` and `backend quality`, enforces administrators and prevents force push/deletion, but has no PR review requirement. The proposed backend required context depends on every mandatory job and rejects failure, cancellation, skipping, missing jobs and unknown outcomes.
 
-Stage 2 PR URL: **not published**. Exact Stage 2 hosted head: **not yet available**. Hosted workflow URLs/conclusions: **not observed**. No local result is substituted for those missing records. Publication and any branch-policy/environment mutations require the explicit authorization stated in the Stage 2 prompt.
+Stage 2 PR: **https://github.com/dhruvt19/mediflow/pull/1** (draft). The owner explicitly authorized publication, scoped follow-ups and branch-policy changes. Strict required GitHub Actions checks, PR presence with zero external approvals, conversation resolution and administrator enforcement are now verified; force pushes/deletion remain disabled. Initial failing heads/runs and their repairs are recorded in the CI report. Final successful exact-head hosted evidence remains pending; no local result substitutes for it. Environment/provider/recovery decisions remain separate.
 
 The manual release workflow validates exact-head trusted collector artifacts, real environment reviewer configuration and five hashed PASS reports. The allowlisted collector itself and provider budget/account/environment are not yet established. Missing or fabricated evidence must not advance release. The original three uncertain provider reservations remain retained; Stage 2 made zero paid-provider calls and no reconciliation.
 

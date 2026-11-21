@@ -41,11 +41,11 @@ class SecurityGateTests(unittest.TestCase):
             ):
                 with self.assertRaises(ValueError):
                     audit_locked_local_build(
-                        "torch", "2.15.0+cpu", provenance, "unused", root / "output.json"
+                        "torch", "2.15.0+cpu", provenance, root / "output.json"
                     )
                 with self.assertRaises(ValueError):
                     audit_locked_local_build(
-                        "torch", "2.15.0+gpu", provenance, "unused", root / "output.json"
+                        "torch", "2.15.0+gpu", provenance, root / "output.json"
                     )
 
     def test_advisory_decision_is_exact_expiring_and_scope_bound(self) -> None:

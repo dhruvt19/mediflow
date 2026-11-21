@@ -45,7 +45,7 @@ jobs:
           mkdir -p reports/ci
           test "$(git rev-parse HEAD)" = "$SOURCE_REVISION"
           git rev-parse HEAD > reports/ci/source-commit.txt
-          python -m pip install PyYAML==6.0.3
+          python -m pip install PyYAML==6.0.3 markdown-it-py==4.3.0 mdurl==0.1.2
           python scripts/engineering_gates.py workflow .github/workflows/ci.yml
           python scripts/engineering_gates.py workflow .github/workflows/release-checks.yml
           python scripts/check_change_contract.py --event "$GITHUB_EVENT_PATH"

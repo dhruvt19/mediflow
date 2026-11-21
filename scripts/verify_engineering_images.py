@@ -8,6 +8,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from engineering_workspace import EngineeringWorkspace
+
 
 def docker(*arguments: str) -> str:
     """Fail on unsuccessful inspection or execution without echoing environments."""
@@ -20,6 +22,11 @@ def verify(backend: str, frontend: str, head: str) -> dict:
     """Reject root runtimes, unexpected versions, GPU Torch and wrong source labels."""
     if not re.fullmatch(r"[0-9a-f]{40}", head):
         raise ValueError("An exact source revision is required")
+    for reference in (backend, frontend):
+        if not re.fullmatch(r"[a-z0-9][a-zA-Z0-9._/:@-]*", reference):
+            raise ValueError(
+                "Image references must not contain options, whitespace or shell syntax"
+            )
     images = {}
     for role, tag in (("backend", backend), ("frontend", frontend)):
         data = json.loads(docker("image", "inspect", tag))[0]
@@ -116,6 +123,7 @@ def main() -> None:
     parser.add_argument("--head", required=True)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    args.output = EngineeringWorkspace().new_report(args.output)
     result = verify(args.backend, args.frontend, args.head)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")

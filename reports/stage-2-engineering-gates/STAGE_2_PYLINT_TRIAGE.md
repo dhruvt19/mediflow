@@ -1,5 +1,7 @@
 # Stage 2 Pylint triage
 
+Hosted continuation: the same existing directed cycle was reported against `app/schemas/encounter.py` instead of `app/api/v1/endpoints/clinical_documents.py`. Its identity is now the directed edge sequence, canonicalized for rotation, with count one retained. No new cycles, duplicate occurrences or errors are allowed. Original and hosted 73-diagnostic reports pass the same comparison after this identity-only correction; the original findings remain preserved. A regression test verifies moved attachments/rotations pass and changed edges/counts/errors fail.
+
 Status: PASS for complete triage and no-new-debt enforcement; existing debt is not zero.
 
 Original independent audit: 84 findings. Actual pre-edit Stage 2 host baseline: 88. Canonical Linux final: 73 (37 refactor, 25 warning, 11 convention, zero error/fatal). Fifteen pre-edit diagnostics were removed; four intervening diagnostics remain explicitly included. No original record was overwritten.

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
+
+from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 REQUIRED = (
     "Problem",
@@ -23,17 +25,44 @@ REQUIRED = (
 )
 
 
+def _inline_text(token: Token) -> str:
+    """Count visible text/code/alt text; HTML comments cannot supply review content."""
+    return "".join(
+        child.content
+        for child in token.children or []
+        if child.type in {"text", "code_inline", "image"}
+    )
+
+
+def _sections(body: str) -> dict[str, list[list[str]]]:
+    """Use CommonMark tokens so comments/fenced examples cannot fabricate sections."""
+    result: dict[str, list[list[str]]] = {}
+    current: list[str] | None = None
+    heading_title_index = -1
+    tokens = MarkdownIt("commonmark").parse(body)
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open" and token.tag == "h2" and token.level == 0:
+            current = []
+            name = _inline_text(tokens[index + 1]).strip().lower()
+            result.setdefault(name, []).append(current)
+            heading_title_index = index + 1
+        elif current is not None and token.type == "inline" and index != heading_title_index:
+            current.append(_inline_text(token))
+        elif current is not None and token.type in {"fence", "code_block"}:
+            current.append(token.content)
+    return result
+
+
 def validate(body: str) -> list[str]:
-    """Require real content in each review section, not checked empty boxes."""
-    sections = {
-        name.strip().lower(): content.strip()
-        for name, content in re.findall(
-            r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", body, flags=re.MULTILINE | re.DOTALL
-        )
-    }
+    """Require one visible, nonempty occurrence of every mandatory review section."""
+    sections = _sections(body)
     missing = []
     for name in REQUIRED:
-        content = re.sub(r"<!--.*?-->", "", sections.get(name.lower(), ""), flags=re.DOTALL).strip()
+        occurrences = sections.get(name.lower(), [])
+        if len(occurrences) != 1:
+            missing.append(name)
+            continue
+        content = "\n".join(occurrences[0]).strip()
         if not content or content in {"-", "[ ]", "- [ ]"}:
             missing.append(name)
     return missing

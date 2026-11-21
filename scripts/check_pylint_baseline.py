@@ -12,6 +12,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from engineering_workspace import EngineeringWorkspace
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -23,6 +25,17 @@ def normalize(entry: dict[str, Any]) -> tuple[str, int | None]:
     elif path.startswith("backend/"):
         path = path.removeprefix("backend/")
     message = re.sub(r"\(line \d+\)", "(line *)", entry["message"])
+    if entry["symbol"] == "cyclic-import":
+        # Pylint attaches a whole-program cycle to whichever module it visits last.
+        # The directed cycle itself, not that incidental attachment, is the debt.
+        match = re.fullmatch(r"Cyclic import \((.+)\)", message)
+        if match:
+            nodes = match[1].split(" -> ")
+            if len(nodes) > 1 and nodes[0] == nodes[-1]:
+                nodes.pop()
+            rotations = [nodes[index:] + nodes[:index] for index in range(len(nodes))]
+            message = "Cyclic import (" + " -> ".join(min(rotations)) + ")"
+            path = "<directed-import-cycle>"
     metric = re.search(r"\((\d+)/(\d+)\)", message)
     measured = int(metric[1]) if metric else None
     if metric:
@@ -66,6 +79,7 @@ def main() -> int:
     parser.add_argument("--baseline", type=Path, default=ROOT / "backend/pylint-baseline.json")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = EngineeringWorkspace().new_report(args.output)
     process = subprocess.run(
         [
             sys.executable,

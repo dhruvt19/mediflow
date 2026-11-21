@@ -11,6 +11,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+from engineering_workspace import EngineeringWorkspace
+
 
 def validate_junit(path: Path, optional_archives: frozenset[str] = frozenset()) -> dict[str, int]:
     """Require executed tests, no failures/errors and no unapproved skips."""
@@ -72,6 +74,7 @@ def validate_workflow(path: Path) -> dict[str, Any]:
     """Reject privileged PR triggers, floating actions and masked required errors."""
     import yaml
 
+    path = EngineeringWorkspace().workflow_file(path)
     workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
     # PyYAML's YAML 1.1 parser treats the unquoted key 'on' as boolean True.
     triggers = workflow.get("on", workflow.get(True, {}))

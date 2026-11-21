@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from engineering_workspace import EngineeringWorkspace
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -54,6 +56,9 @@ def committed_sources(revision: str) -> tuple[str, list[tuple[str, bytes]]]:
 
 def scan(scanner: str, output: Path, revision: str | None = None) -> int:
     """Never scan or package ignored real environment files, dumps or private audits."""
+    workspace = EngineeringWorkspace()
+    output = workspace.new_report(output)
+    scanner = workspace.verified_scanner(scanner)
     visible = (
         subprocess.check_output(
             ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],

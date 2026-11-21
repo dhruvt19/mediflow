@@ -1,0 +1,10 @@
+{
+  "windows": {
+    "sha256": "691f737a7e5566a673c3a74dab9160552ec32101e953b659e5c77443d16dddb6",
+    "binary_sha256": "dd07adf881a72b54d1a922191d62fa939938df2155be85a727da93b67b24e617"
+  },
+  "linux": {
+    "sha256": "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf",
+    "binary_sha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3"
+  }
+}

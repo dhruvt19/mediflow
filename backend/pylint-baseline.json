@@ -827,7 +827,7 @@
       "review_by": "Stage 3 exit"
     },
     {
-      "fingerprint": "30744988e1019734e2fae84cdba731dd01661d1d377ce667304b459fbf1a8e74",
+      "fingerprint": "f37f61419fb06ecfb3834c26850748d5ffb8cae7aceecc262eac61748e23af83",
       "count": 1,
       "maximum_metric": null,
       "path": "app/api/v1/endpoints/clinical_documents.py",
@@ -837,7 +837,8 @@
       "owner": "dhruvt19 (sole project owner)",
       "disposition": "TRACKED",
       "rationale": "Durability lazily imports publication integrity validation; this is module coupling, not evidence of recursive runtime calls. Extract shared typed integrity contract with durable resume/publication tests before Stage 3 exit.",
-      "review_by": "Stage 3 exit"
+      "review_by": "Stage 3 exit",
+      "identity_policy": "Directed cycle edges and count; reporting-file attachment and cycle rotation do not change the graph"
     }
   ]
 }
