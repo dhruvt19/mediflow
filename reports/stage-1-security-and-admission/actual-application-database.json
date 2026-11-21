@@ -1,0 +1,12 @@
+{
+  "configured_host": "127.0.0.1",
+  "configured_port": 5545,
+  "configured_database": "mediflow_recovery",
+  "server_version": 160015,
+  "ssl_in_use": false,
+  "system_identifier": "7703449829303410722",
+  "data_directory": "/var/lib/postgresql/data",
+  "config_file": "/var/lib/postgresql/data/postgresql.conf",
+  "listen_addresses": "*",
+  "other_client_connections": 0
+}

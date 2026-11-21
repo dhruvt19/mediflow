@@ -5,10 +5,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-mediflow}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       POSTGRES_DB: ${POSTGRES_DB:-mediflow}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+    # Internal Docker clients use db:5432. A separate native Windows service
+    # owns host port 5432; do not compete with or alter that protected process.
     volumes:
       - mediflow_postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -21,9 +21,11 @@ services:
     image: qdrant/qdrant:v1.19.1
     container_name: mediflow-qdrant
     restart: unless-stopped
+    env_file:
+      - secrets/stage1-qdrant.env
     ports:
-      - "${QDRANT_PORT:-6333}:6333"
-      - "${QDRANT_GRPC_PORT:-6334}:6334"
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+      - "127.0.0.1:${QDRANT_GRPC_PORT:-6334}:6334"
     volumes:
       - mediflow_qdrant_data:/qdrant/storage
     healthcheck:
@@ -36,35 +38,38 @@ services:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.19.3
     container_name: mediflow-elasticsearch
     restart: unless-stopped
+    env_file:
+      - secrets/stage1-elasticsearch.env
     environment:
       discovery.type: single-node
-      xpack.security.enabled: "false"
+      xpack.security.enabled: "true"
       xpack.security.http.ssl.enabled: "false"
       xpack.ml.enabled: "false"
       ingest.geoip.downloader.enabled: "false"
       ES_JAVA_OPTS: ${ELASTICSEARCH_JAVA_OPTS:--Xms512m -Xmx512m}
     ports:
-      - "${ELASTICSEARCH_PORT:-9200}:9200"
+      - "127.0.0.1:${ELASTICSEARCH_PORT:-9200}:9200"
     volumes:
       - mediflow_elasticsearch_data:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS -u \"elastic:$$ELASTIC_PASSWORD\" http://localhost:9200/_cluster/health || exit 1",
+        ]
       interval: 10s
       timeout: 5s
       retries: 20
 
   # SonarQube Community — local static-analysis dashboard used to produce the
   # project's Sonar report (Quality Gate, A-E ratings, technical debt).
-  # Local evaluation only: authentication is disabled so `sonar-scanner` can
-  # run without a token. Do not expose this port beyond your own machine.
+  # Local evaluation only. Scanner access requires its own restricted token.
   sonarqube:
     image: sonarqube:community
     container_name: mediflow-sonarqube
     restart: unless-stopped
     environment:
-      # Anonymous analysis, local evaluation only. Note SonarQube's env-var
-      # mapping: `sonar.forceAuthentication` -> SONAR_FORCEAUTHENTICATION.
-      SONAR_FORCEAUTHENTICATION: "false"
+      SONAR_FORCEAUTHENTICATION: "true"
     ports:
       - "127.0.0.1:${SONARQUBE_PORT:-9000}:9000"
     volumes:

@@ -1,0 +1,12 @@
+{
+  "scope": "Actual ASGI application/lifespan, original configured database and quota store; no clinical requests, provider calls or migrations",
+  "provider_calls": 0,
+  "migrations_executed": false,
+  "alembic_at_head": true,
+  "checkpoint_at_installed_version": true,
+  "application_startup": "PASS",
+  "health_http_status": 200,
+  "ready_http_status": 503,
+  "graceful_shutdown": true,
+  "original_quota_bytes_unchanged": true
+}

@@ -33,10 +33,11 @@ from app.services.knowledge_retrieval_agent import (
 from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
 from tests.test_knowledge_retrieval_agent import _state
 from tests.test_rag_integration import (
-    ES_URL,
-    QDRANT_URL,
     _backends_available,
     _test_document,
+    elasticsearch_client,
+    qdrant_client,
+    vector_test_operator,
 )
 
 pytestmark = pytest.mark.skipif(
@@ -47,27 +48,25 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture
 def isolated_indexes():
-    from elasticsearch import Elasticsearch
-    from qdrant_client import QdrantClient
-
     from app.rag.infrastructure.elasticsearch_repository import ElasticsearchRepository
     from app.rag.infrastructure.qdrant_repository import QdrantRepository
 
     suffix = uuid.uuid4().hex
     collection = f"mediflow_test_{suffix}"
     index = f"mediflow_test_{suffix}"
-    qdrant_client = QdrantClient(url=QDRANT_URL, timeout=10, check_compatibility=False)
-    es_client = Elasticsearch(ES_URL, request_timeout=10)
-    qdrant = QdrantRepository(qdrant_client, collection_name=collection, vector_size=384)
+    vector_client = qdrant_client(timeout=10, collection=collection)
+    es_client = elasticsearch_client(timeout=10)
+    qdrant = QdrantRepository(vector_client, collection_name=collection, vector_size=384)
     elasticsearch = ElasticsearchRepository(es_client, index_name=index)
-    qdrant.ensure_ready()
-    elasticsearch.ensure_ready()
+    operator = vector_test_operator(collection)
     try:
-        yield qdrant, elasticsearch, qdrant_client, es_client
+        qdrant.ensure_ready()
+        elasticsearch.ensure_ready()
+        yield qdrant, elasticsearch, vector_client, es_client
     finally:
         try:
-            if qdrant_client.collection_exists(collection):
-                qdrant_client.delete_collection(collection)
+            if vector_client.collection_exists(collection):
+                (operator or vector_client).delete_collection(collection)
         except Exception:
             pass
         try:
@@ -75,8 +74,10 @@ def isolated_indexes():
                 es_client.indices.delete(index=index)
         except Exception:
             pass
-        qdrant_client.close()
+        vector_client.close()
         es_client.close()
+        if operator is not None:
+            operator.close()
 
 
 class _IsolatedRagRuntime:

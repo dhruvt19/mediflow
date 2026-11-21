@@ -1,0 +1,178 @@
+{
+  "contract_version": "S0-RC-4",
+  "removed_files": [],
+  "files": [
+    {
+      "path": "ARCHITECTURE_DECISIONS.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "RELEASE_SCOPE.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "REQUIREMENTS_TRACEABILITY.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "STAGE_0_VERIFICATION_REPORT.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/ACCEPTANCE_BUDGETS.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/APPROVAL_PACKET.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/BASELINE_AND_REPRODUCTION.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/OWNERSHIP_AND_BOUNDARIES.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/PRGD_EXTRACT.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/PRODUCTION_REFERENCE_ARCHITECTURE.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/SCOPE_CLARIFICATION.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/SCORING_CONTRACT.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/SOLE_OWNER_APPROVAL.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/STAGE_0_AMENDMENT.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/STAGE_0_CLOSEOUT.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/STATE_MACHINES.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/engineering-plan-reviewed.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/engineering-scope-authorization.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/full-scope-clarification.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/project-owner-plan-approval.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/sole-owner-final-approval.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/baseline-manifest.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/change-inventory.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/check-0-completion.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/check-1-completion.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/check-2-completion.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/contract-manifest.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/decision-register.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/environment-names.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/RELEASE_SCOPE.md",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/contract-manifest.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/decision-register.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/release-gates.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/validation-results.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/preproduction-gates.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/production-conditions.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/release-gates.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/requirements.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/route-inventory.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/scoring-contract.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "docs/stage-0/validation-results.json",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "scripts/test_stage0_contract.py",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    },
+    {
+      "path": "scripts/verify_stage0_contract.py",
+      "reason": "Current sole-owner full Stage 0 contract/evidence or preserved historical Stage 0 artifact; product files unchanged."
+    }
+  ]
+}

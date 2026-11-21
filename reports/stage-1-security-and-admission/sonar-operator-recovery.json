@@ -1,0 +1,35 @@
+{
+  "port": 9000,
+  "operator_authentication": true,
+  "project_count": 1,
+  "project_keys": [
+    "mediflow"
+  ],
+  "anonymous_projects_status": 401,
+  "default_admin_valid": false,
+  "status": "PASS",
+  "owner_authorization": "Full Stage 1 completion on sole-owner laptop; tested backup and maintenance boundary retained",
+  "administrator_password_recovered": true,
+  "strong_random_password": true,
+  "default_password_used": false,
+  "project_metadata_matches_independent_restore": true,
+  "restart_credentials_persist": true,
+  "original_volume_preserved": "mediflow_mediflow_sonarqube_data",
+  "source_cold_backup_file_count": 245,
+  "scanner": {
+    "token_type": "PROJECT_ANALYSIS_TOKEN",
+    "project": "mediflow",
+    "expires": "2026-11-26",
+    "quality_gate_api_status": 200,
+    "quality_gate": "OK",
+    "user_admin_status": 403,
+    "denied_endpoint": "/api/permissions/users?permission=admin",
+    "secret_file": "secrets/stage1-sonarqube.env",
+    "corrected_probe": "/api/users/search is a general authenticated user lookup, not an admin authorization test; initial assumption corrected with actual global permission administration endpoint.",
+    "post_restart_quality_gate_status": 200,
+    "post_restart_permission_administration_status": 403
+  },
+  "restore_test_container_stopped": true,
+  "production_database": "H2 remains local evaluation only; production database migration belongs to production deployment gate",
+  "recovery_reference": "https://docs.sonarsource.com/sonarqube-server/2026.1/instance-administration/user-management/user-permissions"
+}

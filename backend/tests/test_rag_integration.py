@@ -7,10 +7,13 @@ when local backends are not running.
 from __future__ import annotations
 
 import os
+import re
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
+import jwt
 import pytest
 
 from app.core.exceptions import KnowledgeBackendUnavailableError
@@ -24,21 +27,69 @@ QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
 ES_URL = os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200")
 
 
+def qdrant_client(*, timeout: float, collection: str | None = None):
+    """Use operator-issued query credentials or an exact temporary test grant."""
+    from qdrant_client import QdrantClient
+
+    key = os.environ.get("QDRANT_API_KEY", "")
+    signing_key = os.environ.get("QDRANT_TEST_SIGNING_KEY", "")
+    if collection is not None and signing_key:
+        if not re.fullmatch(r"mediflow_test_[a-f0-9]{32}", collection):
+            raise ValueError("Refusing a test credential for a non-disposable collection")
+        key = jwt.encode(
+            {
+                "exp": int(time.time()) + 3600,
+                "access": [{"collection": collection, "access": "rw"}],
+            },
+            signing_key,
+            algorithm="HS256",
+        )
+    return QdrantClient(
+        url=QDRANT_URL, api_key=key or None, timeout=timeout, check_compatibility=False
+    )
+
+
+def vector_test_operator(collection: str):
+    """Provision a fresh disposable collection with the separate operator key."""
+    signing_key = os.environ.get("QDRANT_TEST_SIGNING_KEY", "")
+    if not signing_key:
+        return None
+    if not re.fullmatch(r"mediflow_test_[a-f0-9]{32}", collection):
+        raise ValueError("Refusing operator provisioning outside disposable collections")
+    from qdrant_client import QdrantClient
+    from qdrant_client.models import Distance, VectorParams
+
+    operator = QdrantClient(
+        url=QDRANT_URL, api_key=signing_key, timeout=10, check_compatibility=False
+    )
+    if operator.collection_exists(collection):
+        operator.close()
+        raise ValueError("Refusing to reuse a pre-existing disposable collection")
+    operator.create_collection(
+        collection, vectors_config=VectorParams(size=384, distance=Distance.COSINE)
+    )
+    return operator
+
+
+def elasticsearch_client(*, timeout: float):
+    from elasticsearch import Elasticsearch
+
+    username = os.environ.get("ELASTICSEARCH_USERNAME", "")
+    password = os.environ.get("ELASTICSEARCH_PASSWORD", "")
+    auth = (username, password) if username and password else None
+    return Elasticsearch(ES_URL, basic_auth=auth, request_timeout=timeout)
+
+
 def _backends_available() -> bool:
     try:
-        from elasticsearch import Elasticsearch
-        from qdrant_client import QdrantClient
-    except ImportError:
-        return False
-    try:
-        qdrant = QdrantClient(url=QDRANT_URL, timeout=2, check_compatibility=False)
+        qdrant = qdrant_client(timeout=2)
         collections = qdrant.get_collections()
         qdrant.close()
         _ = collections
     except Exception:
         return False
     try:
-        es = Elasticsearch(ES_URL, request_timeout=2)
+        es = elasticsearch_client(timeout=2)
         ok = bool(es.ping())
         es.close()
         return ok
@@ -76,27 +127,25 @@ def _test_document() -> SourceDocument:
 
 @pytest.fixture
 def isolated_indexes():
-    from elasticsearch import Elasticsearch
-    from qdrant_client import QdrantClient
-
     from app.rag.infrastructure.elasticsearch_repository import ElasticsearchRepository
     from app.rag.infrastructure.qdrant_repository import QdrantRepository
 
     suffix = uuid.uuid4().hex
     collection = f"mediflow_test_{suffix}"
     index = f"mediflow_test_{suffix}"
-    qdrant_client = QdrantClient(url=QDRANT_URL, timeout=10, check_compatibility=False)
-    es_client = Elasticsearch(ES_URL, request_timeout=10)
-    qdrant = QdrantRepository(qdrant_client, collection_name=collection, vector_size=384)
+    vector_client = qdrant_client(timeout=10, collection=collection)
+    es_client = elasticsearch_client(timeout=10)
+    qdrant = QdrantRepository(vector_client, collection_name=collection, vector_size=384)
     elasticsearch = ElasticsearchRepository(es_client, index_name=index)
-    qdrant.ensure_ready()
-    elasticsearch.ensure_ready()
+    operator = vector_test_operator(collection)
     try:
-        yield qdrant, elasticsearch, qdrant_client, es_client
+        qdrant.ensure_ready()
+        elasticsearch.ensure_ready()
+        yield qdrant, elasticsearch, vector_client, es_client
     finally:
         try:
-            if qdrant_client.collection_exists(collection):
-                qdrant_client.delete_collection(collection)
+            if vector_client.collection_exists(collection):
+                (operator or vector_client).delete_collection(collection)
         except Exception:
             pass
         try:
@@ -104,8 +153,10 @@ def isolated_indexes():
                 es_client.indices.delete(index=index)
         except Exception:
             pass
-        qdrant_client.close()
+        vector_client.close()
         es_client.close()
+        if operator is not None:
+            operator.close()
 
 
 def test_real_ingest_idempotent_and_retrieve(isolated_indexes) -> None:

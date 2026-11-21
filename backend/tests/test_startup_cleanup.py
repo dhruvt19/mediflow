@@ -10,6 +10,11 @@ import app.main as main
 
 @pytest.mark.parametrize("failure", ["startup", "shutdown", "none"])
 def test_lifespan_releases_acquired_resources(monkeypatch, failure):
+    # This unit exercises cleanup after pre-flight; database pre-flight has
+    # its own refusal/identity tests and must not connect from this test.
+    identity = Mock()
+    identity.as_log_extra.return_value = {}
+    monkeypatch.setattr(main, "verify_database_at_head", Mock(return_value=identity))
     rag = Mock()
     graph = Mock()
     monkeypatch.setattr(main.RagRuntime, "create", Mock(return_value=rag))

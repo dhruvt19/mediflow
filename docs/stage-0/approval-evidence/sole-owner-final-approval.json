@@ -1,0 +1,15 @@
+{
+  "contract_version": "S0-RC-4",
+  "recorded_at_utc": "2026-11-19T08:47:25.057235+00:00",
+  "actor": "Requesting user: sole project owner/developer; personal name not supplied",
+  "user_quote": "I am the only person working on this project on my personal laptop. There are no other stakeholders, so I am giving the final approval myself. Please mark Stage 0 as a full PASS",
+  "source": "Actual final user instruction in this chat",
+  "approval_model": "SOLE_OWNER",
+  "full_stage0_approved": true,
+  "scope": "Full Stage 0 release-contract/baseline/traceability/state/architecture/budget/ownership acceptance for the user's personal project. Supersedes the separate staffed-stakeholder signature model; not the rejected engineering-only scope.",
+  "clinical_qualification_asserted": false,
+  "production_deployment_approved": false,
+  "patient_data_use_approved": false,
+  "signature_authenticated": false,
+  "note": "Transcript-derived approval record. One actual owner accepts project decisions; no separate people, professional medical/legal credentials or runtime results are inferred."
+}

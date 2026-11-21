@@ -80,8 +80,10 @@ export function WorkflowActionPanel({ workflowId, canExecute }: WorkflowActionPa
       () => "The workflow action could not be executed."
     );
     setPending(false);
-    if (result.kind === "failure") {
-      setError(result.message);
+    if (result.kind !== "success") {
+      if (result.kind === "failure") {
+        setError(result.message);
+      }
       return;
     }
     setLast(result.data);

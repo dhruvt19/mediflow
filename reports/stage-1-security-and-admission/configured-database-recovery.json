@@ -1,0 +1,17 @@
+{
+  "source_container": "mediflow-recovery-20261102",
+  "source_port": 5545,
+  "source_started_at": "2026-11-19T06:07:22.420452765Z",
+  "source_restarted": false,
+  "backup_file": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\configured-application-database\\application.dump",
+  "backup_sha256": "f3a8b0b5e343d4c755be1ba2e278709ca2227e9c8c331b868893ddaab4b2dfe6",
+  "native_restore_exit": 0,
+  "original_tables": 27,
+  "restored_tables": 27,
+  "recovery_container": "mediflow-stage1-app-recovery-6f234b06",
+  "owned_persistent_recovery_volume": "mediflow-stage1-app-recovery-6f234b06-data",
+  "fixed_recovery_host_port": 11919,
+  "private_override_reference": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\configured-application-database\\mediflow-stage1-app-recovery-6f234b06-override.json",
+  "status": "PASS",
+  "limit": "Application dataset/schema restored independently; role passwords/globals retained privately but not applied to scratch superuser."
+}

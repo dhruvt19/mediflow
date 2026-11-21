@@ -1,0 +1,11 @@
+{
+  "user_answer": "Approve the documented local maintenance",
+  "plan": "docs/stage-1/MAINTENANCE_PLAN.md",
+  "scope": "Named local Docker services, temporary downtime, localhost/authentication, retain volumes; exclude 5543, unrelated services and uncertain quota release",
+  "provider_reconciliation_authorized": false,
+  "recorded_at_utc": "2026-11-19T10:08:37.103026+00:00",
+  "reviewed_plan": "docs/stage-1/approval-evidence/maintenance-plan-reviewed.md",
+  "reviewed_plan_sha256": "422a5140a13f3997733f99cc0fadb20605427aaadbee3ab36c8cd8c9c59c62b8",
+  "actor": "Sole project owner in this chat; personal name not supplied",
+  "signature_authenticated": false
+}

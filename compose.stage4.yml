@@ -1,0 +1,100 @@
+# Dedicated disposable stack. Never use this file with a shared Compose project.
+name: mediflow-stage4-verified
+services:
+  db:
+    image: postgres:16-alpine
+    labels: {com.mediflow.purpose: stage4-verified-disposable}
+    environment:
+      POSTGRES_USER: stage4
+      POSTGRES_DB: mediflow_stage4
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/stage4_ops.py init}
+    ports: ["127.0.0.1:5565:5432"]
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stage4 -d mediflow_stage4"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  test-db:
+    image: postgres:16-alpine
+    labels: {com.mediflow.purpose: stage4-verified-disposable}
+    environment:
+      POSTGRES_USER: stage4
+      POSTGRES_DB: mediflow_stage4_tests
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/stage4_ops.py init}
+    ports: ["127.0.0.1:5566:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stage4 -d mediflow_stage4_tests"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.3
+    labels: {com.mediflow.purpose: stage4-verified-disposable}
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.ml.enabled: "false"
+      ingest.geoip.downloader.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?Run scripts/stage4_ops.py init}
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports: ["127.0.0.1:9266:9200"]
+    volumes: ["search:/usr/share/elasticsearch/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -u elastic:$$ELASTIC_PASSWORD http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+  qdrant:
+    image: qdrant/qdrant:v1.19.1
+    labels: {com.mediflow.purpose: stage4-verified-disposable}
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_ADMIN_KEY:?Provision original owned credentials before maintenance}
+      QDRANT__SERVICE__JWT_RBAC: "true"
+    ports: ["127.0.0.1:6366:6333"]
+    volumes: ["vectors:/qdrant/storage"]
+  api:
+    image: mediflow-api:stage4-verified
+    build: ./backend
+    labels: {com.mediflow.purpose: stage4-verified-disposable}
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://stage4:${POSTGRES_PASSWORD:?required}@db:5432/mediflow_stage4
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?required}
+      TRAFFIC_KEY_SECRET: ${TRAFFIC_KEY_SECRET:?required}
+      TRAFFIC_CONTROLS_ENABLED: "true"
+      LLM_API_KEY: ""
+      LLM_LIVE_TESTS: "false"
+      EVALUATION_LIVE: "false"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: stage4_app
+      ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD:?required}
+      ELASTICSEARCH_INGESTION_USERNAME: stage4_ingestion
+      ELASTICSEARCH_INGESTION_PASSWORD: ${ELASTICSEARCH_INGESTION_PASSWORD:?required}
+      RAG_SEPARATE_INGESTION_CREDENTIALS: "true"
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_QUERY_KEY:?required}
+      QDRANT_INGESTION_API_KEY: ${QDRANT_INGESTION_KEY:?required}
+    ports: ["127.0.0.1:8086:8000"]
+    volumes: ["application:/var/lib/mediflow"]
+    depends_on:
+      db: {condition: service_healthy}
+    stop_grace_period: 30s
+  frontend:
+    image: mediflow-frontend:stage4-verified
+    build: ./frontend
+    profiles: [ui]
+    labels: {com.mediflow.purpose: stage4-verified-disposable}
+    environment:
+      BACKEND_API_URL: http://api:8000
+    ports: ["127.0.0.1:3006:3000"]
+    depends_on: [api]
+volumes:
+  database:
+  search:
+  vectors:
+  application:

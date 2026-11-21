@@ -1,0 +1,251 @@
+{
+  "checks": [
+    {
+      "check": "mediflow-postgres-private-bindings",
+      "status": "PASS",
+      "bindings": {}
+    },
+    {
+      "check": "mediflow-postgres-volumes-retained",
+      "status": "PASS",
+      "original_container_preserved": true
+    },
+    {
+      "check": "mediflow-postgres-app-private-bindings",
+      "status": "PASS",
+      "bindings": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5434"
+          }
+        ]
+      }
+    },
+    {
+      "check": "mediflow-postgres-app-volumes-retained",
+      "status": "PASS",
+      "original_container_preserved": true
+    },
+    {
+      "check": "mediflow-test-pg-private-bindings",
+      "status": "PASS",
+      "bindings": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5433"
+          }
+        ]
+      }
+    },
+    {
+      "check": "mediflow-test-pg-volumes-retained",
+      "status": "PASS",
+      "original_container_preserved": true
+    },
+    {
+      "check": "mediflow-elasticsearch-private-bindings",
+      "status": "PASS",
+      "bindings": {
+        "9200/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "9200"
+          }
+        ]
+      }
+    },
+    {
+      "check": "mediflow-elasticsearch-volumes-retained",
+      "status": "PASS",
+      "original_container_preserved": true
+    },
+    {
+      "check": "mediflow-qdrant-private-bindings",
+      "status": "PASS",
+      "bindings": {
+        "6333/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "6333"
+          }
+        ],
+        "6334/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "6334"
+          }
+        ]
+      }
+    },
+    {
+      "check": "mediflow-qdrant-volumes-retained",
+      "status": "PASS",
+      "original_container_preserved": true
+    },
+    {
+      "check": "mediflow-sonarqube-private-bindings",
+      "status": "PASS",
+      "bindings": {
+        "9000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "9000"
+          }
+        ]
+      }
+    },
+    {
+      "check": "mediflow-sonarqube-volumes-retained",
+      "status": "PASS",
+      "original_container_preserved": true
+    },
+    {
+      "check": "es-anonymous",
+      "status": "PASS",
+      "http_status": 401,
+      "expected": 401
+    },
+    {
+      "check": "es-invalid",
+      "status": "PASS",
+      "http_status": 401,
+      "expected": 401
+    },
+    {
+      "check": "es-query-allowed",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": 200
+    },
+    {
+      "check": "es-query-admin-denied",
+      "status": "PASS",
+      "http_status": 403,
+      "expected": 403
+    },
+    {
+      "check": "es-query-unrelated-denied",
+      "status": "PASS",
+      "http_status": 403,
+      "expected": 403
+    },
+    {
+      "check": "es-ingestion-admin-denied",
+      "status": "PASS",
+      "http_status": 403,
+      "expected": 403
+    },
+    {
+      "check": "q-anonymous",
+      "status": "PASS",
+      "http_status": 401,
+      "expected": 401
+    },
+    {
+      "check": "q-invalid",
+      "status": "PASS",
+      "http_status": 401,
+      "expected": 401
+    },
+    {
+      "check": "q-query-allowed",
+      "status": "PASS",
+      "http_status": 200,
+      "expected": 200
+    },
+    {
+      "check": "q-query-unrelated-denied",
+      "status": "PASS",
+      "http_status": 403,
+      "expected": 403
+    },
+    {
+      "check": "q-ingestion-unrelated-denied",
+      "status": "PASS",
+      "http_status": 403,
+      "expected": 403
+    },
+    {
+      "check": "sonar-projects-anonymous-denied",
+      "status": "PASS",
+      "http_status": 401,
+      "expected": 401
+    },
+    {
+      "check": "sonar-users-anonymous-denied",
+      "status": "PASS",
+      "http_status": 401,
+      "expected": 401
+    },
+    {
+      "check": "actual-application-rag-client-health",
+      "status": "PASS",
+      "backends": [
+        {
+          "name": "qdrant",
+          "reachable": true,
+          "configured": true,
+          "initialized": true,
+          "detail": "ok"
+        },
+        {
+          "name": "elasticsearch",
+          "reachable": true,
+          "configured": true,
+          "initialized": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "check": "actual-application-lexical-retrieval",
+      "status": "PASS",
+      "result_count": 3
+    },
+    {
+      "check": "actual-application-vector-count",
+      "status": "PASS",
+      "points": 43
+    },
+    {
+      "check": "quota-provider-database-config-unchanged",
+      "status": "PASS"
+    },
+    {
+      "check": "original-store-ai-readiness-fails-closed",
+      "status": "PASS",
+      "liveness": 200,
+      "readiness": 503,
+      "scope": "Actual endpoint implementation in-process against original store; full deployed API not started"
+    },
+    {
+      "check": "original-quota-bytes-unchanged",
+      "status": "PASS",
+      "leases": 3
+    },
+    {
+      "check": "mediflow-postgres-app-host-client-reconnected",
+      "status": "PASS"
+    },
+    {
+      "check": "mediflow-postgres-app-invalid-credential-denied",
+      "status": "PASS"
+    },
+    {
+      "check": "mediflow-test-pg-host-client-reconnected",
+      "status": "PASS"
+    },
+    {
+      "check": "mediflow-test-pg-invalid-credential-denied",
+      "status": "PASS"
+    }
+  ],
+  "provider_calls": 0,
+  "live_reconciliations": 0,
+  "original_quota_leases": 3,
+  "native_windows_postgres_5432": "Discovered host process outside approved Docker mutation scope; left untouched",
+  "qdrant_token_expiry_epoch": 1795684395,
+  "limits": "No whole deployed API/browser/provider E2E or SonarQube operator credential verification claimed."
+}

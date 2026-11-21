@@ -1,0 +1,10 @@
+{
+  "total_reserved": 3,
+  "configured_global_limit": 4,
+  "nominal_global_free_slots": 1,
+  "operator_reserved": 3,
+  "configured_user_limit": 3,
+  "operator_free_slots": 0,
+  "provider_calls": 0,
+  "live_reconciliations": 0
+}

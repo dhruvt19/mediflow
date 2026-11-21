@@ -1,0 +1,45 @@
+{
+  "original_config_reference": "backend/.env + original defaults",
+  "path": "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.runtime\\traffic-control.sqlite3",
+  "exists": true,
+  "live_reconciliation_performed": false,
+  "schema_version": 1,
+  "quick_check": "ok",
+  "leases": [
+    {
+      "lease_id": "5de5b805917f457a902ec01ea1f914eb",
+      "expired": true,
+      "uncertain": true,
+      "outcome": "UNKNOWN",
+      "release_eligible": false,
+      "provider_request_reference_available": false
+    },
+    {
+      "lease_id": "491036f26ae34e33b74e2d308d919acb",
+      "expired": true,
+      "uncertain": true,
+      "outcome": "UNKNOWN",
+      "release_eligible": false,
+      "provider_request_reference_available": false
+    },
+    {
+      "lease_id": "f0bd6393e671425aa74f904fe2e37e9d",
+      "expired": true,
+      "uncertain": true,
+      "outcome": "UNKNOWN",
+      "release_eligible": false,
+      "provider_request_reference_available": false
+    }
+  ],
+  "counter_rows": 20,
+  "consistent_backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\original-quota-consistent-backup.sqlite3",
+  "backup_sha256": "eb534c8adc1b11c2a6733877eb640b6c8733910a4f845cc74accc47ea7e0835f",
+  "backup_quick_check": "ok",
+  "backup_lease_count": 3,
+  "configured_limits": {
+    "PROVIDER_CONCURRENCY": null,
+    "PROVIDER_USER_CONCURRENCY": "3",
+    "PROVIDER_GLOBAL_CALLS_PER_DAY": null,
+    "PROVIDER_USER_CALLS_PER_DAY": "700"
+  }
+}

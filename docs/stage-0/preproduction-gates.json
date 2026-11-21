@@ -1,0 +1,89 @@
+{
+  "contract_version": "S0-RC-3",
+  "production_status": "BLOCKED",
+  "patient_data_use": "BLOCKED",
+  "note": "The original Stage 0 approval prerequisites are restored; this rejected scheduling ledger does not defer them. Runtime implementation/operational release controls remain mandatory in their applicable later stages.",
+  "gates": [
+    {
+      "id": "PG-01",
+      "title": "Clinical review",
+      "owner_role": "Clinical Reviewer",
+      "mandatory": true,
+      "status": "PENDING",
+      "required_evidence": "Qualified reviewer identity and acceptance of care permissions, clinical states, regeneration/rejection policy, action-version safety, corpus/evaluation and clinical UAT.",
+      "person": null,
+      "approval_evidence": null
+    },
+    {
+      "id": "PG-02",
+      "title": "Product and technical release contract",
+      "owner_role": "Product Owner + Technical Lead",
+      "mandatory": true,
+      "status": "PENDING",
+      "required_evidence": "Named actual accountable people; full release scope, voice/audio subcriterion, all shipped features, architecture/independent-worker contracts, evidence and residual-risk acceptance tied to the final candidate.",
+      "person": null,
+      "approval_evidence": null
+    },
+    {
+      "id": "PG-03",
+      "title": "Security and identity",
+      "owner_role": "Security",
+      "mandatory": true,
+      "status": "PENDING",
+      "required_evidence": "Approved trust/network/tenant boundary, hospital identity/SSO/MFA/provisioning, workload/operator access, vulnerability and access-control evidence.",
+      "person": null,
+      "approval_evidence": null
+    },
+    {
+      "id": "PG-04",
+      "title": "Privacy and provider data use",
+      "owner_role": "Privacy/Legal + Clinical Reviewer",
+      "mandatory": true,
+      "status": "PENDING",
+      "required_evidence": "Institutional purpose/authorization, classification, provider/model/region/data-use and retention/deletion/hold decisions, terms, minimal data/egress and approved patient-data processing scope.",
+      "person": null,
+      "approval_evidence": null
+    },
+    {
+      "id": "PG-05",
+      "title": "Operational ownership and funded deployment",
+      "owner_role": "SRE/DBA + Project Owner",
+      "mandatory": true,
+      "status": "PENDING",
+      "required_evidence": "Actual account/resource/secret/key custodians, primary/backup operators, authority, budget, institutional region/IdP acceptance and environment isolation. Provisioning/deployment requires its applicable authorization.",
+      "person": null,
+      "approval_evidence": null
+    },
+    {
+      "id": "PG-06",
+      "title": "Performance, recovery and accessibility",
+      "owner_role": "SRE/DBA + Clinical/Accessibility Review",
+      "mandatory": true,
+      "status": "PENDING",
+      "required_evidence": "Approved workload/dataset/environment/budget and original latency/concurrency/availability/RPO/RTO/browser/WCAG targets; actual benchmark, full-state restore, alert/on-call and manual accessibility evidence.",
+      "person": null,
+      "approval_evidence": null
+    },
+    {
+      "id": "PG-07",
+      "title": "Implementation and real-boundary verification",
+      "owner_role": "Technical Lead + Security + Clinical Reviewer",
+      "mandatory": true,
+      "status": "PENDING",
+      "required_evidence": "Close relevant A01-A16 and S0-R01; independent worker lifecycle/contracts, data integrity, LLM/RAG grounding/no-match and real-provider full workflow/denial/failure tests, pinned source/config/model/corpus and hosted CI evidence.",
+      "person": null,
+      "approval_evidence": null
+    },
+    {
+      "id": "PG-08",
+      "title": "Final release approval",
+      "owner_role": "Product Owner + Technical Lead + Clinical Reviewer + Security + Privacy/Legal + SRE/DBA",
+      "mandatory": true,
+      "status": "PENDING",
+      "required_evidence": "All mandatory controls above accepted with actual identities, roles, dates, evidence, final contract/candidate hashes and accepted risks; authorized rollout/rollback and explicit clinical/production release decision.",
+      "person": null,
+      "approval_evidence": null
+    }
+  ],
+  "status": "HISTORICAL_REJECTED_SCHEDULING"
+}

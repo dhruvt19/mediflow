@@ -1,0 +1,26 @@
+{
+  "recovery_container": "mediflow-stage1-native-restore-4e91fb37",
+  "source": "Actual mediflow-elasticsearch native snapshot stage1_native/after-client-migration",
+  "source_mutated": false,
+  "restore_status": "PASS",
+  "indices": [
+    {
+      "index": "mediflow_test_8f8db68e892c4efb90638adefd913317",
+      "documents": 0,
+      "content_hash_matches": true
+    },
+    {
+      "index": "mediflow_knowledge",
+      "documents": 43,
+      "content_hash_matches": true
+    },
+    {
+      "index": "mediflow_demo_knowledge",
+      "documents": 43,
+      "content_hash_matches": true
+    }
+  ],
+  "restore_http_status": 200,
+  "restored_query_identity_status": 200,
+  "restored_query_admin_denied": 403
+}

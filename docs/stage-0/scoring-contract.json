@@ -1,0 +1,67 @@
+{
+  "version": "original-audit-weights-v1",
+  "contract_version": "S0-RC-4",
+  "baseline_scores": {
+    "implementation": 79.75,
+    "e2e": 66.5,
+    "production": 42.75
+  },
+  "weights": [
+    {
+      "category": "Authentication and encounter-scoped RBAC",
+      "weight": 12
+    },
+    {
+      "category": "Patients, encounters and manual intake",
+      "weight": 12
+    },
+    {
+      "category": "Progressive intake and encounter transfer",
+      "weight": 8
+    },
+    {
+      "category": "Clinical documents, review and regeneration",
+      "weight": 15
+    },
+    {
+      "category": "Hybrid RAG and ingestion",
+      "weight": 15
+    },
+    {
+      "category": "LLM generation and grounding",
+      "weight": 13
+    },
+    {
+      "category": "Durable orchestration, actions and MCP",
+      "weight": 10
+    },
+    {
+      "category": "Audit trail and data integrity",
+      "weight": 5
+    },
+    {
+      "category": "Frontend workflows and usability",
+      "weight": 5
+    },
+    {
+      "category": "Testing, packaging and operations",
+      "weight": 5
+    }
+  ],
+  "permitted_category_scores": [
+    0,
+    25,
+    50,
+    75,
+    100
+  ],
+  "formula": "sum(weight * accepted_category_score) / 100",
+  "release_coverage_counts": {
+    "requirements": 37,
+    "e2e_scenarios": 12,
+    "production_controls": 15
+  },
+  "coverage_counts_are_score_denominators": false,
+  "new_scores_awarded": false,
+  "release_acceptance": "All applicable mandatory criteria conjunctively PASS with candidate-specific evidence and genuine required approvals; failures/blocked/not-run are never passed."
+}

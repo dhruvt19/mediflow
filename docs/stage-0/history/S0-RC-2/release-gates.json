@@ -1,0 +1,93 @@
+{
+  "contract_version": "S0-RC-2",
+  "stage0_status": "CONDITIONAL",
+  "production_status": "BLOCKED",
+  "denominators_approved": false,
+  "task_status": {
+    "S00.01": "PASS",
+    "S00.02": "CONDITIONAL",
+    "S00.03": "CONDITIONAL",
+    "S00.04": "CONDITIONAL",
+    "S00.05": "CONDITIONAL",
+    "S00.06": "CONDITIONAL",
+    "S00.07": "CONDITIONAL"
+  },
+  "decisions": {
+    "D01": "PENDING",
+    "D02": "PENDING",
+    "D03": "PENDING",
+    "D04": "PENDING",
+    "D05": "PENDING",
+    "D06": "PENDING",
+    "D07": "PENDING",
+    "D08": "PENDING"
+  },
+  "required_signoffs": {
+    "Technical Lead": {
+      "status": "PENDING",
+      "person": null,
+      "signed_at": null,
+      "evidence": null
+    },
+    "Product Owner": {
+      "status": "APPROVED_FOR_ENGINEERING_PLAN",
+      "person": "Requesting user in this chat (personal name not supplied)",
+      "signed_at": "2026-11-19T08:18:01.475917+00:00",
+      "evidence": "docs/stage-0/approval-evidence/project-owner-plan-approval.json"
+    },
+    "Clinical Reviewer": {
+      "status": "PENDING",
+      "person": null,
+      "signed_at": null,
+      "evidence": null
+    },
+    "Security": {
+      "status": "PENDING",
+      "person": null,
+      "signed_at": null,
+      "evidence": null
+    },
+    "Privacy/Legal": {
+      "status": "PENDING",
+      "person": null,
+      "signed_at": null,
+      "evidence": null
+    },
+    "SRE/DBA": {
+      "status": "PENDING",
+      "person": null,
+      "signed_at": null,
+      "evidence": null
+    }
+  },
+  "note": "Actual project-owner engineering approval recorded. Domain/production sign-offs remain pending; neither generic delegation nor assistant-written metadata supplies clinical/security/privacy/operational approval.",
+  "engineering_preparation_status": "COMPLETE",
+  "scoring_model": "original-audit-weights-v1",
+  "progress_weights_preserved": true,
+  "decision_dispositions": {
+    "D01": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+    "D02": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+    "D03": "REFERENCE_ARCHITECTURE_SELECTED; INSTITUTIONAL_ACCEPTANCE_PENDING",
+    "D04": "SYNTHETIC_PROVIDER_SELECTED; PRODUCTION_DATA_APPROVAL_PENDING",
+    "D05": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+    "D06": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+    "D07": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+    "D08": "PROJECT_CONTACT_IDENTIFIED; QUALIFIED_REVIEWERS_PENDING"
+  },
+  "project_owner_engineering_plan": "APPROVED",
+  "engineering_approval_evidence": "docs/stage-0/approval-evidence/project-owner-plan-approval.json",
+  "production_reference_selected": true,
+  "engineering_deliverables": {
+    "S00.01": "PREPARED",
+    "S00.02": "PREPARED",
+    "S00.03": "PREPARED",
+    "S00.04": "PREPARED",
+    "S00.05": "PREPARED",
+    "S00.06": "PREPARED",
+    "S00.07": "PREPARED"
+  },
+  "scoring_contract_selected": true,
+  "human_release_acceptance_pending": true,
+  "remaining_gate": "Actual qualified human/institutional contract acceptance; see APPROVAL_PACKET.md. Not additional cloud provisioning or product implementation inside Stage 0.",
+  "current_contract_manifest_sha256": "f253230406488e05a965c53b1c373899baaa802e6287712dea431c4ac296f0c3"
+}

@@ -1,0 +1,173 @@
+{
+  "contract_version": "S0-RC-2",
+  "finalized_utc": "2026-11-19T08:29:44.579675+00:00",
+  "checks": [
+    {
+      "name": "six_focused_regression_tests",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_stage0_contract.py",
+        "-v"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "status": "PASS",
+      "stdout": "",
+      "stderr": "test_complete_metadata_is_not_always_rejected_but_stale_evidence_is (test_stage0_contract.StageZeroContractTests.test_complete_metadata_is_not_always_rejected_but_stale_evidence_is) ... ok\ntest_current_partial_owner_approval_does_not_pass_full_gate (test_stage0_contract.StageZeroContractTests.test_current_partial_owner_approval_does_not_pass_full_gate) ... ok\ntest_empty_approval_groups_cannot_bypass_gate (test_stage0_contract.StageZeroContractTests.test_empty_approval_groups_cannot_bypass_gate) ... ok\ntest_modified_document_cannot_reuse_unchanged_manifest (test_stage0_contract.StageZeroContractTests.test_modified_document_cannot_reuse_unchanged_manifest) ... ok\ntest_original_score_contract_is_accepted (test_stage0_contract.StageZeroContractTests.test_original_score_contract_is_accepted) ... ok\ntest_reweighting_and_denominator_substitution_are_rejected (test_stage0_contract.StageZeroContractTests.test_reweighting_and_denominator_substitution_are_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.055s\n\nOK\n"
+    },
+    {
+      "name": "stage0_ruff_check",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "../scripts/verify_stage0_contract.py",
+        "../scripts/test_stage0_contract.py",
+        "--config",
+        "pyproject.toml"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow\\backend",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "status": "PASS",
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "stage0_ruff_format",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "../scripts/verify_stage0_contract.py",
+        "../scripts/test_stage0_contract.py",
+        "--config",
+        "pyproject.toml"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow\\backend",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "status": "PASS",
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "artifact_and_811_source_integrity",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "scripts/verify_stage0_contract.py",
+        "--self-check"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "status": "PASS",
+      "stdout": "{\n  \"status\": \"PASS\",\n  \"errors\": [],\n  \"original_files_checked\": 811,\n  \"requirement_rows\": 37,\n  \"approval_validated\": false,\n  \"validation_scope\": \"Stage 0 artifact/baseline metadata only\",\n  \"overall_stage0_status\": \"CONDITIONAL\",\n  \"production_status\": \"BLOCKED\",\n  \"release_gate_blockers\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "full_release_gate_correctly_refuses_missing_approval",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "scripts/verify_stage0_contract.py",
+        "--release-gate"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "status": "PASS",
+      "stdout": "{\n  \"status\": \"CONDITIONAL\",\n  \"errors\": [],\n  \"original_files_checked\": 811,\n  \"requirement_rows\": 37,\n  \"approval_validated\": false,\n  \"validation_scope\": \"Stage 0 artifact/baseline metadata only\",\n  \"overall_stage0_status\": \"CONDITIONAL\",\n  \"production_status\": \"BLOCKED\",\n  \"release_gate_blockers\": [\n    \"Stage 0 status or scoring contract lacks full required acceptance.\",\n    \"S00.02: CONDITIONAL\",\n    \"S00.03: CONDITIONAL\",\n    \"S00.04: CONDITIONAL\",\n    \"S00.05: CONDITIONAL\",\n    \"S00.06: CONDITIONAL\",\n    \"S00.07: CONDITIONAL\",\n    \"D01: PENDING\",\n    \"D02: PENDING\",\n    \"D03: PENDING\",\n    \"D04: PENDING\",\n    \"D05: PENDING\",\n    \"D06: PENDING\",\n    \"D07: PENDING\",\n    \"D08: PENDING\",\n    \"Technical Lead: full required approval missing.\",\n    \"Product Owner: full required approval missing.\",\n    \"Clinical Reviewer: full required approval missing.\",\n    \"Security: full required approval missing.\",\n    \"Privacy/Legal: full required approval missing.\",\n    \"SRE/DBA: full required approval missing.\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "git_diff_whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "status": "PASS",
+      "stdout": "",
+      "stderr": "warning: in the working copy of '.env.example', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of '.gitignore', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'ARCHITECTURE.md', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'ERROR_AND_BUG_REPORT.md', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'FILE_BY_FILE_AUDIT.md', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'PROJECT_AUDIT_REPORT.md', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'PROJECT_COMPLETION_TRACKER.md', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'PROJECT_ROADMAP.md', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'README.md', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'TEST_EXECUTION_REPORT.md', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/.env.example', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/app/api/v1/endpoints/health.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/app/core/config.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/app/core/observability.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/app/rag/runtime.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/phase12_e2e/regression_fixtures.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/pyproject.toml', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_health.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_knowledge_agent_rag_integration.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_rag_integration.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_traffic_controls.py', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'docker-compose.yml', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'frontend/components/workflow/WorkflowActionPanel.tsx', CRLF will be replaced by LF the next time Git touches it\nwarning: in the working copy of 'frontend/next.config.mjs', CRLF will be replaced by LF the next time Git touches it\n"
+    },
+    {
+      "name": "source_history_bundle",
+      "command": [
+        "git",
+        "bundle",
+        "verify",
+        "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage0-20261119-131518\\history.bundle"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "status": "PASS",
+      "stdout": "The bundle contains these 10 refs:\nfef25abf8f2db57bdc802c0f44e95e8e30f0cb8e refs/cline/checkpoints/session_1790764999540_3yq55/1\n28214baafd3ca3fcecbbd2cb6a929797e14fad85 refs/cline/checkpoints/session_1790764999540_3yq55/2\n4814682c4b3c8dfb7e19bd56ce8954d09e89a024 refs/codex/turn-diffs/captures/1795074279490/94b5d074-31d3-49be-a29a-dae0a018d134/base\n2c8533eda6915b1c4fd842c7fe6e289f707f15d4 refs/codex/turn-diffs/checkpoints/ae6f518d9f363560fbabc735fa835f42/f9581f582a8315d637f9440112cc6cd0/1795000373987/35b67564-bb75-46fc-9f77-5248f1aadade\n4814682c4b3c8dfb7e19bd56ce8954d09e89a024 refs/codex/turn-diffs/checkpoints/b8e1f426f0dedab084b9a8e3c426e55d/12353f38b60303beef6aca1b2e2777ce/1795074317838/a4938e39-bdc7-4f86-a4b1-a74c880a7964\n579c8c5541cbfd65ef02d8fff61452cc25a43d11 refs/codex/turn-diffs/checkpoints/f4360a8ab72f39fecd147522a0e527c1/557aceedfe17a8a899dc9c837ba53e44/1795069385046/70fe4ba8-6e23-45f6-b78d-f86c98695093\ne9726a6b337feb24e740ef3539d5ceb8163c0637 refs/heads/master\ne9726a6b337feb24e740ef3539d5ceb8163c0637 refs/remotes/origin/HEAD\ne9726a6b337feb24e740ef3539d5ceb8163c0637 refs/remotes/origin/master\ne9726a6b337feb24e740ef3539d5ceb8163c0637 HEAD\nThe bundle records a complete history.\nThe bundle uses this hash algorithm: sha1\n",
+      "stderr": "C:/Users/USER/.codex/private-baselines/mediflow-stage0-20261119-131518/history.bundle is okay\n"
+    },
+    {
+      "name": "scoped_configured_secret_exact_match",
+      "status": "PASS",
+      "files_checked": 30,
+      "matching_file_paths": [],
+      "scope": "Configured long sensitive values in selected local env files; no values or variable names published. Not a universal secret/history/entropy scanner."
+    }
+  ],
+  "engineering_preparation_status": "COMPLETE",
+  "stage0_exit": "CONDITIONAL",
+  "production_exit": "BLOCKED",
+  "source_recovery_recheck": {
+    "files_per_copy": 811,
+    "copies_checked": 3,
+    "hash_checks": 2433,
+    "mismatches": [],
+    "database_or_secrets_restored": false
+  },
+  "prior_19_artifact_backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage0-20261119-131518\\contract-revisions\\20261119T081003Z",
+  "historical_application_test_evidence": "check-0/1/2-completion.json and original private RC1 report; not rerun or added to new test totals.",
+  "limitations": "Artifact/baseline metadata and focused tooling only. No human signatures authenticated, application runtime/AI/RAG/E2E/clinical/production proof, database restore or cloud resources.",
+  "artifact_sha256": {
+    "ARCHITECTURE_DECISIONS.md": "c332a1babdff7e6c579bf2428a3b4132d81510425c77605056550ff9b9cd6543",
+    "RELEASE_SCOPE.md": "f06e90a1c7e8d7cd837fda6a5a1dea0f09927cd2ae823570bc0c598867ce8ad0",
+    "REQUIREMENTS_TRACEABILITY.md": "371fbf080bf811077ae736e81e9a1f0a9366fe7fa270ae0357a895945035fb58",
+    "STAGE_0_VERIFICATION_REPORT.md": "1754775aa47077da1b36957a99c3418f81a021923d1675617e474b5ff1d0790b",
+    "docs/stage-0/ACCEPTANCE_BUDGETS.md": "ad29f510167d88563966417dc7225839f0af1551146df2c58adae08fd849caf5",
+    "docs/stage-0/APPROVAL_PACKET.md": "535e850a253931b8552e0e0c3935d95b42efb49c6069f5489c67bf18fcbf359e",
+    "docs/stage-0/BASELINE_AND_REPRODUCTION.md": "0f55a85ba428ebf35232f7d84bad5fb9d236e45ef5d3b4523bd495d8ad746462",
+    "docs/stage-0/OWNERSHIP_AND_BOUNDARIES.md": "4501728431f06ae9851f3c5d462fd7937ca56848ac9860c5d92b97ba1a0b52c1",
+    "docs/stage-0/PRGD_EXTRACT.md": "2615172482eafa8ac9b2fa080d1a230e68d39b3fabb95fcba6c4dba92e165b2f",
+    "docs/stage-0/PRODUCTION_REFERENCE_ARCHITECTURE.md": "6819db9bc2d1d2d099fa03dbed37f6d5bb8a211c78b86cc7194ca132735f25fb",
+    "docs/stage-0/SCORING_CONTRACT.md": "ec5db7a5c9f67ae357c3fb063185d2e7f581d98f60d45c3a6c259bdaa0cf55c3",
+    "docs/stage-0/STAGE_0_CLOSEOUT.md": "fc9bbb297f163e5dc83b25d663ff2075366c3aa5e962c9fc9b796ef12c550a69",
+    "docs/stage-0/STATE_MACHINES.md": "a0aa45172bb8c8e8d03c0f0d388143a5a6dd4ac41eb6dfd236b6c23c55dc95fb",
+    "docs/stage-0/approval-evidence/engineering-plan-reviewed.md": "0c290d8b93514fdf2da0fe8d6ce12e7c09dd031fad4cda77c1a9ee4c787ce950",
+    "docs/stage-0/approval-evidence/project-owner-plan-approval.json": "c55223f5fbb84713a2fd888e90ae8ce5b5f4a6520cf1248521ddc1d6ed8f724a",
+    "docs/stage-0/baseline-manifest.json": "162cdf861eb357369930a778b8e9a766ea1665e9024f2f400f101cae11c25c53",
+    "docs/stage-0/change-inventory.json": "c16796f12485e7b6ee065168465cf423f75d7b19aaf0b59e275b69920c60bd2f",
+    "docs/stage-0/check-0-completion.json": "f41403ce4a70277ca89696fb336131f1eb52cd2e9e930f3d8f146819782c5ebe",
+    "docs/stage-0/check-1-completion.json": "f9414cd5cc1d08ff0bec609393224a5b138dbe51fbee378a94b26aea0ad67aff",
+    "docs/stage-0/check-2-completion.json": "a2cb616bdb8eaae336e5b783a28a021f70fbbab1103c2a11f6f03e06645f9295",
+    "docs/stage-0/contract-manifest.json": "f253230406488e05a965c53b1c373899baaa802e6287712dea431c4ac296f0c3",
+    "docs/stage-0/decision-register.json": "aa452e230a17f3c65d999171507264a2e868f00f0fde26cbc225c5a318fcf9a2",
+    "docs/stage-0/environment-names.json": "791f256c4b763304fe4a3f933a1f8dfdbcef9837ac1943b501a42116e36f8c67",
+    "docs/stage-0/release-gates.json": "0887e8a7a4e734801d6299591fffce3c88f775af87b634367895c9c0bcd76d86",
+    "docs/stage-0/requirements.json": "3867b6dba1f970aac31865ca8aaed642b60a206fb312e0aa8624e03c605557ec",
+    "docs/stage-0/route-inventory.json": "0e43ad7622b2cde84bc8dd34b446423aa45017a02052e2eeadb5633f038ab217",
+    "docs/stage-0/scoring-contract.json": "7c9f21c46964ecd111101301957de77e17f06dbe7d418d242da174a8ab432734",
+    "scripts/test_stage0_contract.py": "44c0412cb960b19690718eb2a7765811c08902fe7ad77e55f6ebcb99f48e57ac",
+    "scripts/verify_stage0_contract.py": "7759d1ad2f2be744ba81efb40d4f679b5dc72b224c1668b200ae0da52ffa5ad5"
+  }
+}

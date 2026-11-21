@@ -1,0 +1,92 @@
+{
+  "contract_version": "S0-RC-2",
+  "created_at_utc": "2026-11-19T08:29:42.693280+00:00",
+  "scope": "Normative contract content only; no human identity or signature authentication.",
+  "files": [
+    {
+      "path": "ARCHITECTURE_DECISIONS.md",
+      "sha256": "c332a1babdff7e6c579bf2428a3b4132d81510425c77605056550ff9b9cd6543",
+      "bytes": 16324
+    },
+    {
+      "path": "RELEASE_SCOPE.md",
+      "sha256": "f06e90a1c7e8d7cd837fda6a5a1dea0f09927cd2ae823570bc0c598867ce8ad0",
+      "bytes": 10692
+    },
+    {
+      "path": "REQUIREMENTS_TRACEABILITY.md",
+      "sha256": "371fbf080bf811077ae736e81e9a1f0a9366fe7fa270ae0357a895945035fb58",
+      "bytes": 54457
+    },
+    {
+      "path": "docs/stage-0/ACCEPTANCE_BUDGETS.md",
+      "sha256": "ad29f510167d88563966417dc7225839f0af1551146df2c58adae08fd849caf5",
+      "bytes": 13442
+    },
+    {
+      "path": "docs/stage-0/APPROVAL_PACKET.md",
+      "sha256": "535e850a253931b8552e0e0c3935d95b42efb49c6069f5489c67bf18fcbf359e",
+      "bytes": 8116
+    },
+    {
+      "path": "docs/stage-0/OWNERSHIP_AND_BOUNDARIES.md",
+      "sha256": "4501728431f06ae9851f3c5d462fd7937ca56848ac9860c5d92b97ba1a0b52c1",
+      "bytes": 14065
+    },
+    {
+      "path": "docs/stage-0/PRODUCTION_REFERENCE_ARCHITECTURE.md",
+      "sha256": "6819db9bc2d1d2d099fa03dbed37f6d5bb8a211c78b86cc7194ca132735f25fb",
+      "bytes": 8526
+    },
+    {
+      "path": "docs/stage-0/SCORING_CONTRACT.md",
+      "sha256": "ec5db7a5c9f67ae357c3fb063185d2e7f581d98f60d45c3a6c259bdaa0cf55c3",
+      "bytes": 2511
+    },
+    {
+      "path": "docs/stage-0/STATE_MACHINES.md",
+      "sha256": "a0aa45172bb8c8e8d03c0f0d388143a5a6dd4ac41eb6dfd236b6c23c55dc95fb",
+      "bytes": 9831
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/engineering-plan-reviewed.md",
+      "sha256": "0c290d8b93514fdf2da0fe8d6ce12e7c09dd031fad4cda77c1a9ee4c787ce950",
+      "bytes": 8613
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/project-owner-plan-approval.json",
+      "sha256": "c55223f5fbb84713a2fd888e90ae8ce5b5f4a6520cf1248521ddc1d6ed8f724a",
+      "bytes": 1957
+    },
+    {
+      "path": "docs/stage-0/baseline-manifest.json",
+      "sha256": "162cdf861eb357369930a778b8e9a766ea1665e9024f2f400f101cae11c25c53",
+      "bytes": 152616
+    },
+    {
+      "path": "docs/stage-0/decision-register.json",
+      "sha256": "aa452e230a17f3c65d999171507264a2e868f00f0fde26cbc225c5a318fcf9a2",
+      "bytes": 7529
+    },
+    {
+      "path": "docs/stage-0/environment-names.json",
+      "sha256": "791f256c4b763304fe4a3f933a1f8dfdbcef9837ac1943b501a42116e36f8c67",
+      "bytes": 1753
+    },
+    {
+      "path": "docs/stage-0/requirements.json",
+      "sha256": "3867b6dba1f970aac31865ca8aaed642b60a206fb312e0aa8624e03c605557ec",
+      "bytes": 50117
+    },
+    {
+      "path": "docs/stage-0/route-inventory.json",
+      "sha256": "0e43ad7622b2cde84bc8dd34b446423aa45017a02052e2eeadb5633f038ab217",
+      "bytes": 17916
+    },
+    {
+      "path": "docs/stage-0/scoring-contract.json",
+      "sha256": "7c9f21c46964ecd111101301957de77e17f06dbe7d418d242da174a8ab432734",
+      "bytes": 1665
+    }
+  ]
+}

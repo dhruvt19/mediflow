@@ -1,0 +1,12 @@
+{
+  "probe": {
+    "status": "DENIED",
+    "hba_network_denial_confirmed": true,
+    "connection_timeout": false,
+    "error_type": "OperationalError"
+  },
+  "configuration_changed": false,
+  "network_rules": "Only 127.0.0.1/32 and ::1/128 with scram-sha-256 present; no configured HBA override",
+  "source": "C:/Program Files/PostgreSQL/17/data/pg_hba.conf",
+  "documentation": "https://www.postgresql.org/docs/17/auth-pg-hba-conf.html"
+}

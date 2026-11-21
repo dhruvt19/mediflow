@@ -1,3 +1,39 @@
+# MediFlow completion assessment — 19 November 2026
+
+Scope is the Phase 12 academic product. The draft PRGD is excluded. This reassessment retains the baseline feature weights and uses the assignment's five-point scoring scale. Implementation: 100 for scoped implementation with supporting evidence, 75 where an acceptance or operational gap remains, 50 for partial, 25 for scaffolding, 0 for absent or nonfunctional. E2E: 100 for representative cross-boundary coverage of the scoped core, 75 for substantial integration with a missing boundary or breadth, 50 for synthetic/offline evidence when an essential live boundary is outstanding, 25 for limited smoke, 0 for none. Production: 100 requires demonstrated release operation and relevant controls, 75 strong controls with residual operational evidence, 50 disposable operational evidence, 25 partial controls with a critical unresolved boundary, 0 no release evidence.
+
+| Feature | Weight | Implementation | E2E | Production | Evidence / open boundary |
+|---|---:|---:|---:|---:|---|
+| Authentication and RBAC | 7 | 100 | 100 | 75 | R11 guarded auth, R6 login, local production validation |
+| Clinical core records | 13 | 100 | 75 | 50 | R6 synthetic writes/finalization; full browser CRUD breadth unverified |
+| Medications, files, billing, counselling | 7 | 100 | 75 | 50 | Connected harness and R13 billing; browser breadth unverified |
+| Orchestration and human review | 9 | 100 | 100 | 50 | R6 human review, R13/R14 checkpoint and lifecycle evidence |
+| PostgreSQL record retrieval | 5 | 100 | 75 | 50 | Guarded connected coverage; production restore and workload pending |
+| Hybrid RAG | 8 | 100 | 75 | 25 | R10 citation and five Stage 4 authenticated integration tests; shared rollout open |
+| Grounded documentation | 12 | 75 | 50 | 25 | R9/R6 synthetic and offline; R15 live acceptance outstanding |
+| Deterministic workflow actions | 6 | 100 | 75 | 50 | R7 separate approved dispatcher; limited production-boundary evidence |
+| In-process MCP | 3 | 100 | 75 | 50 | R13 authorization plus isolated integration |
+| Evaluation harness | 7 | 100 | 75 | 25 | Guarded suite and preserved failed benchmark; current live gate outstanding |
+| Interview, pre-visit, proposals | 7 | 100 | 75 | 50 | R8 explicit transfer and guarded tests; browser breadth unverified |
+| Frontend workflows | 8 | 100 | 75 | 50 | Build, smoke and R6 browser path; cross-browser and accessibility breadth unverified |
+| Security controls | 5 | 75 | 75 | 50 | Guarded security, authorization and invalid config; shared search exposure remains |
+| Release engineering | 3 | 75 | 75 | 50 | R16–R20; hosted CI and shared rollout remain open |
+
+Each column is the sum of weight × score divided by 100. The raw totals are 9,500, 7,600 and 4,500. **Implementation 95% (5 points pending), E2E 76% (24 points unverified), production 45% (55-point gap).** Scores are judgment against the stated rubric, not measured coverage or engineering time. Confidence is medium because some evidence predates Stage 4 and live, hosted and shared acceptance remain outstanding. Stage 4 has its own independent 87.26% acceptance calculation.
+
+- [x] R1–R14 scoped engineering verification. Stage 2/3 reports retain limits and earlier failures.
+- [x] R17 isolated images and startup controls, R19 isolated observability, R20 operator runbook.
+- [ ] R16 hosted PR head checks. Release engineering.
+- [ ] R18 shared Elasticsearch hardening and verified restore. Shared service owner.
+- [ ] R15 authorized source-pinned live-model acceptance. Provider and evaluation owners.
+- [ ] Rerun the current unfiltered guarded regression and security suites after reviewing the release snapshot.
+- [ ] Close dependency, recovery, monitoring and staging acceptance for the proposed release.
+
+## Historical baseline — 17 November 2026
+
+The previous worksheet is retained for traceability. Its scores and checklist relate to the earlier checkout.
+
+
 # Project completion tracker
 
 Date: 17 November 2026. Scope for the percentages: the Phase 12 academic product in `README.md` and `docs/phase-12-closeout.md`. The July 2026 PRGD is a draft and is not the denominator.

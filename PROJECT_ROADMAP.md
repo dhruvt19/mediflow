@@ -1,3 +1,25 @@
+# MediFlow release roadmap — 19 November 2026
+
+| Order | Task | Priority | Dependency | Acceptance evidence | Status |
+|---:|---|---|---|---|---|
+| 1 | Review Stage 4 diff and publish a scoped PR | P1 | Reviewed commit boundary and publication authorization | PR head matches the reviewed snapshot and excludes credentials/evidence | Open |
+| 2 | R16 observe hosted CI | P1 | Published PR | Both required checks succeed on that exact SHA | Blocked on 1 |
+| 3 | R18 confirm shared search ownership, exposure and recovery | P1 | Service owner and maintenance approval | Client inventory, snapshot and independently verified disposable restore | Open |
+| 4 | R18 migrate clients and enforce shared TLS/auth | P1 | 3 | Anonymous access rejected, scoped client works, counts/fingerprints preserved, rollback verified | Blocked on 3 |
+| 5 | R15 run authorized source-pinned live evaluation | P1 | Fixed dataset/model/thresholds, authorized quota and data | New run ID, documented quality/cost/latency and unchanged gate passes | Blocked on quota |
+| 6 | Rerun full guarded release-snapshot acceptance | P2 | Isolated guarded DB and reviewed head | Connected, lifecycle, regression and security results recorded with exits and skips | Open |
+| 7 | Scan backend, dev and image dependencies | P2 | Supported scanners/advisory access | Findings triaged and accepted or remediated | Open |
+| 8 | Expand browser acceptance for extensions and accessibility | P2 | Disposable synthetic accounts/data | Recorded workflows or explicit scope exceptions | Open |
+| 9 | Rehearse staging recovery and centralized alert delivery | P2 | Representative staging and owners | Restore plus external alert from induced failure | Open |
+| 10 | Confirm operational and clinical release sign-off | P1 | 2, 4, 5, 6, 7, 8, 9 | Release owner signs off on evidence and residual risks | Blocked |
+
+R1–R14 were exercised within the recorded Stage 1–3 scopes. R17, R19 and R20 passed within the disposable Stage 4 scope. Work estimates are deferred until the service, provider and release boundaries are agreed.
+
+## Historical roadmap — 17 November 2026
+
+The initial task definitions and estimates below are retained as baseline history.
+
+
 # Project roadmap
 
 Date: 17 November 2026. Effort is engineering time for someone who already knows this repository. It is not a delivery date. External blockers are the Next.js upgrade decision, provider quota, and a database that is allowed to receive writes.

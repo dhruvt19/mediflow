@@ -1,0 +1,35 @@
+{
+  "probes": [
+    {
+      "service": "elasticsearch",
+      "context": "independent Docker bridge client via host.docker.internal",
+      "http_status": "401",
+      "exit_code": 0,
+      "status": "PASS",
+      "limit": "401/403 prove authorization denial here; 000 proves only unreachable from this context, not general Internet denial."
+    },
+    {
+      "service": "qdrant",
+      "context": "independent Docker bridge client via host.docker.internal",
+      "http_status": "401",
+      "exit_code": 0,
+      "status": "PASS",
+      "limit": "401/403 prove authorization denial here; 000 proves only unreachable from this context, not general Internet denial."
+    },
+    {
+      "service": "sonarqube",
+      "context": "independent Docker bridge client via host.docker.internal",
+      "http_status": "401",
+      "exit_code": 0,
+      "status": "PASS",
+      "limit": "401/403 prove authorization denial here; 000 proves only unreachable from this context, not general Internet denial."
+    }
+  ],
+  "native_windows_postgres_5432": {
+    "invalid_password_result": "DENIED",
+    "password_authentication_failure_confirmed": true,
+    "status": "PASS",
+    "error_type": "OperationalError"
+  },
+  "native_service_mutated": false
+}

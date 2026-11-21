@@ -309,8 +309,10 @@ function TransferToEncounterForm({ sessionId }: { sessionId: string }) {
       () => "The interview could not be transferred to that encounter."
     );
     setPending(false);
-    if (response.kind === "failure") {
-      setError(response.message);
+    if (response.kind !== "success") {
+      if (response.kind === "failure") {
+        setError(response.message);
+      }
       return;
     }
     setResult(response.data);

@@ -1,3 +1,24 @@
+# Repository inventory update — 19 November 2026
+
+The initial inventory below remains a baseline. Current Git inventory counts 765 tracked files and 794 tracked or untracked non-ignored paths before the audit refresh. This count excludes ignored environments, build output, cache, private runtime state, dependencies and evidence. Those exclusions are intentional. A defensible current count of files individually reviewed line by line is unavailable.
+
+| Current Stage 4 paths | Purpose | Status and evidence | Remaining |
+|---|---|---|---|
+| .github/workflows/ci.yml, scripts/branch-protection.json | Local mandatory gates and required check definition | Local gates verified, hosted execution blocked | Publish reviewed PR and observe exact-head checks |
+| backend/Dockerfile, backend/.dockerignore, backend/docker-entrypoint.sh, backend/constraints-*.txt, backend/pyproject.toml | Constrained install, safe image, startup validation | Pinned build and disposable smoke verified | Backend and image advisory scans |
+| frontend/Dockerfile, frontend/.dockerignore, frontend/next.config.mjs | Standalone frontend image | Build and proxy smoke verified | Hosted build and broader browser acceptance |
+| backend/run_offline_tests.py, backend/offline-tests.json, backend/ci_offline_guard.py | Audited safe test selection | 1,361 + 14 fresh passes | Hosted repeat |
+| compose.stage4.yml, docker-compose.yml, scripts/stage4_ops.py | Disposable environment and shared service configuration | Isolated verified; shared rollout blocked | Authenticated shared maintenance and restore |
+| backend/app/core/config.py, backend/app/rag/runtime.py and associated Stage 4 tests | Secret/config validation and authenticated retrieval | Startup negatives and isolated search verified | Shared TLS/client and live-provider proof |
+| backend/app/api/v1/endpoints/health.py, backend/app/core/observability.py | Health, readiness, process-owned metrics | Isolated failure/recovery verified previously | Aggregation/alert delivery |
+| frontend/components/PatientIntakeWorkflow.tsx, frontend/components/workflow/WorkflowActionPanel.tsx | Result handling in workflow UI | Typecheck/Vitest pass | Broader browser acceptance |
+| scripts/verify_*.py, OPERATOR_RUNBOOK.md, Stage 4 reports | Operational checks and evidence | Isolated exercises verified | Independent release environment |
+
+[Stage 4 inventory and exact diff scope](STAGE4_EXECUTIVE_SUMMARY.md) and [baseline evidence](STAGE4_BASELINE_REPORT.md) provide path-level detail. Records for earlier changed areas are in the Stage 2 and Stage 3 executive summaries. This update does not claim a new line-by-line review of every current file.
+
+## Historical inventory — 17 November 2026
+
+
 # File-by-file audit
 
 Audit date: 17 November 2026. This inventory lists current source, test, migration, and documentation files. Generated caches, `node_modules`, `.venv`, and the historical `audit/` evidence tree are excluded.

@@ -1,6 +1,7 @@
 """Privacy-safe operation telemetry, using only the standard library.
 
-Counters are process-local, reset at restart, and have no external exporter.
+Counters are process-local and reset at restart. `/api/v1/metrics` exposes
+JSON snapshots; there is no cross-worker aggregation or Prometheus exporter.
 Only closed operation/outcome/category vocabularies are stored as labels.
 Durable workflow identity continues to belong to LangGraph state.
 """

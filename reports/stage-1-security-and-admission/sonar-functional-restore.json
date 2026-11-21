@@ -1,0 +1,17 @@
+{
+  "port": 11921,
+  "operator_authentication": true,
+  "project_count": 1,
+  "project_keys": [
+    "mediflow"
+  ],
+  "anonymous_projects_status": 401,
+  "default_admin_valid": false,
+  "status": "PASS",
+  "same_source_image": true,
+  "cold_source_copy_restored": true,
+  "password_recovery_tested_on_copy_first": true,
+  "temporary_default_password_used": false,
+  "owned_recovery_volume": "mediflow-stage1-sonar-recovery-data",
+  "first_fixture": "Windows bind mount triggered Elasticsearch disk watermark; stopped and retained, no threshold bypass; repeated with original Docker volume storage semantics."
+}

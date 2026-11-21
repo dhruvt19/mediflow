@@ -1,0 +1,224 @@
+{
+  "date": "2026-11-19 Asia/Kolkata",
+  "baseline_commit": "e9726a6",
+  "scores": {
+    "implementation": 79.75,
+    "e2e": 66.5,
+    "production": 42.75
+  },
+  "findings": [
+    {
+      "id": "A01",
+      "priority": "P1",
+      "title": "Configured operator AI admission is blocked by uncertain provider leases",
+      "files": "backend/app/core/traffic.py; backend/.env (values withheld)",
+      "evidence": "live-ai.json; quota-readiness.json",
+      "cause": "The original quota store has three leases, all uncertain; per-user concurrency is three and total concurrency is four. The normal adapter call raises TrafficRejected / usage_limit_exceeded before provider dispatch.",
+      "impact": "Default operator calls are blocked; shared capacity is reduced. This does not establish that every distinct doctor identity is blocked.",
+      "fix": "Confirm each prior provider request has terminated using provider evidence, then use the trusted reconciliation CLI. Retest admission/readiness. Never clear leases merely because time elapsed.",
+      "status": "Confirmed current operational blocker"
+    },
+    {
+      "id": "A02",
+      "priority": "P1",
+      "title": "Failed re-ingestion removes existing knowledge before embedding succeeds",
+      "files": "backend/app/rag/ingestion.py",
+      "evidence": "ingestion-loss.json; reproduce_ingestion_loss.py",
+      "cause": "ingest_chunks deletes the incoming document/version from both indexes before _embed_batches. An embedding exception occurs after deletion.",
+      "impact": "Existing chunks disappear from both indexes on failed same-version re-ingestion. Reproduced entirely with in-memory indexes; no live index was deleted.",
+      "fix": "Embed and validate first, stage complete new versions, switch a consistent active-version pointer, and retain old versions until both indexes succeed. Add rollback/fault tests for every stage.",
+      "status": "Confirmed safe failure reproduction"
+    },
+    {
+      "id": "A03",
+      "priority": "P1",
+      "title": "Existing shared search/vector services allow anonymous access on all-interface bindings",
+      "files": "Running mediflow-elasticsearch and mediflow-qdrant containers; docker-compose.yml",
+      "evidence": "http-probes.json; initial Docker inventory in audit tool transcript",
+      "cause": "Existing services still bind 0.0.0.0/[::]; anonymous GET on 9200 and 6333 returns 200. Updating the Compose source does not reconfigure running containers.",
+      "impact": "Potential access from other network hosts depends on firewall/routing, which was not tested. Anonymous local access and non-loopback binding are confirmed; no exfiltration or compromise is claimed.",
+      "fix": "Plan maintenance with backups, client migration and rollback. Enforce loopback/private networking, authenticated scoped access and TLS for shared use. Verify actual running services afterward.",
+      "status": "Confirmed; shared resources intentionally unchanged"
+    },
+    {
+      "id": "A04",
+      "priority": "P1",
+      "title": "The disposable production deployment cannot complete the real AI workflow as configured",
+      "files": "compose.stage4.yml; backend/Dockerfile",
+      "evidence": "http-probes.json; browser-final.txt; browser-encounter.jpg",
+      "cause": "The container explicitly has no provider key and disables downloads; its configured Qdrant collection is missing. No embedding-model cache or corpus is supplied by this deployment.",
+      "impact": "Generate AI draft fails in the real UI. Pre-visit summary visibly degrades to deterministic history with AI narrative unavailable. This is a deliberately restricted demo configuration, not evidence of a provider outage.",
+      "fix": "Provision a non-production live-AI configuration securely, supply model artifacts and an approved populated collection, then run the complete clinician review/action workflow.",
+      "status": "Confirmed configuration/deployment gap"
+    },
+    {
+      "id": "A05",
+      "priority": "P2",
+      "title": "Container ingestion command lacks its default corpus",
+      "files": "backend/Dockerfile; backend/app/rag/parsing.py",
+      "evidence": "container-ingest.log; container-ingest.exit.txt",
+      "cause": "The image copies app and alembic but omits backend/data. python -m app.rag.cli ingest exits 1 with knowledge_ingestion_failed: Corpus directory does not exist: corpus.",
+      "impact": "The documented default CLI cannot populate knowledge from inside the image. Evaluation datasets are also absent unless supplied externally.",
+      "fix": "Package the required versioned corpus/evaluation assets or provide an explicit mounted ingestion-job contract; test the built image ingestion path.",
+      "status": "Confirmed image execution failure"
+    },
+    {
+      "id": "A06",
+      "priority": "P2",
+      "title": "OpenCode provider version lookup fails in the built container",
+      "files": "backend/app/llm/client.py; backend/Dockerfile",
+      "evidence": "container-version.log; container-version.exit.txt",
+      "cause": "application_version reads /app/pyproject.toml, which the final image does not copy. It raises FileNotFoundError. The OpenCode request-header path calls this helper.",
+      "impact": "The supported OpenCode branch can fail before dispatch in the container. Groq success does not verify this provider branch.",
+      "fix": "Use installed package metadata or package the version resource. Add a built-image test for the OpenCode branch.",
+      "status": "Confirmed helper failure; full OpenCode dispatch not attempted"
+    },
+    {
+      "id": "A07",
+      "priority": "P2",
+      "title": "Health signals report success while knowledge initialization is missing",
+      "files": "backend/app/api/v1/endpoints/knowledge.py; backend/app/api/v1/endpoints/health.py",
+      "evidence": "http-probes.json",
+      "cause": "knowledge_health computes ok from reachable only; initialized is ignored. /ready checks DB and quotas but not models, collection readiness or provider configuration.",
+      "impact": "Observed knowledge health status=ok with Qdrant initialized=false, and /ready=200 while real draft generation is unavailable.",
+      "fix": "Define separate core and AI readiness contracts; report missing initialization as degraded/unready and probe required artifacts without paid generation.",
+      "status": "Confirmed HTTP behavior"
+    },
+    {
+      "id": "A08",
+      "priority": "P2",
+      "title": "Dependency scans find moderate npm issues and vulnerable host dnspython",
+      "files": "frontend/package-lock.json; backend host virtualenv",
+      "evidence": "npm-audit.json; pip-audit.json; backend-versions.json",
+      "cause": "npm audit reports seven moderate affected package entries, including transitive minimatch. Host dnspython 2.9.1 has CVE-2026-128089; fix version 2.9.2. The rebuilt image already has 2.9.2.",
+      "impact": "Known dependency advisories, not demonstrated application exploits. The Python advisory concerns malicious WKS zone-file parsing; reachability from this app was not shown.",
+      "fix": "Update the frontend dependency graph deliberately; recreate the host environment from the patched constraints. Rerun scans and regressions. Do not run audit fix --force blindly.",
+      "status": "Confirmed scanner findings; exploitability unverified"
+    },
+    {
+      "id": "A09",
+      "priority": "P2",
+      "title": "Vector index compatibility checks dimension without embedding-model identity",
+      "files": "backend/app/rag/infrastructure/qdrant_repository.py; backend/app/rag/embeddings.py",
+      "evidence": "Source inspection: ensure_ready and chunk_to_payload",
+      "cause": "The collection validates vector size; chunk payloads do not bind embedding model/version to indexed vectors.",
+      "impact": "Changing to another same-dimension encoder can silently mix incompatible vectors. No such corruption was observed in the golden evaluation.",
+      "fix": "Persist and validate model/revision/normalization fingerprint and corpus generation; reject mismatches and rebuild into a new collection.",
+      "status": "Confirmed missing invariant; failure scenario not executed"
+    },
+    {
+      "id": "A10",
+      "priority": "P1",
+      "title": "Attachment deletion loses bytes before the database transaction succeeds",
+      "files": "backend/app/services/patient_file_service.py",
+      "evidence": "file-loss.json; reproduce_file_loss.py",
+      "cause": "delete_file removes storage bytes before repository deletion and audit/commit. Injecting a repository failure leaves a catalog row with no file bytes.",
+      "impact": "Conditional attachment data loss/inconsistent DB-file state. Reproduced in memory by calling the real service method; no user attachment was removed.",
+      "fix": "Use transactional tombstones plus an idempotent post-commit deletion/outbox worker, with recovery and garbage collection. Cover row, audit and commit failures; also address upload rollback orphaning.",
+      "status": "Confirmed safe failure reproduction"
+    },
+    {
+      "id": "A11",
+      "priority": "P2",
+      "title": "Full PRGD audit and approval semantics exceed or conflict with current Phase 12 scope",
+      "files": "MediFlow_PRGD (2).docx; backend/app/services/records_retrieval_service.py; backend/app/api/v1/endpoints/audit_events.py; README.md",
+      "evidence": "requirements-extracted.txt; current source",
+      "cause": "FR-008 asks for every retrieval/agent event and export, while direct record retrieval intentionally has no dedicated audit event and the audit API offers paginated reads, no export endpoint. PRGD FR-005 approval finalizes; current graph approval persists a draft and requires separate submit/finalize. The draft also inconsistently mentions four roles vs two detailed roles.",
+      "impact": "Cannot claim complete PRGD acceptance from Phase 12 tests. Current behavior may be deliberate, but the requirements baseline needs explicit reconciliation.",
+      "fix": "Create an approved requirements-to-test matrix, document deliberate two-step approval and two-role scope, implement required event/export gaps or explicitly amend acceptance.",
+      "status": "Confirmed scope/documentation mismatch"
+    },
+    {
+      "id": "A12",
+      "priority": "P2",
+      "title": "Local CI implementation has no matching hosted quality run",
+      "files": ".github/workflows/ci.yml; working tree",
+      "evidence": "git-status.txt; git-diff-stat.txt; github-runs.log; github-protection.log",
+      "cause": "The workflow is untracked and Stage 4 changes are uncommitted locally. A read-only GitHub CLI query returned one historical dependency-graph update, not a run of these quality jobs.",
+      "impact": "Required frontend/backend contexts, strict freshness and administrator enforcement are active on master, independently verified. Successful hosted execution of the current local quality workflow is still unproven; no publication was performed.",
+      "fix": "Review and commit authorized changes, publish a PR, and retain successful hosted checks on its exact head. Add production builds and connected acceptance to the chosen release gate.",
+      "status": "Protection verified; matching hosted quality run absent from returned history"
+    },
+    {
+      "id": "A13",
+      "priority": "P2",
+      "title": "Production non-functional requirements remain largely unverified or absent",
+      "files": "compose.stage4.yml; backend/app/core/observability.py; PRGD NFRs",
+      "evidence": "requirements-extracted.txt; operator runbook; inspected configuration",
+      "cause": "Metrics are process-local, quotas use one host-local SQLite store, services are a monolith, and this stack supplies no SSO/MFA, central alerting, TLS termination or automated backup/WAL policy.",
+      "impact": "No proof of NFR p95 latency, 500 concurrent encounters, availability, RPO/RTO, accessibility AA or cross-browser support. Academic demo acceptance is narrower than a hospital release.",
+      "fix": "Define the deployment target; implement and test identity/TLS/backup restore/observability and load budgets. Formal certification and autonomous clinical decisions remain out of current scope.",
+      "status": "Production gaps; capacity and recovery metrics NOT TESTED"
+    },
+    {
+      "id": "A14",
+      "priority": "P3",
+      "title": "Documentation drift and static-analysis debt remain",
+      "files": "backend/app/services/knowledge_retrieval_service.py; backend/pyproject.toml; docs/phase-12-closeout.md; large source modules",
+      "evidence": "inventory.json; pylint.log; pylint-summary.json",
+      "cause": "The knowledge-service docstring says not connected to LangGraph despite graph injection, package descriptions say Phase 1, and closeout says 60 frontend tests vs 209 now passing. Several modules exceed 900 lines. Full app Pylint exits 30 with 84 diagnostics (32 warnings, 38 refactor, 11 convention, 3 error-category reports), including an evaluation durability/publication cycle.",
+      "impact": "Maintainability and onboarding debt. Pylint reports 9.94/10 but this is not a project quality score. Its three E diagnostics are Pydantic model_fields inference and Windows O_DIRECTORY behind a non-Windows guard; they are not reproduced runtime failures. Exact duplicate nonempty file hashes were not found; semantic duplication/dead-code absence is unproven.",
+      "fix": "Triage the retained diagnostics, update current docs and remove the confirmed unused variable/cycle where appropriate; refactor hotspots with regressions. Do not blanket-suppress or treat every static diagnostic as an application bug.",
+      "status": "Confirmed static-analysis failure and documentation drift"
+    },
+    {
+      "id": "A15",
+      "priority": "P2",
+      "title": "Precision metric uses returned-result count rather than fixed K",
+      "files": "backend/app/rag/evaluation.py",
+      "evidence": "Source precision_at_k: hits / len(ranked)",
+      "cause": "A query returning one relevant result at K=5 scores 1.0 under this implementation rather than conventional fixed-K precision 0.2.",
+      "impact": "Reported precision can be inflated for short result lists; recall and MRR are separate. Current golden values are explicitly reported under the repository metric contract.",
+      "fix": "Choose/document the metric contract, test sparse retrieval results, version the metric and regenerate comparable baselines.",
+      "status": "Confirmed metric definition difference"
+    },
+    {
+      "id": "A16",
+      "priority": "P2",
+      "title": "Out-of-domain retrieval is incorrectly marked as evidence found",
+      "files": "backend/app/rag/hybrid.py; backend/app/services/knowledge_retrieval_agent.py",
+      "evidence": "out-of-domain.json; probe_out_of_domain.py",
+      "cause": "HybridRetriever sets evidence_found=bool(passages), without a calibrated relevance/abstention decision. A real-model lunar-rover bearing maintenance query returned five unrelated hospital-policy passages and evidence_found=true; rerank scores were around -10.8 to -11.3.",
+      "impact": "Violates the intended no-matching-guideline behavior at retrieval/knowledge-context level. This is not evidence that a final harmful clinical answer was generated: downstream grounding remains a separate defense.",
+      "fix": "Evaluate and calibrate a relevance/abstention policy on positive, ambiguous and out-of-domain queries; distinguish retrieved candidates from relevant evidence, and pass no-guideline state to generation. Do not select a universal score threshold from this one sample.",
+      "status": "Confirmed real-model negative case"
+    }
+  ],
+  "priority_counts": {
+    "P1": 5,
+    "P2": 10,
+    "P3": 1
+  },
+  "inventory_count": 825,
+  "text_inspected": 816,
+  "suites": {
+    "regression": {
+      "status": "PASS",
+      "tests": 2614,
+      "passed": 2613,
+      "failed": 0,
+      "skipped": 1
+    },
+    "connected": {
+      "status": "PASS",
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "lifecycle": {
+      "status": "PASS",
+      "tests": 23,
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    "security": {
+      "status": "PASS",
+      "tests": 215,
+      "passed": 215,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+}

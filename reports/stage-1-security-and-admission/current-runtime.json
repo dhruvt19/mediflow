@@ -1,0 +1,150 @@
+{
+  "targets": [
+    {
+      "name": "mediflow-postgres",
+      "id": "ef9ab4321bfecaa34f3bdf52aa600256e92c8959d9bad6d4bbbc25edf64ef2b6",
+      "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "status": "running",
+      "health": "healthy",
+      "bindings": {},
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_postgres_data",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ],
+      "preserved_original_container": "mediflow-postgres-stage1-preserved-a1a04fe9"
+    },
+    {
+      "name": "mediflow-postgres-app",
+      "id": "ad47623f282a2139e601a37230925508a9d6353a7543518ad26b95ff575f6af6",
+      "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "status": "running",
+      "health": null,
+      "bindings": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5434"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_app_data",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ],
+      "preserved_original_container": "mediflow-postgres-app-stage1-preserved-415e78be"
+    },
+    {
+      "name": "mediflow-test-pg",
+      "id": "6b6b949e756ae5029cfd9f47d9530029f914ddf842fe46cadbd9f6fd5b1f105d",
+      "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "status": "running",
+      "health": null,
+      "bindings": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5433"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "1b5307186b9e946858ab0b801703435c3a36560519c01d8951c8e426b8873cdc",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ],
+      "preserved_original_container": "mediflow-test-pg-stage1-preserved-d2d62e2e"
+    },
+    {
+      "name": "mediflow-elasticsearch",
+      "id": "6bdceb03f34d22a7a011e1b8426a11523e29603665e6a38dc8fe737c1c22c185",
+      "image_id": "sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838",
+      "status": "running",
+      "health": "healthy",
+      "bindings": {
+        "9200/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "9200"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_elasticsearch_data",
+          "destination": "/usr/share/elasticsearch/data"
+        }
+      ],
+      "preserved_original_container": "mediflow-elasticsearch-stage1-preserved-d1fe2cc5"
+    },
+    {
+      "name": "mediflow-qdrant",
+      "id": "a9329c9f9b4f3f5eb5f4dc20376a88c9150ee3760347e4d9af80e2637bde357b",
+      "image_id": "sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+      "status": "running",
+      "health": "healthy",
+      "bindings": {
+        "6333/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "6333"
+          }
+        ],
+        "6334/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "6334"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_qdrant_data",
+          "destination": "/qdrant/storage"
+        }
+      ],
+      "preserved_original_container": "mediflow-qdrant-stage1-preserved-d042f6e7"
+    },
+    {
+      "name": "mediflow-sonarqube",
+      "id": "5423132f0fbed92d8b1f2abad6ca44f886d9ae7e4cf0d2b3d9261388dd154c0b",
+      "image_id": "sha256:4905574ab8584dcac1a06c01cdc43a4ce9e369723ac4a7ab1d029c1bf71e6fe9",
+      "status": "running",
+      "health": "healthy",
+      "bindings": {
+        "9000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "9000"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_sonarqube_data",
+          "destination": "/opt/sonarqube/data"
+        },
+        {
+          "name": "mediflow_mediflow_sonarqube_extensions",
+          "destination": "/opt/sonarqube/extensions"
+        },
+        {
+          "name": "a14022c9fe5690cf8c02fbed650fec4ecd305795c316a9fc29f9f24a7abb8e3e",
+          "destination": "/opt/sonarqube/logs"
+        },
+        {
+          "name": "b76ae6e19113250ca8d78f9f191c569730733c6aeb8194a28dea8ed87a6e39bb",
+          "destination": "/opt/sonarqube/temp"
+        }
+      ],
+      "preserved_original_container": "mediflow-sonarqube-stage1-preserved-221bd80c"
+    }
+  ],
+  "actual_application_database_port": 5545,
+  "native_windows_postgres_5432": "Authenticated but still listening on wildcard interfaces; protected outside approved Docker mutation scope",
+  "no_firewall_rules_changed": true
+}

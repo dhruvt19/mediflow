@@ -94,7 +94,6 @@ def regression_lifespan(
         yield
 
     with ExitStack() as stack:
-
         original_create = GraphRuntime.create
 
         def existing_runtime(database_url: str, **kwargs: object) -> GraphRuntime:

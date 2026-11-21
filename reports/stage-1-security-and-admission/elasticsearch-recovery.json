@@ -1,0 +1,82 @@
+{
+  "indices": [
+    {
+      "index": "mediflow_test_8f8db68e892c4efb90638adefd913317",
+      "export_file": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\elasticsearch-logical-export\\mediflow_test_8f8db68e892c4efb90638adefd913317.json",
+      "documents": 0,
+      "documents_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadata_sha256": "aee6e5e5120749b297db1456dae023311c30ce0a0d0c4688c445b32f8fb32c96",
+      "restored_documents": 0,
+      "restored_documents_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restore_status": "PASS"
+    },
+    {
+      "index": "mediflow_knowledge",
+      "export_file": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\elasticsearch-logical-export\\mediflow_knowledge.json",
+      "documents": 43,
+      "documents_sha256": "08e517eaac263e4be65b5b1e427f52d9f18988761c07a111d262122c817e229c",
+      "metadata_sha256": "1954cb1ddea1469b79551ed94d50e4767751641f504acd788982537091fbd54c",
+      "restored_documents": 43,
+      "restored_documents_sha256": "08e517eaac263e4be65b5b1e427f52d9f18988761c07a111d262122c817e229c",
+      "restore_status": "PASS"
+    },
+    {
+      "index": "mediflow_demo_knowledge",
+      "export_file": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\elasticsearch-logical-export\\mediflow_demo_knowledge.json",
+      "documents": 43,
+      "documents_sha256": "08e517eaac263e4be65b5b1e427f52d9f18988761c07a111d262122c817e229c",
+      "metadata_sha256": "cfa8458191810f6073389a356d5610796a73ef19795908cadcd73f2ef1ba5872",
+      "restored_documents": 43,
+      "restored_documents_sha256": "08e517eaac263e4be65b5b1e427f52d9f18988761c07a111d262122c817e229c",
+      "restore_status": "PASS"
+    }
+  ],
+  "snapshot": {
+    "native_isolated_snapshot_state": "SUCCESS"
+  },
+  "security_checks": [
+    {
+      "check": "anonymous-denied",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "check": "invalid-denied",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "check": "authorized-query",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "check": "query-security-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "query-unrelated-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "ingestion-security-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "query-write-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "ingestion-own-index-write",
+      "http_status": 201,
+      "status": "PASS"
+    }
+  ],
+  "recovery_container": "mediflow-stage1-es-6fba548a",
+  "scope": "Read-only bounded logical export of original non-system indices; native snapshot and restored copies exist ONLY in isolated cluster. No native snapshot of original cluster, cluster-wide consistency, aliases/settings completeness or source security/maintenance success claimed.",
+  "source_modified": false
+}
