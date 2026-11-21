@@ -1,0 +1,28 @@
+# Hosted security review
+
+Status: OPEN. SonarCloud Code Analysis reports an E security rating on draft PR 1. It is not one of the two protected GitHub Actions contexts, but its failure remains visible and prevents a claim that all project security checks are green. No exclusion, quality-profile weakening or issue dismissal was performed.
+
+## Implemented repairs
+
+The hosted review led to real changes: CORS now wraps payload-limit responses; unused offline database password literals were removed; engineering output paths are bounded and existing evidence is preserved; scanner executables require their reviewed official binary hashes; dependency auditing uses the current Python interpreter; Docker image arguments are validated; model outputs require a new owned acceptance workspace; and Docker receipt names are revalidated immediately before inspection. Regression tests verify rejection before side effects.
+
+## Findings requiring contextual review
+
+The latest inspected analysis is check 137004946161 for source `260e0c60d26439ba98bf77d90cfbdbe72f52a0bd`. The deliberately failing TypeScript probe on that head must be reverted. This analysis still reports CLI path/connection findings in `app/usage_controls.py`, a Docker argument finding in `ephemeral_storage.py`, evidence/provenance read-path findings in engineering scripts, and password protection for an intentionally unavailable offline URI.
+
+- `usage_controls` is an explicit trusted local operator command, with no HTTP reconciliation endpoint. It requires an exact configured-store match and structured terminal-provider evidence, creates its backup with exclusive creation, validates that backup, then reconciles. The configured source URI comes from `Path.as_uri()`; the backup uses SQLite's default non-URI mode. These facts require review against the analyzer's assumed untrusted CLI boundary. Stage 2 did not execute reconciliation or release the three uncertain leases. Do not change that boundary or make backup/reconciliation automatic to silence analysis.
+- Ephemeral Docker inspection now checks the exact run-bound container-name grammar immediately before invoking Docker and separates options from the target with `--`. A tampered-receipt regression verifies that Docker is never invoked for an option-like target. The hosted analyzer has not accepted this validation; no remote dismissal is claimed.
+- Release artifact references are resolved and checked to stay within their evidence bundle before hashing. The manifest and installed-wheel provenance inputs are explicitly selected local evidence, not remotely supplied HTTP inputs. Their read boundary still needs contextual review; this document does not assert that every reported path issue is a false positive.
+- The passwordless offline PostgreSQL URI points to loopback port 9 under provider-free test configuration. It names no live database and grants no access. Adding a fictitious embedded password would not secure a real service. Actual disposable acceptance databases use generated credentials and receipt-bound ownership.
+
+Other annotations include build-install lifecycle review and maintainability debt. The immutable approved Stage 0 validator must not be rewritten or its manifest regenerated merely to silence style findings. Retain its original approved bytes.
+
+## Evidence and limits
+
+Actual check: https://github.com/dhruvt19/mediflow/runs/137004946161
+
+Project analysis: https://sonarcloud.io/dashboard?id=dhruvt19_mediflow&pullRequest=1
+
+The GitHub check and annotations are readable through the existing GitHub identity. The private SonarCloud issue API did not supply issue details without a SonarCloud session. No GitHub credential was sent to SonarCloud and no local Sonar credential was reused remotely. A SonarCloud-authorized reviewer must inspect the remaining issue flows and record remediation or justified issue-level decisions. The dependency approval for 370 image findings does not constitute acceptance of these separate source findings.
+
+Full Stage 2 exit and production security approval remain blocked while required release evidence and this source-security review are unresolved. Provider-free testing may continue within its existing authorization; no merge or deployment is authorized.

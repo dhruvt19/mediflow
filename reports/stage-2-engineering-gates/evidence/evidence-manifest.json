@@ -122,6 +122,12 @@
       "original_private_sha256": null
     },
     {
+      "path": "hosted-deliberate-probe.json",
+      "sha256": "1d11ea120e1c5febc7bf00123c34052f997920138b7a4d1048479336d8bc4430",
+      "bytes": 1040,
+      "original_private_sha256": null
+    },
+    {
       "path": "hosted-third-run-summary.json",
       "sha256": "14b498a533049706174f7c711dffd1fc6e38dbf1fdb3e0dd906e66a49d405ea2",
       "bytes": 1131,
