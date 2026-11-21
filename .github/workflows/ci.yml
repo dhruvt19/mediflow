@@ -241,6 +241,19 @@ jobs:
       - name: Start actual nonroot images with only a new synthetic database
         working-directory: backend
         run: python -m phase12_e2e.image_startup --backend mediflow-api:ci --frontend mediflow-frontend:ci --evidence-dir ../reports/ci/image-startup
+      - name: Reclaim disposable hosted build cache before image scanning
+        run: |
+          test "$GITHUB_ACTIONS" = "true"
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          docker builder prune --all --force
+          df -h > reports/ci/disk-before-scan.txt
+          python - <<'PY'
+          import shutil
+          free = shutil.disk_usage('/tmp').free
+          if free < 8 * 1024**3:
+              raise SystemExit('Image scanning requires at least 8 GiB free on its isolated runner')
+          print(f'Available scanner workspace: {free} bytes')
+          PY
       - name: Scan actual built runtime layers
         run: |
           "$RUNNER_TEMP/quality-tools/trivy" image --image-src docker --parallel 1 --scanners vuln --format json --output reports/ci/backend-image.json mediflow-api:ci

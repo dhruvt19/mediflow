@@ -1,0 +1,20 @@
+{
+  "head_sha": "2b45f19e82dc8a626bccf88f6fe610508a139dc5",
+  "run_url": "https://github.com/dhruvt19/mediflow/actions/runs/44956760727",
+  "frontend": "PASS",
+  "backend_offline": {
+    "passed": 1399,
+    "optional_historical_not_run": 1
+  },
+  "backend_static": "PASS",
+  "negative_gates": "PASS",
+  "fresh_acceptance": "PASS",
+  "production_image_builds": "PASS",
+  "exact_source_provenance": "PASS",
+  "production_image_startup": "PASS",
+  "image_scan": "FAIL: no space left on device while Trivy exported the backend image",
+  "image_advisory_gate": "NOT_RUN",
+  "repair": "Reclaim disposable BuildKit cache only on the isolated GitHub-hosted runner and require 8 GiB free before scanning",
+  "runtime_image_contents_unchanged": true,
+  "security_bypass": false
+}
