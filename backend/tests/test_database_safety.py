@@ -209,6 +209,60 @@ def test_plain_pytest_with_legacy_env_test_is_refused_before_collection(tmp_path
     _assert_no_credentials(output)
 
 
+@pytest.mark.parametrize("port", [None, 5432, 5545])
+def test_plain_pytest_requires_owned_receipt_before_any_connection(
+    tmp_path: Path, port: int | None
+) -> None:
+    """Missing configuration and shared ports cannot enter destructive fixtures."""
+    if port is not None:
+        (tmp_path / ".env.test").write_text(
+            f"TEST_DATABASE_URL=postgresql+psycopg://{USER}:{SECRET}"
+            f"@127.0.0.1:{port}/mediflow_test\n",
+            encoding="utf-8",
+        )
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    shutil.copy(BACKEND / "tests/conftest.py", tests / "conftest.py")
+    (tests / "test_body.py").write_text(
+        "def test_body():\n    raise AssertionError('TEST BODY RAN')\n", encoding="utf-8"
+    )
+    (tmp_path / "block_connections.py").write_text(
+        "from sqlalchemy.engine import Engine\n"
+        "def block(*args, **kwargs):\n"
+        "    raise AssertionError('DATABASE CONNECTION ATTEMPTED')\n"
+        "Engine.connect = block\n",
+        encoding="utf-8",
+    )
+    environment = _isolated_env()
+    environment = {k: v for k, v in environment.items() if not k.startswith("PHASE12_")}
+    environment["PYTHONPATH"] = str(tmp_path) + os.pathsep + str(BACKEND)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-p",
+            "block_connections",
+            "-p",
+            "no:cacheprovider",
+            "-q",
+            str(tests),
+        ],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == pytest.ExitCode.USAGE_ERROR, output
+    assert "without an owned ephemeral receipt" in output
+    assert "DATABASE CONNECTION ATTEMPTED" not in output
+    assert "TEST BODY RAN" not in output
+    _assert_no_credentials(output)
+
+
 def test_alembic_upgrade_is_refused_before_an_engine_exists() -> None:
     probe = (
         "import sqlalchemy\n"

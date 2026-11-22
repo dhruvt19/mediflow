@@ -26,3 +26,5 @@ Project analysis: https://sonarcloud.io/dashboard?id=dhruvt19_mediflow&pullReque
 The GitHub check and annotations are readable through the existing GitHub identity. The private SonarCloud issue API did not supply issue details without a SonarCloud session. No GitHub credential was sent to SonarCloud and no local Sonar credential was reused remotely. A SonarCloud-authorized reviewer must inspect the remaining issue flows and record remediation or justified issue-level decisions. The dependency approval for 370 image findings does not constitute acceptance of these separate source findings.
 
 Full Stage 2 exit and production security approval remain blocked while required release evidence and this source-security review are unresolved. Provider-free testing may continue within its existing authorization; no merge or deployment is authorized.
+
+The read-only Windows browser fallback ended at its URL-verification guard; no authenticated SonarCloud issue flow or issue-state modification was available through that attempt. CLI/GitHub verification continued independently.

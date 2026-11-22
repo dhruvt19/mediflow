@@ -314,6 +314,12 @@
       "original_private_sha256": "3828ef79e28e1d09941381727e078ffd4c99e52cc761a27fc08786d3acab5771"
     },
     {
+      "path": "pytest-fixture-ownership-validation.json",
+      "sha256": "97c0bfee4889a086ee621acc412f1a2c0a5716434647775b67742dfb917ecaa3",
+      "bytes": 457,
+      "original_private_sha256": null
+    },
+    {
       "path": "rag-plumbing.xml",
       "sha256": "995ae49147c520025e3ff0fd6381ba959aecd0ce38fc6212a82b5d2e6516552c",
       "bytes": 877,

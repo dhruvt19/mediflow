@@ -15,6 +15,7 @@ import tempfile
 import uuid
 from collections.abc import Callable, Generator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import pytest
 from dotenv import load_dotenv
@@ -27,7 +28,7 @@ _BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # disposable TEST_DATABASE_URL). .env.test only fills gaps.
 load_dotenv(os.path.join(_BACKEND_ROOT, ".env.test"), override=False)
 
-_DEFAULT_TEST_DB_URL = "postgresql+psycopg://mediflow:change-me@localhost:5432/mediflow_test"
+_DEFAULT_TEST_DB_URL = "postgresql+psycopg://offline@127.0.0.1:9/offline"
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", _DEFAULT_TEST_DB_URL)
 os.environ["APP_ENV"] = "test"
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-key-do-not-use-in-production")
@@ -64,6 +65,30 @@ TestingSessionLocal = sessionmaker(
 _SCHEMA_LIFECYCLE = "run the pytest create_all/drop_all schema lifecycle"
 
 
+def _require_disposable_schema_target() -> None:
+    """Require receipt-bound ownership before legacy fixtures can mutate storage."""
+    target = ensure_unprotected_database(settings.database_url, operation=_SCHEMA_LIFECYCLE)
+    receipt = os.environ.get("PHASE12_EPHEMERAL_RECEIPT")
+    schema = os.environ.get("PHASE12_CHECKPOINT_SCHEMA")
+    if not receipt or not schema:
+        raise DatabaseTargetError(
+            "Refusing the pytest schema lifecycle without an owned ephemeral receipt. "
+            "Use python -m phase12_e2e.ephemeral_environment, or run provider-free "
+            "tests through python run_offline_tests.py."
+        )
+    from phase12_e2e.ephemeral_storage import EphemeralStorageConfig
+
+    config = EphemeralStorageConfig(settings.database_url, schema, Path(receipt))
+    expected_port = config.receipt()["port"]
+    if (target.hosts, target.ports, target.database) != (
+        ("127.0.0.1",),
+        (expected_port,),
+        "mediflow_stage2_test",
+    ):
+        raise DatabaseTargetError("Effective pytest connection target differs from its receipt")
+    config.validate_cluster_identity()
+
+
 def pytest_configure() -> None:
     """Abort the session before collection if the schema lifecycle below would
     hit protected storage. A hook rather than an import-time check, because
@@ -71,7 +96,7 @@ def pytest_configure() -> None:
     without registering its DDL fixtures."""
 
     try:
-        ensure_unprotected_database(settings.database_url, operation=_SCHEMA_LIFECYCLE)
+        _require_disposable_schema_target()
     except DatabaseTargetError as exc:
         raise pytest.UsageError(str(exc)) from None
 
@@ -82,7 +107,7 @@ def _apply_schema() -> Generator[None, None, None]:
     ``alembic upgrade head`` against the isolated test database) and drop
     it afterwards so the test database is left clean."""
 
-    ensure_unprotected_database(settings.database_url, operation=_SCHEMA_LIFECYCLE)
+    _require_disposable_schema_target()
     Base.metadata.create_all(bind=test_engine)
     yield
     # A leaked savepoint connection blocks DROP TABLE until the client dies.
@@ -90,6 +115,7 @@ def _apply_schema() -> Generator[None, None, None]:
     # backend on it before the schema teardown.
     from sqlalchemy import text
 
+    _require_disposable_schema_target()
     test_engine.dispose()
     app_db_session.engine.dispose()
     with test_engine.connect() as conn:

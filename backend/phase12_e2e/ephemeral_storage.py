@@ -95,8 +95,8 @@ class EphemeralStorageConfig(StorageConfig):
         ):
             raise RuntimeError("Ephemeral container ownership validation failed")
 
-    def validate(self) -> None:
-        """Verify the running cluster, then reuse all existing schema invariants."""
+    def validate_cluster_identity(self) -> None:
+        """Verify container and live cluster ownership before any schema lifecycle."""
         self.verify_container()
         with psycopg.connect(self.dsn, connect_timeout=5) as connection:
             connection.execute("SET TRANSACTION READ ONLY")
@@ -105,4 +105,8 @@ class EphemeralStorageConfig(StorageConfig):
             ).fetchone()[0]
             if identifier != self.receipt()["system_identifier"]:
                 raise RuntimeError("Ephemeral PostgreSQL cluster identity mismatch")
+
+    def validate(self) -> None:
+        """Verify the running cluster, then reuse all existing schema invariants."""
+        self.validate_cluster_identity()
         super().validate()

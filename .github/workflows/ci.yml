@@ -246,6 +246,7 @@ jobs:
           test "$GITHUB_ACTIONS" = "true"
           test "$RUNNER_ENVIRONMENT" = "github-hosted"
           docker builder prune --all --force
+          python -m pip cache purge
           df -h > reports/ci/disk-before-scan.txt
           python - <<'PY'
           import shutil
