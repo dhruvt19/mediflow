@@ -33,7 +33,7 @@ from app.evaluation.live_llm import (
     documentation_agent_cases,
     run_live_documentation_evaluation,
 )
-from app.evaluation.paths import configuration_path, dataset_path
+from app.evaluation.paths import configuration_path
 from app.rag.models import RetrievalResult
 from app.rag.runtime import RagRuntime
 from app.services.documentation_agent import DocumentationAgent
@@ -43,9 +43,11 @@ from phase12_e2e.ephemeral_storage import EphemeralStorageConfig
 from phase12_e2e.release_authorization import (
     RELEASE_MODEL,
     account_fingerprint,
+    limits_from_approval,
     verify_authorization,
 )
-from phase12_e2e.release_budget import BudgetedReleaseClient, ReleaseLimits
+from phase12_e2e.release_budget import BudgetedReleaseClient
+from phase12_e2e.release_inputs import release_dataset_path
 from phase12_e2e.release_ledger import ReleaseBudgetLedger
 from phase12_e2e.release_pacing import PacedModelClient, RequestSchedule
 
@@ -120,14 +122,16 @@ class ReleaseCollection:
             os.environ.get("STAGE2_GROQ_ACCOUNT_ID", ""), self.settings.llm_api_key
         )
         envelope = json.loads(AUTHORIZATION.read_text(encoding="utf-8"))
+        selected_dataset = release_dataset_path(envelope["payload"])
         self.approval = verify_authorization(
             envelope,
             (ROOT / "docs/stage-2/release-approval-public.pem").read_bytes(),
             expected_head=self.head,
             expected_account=account,
-            dataset_sha256=hashlib.sha256(dataset_path().read_bytes()).hexdigest(),
+            dataset_sha256=hashlib.sha256(selected_dataset.read_bytes()).hexdigest(),
             configuration_sha256=hashlib.sha256(configuration_path().read_bytes()).hexdigest(),
         )
+        self.limits = limits_from_approval(self.approval)
         if (
             not self.settings.is_test
             or not self.settings.llm_live_tests
@@ -137,8 +141,8 @@ class ReleaseCollection:
             or self.settings.traffic_controls_enabled is not True
             or self.settings.provider_max_output_tokens != 4096
             or self.settings.provider_max_input_bytes != 20_000
-            or self.settings.provider_global_calls_per_day != 72
-            or self.settings.provider_user_calls_per_day != 72
+            or self.settings.provider_global_calls_per_day != self.limits.attempts
+            or self.settings.provider_user_calls_per_day != self.limits.attempts
             or self.settings.provider_concurrency != 1
             or not os.environ.get("STAGE2_GROQ_ACCOUNT_ID")
         ):
@@ -156,15 +160,18 @@ class ReleaseCollection:
         if not self.controls.readiness():
             raise RuntimeError("Previous uncertain provider state prevents release admission")
         self.ledger = ReleaseBudgetLedger(
-            self.state / "budget.sqlite3", ReleaseLimits(model=RELEASE_MODEL), account
+            self.state / "budget.sqlite3",
+            self.limits,
+            account,
+            verified_amendment=self.approval if self.approval.get("amendment") else None,
         )
         self.client = BudgetedReleaseClient(
             create_opt_in_llm_client(self.settings, timeout_seconds=90),
-            ReleaseLimits(model=RELEASE_MODEL),
+            self.limits,
             ledger=self.ledger,
             admission=self.controls.readiness,
         )
-        full = load_dataset(dataset_path())
+        full = load_dataset(selected_dataset)
         by_id = {case.case_id: case for case in full.cases}
         self.dataset = EvaluationDataset(
             name=full.name,

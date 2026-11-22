@@ -80,15 +80,18 @@ def validate_release(
     evidence = validate_release_artifacts(path, expected_head, workspace=workspace)
     if evidence.get("collector_status") != "PASS" or not evidence.get("approval"):
         raise ValueError("Signed successful collection is required")
-    from app.evaluation.paths import configuration_path, dataset_path
+    from app.evaluation.paths import configuration_path
     from phase12_e2e.release_authorization import RELEASE_MODEL, verify_authorization
+    from phase12_e2e.release_inputs import release_dataset_path
 
     root = Path(__file__).resolve().parents[1]
     approval = verify_authorization(
         evidence["approval"],
         (root / "docs/stage-2/release-approval-public.pem").read_bytes(),
         expected_head=expected_head,
-        dataset_sha256=hashlib.sha256(dataset_path().read_bytes()).hexdigest(),
+        dataset_sha256=hashlib.sha256(
+            release_dataset_path(evidence["approval"]["payload"]).read_bytes()
+        ).hexdigest(),
         configuration_sha256=hashlib.sha256(configuration_path().read_bytes()).hexdigest(),
         now=evidence["collection_started_at"],
     )
@@ -120,7 +123,7 @@ def validate_release(
         or provider.get("normal_admission_ready_after_run") is not True
         or provider.get("account_fingerprint") != approval["account_fingerprint"]
         or provider.get("fixed_limits") != approval["limits"]
-        or not 58 <= accounting["attempts"] <= 72
+        or not 58 <= accounting["attempts"] <= approval["limits"]["attempts"]
         or not 0 < accounting["reserved_tokens"] <= 2_000_000
         or not 0 < accounting["reserved_microusd"] <= 1_000_000
         or len(provider["attempts"]) < 58

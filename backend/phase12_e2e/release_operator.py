@@ -19,18 +19,23 @@ from dotenv import dotenv_values
 
 from app.evaluation.paths import configuration_path, dataset_path
 from phase12_e2e.release_authorization import (
+    PREVIOUS_APPROVAL_NONCE,
     RELEASE_MODEL,
     RELEASE_OWNER,
     RELEASE_REPOSITORY,
+    SUPPLEMENTAL_CARRY,
     account_fingerprint,
     canonical_payload,
+    limits_from_approval,
     verify_authorization,
 )
+from phase12_e2e.release_inputs import release_dataset_path
 from phase12_e2e.release_limits import ReleaseLimits
 
 ROOT = Path(__file__).resolve().parents[2]
 PRIVATE_KEY = ROOT / "secrets/stage2-release-signing.pem"
 PUBLIC_KEY = ROOT / "docs/stage-2/release-approval-public.pem"
+BUDGET_AMENDMENT_APPROVAL = ROOT / "audit/stage-2/supplemental-owner-approval.json"
 CI_JOBS = {
     "workflow and change policy",
     "frontend quality",
@@ -120,7 +125,9 @@ def initialize_key() -> None:
     )
 
 
-def sign_release(run_id: int, decision: Path, output: Path) -> None:
+def sign_release(
+    run_id: int, decision: Path, output: Path, budget_amendment: Path | None = None
+) -> None:
     """Bind actual delegated authority and tested source without inventing human review."""
     head = git_head()
     decision = decision.resolve(strict=True)
@@ -166,6 +173,41 @@ def sign_release(run_id: int, decision: Path, output: Path) -> None:
         "expires_at": issued + 3600,
         "limits": asdict(ReleaseLimits(model=RELEASE_MODEL)),
     }
+    if budget_amendment is not None:
+        amended_path = BUDGET_AMENDMENT_APPROVAL
+        if (
+            budget_amendment.is_symlink()
+            or budget_amendment.resolve(strict=True) != amended_path
+            or amended_path.stat().st_size > 65_536
+        ):
+            raise ValueError("Use the bounded private actual amendment-approval receipt")
+        amendment = json.loads(amended_path.read_text(encoding="utf-8"))
+        plan = ROOT / "docs/stage-2/SUPPLEMENTAL_VERIFICATION_PLAN.md"
+        if (
+            not amendment.get("actual_owner_response")
+            or amendment.get("decision") != "approve-supplemental-verification-plan"
+            or amendment.get("plan_sha256") != hashlib.sha256(plan.read_bytes()).hexdigest()
+            or amendment.get("carry_forward") != SUPPLEMENTAL_CARRY
+            or amendment.get("cumulative_attempts") != 90
+            or amendment.get("new_window_seconds") != 1800
+            or amendment.get("cumulative_tokens") != 2_000_000
+            or amendment.get("cumulative_microusd") != 1_000_000
+            or amendment.get("dataset_version") != "1.5.0"
+        ):
+            raise ValueError("The actual owner's explicit supplemental-plan approval is required")
+        payload["amendment"] = {
+            "kind": "supplemental-window-cumulative-90",
+            "owner_approval_sha256": hashlib.sha256(amended_path.read_bytes()).hexdigest(),
+            "carry_forward": SUPPLEMENTAL_CARRY,
+            "previous_nonce": PREVIOUS_APPROVAL_NONCE,
+            "dataset_version": "1.5.0",
+        }
+        payload["limits"] = asdict(limits_from_approval(payload))
+        payload["dataset_sha256"] = hashlib.sha256(
+            release_dataset_path(payload).read_bytes()
+        ).hexdigest()
+        if amendment.get("candidate_sha256") != payload["dataset_sha256"]:
+            raise ValueError("The approved engineering candidate fingerprint changed")
     private = serialization.load_pem_private_key(PRIVATE_KEY.read_bytes(), password=None)
     if not isinstance(private, Ed25519PrivateKey):
         raise ValueError("The approved local Ed25519 identity is required")
@@ -198,12 +240,13 @@ def main() -> int:
     sign.add_argument("--ci-run-id", type=int, required=True)
     sign.add_argument("--owner-decision", type=Path, required=True)
     sign.add_argument("--output", type=Path, required=True)
+    sign.add_argument("--budget-amendment", type=Path)
     args = parser.parse_args()
     try:
         if args.action == "initialize-key":
             initialize_key()
         else:
-            sign_release(args.ci_run_id, args.owner_decision, args.output)
+            sign_release(args.ci_run_id, args.owner_decision, args.output, args.budget_amendment)
         return 0
     except Exception as error:
         print(json.dumps({"status": "FAIL", "error_type": type(error).__name__}))

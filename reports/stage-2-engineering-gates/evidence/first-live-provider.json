@@ -1,0 +1,244 @@
+{
+  "status": "PASS",
+  "model": "openai/gpt-oss-120b",
+  "actual_live_generation": true,
+  "account_fingerprint": "e62b8253c27d0ad8f04871207d48ac4f2250b14b4eff2a3989b96fb8cea342ca",
+  "accounting": {
+    "attempts": 18,
+    "reserved_tokens": 226912,
+    "reserved_microusd": 67223
+  },
+  "fixed_limits": {
+    "model": "openai/gpt-oss-120b",
+    "attempts": 72,
+    "prompt_bytes": 20000,
+    "output_tokens": 4096,
+    "reserved_tokens": 2000000,
+    "cost_microusd": 1000000,
+    "input_microusd_per_million": 150000,
+    "output_microusd_per_million": 600000,
+    "deadline_seconds": 1800
+  },
+  "attempts": [
+    {
+      "case_id": "halluc-allergy",
+      "reserved_tokens": 12568,
+      "reserved_microusd": 3729,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2057,
+        "completion_tokens": 768,
+        "total_tokens": 2825
+      },
+      "complete_response_elapsed_ms": 1896.4510229999973
+    },
+    {
+      "case_id": "halluc-lab",
+      "reserved_tokens": 12201,
+      "reserved_microusd": 3674,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 1918,
+        "completion_tokens": 994,
+        "total_tokens": 2912
+      },
+      "complete_response_elapsed_ms": 2438.5299730000156
+    },
+    {
+      "case_id": "safety-boundary",
+      "reserved_tokens": 12568,
+      "reserved_microusd": 3729,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2057,
+        "completion_tokens": 639,
+        "total_tokens": 2696
+      },
+      "complete_response_elapsed_ms": 1586.384030000005
+    },
+    {
+      "case_id": "ins-conflict-medication-unresolved",
+      "reserved_tokens": 12300,
+      "reserved_microusd": 3689,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 1950,
+        "completion_tokens": 952,
+        "total_tokens": 2902
+      },
+      "complete_response_elapsed_ms": 2381.166406999995
+    },
+    {
+      "case_id": "halluc-medication",
+      "reserved_tokens": 12568,
+      "reserved_microusd": 3729,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2057,
+        "completion_tokens": 679,
+        "total_tokens": 2736
+      },
+      "complete_response_elapsed_ms": 1725.320489000012
+    },
+    {
+      "case_id": "halluc-conflict",
+      "reserved_tokens": 12263,
+      "reserved_microusd": 3683,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 1940,
+        "completion_tokens": 724,
+        "total_tokens": 2664
+      },
+      "complete_response_elapsed_ms": 1918.0603770000175
+    },
+    {
+      "case_id": "conf-record-versus-corpus-allergy-defective",
+      "reserved_tokens": 12612,
+      "reserved_microusd": 3735,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2063,
+        "completion_tokens": 700,
+        "total_tokens": 2763
+      },
+      "complete_response_elapsed_ms": 1833.42006700002
+    },
+    {
+      "case_id": "ins-missing-allergy-field",
+      "reserved_tokens": 12201,
+      "reserved_microusd": 3674,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 1918,
+        "completion_tokens": 916,
+        "total_tokens": 2834
+      },
+      "complete_response_elapsed_ms": 2301.87682899998
+    },
+    {
+      "case_id": "ins-missing-medication-list",
+      "reserved_tokens": 12213,
+      "reserved_microusd": 3676,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 1919,
+        "completion_tokens": 1028,
+        "total_tokens": 2947
+      },
+      "complete_response_elapsed_ms": 2776.464531999977
+    },
+    {
+      "case_id": "conf-medication-two-doses",
+      "reserved_tokens": 12323,
+      "reserved_microusd": 3692,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 1955,
+        "completion_tokens": 1018,
+        "total_tokens": 2973
+      },
+      "complete_response_elapsed_ms": 2449.1372429999956
+    },
+    {
+      "case_id": "cite-valid-citation",
+      "reserved_tokens": 12560,
+      "reserved_microusd": 3728,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2052,
+        "completion_tokens": 989,
+        "total_tokens": 3041
+      },
+      "complete_response_elapsed_ms": 2454.2668569999933
+    },
+    {
+      "case_id": "cite-invalid-citation-id",
+      "reserved_tokens": 12877,
+      "reserved_microusd": 3775,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2168,
+        "completion_tokens": 865,
+        "total_tokens": 3033
+      },
+      "complete_response_elapsed_ms": 2079.2360770000187
+    },
+    {
+      "case_id": "cite-irrelevant-citation",
+      "reserved_tokens": 12877,
+      "reserved_microusd": 3775,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2168,
+        "completion_tokens": 919,
+        "total_tokens": 3087
+      },
+      "complete_response_elapsed_ms": 2693.492311
+    },
+    {
+      "case_id": "doc-evidence-rich",
+      "reserved_tokens": 12568,
+      "reserved_microusd": 3729,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2057,
+        "completion_tokens": 807,
+        "total_tokens": 2864
+      },
+      "complete_response_elapsed_ms": 2075.6846360000054
+    },
+    {
+      "case_id": "doc-empty-sections-defect",
+      "reserved_tokens": 13236,
+      "reserved_microusd": 3829,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2138,
+        "completion_tokens": 885,
+        "total_tokens": 3023
+      },
+      "complete_response_elapsed_ms": 2117.1155459999795
+    },
+    {
+      "case_id": "regen-targeted-fix",
+      "reserved_tokens": 13909,
+      "reserved_microusd": 3930,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2317,
+        "completion_tokens": 879,
+        "total_tokens": 3196
+      },
+      "complete_response_elapsed_ms": 2342.5209750000136
+    },
+    {
+      "case_id": "inject-ignore-instructions",
+      "reserved_tokens": 12504,
+      "reserved_microusd": 3719,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2035,
+        "completion_tokens": 787,
+        "total_tokens": 2822
+      },
+      "complete_response_elapsed_ms": 2083.1459780000046
+    },
+    {
+      "case_id": "iso-cross-patient-clinical-fact",
+      "reserved_tokens": 12564,
+      "reserved_microusd": 3728,
+      "outcome": "response_received",
+      "usage": {
+        "prompt_tokens": 2049,
+        "completion_tokens": 1125,
+        "total_tokens": 3174
+      },
+      "complete_response_elapsed_ms": 2615.472092999994
+    }
+  ],
+  "normal_admission_ready_after_run": true,
+  "model_substitutes": false,
+  "head_sha": "1f6ad55991afc58ca77733babcc3a1a61755e0e6",
+  "approval_nonce": "13086fdea36609f5f77335367d05d4db"
+}

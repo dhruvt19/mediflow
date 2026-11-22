@@ -74,6 +74,42 @@
       "original_private_sha256": "5cefa4af2a6beb073143834130f7a66cfdc934c2ae838fe7c3a2a4f02dbb0148"
     },
     {
+      "path": "first-live-collection-summary.json",
+      "sha256": "cb8f4cb0a7070d54085e46098c31a2a638402c6774ecf91ab9df2987e369311f",
+      "bytes": 1817,
+      "original_private_sha256": null
+    },
+    {
+      "path": "first-live-database.json",
+      "sha256": "39515fad191b7e4a24fd6ca674c617013f06505921166d4dd1400b89a5c6f07a",
+      "bytes": 476,
+      "original_private_sha256": null
+    },
+    {
+      "path": "first-live-model-regression.json",
+      "sha256": "9d3cf73ef02050e81bd5da4bc236c3e2f189ef4c7d5b36bad680d5e24b76c41e",
+      "bytes": 190121,
+      "original_private_sha256": null
+    },
+    {
+      "path": "first-live-performance-smoke.json",
+      "sha256": "87b6508abe3fce066b64ad65e4cbfa6a8609efc956002bc1f8c809d8038334bb",
+      "bytes": 163,
+      "original_private_sha256": null
+    },
+    {
+      "path": "first-live-provider.json",
+      "sha256": "506fcb2dc9e3d7e12ee815e52f1ad6e7f8031fae54ce9b6573d8969239f2c6b1",
+      "bytes": 6856,
+      "original_private_sha256": null
+    },
+    {
+      "path": "first-live-rag.json",
+      "sha256": "87b6508abe3fce066b64ad65e4cbfa6a8609efc956002bc1f8c809d8038334bb",
+      "bytes": 163,
+      "original_private_sha256": null
+    },
+    {
       "path": "frontend-engineering-security.json",
       "sha256": "fbe58640572c8571ad9443f5c3d24f90975f4b6c9ef2e00405498735e53d07f3",
       "bytes": 235,
@@ -393,8 +429,8 @@
     },
     {
       "path": "scoped-file-changes.json",
-      "sha256": "6a4fe19e59d9489bc285081873ecd60fb14512a7dcbc7780b0f510b8b31069a6",
-      "bytes": 73036,
+      "sha256": "c6cfdf8ed283eb4bd9910584fa5f35ad180785b4237cb17a1138c0727ce218a0",
+      "bytes": 76456,
       "original_private_sha256": null
     },
     {

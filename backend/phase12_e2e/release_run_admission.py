@@ -11,12 +11,13 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from app.evaluation.paths import configuration_path, dataset_path
+from app.evaluation.paths import configuration_path
 from phase12_e2e.release_authorization import (
     RELEASE_OWNER,
     RELEASE_REPOSITORY,
     verify_authorization,
 )
+from phase12_e2e.release_inputs import release_dataset_path
 from phase12_e2e.release_operator import gh_json, git_head, verify_ordinary_ci
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,7 +50,9 @@ def current_approval() -> tuple[dict[str, object], dict[str, object]]:
         envelope,
         PUBLIC_KEY.read_bytes(),
         expected_head=git_head(),
-        dataset_sha256=hashlib.sha256(dataset_path().read_bytes()).hexdigest(),
+        dataset_sha256=hashlib.sha256(
+            release_dataset_path(envelope["payload"]).read_bytes()
+        ).hexdigest(),
         configuration_sha256=hashlib.sha256(configuration_path().read_bytes()).hexdigest(),
     )
     if (
@@ -135,6 +138,12 @@ def prepare() -> None:
             timeout=90,
         )
         seal = json.loads((destination / "state-evidence.json").read_text(encoding="utf-8"))
+        if (
+            payload.get("amendment")
+            and seal["authorization"]["payload"].get("amendment") is None
+            and payload["amendment"]["previous_nonce"] != seal["authorization"]["payload"]["nonce"]
+        ):
+            raise ValueError("The amendment does not name the retained original approval")
         if (
             seal["account_fingerprint"] != account
             or seal["collector_head_sha"] != prior_executed["head_sha"]
