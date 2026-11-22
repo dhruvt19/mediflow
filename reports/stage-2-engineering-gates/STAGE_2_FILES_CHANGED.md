@@ -7,6 +7,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `.github/actions/backend-setup/action.yml` — Install the pinned canonical CPU backend and declared audit/quality tooling.
 - **created** `.github/pull_request_template.md` — Require concrete implementation, validation, migration, AI and owner-review sections.
 - **modified** `.github/workflows/ci.yml` — Run all mandatory provider-free PR gates on the exact head with failure-sensitive aggregation.
+- **created** `.github/workflows/collect-release-evidence.yml` — Retain the reviewed collect release evidence engineering evidence or verification contract.
 - **created** `.github/workflows/release-checks.yml` — Validate guarded exact-head release evidence and refuse missing collector/environment/report proof.
 - **modified** `.gitignore` — Ignore root audit/ and generated reports/ci without hiding the shipped frontend audit route.
 - **created** `.nvmrc` — Pin canonical Node 22.23.5.
@@ -34,6 +35,8 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **modified** `backend/app/main.py` — Wrap payload-limit responses with CORS while preserving preflight correlation headers.
 - **modified** `backend/app/mcp/client.py` — Use explicit SDK import and remove redundant catch/rethrow.
 - **modified** `backend/app/mcp/server.py` — Use explicit SDK types import.
+- **modified** `backend/app/services/knowledge_retrieval_agent.py` — Retain the reviewed knowledge retrieval agent engineering evidence or verification contract.
+- **modified** `backend/app/services/knowledge_retrieval_service.py` — Retain the reviewed knowledge retrieval service engineering evidence or verification contract.
 - **modified** `backend/app/services/patient_intake_service.py` — Remove an unused result binding without removing its underlying call.
 - **modified** `backend/app/usage_controls.py` — Retain the reviewed usage controls engineering evidence or verification contract.
 - **created** `backend/constraints-bootstrap.txt` — Pin reviewed packaging/bootstrap versions.
@@ -47,7 +50,14 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `backend/phase12_e2e/model-lock.json` — Record exact public model revisions, selected file sizes and upstream checksums.
 - **created** `backend/phase12_e2e/prepare_models.py` — Download anonymously and verify all locked public model files.
 - **created** `backend/phase12_e2e/prepare_rag.py` — Ingest the committed synthetic corpus through actual local embedding and authenticated repositories.
+- **created** `backend/phase12_e2e/release_authorization.py` — Retain the reviewed release authorization engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_budget.py` — Retain the reviewed release budget engineering evidence or verification contract.
+- **created** `backend/phase12_e2e/release_collection.py` — Retain the reviewed release collection engineering evidence or verification contract.
+- **created** `backend/phase12_e2e/release_ledger.py` — Retain the reviewed release ledger engineering evidence or verification contract.
+- **created** `backend/phase12_e2e/release_limits.py` — Retain the reviewed release limits engineering evidence or verification contract.
+- **created** `backend/phase12_e2e/release_operator.py` — Retain the reviewed release operator engineering evidence or verification contract.
+- **created** `backend/phase12_e2e/release_run_admission.py` — Retain the reviewed release run admission engineering evidence or verification contract.
+- **created** `backend/phase12_e2e/release_runner.py` — Retain the reviewed release runner engineering evidence or verification contract.
 - **modified** `backend/phase12_e2e/storage.py` — Expose a guarded missing-namespace probe without changing protected default targets.
 - **modified** `backend/phase12_e2e/test_lifecycle.py` — Exercise the same missing-namespace invariant through the storage contract.
 - **created** `backend/pylint-baseline.json` — Bind every current diagnostic/count/complexity to its owner and rationale; allow no new errors.
@@ -57,7 +67,10 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **modified** `backend/tests/test_database_safety.py` — Prove missing configuration and shared targets are refused before any connection while preserving existing protected-port guards.
 - **modified** `backend/tests/test_mf25_transport_integration.py` — Execute the required separate real frontend/PostgreSQL transport configuration.
 - **created** `backend/tests/test_operator_evidence.py` — Retain the reviewed test operator evidence engineering evidence or verification contract.
+- **created** `backend/tests/test_release_authorization.py` — Retain the reviewed test release authorization engineering evidence or verification contract.
 - **created** `backend/tests/test_release_budget.py` — Retain the reviewed test release budget engineering evidence or verification contract.
+- **created** `backend/tests/test_release_collection_guards.py` — Retain the reviewed test release collection guards engineering evidence or verification contract.
+- **created** `backend/tests/test_release_ledger.py` — Retain the reviewed test release ledger engineering evidence or verification contract.
 - **created** `backend/tests/test_stage2_cli_boundaries.py` — Reject unowned model outputs and tampered Docker inspection receipts before side effects.
 - **created** `backend/tests/test_stage2_cors.py` — Verify cross-origin payload rejection and traced preflight behavior.
 - **created** `backend/tests/test_stage2_ephemeral_guards.py` — Reject protected ports and ownership/resource substitution before database contact.
@@ -109,8 +122,10 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `docs/stage-2/PUBLICATION_PLAN.md` — Record the concrete Stage 2 publication plan scope, decision or procedure.
 - **created** `docs/stage-2/RELEASE_APPROVAL_ALTERNATIVE_APPROVAL.json` — Retain the reviewed RELEASE APPROVAL ALTERNATIVE APPROVAL engineering evidence or verification contract.
 - **created** `docs/stage-2/RELEASE_APPROVAL_ALTERNATIVE_PLAN.md` — Retain the reviewed RELEASE APPROVAL ALTERNATIVE PLAN engineering evidence or verification contract.
+- **created** `docs/stage-2/RELEASE_COLLECTION_EXECUTION.md` — Retain the reviewed RELEASE COLLECTION EXECUTION engineering evidence or verification contract.
 - **created** `docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md` — Record the concrete Stage 2 release verification contract scope, decision or procedure.
 - **created** `docs/stage-2/REMAINING_GATE_EXECUTION_PLAN.md` — Retain the reviewed REMAINING GATE EXECUTION PLAN engineering evidence or verification contract.
+- **created** `docs/stage-2/release-approval-public.pem` — Retain the reviewed release approval public engineering evidence or verification contract.
 - **modified** `frontend/Dockerfile` — Keep canonical Node/build output in a smaller pinned nonroot runtime with real checksum-verified OS fixes.
 - **modified** `frontend/package-lock.json` — Patch seven moderate transitive application dependency findings without force/major framework replacement.
 - **created** `frontend/runtime-os-lock.json` — Pin reviewed Debian libc package architecture/version/payload SHA256.

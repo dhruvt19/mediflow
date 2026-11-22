@@ -1,0 +1,110 @@
+name: Collect guarded release evidence
+run-name: Guarded release ${{ inputs.account_fingerprint }} ${{ inputs.approval_nonce }}
+
+"on":
+  workflow_dispatch:
+    inputs:
+      signed_authorization:
+        description: Base64 signed exact-source authorization; contains no credential
+        required: true
+        type: string
+      account_fingerprint:
+        description: Approved test-account fingerprint from the signed authorization
+        required: true
+        type: string
+      approval_nonce:
+        description: Single-use nonce from the signed authorization
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mediflow-guarded-release-accounting
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.actor == 'dhruvt19' && github.ref == 'refs/heads/master'
+    environment: release-verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APP_ENV: test
+      LLM_API_KEY: ""
+      LLM_LIVE_TESTS: "false"
+      EVALUATION_LIVE: "false"
+      TRAFFIC_CONTROLS_ENABLED: "false"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_AUTHORIZATION_B64: ${{ inputs.signed_authorization }}
+      RELEASE_ACCOUNT_FINGERPRINT: ${{ inputs.account_fingerprint }}
+      RELEASE_APPROVAL_NONCE: ${{ inputs.approval_nonce }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/backend-setup
+      - name: Verify signed owner approval and restore account history
+        id: admission
+        working-directory: backend
+        run: python -m phase12_e2e.release_run_admission prepare
+      - name: Fetch only the pinned disposable service images
+        working-directory: backend
+        run: |
+          python - <<'PY'
+          import subprocess
+          from phase12_e2e.ephemeral_environment import POSTGRES_IMAGE
+          from phase12_e2e.ephemeral_rag import ELASTICSEARCH_IMAGE, QDRANT_IMAGE
+          for image in (POSTGRES_IMAGE, ELASTICSEARCH_IMAGE, QDRANT_IMAGE):
+              subprocess.run(['docker', 'pull', image], check=True, timeout=180)
+          PY
+      - name: Collect actual guarded release evidence
+        id: collect
+        working-directory: backend
+        env:
+          GROQ_RELEASE_API_KEY: ${{ secrets.GROQ_RELEASE_API_KEY }}
+          STAGE2_GROQ_ACCOUNT_ID: ${{ secrets.STAGE2_GROQ_ACCOUNT_ID }}
+          STAGE2_PROVIDER_ADMISSION_SECRET: ${{ secrets.STAGE2_PROVIDER_ADMISSION_SECRET }}
+        run: >-
+          python -m phase12_e2e.release_runner
+          --authorization ../reports/ci/release-authorization.json
+          --output ../reports/ci/release
+      - name: Preserve cumulative account state including uncertain outcomes
+        id: seal
+        if: always() && steps.admission.outcome == 'success'
+        working-directory: backend
+        env:
+          GROQ_RELEASE_API_KEY: ${{ secrets.GROQ_RELEASE_API_KEY }}
+          STAGE2_PROVIDER_ADMISSION_SECRET: ${{ secrets.STAGE2_PROVIDER_ADMISSION_SECRET }}
+        run: python -m phase12_e2e.release_run_admission seal-state
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && steps.seal.outcome == 'success'
+        with:
+          name: release-account-state-${{ inputs.account_fingerprint }}
+          path: reports/ci/release-account-state/${{ inputs.account_fingerprint }}/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+      - name: Verify sanitized publication bytes without rewriting hashes
+        id: publication
+        if: always() && steps.admission.outcome == 'success'
+        working-directory: backend
+        run: python -m phase12_e2e.release_run_admission publication
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && steps.publication.outcome == 'success'
+        with:
+          name: guarded-release-evidence
+          path: reports/ci/release/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Require all five real release gates
+        env:
+          PYTHONPATH: backend
+        run: python scripts/engineering_gates.py release reports/ci/release/release-evidence.json --head "$GITHUB_SHA"

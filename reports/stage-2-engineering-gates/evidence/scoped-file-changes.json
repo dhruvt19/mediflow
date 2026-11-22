@@ -30,13 +30,19 @@
     {
       "path": ".github/workflows/ci.yml",
       "status": "modified",
-      "sha256": "74bffce2d6612d3ff643e9edd916a67b496f9362401505033f1c1261be7269c8",
+      "sha256": "3120b249181a65b734883cb217b816b29d074c2f83401a5a1b01cade9de65c36",
       "reason": "Run all mandatory provider-free PR gates on the exact head with failure-sensitive aggregation."
+    },
+    {
+      "path": ".github/workflows/collect-release-evidence.yml",
+      "status": "created",
+      "sha256": "890d76cd074aab864a4e0eb42156c2bd65a2a3ead793502899ecff352a643ac1",
+      "reason": "Retain the reviewed collect release evidence engineering evidence or verification contract."
     },
     {
       "path": ".github/workflows/release-checks.yml",
       "status": "created",
-      "sha256": "8bd4acb3a49ca80c0f184c4d30f1310abe3b92d1a253b5e9cb9a1e10b9b17e6a",
+      "sha256": "84b0e3ac15f9a8c250e6c1368b66c6da4b21e0d79f892eea0c29d39b80454ce7",
       "reason": "Validate guarded exact-head release evidence and refuse missing collector/environment/report proof."
     },
     {
@@ -196,6 +202,18 @@
       "reason": "Use explicit SDK types import."
     },
     {
+      "path": "backend/app/services/knowledge_retrieval_agent.py",
+      "status": "modified",
+      "sha256": "d2ae160715d958d649a37090ccb6df6f065cbf3c1d3d06bddde8d638d7553e49",
+      "reason": "Retain the reviewed knowledge retrieval agent engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/app/services/knowledge_retrieval_service.py",
+      "status": "modified",
+      "sha256": "fe7ca03154ddff1224ceb8a62873862eb4850e0d6c5a98d5f4028c6a908360ae",
+      "reason": "Retain the reviewed knowledge retrieval service engineering evidence or verification contract."
+    },
+    {
       "path": "backend/app/services/patient_intake_service.py",
       "status": "modified",
       "sha256": "482e7b5b81128f99823afc5b3215649c4ad7fc633964021fe0f577ea5f8fb627",
@@ -222,7 +240,7 @@
     {
       "path": "backend/offline-tests.json",
       "status": "modified",
-      "sha256": "0a748cc5b9c8f129975276d7c7e28fe32d1b19460376c47a865eea962a13239d",
+      "sha256": "e5489f29900f3dcfae131ffe3efd4de8171b2b89f91c0e2aa4d5c274473397eb",
       "reason": "Add ownership guards and expose the exact existing optional historical replay policy."
     },
     {
@@ -274,10 +292,52 @@
       "reason": "Ingest the committed synthetic corpus through actual local embedding and authenticated repositories."
     },
     {
+      "path": "backend/phase12_e2e/release_authorization.py",
+      "status": "created",
+      "sha256": "b786e459ad6ae874f707f8629c17c2607cfa7233ae936feb11c72589e6838318",
+      "reason": "Retain the reviewed release authorization engineering evidence or verification contract."
+    },
+    {
       "path": "backend/phase12_e2e/release_budget.py",
       "status": "created",
-      "sha256": "b5694ba0d9031b4d2336f4d2409a7af9036a1ce35992961bc6b9a405c4bea414",
+      "sha256": "b25464c717e121e9e35528221bd2ce6fe36cc38c86fb9b068695003ef9e93d03",
       "reason": "Retain the reviewed release budget engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/phase12_e2e/release_collection.py",
+      "status": "created",
+      "sha256": "12570488bb3d1990d508283b8f0c9f6c1d8e4d0dc9df3a8d431febb74ee65e73",
+      "reason": "Retain the reviewed release collection engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/phase12_e2e/release_ledger.py",
+      "status": "created",
+      "sha256": "93d8df67189a49c09b183439443c153033130ca2ed1d634b8fc00f4b6324740a",
+      "reason": "Retain the reviewed release ledger engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/phase12_e2e/release_limits.py",
+      "status": "created",
+      "sha256": "f8f40d5028fa1b154a7e22deb14e1f4924b6199c87b7d5248b4484bd12e87ed5",
+      "reason": "Retain the reviewed release limits engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/phase12_e2e/release_operator.py",
+      "status": "created",
+      "sha256": "6bbbdada9a824d848553e649ca099039c2d2bf4b91cdf194b8adc51a1f2a6441",
+      "reason": "Retain the reviewed release operator engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/phase12_e2e/release_run_admission.py",
+      "status": "created",
+      "sha256": "97b6414f99e0b2a3dd45f3c9655dd3370e3ba127beb473039c045f6c56cb8b8f",
+      "reason": "Retain the reviewed release run admission engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/phase12_e2e/release_runner.py",
+      "status": "created",
+      "sha256": "bd9966c71d5af752c4254b0a33b9c545a0b07f175d3fb3448400697d277b2da1",
+      "reason": "Retain the reviewed release runner engineering evidence or verification contract."
     },
     {
       "path": "backend/phase12_e2e/storage.py",
@@ -334,10 +394,28 @@
       "reason": "Retain the reviewed test operator evidence engineering evidence or verification contract."
     },
     {
+      "path": "backend/tests/test_release_authorization.py",
+      "status": "created",
+      "sha256": "83d6153faf70cab52a49987cd2b4d52cc449cd456eeb38b861083e0a4b019e67",
+      "reason": "Retain the reviewed test release authorization engineering evidence or verification contract."
+    },
+    {
       "path": "backend/tests/test_release_budget.py",
       "status": "created",
       "sha256": "beaaa8f9740ba8e7670e4c7d2baff00699c73a858e7d57603a3db424b17dbbc3",
       "reason": "Retain the reviewed test release budget engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/tests/test_release_collection_guards.py",
+      "status": "created",
+      "sha256": "8a386719cfedc758a2712ead2cdd574bb86e0cf00b94388e2657511581c2dace",
+      "reason": "Retain the reviewed test release collection guards engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/tests/test_release_ledger.py",
+      "status": "created",
+      "sha256": "8baf4d5a1762680f590bd38ea57302fc4cbcec38a0a9800a0ec5a14698690f15",
+      "reason": "Retain the reviewed test release ledger engineering evidence or verification contract."
     },
     {
       "path": "backend/tests/test_stage2_cli_boundaries.py",
@@ -612,7 +690,7 @@
     {
       "path": "docs/stage-2/HOSTED_SECURITY_REVIEW.md",
       "status": "created",
-      "sha256": "13bd6ab617d57ebde3d00ed90fc614336c7e24b965388c8a1afcadf9202eb814",
+      "sha256": "9e3671ec75123b97ccbc509b244d5483bdc4eb1bce3924dd9f97df65643f1cee",
       "reason": "Retain the failed SonarCloud result and contextual review requirements without dismissing findings."
     },
     {
@@ -646,9 +724,15 @@
       "reason": "Retain the reviewed RELEASE APPROVAL ALTERNATIVE PLAN engineering evidence or verification contract."
     },
     {
+      "path": "docs/stage-2/RELEASE_COLLECTION_EXECUTION.md",
+      "status": "created",
+      "sha256": "3228104187404d48c37aedc5bb82315fa6aece19c817cb2e562d1fc7c5172eb5",
+      "reason": "Retain the reviewed RELEASE COLLECTION EXECUTION engineering evidence or verification contract."
+    },
+    {
       "path": "docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md",
       "status": "created",
-      "sha256": "8ad0da84a6cca35c783efde6839524c86bec6c20c68bbadfef850e919a6f5fa5",
+      "sha256": "13cf05782369e346461ab91efd2a38b9b57f43fd7deb50675f13627ce0a9db63",
       "reason": "Record the concrete Stage 2 release verification contract scope, decision or procedure."
     },
     {
@@ -656,6 +740,12 @@
       "status": "created",
       "sha256": "cea27e0313f84ff2f99f8216921ce4b36e4c36480cab8a1fc8ded7de9f1ee15f",
       "reason": "Retain the reviewed REMAINING GATE EXECUTION PLAN engineering evidence or verification contract."
+    },
+    {
+      "path": "docs/stage-2/release-approval-public.pem",
+      "status": "created",
+      "sha256": "1c39d8d62bca8e8fd540a0832dc09dae03f1cdf5c321463acffe8d1a2f63d053",
+      "reason": "Retain the reviewed release approval public engineering evidence or verification contract."
     },
     {
       "path": "frontend/Dockerfile",
@@ -1302,7 +1392,7 @@
     {
       "path": "scripts/engineering_gates.py",
       "status": "created",
-      "sha256": "5e71d4d18e832ef991d8afbf710a1f33b286e7a9785b0bc132dd3a4f9fad37dc",
+      "sha256": "c75831f8f2b1d26f3e85a8b98521865e43c2ea35b2cd1b330b29eabc9457fc85",
       "reason": "Implement or validate the engineering gates engineering boundary; preserve real failure propagation."
     },
     {
@@ -1356,7 +1446,7 @@
     {
       "path": "scripts/test_engineering_gates.py",
       "status": "created",
-      "sha256": "54d591a5931d6f23f403484ffa7acd5231f39e8fb4236591d90fa1fe55497cc4",
+      "sha256": "2dec4cb3b44aace0cf65e3ab1c03f50f19d04567f2ded3436e376240e63b0d8f",
       "reason": "Implement or validate the test engineering gates engineering boundary; preserve real failure propagation."
     },
     {

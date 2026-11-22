@@ -43,7 +43,10 @@
     "tests/test_stage2_cors.py",
     "tests/test_stage2_cli_boundaries.py",
     "tests/test_operator_evidence.py",
-    "tests/test_release_budget.py"
+    "tests/test_release_budget.py",
+    "tests/test_release_authorization.py",
+    "tests/test_release_ledger.py",
+    "tests/test_release_collection_guards.py"
   ],
   "deselect": [
     "tests/security_adversarial/test_documentation_trust_boundary.py::test_L_authorization_rejects_other_encounter_before_grounding"

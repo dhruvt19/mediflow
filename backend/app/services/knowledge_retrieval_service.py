@@ -8,9 +8,21 @@ than written to ``audit_events``.
 
 from __future__ import annotations
 
+from typing import Protocol
+
 from app.rag.filters import filters_from_mapping
 from app.rag.models import RetrievalResult, RetrievalStrategy
 from app.rag.runtime import RagRuntime
+
+
+class KnowledgeSearchService(Protocol):
+    """Retrieval port consumed by the query agent and observable service decorators."""
+
+    def retrieve(
+        self, query: str, *, top_k: int, candidate_k: int | None = None
+    ) -> RetrievalResult:
+        """Return actual backend evidence for the generated query."""
+        ...
 
 
 class KnowledgeRetrievalApplicationService:

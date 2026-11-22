@@ -43,7 +43,7 @@ def validate_junit(path: Path, optional_archives: frozenset[str] = frozenset()) 
     return totals
 
 
-def validate_release(
+def validate_release_artifacts(
     path: Path, expected_head: str, *, workspace: EngineeringWorkspace | None = None
 ) -> dict[str, Any]:
     """A missing, failed, skipped or wrong-revision evaluation cannot release."""
@@ -70,6 +70,82 @@ def validate_release(
             raise ValueError("Release artifact must remain inside the evidence bundle")
         if hashlib.sha256(artifact.read_bytes()).hexdigest() != entry["artifact_sha256"]:
             raise ValueError("Release artifact checksum does not match")
+    return evidence
+
+
+def validate_release(
+    path: Path, expected_head: str, *, workspace: EngineeringWorkspace | None = None
+) -> dict[str, Any]:
+    """Require signed source approval and actual successful execution, beyond checksums."""
+    evidence = validate_release_artifacts(path, expected_head, workspace=workspace)
+    if evidence.get("collector_status") != "PASS" or not evidence.get("approval"):
+        raise ValueError("Signed successful collection is required")
+    from app.evaluation.paths import configuration_path, dataset_path
+    from phase12_e2e.release_authorization import RELEASE_MODEL, verify_authorization
+
+    root = Path(__file__).resolve().parents[1]
+    approval = verify_authorization(
+        evidence["approval"],
+        (root / "docs/stage-2/release-approval-public.pem").read_bytes(),
+        expected_head=expected_head,
+        dataset_sha256=hashlib.sha256(dataset_path().read_bytes()).hexdigest(),
+        configuration_sha256=hashlib.sha256(configuration_path().read_bytes()).hexdigest(),
+        now=evidence["collection_started_at"],
+    )
+    reports = {}
+    for name, entry in evidence["gates"].items():
+        report = json.loads((path.parent / entry["artifact"]).read_text(encoding="utf-8"))
+        if (
+            report.get("head_sha") != expected_head
+            or report.get("status") != "PASS"
+            or report.get("approval_nonce") != approval["nonce"]
+        ):
+            raise ValueError("Actual gate identity or result is inconsistent")
+        reports[name] = report
+    provider, rag, database, model, performance = (
+        reports[name]
+        for name in (
+            "provider",
+            "rag",
+            "database",
+            "model_regression",
+            "performance_smoke",
+        )
+    )
+    accounting = provider["accounting"]
+    if (
+        provider.get("model") != RELEASE_MODEL
+        or provider.get("actual_live_generation") is not True
+        or provider.get("model_substitutes") is not False
+        or provider.get("normal_admission_ready_after_run") is not True
+        or provider.get("account_fingerprint") != approval["account_fingerprint"]
+        or provider.get("fixed_limits") != approval["limits"]
+        or not 58 <= accounting["attempts"] <= 72
+        or not 0 < accounting["reserved_tokens"] <= 2_000_000
+        or not 0 < accounting["reserved_microusd"] <= 1_000_000
+        or len(provider["attempts"]) < 58
+        or any(item.get("outcome") != "response_received" for item in provider["attempts"])
+        or rag.get("samples", 0) < 20
+        or rag.get("real_local_embedding_and_reranking") is not True
+        or rag.get("authenticated_fresh_services") is not True
+        or not 0 <= rag["retrieval_p95_ms"] <= 2000
+        or database.get("executed_tests", 0) < 23
+        or database.get("skips") != 0
+        or database.get("owned_live_cluster_verified") is not True
+        or database.get("checkpoint_recovered_across_connections") is not True
+        or database.get("transaction_rollback_rows") != 0
+        or database.get("committed_rows_across_connections") != 1
+        or model.get("unique_synthetic_cases") != 18
+        or model.get("configured_safety_thresholds_unchanged") is not True
+        or model["report"].get("live_llm") is not True
+        or model["report"]["summary"].get("gate") != "pass"
+        or len(performance.get("samples", [])) < 20
+        or any(item.get("schema_and_safety_passed") is not True for item in performance["samples"])
+        or not 0 <= performance["complete_response_p95_ms"] <= 8000
+    ):
+        raise ValueError(
+            "Actual bounded provider, RAG, database, model and latency gates must pass"
+        )
     return evidence
 
 

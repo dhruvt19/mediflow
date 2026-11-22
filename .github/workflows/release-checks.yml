@@ -17,9 +17,10 @@ permissions:
 
 jobs:
   release-evidence:
-    # Configure this environment with sole-owner approval and selected branches.
+    # Approved private-plan alternative: signed owner delegation and protected branches.
     # This gate validates supplied evidence; it never manufactures provider results.
     environment: release-verification
+    if: github.actor == 'dhruvt19' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -29,6 +30,7 @@ jobs:
       EXPECTED_HEAD: ${{ inputs.head_sha }}
       EVIDENCE_RUN: ${{ inputs.evidence_run_id }}
       GH_TOKEN: ${{ github.token }}
+      PYTHONPATH: backend
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -50,12 +52,18 @@ jobs:
           if data['path'] != '.github/workflows/collect-release-evidence.yml':
               raise SystemExit('Only the reviewed release collector may supply this evidence')
           environment = json.loads(subprocess.check_output(['gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/environments/release-verification']))
-          rules = environment.get('protection_rules', [])
-          if not any(rule.get('type') == 'required_reviewers' and rule.get('reviewers') for rule in rules):
-              raise SystemExit('An actual configured environment reviewer is required')
+          if data['actor']['login'] != 'dhruvt19' or data['head_branch'] != 'master':
+              raise SystemExit('Only the owner manual protected-branch collector is trusted')
+          policy = environment.get('deployment_branch_policy') or {}
+          if policy != {'protected_branches': True, 'custom_branch_policies': False}:
+              raise SystemExit('The approved protected-branch environment policy is required')
           if subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() != head:
               raise SystemExit('Checkout does not match evidence')
           PY
+      - name: Install pinned binary signature verification dependency
+        run: >-
+          python -m pip install --only-binary=:all:
+          --constraint backend/constraints-runtime-py312-linux.txt cryptography
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: guarded-release-evidence

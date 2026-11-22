@@ -9,7 +9,11 @@ import unittest
 from pathlib import Path
 
 from ci_results import REQUIRED, validate
-from engineering_gates import validate_junit, validate_release
+from engineering_gates import (
+    validate_junit,
+    validate_release,
+    validate_release_artifacts,
+)
 from engineering_workspace import EngineeringWorkspace
 
 
@@ -91,7 +95,12 @@ class EngineeringEvidenceTests(unittest.TestCase):
             path = folder / "release.json"
             path.write_text(json.dumps(evidence), encoding="utf-8")
             workspace = EngineeringWorkspace(root)
-            self.assertEqual(validate_release(path, "a" * 40, workspace=workspace), evidence)
+            self.assertEqual(
+                validate_release_artifacts(path, "a" * 40, workspace=workspace),
+                evidence,
+            )
+            with self.assertRaisesRegex(ValueError, "Signed successful"):
+                validate_release(path, "a" * 40, workspace=workspace)
             artifact.write_text('{"status":"FAIL"}', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "checksum"):
                 validate_release(path, "a" * 40, workspace=workspace)
