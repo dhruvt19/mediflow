@@ -7,7 +7,7 @@
 #   $env:SONAR_TOKEN = "sqa_..."          # analysis token (My Account -> Security)
 #   .\run-sonar-scan.ps1                  # scans, then prints the verdict
 #
-# Dashboard: http://localhost:9000 (default local login: admin).
+# Dashboard: http://localhost:9000 (use the protected operator credential).
 # The token is a credential - keep it out of git (it lives in your shell
 # env only), and never commit it to the repository.
 
@@ -26,7 +26,7 @@ Write-Host "Running SonarScanner (this takes a few minutes)..."
 docker run --rm --network mediflow_default `
     -v "${root}:/usr/src" `
     -e SONAR_HOST_URL=$hostUrl `
-    -e SONAR_TOKEN=$env:SONAR_TOKEN `
+    -e SONAR_TOKEN `
     sonarsource/sonar-scanner-cli
 
 if ($LASTEXITCODE -ne 0) {
@@ -36,7 +36,8 @@ if ($LASTEXITCODE -ne 0) {
 
 # Fetch the Quality Gate verdict from the web API.
 Start-Sleep -Seconds 5
-$status = Invoke-RestMethod -Uri "http://localhost:9000/api/qualitygates/project_status?projectKey=$projectKey"
+$headers = @{ Authorization = "Bearer $env:SONAR_TOKEN" }
+$status = Invoke-RestMethod -Uri "http://localhost:9000/api/qualitygates/project_status?projectKey=$projectKey" -Headers $headers
 Write-Host ""
 Write-Host ("Quality Gate: " + $status.projectStatus.status)
 foreach ($c in $status.projectStatus.conditions) {

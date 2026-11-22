@@ -1,0 +1,15 @@
+{
+  "head_sha": "59da4ba610a71f1d1c9c0f7d81b4f7c1ce307a17",
+  "run_url": "https://github.com/dhruvt19/mediflow/actions/runs/44983391182",
+  "mandatory_jobs": "PASS (all seven)",
+  "offline_passes": 1402,
+  "frontend_passes": 209,
+  "fresh_acceptance": "PASS",
+  "actual_image_scan_and_approved_decisions": "PASS",
+  "downloaded_provenance_json": "FAIL: string-level credential redaction consumed JSON escaping in package long-description text",
+  "evidence_closeout": "FAIL until repaired artifact is independently readable",
+  "repair": "Decode/recurse/serialize JSON; reject malformed JSON; gate publication on sanitizer success",
+  "regression_script_tests": 33,
+  "unmodified_large_artifact_reproduction": "PASS for repaired sanitizer; original sanitizer reproducibly produces invalid JSON",
+  "no_security_bypass": true
+}

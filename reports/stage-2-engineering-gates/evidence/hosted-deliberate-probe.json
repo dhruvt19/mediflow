@@ -1,0 +1,23 @@
+{
+  "probe_head": "260e0c60d26439ba98bf77d90cfbdbe72f52a0bd",
+  "run_url": "https://github.com/dhruvt19/mediflow/actions/runs/44956169909",
+  "observed_diagnostic": "TS2322",
+  "jobs": {
+    "backend static and provider-free tests": "success",
+    "workflow and change policy": "success",
+    "frontend quality": "failure",
+    "backend quality": "failure",
+    "fresh isolated acceptance": "skipped",
+    "production builds and artifact security": "skipped",
+    "bounded negative gate verification": "skipped"
+  },
+  "branch_policy": "Strict GitHub Actions frontend quality and backend quality checks remain required",
+  "pr_state": {
+    "headRefOid": "260e0c60d26439ba98bf77d90cfbdbe72f52a0bd",
+    "isDraft": true,
+    "mergeStateStatus": "BLOCKED"
+  },
+  "draft_also_blocks_merge": true,
+  "note": "The failed required checks independently violate configured protection; draft state is an additional blocker. No attempted merge was made.",
+  "normal_revert_commit": "f4fa7c271e9bcc8e3cb05ab358e7645ef27f6468"
+}

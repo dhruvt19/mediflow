@@ -1,0 +1,10 @@
+{
+  "torch": {
+    "installed_version": "2.15.0+cpu",
+    "advisory_version": "2.15.0",
+    "sha256": "0955c7e3446326293f48af18fad67872fa31dee5a36a87690eb9e5be8b465be3",
+    "filename": "torch-2.15.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl",
+    "hosts": ["download.pytorch.org", "download-r2.pytorch.org"],
+    "reason": "The official CPU wheel has a PEP 440 local build suffix unavailable on PyPI. Audit its public release version, verify the exact installed-wheel provenance, and separately scan the actual runtime image."
+  }
+}

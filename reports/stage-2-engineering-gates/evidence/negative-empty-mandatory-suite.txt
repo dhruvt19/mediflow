@@ -1,0 +1,1 @@
+{"status": "FAIL", "gate": "junit", "reason": "Required evidence/configuration is unavailable or invalid"}

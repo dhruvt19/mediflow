@@ -10,6 +10,8 @@ the single consistent error envelope described in the project specification:
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, cast
+
 from starlette import status
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -18,6 +20,10 @@ from app.core.validation_errors import safe_validation_details
 from app.schemas.common import ErrorResponse
 
 logger = get_logger(__name__)
+
+if TYPE_CHECKING:
+    from fastapi import FastAPI
+    from starlette.requests import Request
 
 
 class AppError(Exception):
@@ -840,18 +846,18 @@ class CounsellingSessionNotFoundError(AppError):
         super().__init__(message)
 
 
-def _correlation_id_from(request) -> str:
-    return getattr(request.state, "correlation_id", "unknown")
+def _correlation_id_from(request: Request) -> str:
+    return cast(str, getattr(request.state, "correlation_id", "unknown"))
 
 
-def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avoid import cycle
+def register_exception_handlers(app: FastAPI) -> None:
     """Register all exception handlers on the given FastAPI application."""
 
     from fastapi.exceptions import RequestValidationError
     from fastapi.responses import JSONResponse
 
     @app.exception_handler(AppError)
-    async def handle_app_error(request, exc: AppError) -> JSONResponse:  # noqa: ANN001
+    async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
         from app.core.observability import error_category
 
         request.state.error_category = error_category(exc)
@@ -868,10 +874,10 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
         )
 
     @app.exception_handler(RequestValidationError)
-    async def handle_validation_error(  # noqa: ANN001
-        request, exc: RequestValidationError
+    async def handle_validation_error(
+        request: Request, exc: RequestValidationError
     ) -> JSONResponse:
-        sanitized_errors = safe_validation_details(exc.errors(), exc.body)
+        sanitized_errors = safe_validation_details(list(exc.errors()), exc.body)
         request.state.error_category = "validation"
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -884,9 +890,7 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
         )
 
     @app.exception_handler(StarletteHTTPException)
-    async def handle_http_exception(  # noqa: ANN001
-        request, exc: StarletteHTTPException
-    ) -> JSONResponse:
+    async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         return JSONResponse(
             status_code=exc.status_code,
             content=ErrorResponse(
@@ -897,11 +901,11 @@ def register_exception_handlers(app) -> None:  # noqa: ANN001 - FastAPI app, avo
         )
 
     @app.exception_handler(Exception)
-    async def handle_unexpected_error(request, exc: Exception) -> JSONResponse:  # noqa: ANN001
+    async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
         # Emit safe diagnostics once; lower observed boundaries may already
         # have recorded this failure. Never serialize an exception chain.
         correlation_id = _correlation_id_from(request)
-        chain = exc
+        chain: BaseException | None = exc
         logged = False
         while chain is not None:
             logged = logged or getattr(chain, "_telemetry_logged", False)

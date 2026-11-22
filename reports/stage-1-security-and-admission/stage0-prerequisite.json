@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "original_files_checked": 811,
+  "requirement_rows": 37,
+  "approval_validated": false,
+  "validation_scope": "Stage 0 artifact/baseline metadata only",
+  "overall_stage0_status": "PASS",
+  "production_status": "BLOCKED",
+  "release_gate_blockers": []
+}

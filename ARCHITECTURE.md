@@ -1,3 +1,28 @@
+# MediFlow architecture update — 19 November 2026
+
+The Next.js 16.4.6 standalone runtime serves the browser and proxies same-origin requests into FastAPI. The API validates JWT and role/record access. PostgreSQL holds clinical state and scoped LangGraph checkpoints. In-process agents read records and hybrid retrieval results; the OpenAI-compatible provider is a separate boundary. Grounding validates outputs and pauses for human review. The graph action node remains a mock; the reviewed UI dispatches real permitted actions through its separate authenticated API.
+
+The following deployment diagram supersedes the original deployment description. The earlier system, communication, relationships, authentication, retrieval and orchestration diagrams remain a baseline. Their execution limits are superseded by the current test report.
+
+```mermaid
+flowchart LR
+    Browser --> Next[Non-root Next.js container]
+    Next --> API[Non-root FastAPI container]
+    API --> DB[(Disposable PostgreSQL)]
+    API --> Qdrant[(Disposable Qdrant)]
+    API --> Search[(Authenticated disposable Elasticsearch)]
+    API -. provider disabled during disposable smoke .-> Provider[OpenAI-compatible provider]
+    Operator --> Ready[Health, readiness, metrics]
+    Ready --> API
+    GitHub[GitHub required checks] -. hosted run pending .-> Review[Reviewed release commit]
+    Shared[(Shared Elasticsearch 9200)] -. rollout pending .-> Migration[Restore and TLS plan]
+```
+
+Both app images were verified in the disposable environment. Port bindings there are loopback. The process metrics endpoint serves a single process snapshot. Observability export and production deployment topology were not demonstrated.
+
+## Historical architecture — 17 November 2026
+
+
 # MediFlow architecture
 
 Reconstructed from the current working tree on 17 November 2026. Diagrams describe the code that is present. A line in a diagram is not evidence that the path was executed this session.

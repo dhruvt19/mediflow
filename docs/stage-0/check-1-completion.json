@@ -1,0 +1,10 @@
+{
+  "status": "fulfilled",
+  "value": {
+    "chunk_id": "6d3d70",
+    "wall_time_seconds": 0.0000159,
+    "exit_code": 0,
+    "original_token_count": 96,
+    "output": "\n Test Files  12 passed | 1 skipped (13)\n      Tests  209 passed | 1 skipped (210)\n   Start at  13:17:05\n   Duration  31.98s (environment 70%, import 15%, tests 14%, transform 1%)\n\n    Isolate  13 workers spawned · ~3.37s startup each (spawn + environment, per file)\n             at least ~18.53s faster with isolate: false — reuses workers across files instead of one per file\n\n"
+  }
+}

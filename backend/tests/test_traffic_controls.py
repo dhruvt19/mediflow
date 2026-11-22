@@ -25,6 +25,7 @@ from app.core.exceptions import (
 )
 from app.core.traffic import (
     ProviderInputTooLarge,
+    TerminalEvidence,
     TrafficControls,
     TrafficRejected,
     TrafficUnavailable,
@@ -144,7 +145,16 @@ def test_user_global_concurrency_and_uncertain_leases(controls: TrafficControls)
         controls.reserve_provider("d")
     with pytest.raises(ValueError):
         controls.reconcile(a, provider_confirmed_terminal=False)
-    controls.reconcile(a, provider_confirmed_terminal=True)
+    controls.reconcile(
+        a,
+        provider_confirmed_terminal=True,
+        evidence=TerminalEvidence(
+            reference_sha256="a" * 64,
+            provider_request_reference="synthetic-confirmed-request",
+            outcome="completed",
+            operator="synthetic-test-operator",
+        ),
+    )
     controls.finish_provider(b, terminal=True)
     assert controls.reserve_provider("d")
 
@@ -533,6 +543,8 @@ def test_missing_secret_and_production_disable_fail_closed(tmp_path: Path) -> No
         _env_file=None,
         app_env="production",
         jwt_secret_key="L6h9R2x7V0m4Q8s1P5z3N6c9B2w7Y0k4",
+        database_url="postgresql+psycopg://mediflow:synthetic-db-credential@127.0.0.1:9/mediflow",
+        traffic_key_secret="synthetic-traffic-key-0123456789abcdef",
         traffic_controls_enabled=False,
     )
     with pytest.raises(TrafficUnavailable):

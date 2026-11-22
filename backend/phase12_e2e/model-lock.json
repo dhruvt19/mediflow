@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "models": {
+    "embedding": {
+      "repository": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "metadata_source": "https://huggingface.co/api/models/BAAI/bge-small-en-v1.5?blobs=true",
+      "license": "mit",
+      "files": [
+        {
+          "path": "1_Pooling/config.json",
+          "git_blob_sha1": "1da070f0993788c8851a652170ff013aa54dd519",
+          "sha256": null,
+          "bytes": 190
+        },
+        {
+          "path": "config.json",
+          "git_blob_sha1": "3992bf890728a92476c700e6e657fd696eb94160",
+          "sha256": null,
+          "bytes": 743
+        },
+        {
+          "path": "config_sentence_transformers.json",
+          "git_blob_sha1": "dcb0c0d97d09b930d13600b1a773ddb27e441aab",
+          "sha256": null,
+          "bytes": 124
+        },
+        {
+          "path": "model.safetensors",
+          "git_blob_sha1": "a4fef68c99b10468206a9bc1d54d0112d87c5557",
+          "sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+          "bytes": 133466304
+        },
+        {
+          "path": "modules.json",
+          "git_blob_sha1": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43",
+          "sha256": null,
+          "bytes": 349
+        },
+        {
+          "path": "sentence_bert_config.json",
+          "git_blob_sha1": "ea85692bff64b0d1917833c31ddbca8ab10f5455",
+          "sha256": null,
+          "bytes": 52
+        },
+        {
+          "path": "special_tokens_map.json",
+          "git_blob_sha1": "a8b3208c2884c4efb86e49300fdd3dc877220cdf",
+          "sha256": null,
+          "bytes": 125
+        },
+        {
+          "path": "tokenizer.json",
+          "git_blob_sha1": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+          "sha256": null,
+          "bytes": 711396
+        },
+        {
+          "path": "tokenizer_config.json",
+          "git_blob_sha1": "37fca74771bc76a8e01178ce3a6055a0995f8093",
+          "sha256": null,
+          "bytes": 366
+        },
+        {
+          "path": "vocab.txt",
+          "git_blob_sha1": "fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+          "sha256": null,
+          "bytes": 231508
+        }
+      ]
+    },
+    "reranker": {
+      "repository": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+      "metadata_source": "https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L-6-v2?blobs=true",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "config.json",
+          "git_blob_sha1": "88bc4f74b33a2073abc9a66cb532b889448ac3ed",
+          "sha256": null,
+          "bytes": 794
+        },
+        {
+          "path": "model.safetensors",
+          "git_blob_sha1": "c9aad2ad6c9139e6be3593d5b5a1495732d03154",
+          "sha256": "821d1aa69520101d6e0737f78a042ae25b19e5cb9160701909d10434f4aeb0ae",
+          "bytes": 90870598
+        },
+        {
+          "path": "special_tokens_map.json",
+          "git_blob_sha1": "7520992f25914d962f0e2fd0e0566fc33d19ec59",
+          "sha256": null,
+          "bytes": 132
+        },
+        {
+          "path": "tokenizer.json",
+          "git_blob_sha1": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+          "sha256": null,
+          "bytes": 711396
+        },
+        {
+          "path": "tokenizer_config.json",
+          "git_blob_sha1": "a2435fedfac32b9ad70f052d4f84007730cd3109",
+          "sha256": null,
+          "bytes": 1330
+        },
+        {
+          "path": "vocab.txt",
+          "git_blob_sha1": "fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+          "sha256": null,
+          "bytes": 231508
+        }
+      ]
+    }
+  }
+}

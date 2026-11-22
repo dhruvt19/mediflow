@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "environments": [
+    {
+      "environment": "system",
+      "dnspython": "2.9.2",
+      "original_distribution_preserved": true,
+      "other_dependencies_requested": false
+    },
+    {
+      "environment": "project",
+      "dnspython": "2.9.2",
+      "original_distribution_preserved": true,
+      "other_dependencies_requested": false
+    }
+  ]
+}

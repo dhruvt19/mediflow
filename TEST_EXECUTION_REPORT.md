@@ -1,3 +1,28 @@
+# Execution verification — 19 November 2026
+
+Scope: local working tree at e9726a6 plus the Stage 4 diff. Host Python 3.12.2, Node.js v22.19.0, and Docker Engine 29.8.0. Only the labeled disposable Stage 4 application stack was started. Its ports were checked before startup, its cluster identity verified, and its named volumes retained after shutdown.
+
+| Command or check | Result | Evidence and limit |
+|---|---|---|
+| frontend: npm run type-check; npm run lint | PASS, exit 0 | Both local quality gates passed |
+| frontend: npm test -- --pool=threads --maxWorkers=2 | PASS, exit 0 | 209 passed, 1 opt-in connected test skipped |
+| backend: .venv/Scripts/python -m ruff check and format --check over backend and ../scripts | PASS, exit 0 | Lint passed and 468 files formatted |
+| backend: .venv/Scripts/python run_offline_tests.py | PASS, exit 0 | 1,361 passed, one declared DB-only deselection, 14 guards passed separately |
+| frontend: npm audit --omit=dev --json | PASS, exit 0 | Registry reported 0 production npm advisories; dev, Python and image dependencies are not covered |
+| scripts/stage4_ops.py infra, start, ui | PASS, exit 0 | Separate DB verified. Search anonymous/invalid 401, app 200, prohibited scopes 403. API health, ready and metrics 200. UI healthy |
+| scripts/verify_final_image.py | PASS, exit 0 | TLS settings parse, non-root UID 10001, CPU runtime, frontend login 200 and proxy invalid login 401 |
+| scripts/stage4_ops.py stop | PASS, exit 0 | Disposable project stopped; named volumes retained |
+| Shared search loopback probe | FAIL security expectation | Read-only anonymous GET returned 200. No shared writes |
+| GitHub branch protection read | PASS | Both status checks are required, strict freshness enabled and admin enforcement enabled |
+| Hosted CI | NOT TESTED | No run on current untracked workflow |
+| Full guarded regression/security on current diff | NOT TESTED | Stage 3 unfiltered results preserved; Stage 4 reran connected/lifecycle and targeted regression |
+| Live provider acceptance | BLOCKED | Pending quota and authorization; preserved prior gate failure remains |
+| Dev/Python/image advisory scans, release restore, full browser coverage | NOT TESTED | No evidence claimed in this follow-up |
+
+Earlier container builds, security checks, runtime failure/recovery, authenticated RAG, guarded acceptance and synthetic browser finalization remain supported by the Stage 2–4 test reports. This run reused the retained pinned images and did not independently rebuild them or perform a fresh browser-based clinical workflow. Smoke verified TLS configuration parsing; it did not demonstrate an end-to-end TLS database connection.
+
+## Historical test execution — 17 November 2026
+
 # Test execution report
 
 Date: 17 November 2026. Host: Windows, Python 3.12.2, Node 22.19.0, npm 10.8.3. Working directory: `C:\Users\USER\Downloads\Mediflow`.

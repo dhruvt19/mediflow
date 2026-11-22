@@ -1,6 +1,7 @@
 """Privacy-safe operation telemetry, using only the standard library.
 
-Counters are process-local, reset at restart, and have no external exporter.
+Counters are process-local and reset at restart. `/api/v1/metrics` exposes
+JSON snapshots; there is no cross-worker aggregation or Prometheus exporter.
 Only closed operation/outcome/category vocabularies are stored as labels.
 Durable workflow identity continues to belong to LangGraph state.
 """
@@ -20,6 +21,9 @@ from typing import ParamSpec, TypeVar
 
 P = ParamSpec("P")
 R = TypeVar("R")
+
+# Explicit extension marker shared by the setter and duplicate-log check.
+_TELEMETRY_MARKER = "_telemetry_logged"
 
 OPERATIONS = frozenset(
     {
@@ -218,7 +222,7 @@ def observed(operation: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
             bound = parameters.bind(*args, **kwargs).arguments
             state = bound.get("state") or bound.get("initial_state")
             context = bound.get("context")
-            identifiers = {}
+            identifiers: dict[str, str | None] = {}
             if isinstance(state, dict):
                 identifiers = {key: state.get(key) for key in ("correlation_id", "workflow_id")}
             elif context is not None:
@@ -242,7 +246,7 @@ def observed(operation: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
                         identifiers["correlation_id"] = persisted["correlation_id"]
                     status = getattr(result, "status", None)
                     if getattr(status, "value", status) in ("failed", "rejected"):
-                        outcome = getattr(status, "value", status)
+                        outcome = str(getattr(status, "value", status))
                         if outcome == "failed":
                             category = (
                                 "state_conflict"
@@ -261,10 +265,10 @@ def observed(operation: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
                     if category == "internal" and operation.startswith("retrieval."):
                         category = "retrieval"
                     for cause in _exception_chain(exc):
-                        if getattr(cause, "_telemetry_logged", False):
+                        if getattr(cause, _TELEMETRY_MARKER, False):
                             emit_log = False
                     if emit_log:
-                        exc._telemetry_logged = True
+                        setattr(exc, _TELEMETRY_MARKER, True)
                     raise
                 finally:
                     with trace_scope(**identifiers):

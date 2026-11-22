@@ -1,0 +1,101 @@
+{
+  "collections": [
+    {
+      "collection": "mediflow_demo_knowledge",
+      "snapshot_name": "mediflow_demo_knowledge-8186120177871019-2026-11-19-09-02-28.snapshot",
+      "private_file": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\qdrant-snapshots\\collection-0.snapshot",
+      "sha256": "7ab2743fc4bdc39da763ab0dd7799165c40a708de63f14fb432f5ee6da0cb5a3",
+      "bytes": 344064,
+      "original_points": 43,
+      "original_vectors_config": {
+        "size": 384,
+        "distance": "Cosine"
+      },
+      "restore_http_status": 200,
+      "restore_status": "PASS",
+      "restored_points": 43,
+      "restored_vectors_config": {
+        "size": 384,
+        "distance": "Cosine"
+      }
+    },
+    {
+      "collection": "mediflow_knowledge",
+      "snapshot_name": "mediflow_knowledge-8186120177871019-2026-11-19-09-02-28.snapshot",
+      "private_file": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\qdrant-snapshots\\collection-1.snapshot",
+      "sha256": "8b671f41fbd76a976c25333b8650d8b6abc8f25a6757f8675e7082622d88e180",
+      "bytes": 1280000,
+      "original_points": 43,
+      "original_vectors_config": {
+        "size": 384,
+        "distance": "Cosine"
+      },
+      "restore_http_status": 200,
+      "restore_status": "PASS",
+      "restored_points": 43,
+      "restored_vectors_config": {
+        "size": 384,
+        "distance": "Cosine"
+      }
+    },
+    {
+      "collection": "mediflow_test_8f8db68e892c4efb90638adefd913317",
+      "snapshot_name": "mediflow_test_8f8db68e892c4efb90638adefd913317-8186120177871019-2026-11-19-09-02-28.snapshot",
+      "private_file": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\qdrant-snapshots\\collection-2.snapshot",
+      "sha256": "17004df4b89517b8407c97bc70c5b57c535b9042e5954f24cbf74dfaecc1e978",
+      "bytes": 73216,
+      "original_points": 0,
+      "original_vectors_config": {
+        "size": 384,
+        "distance": "Cosine"
+      },
+      "restore_http_status": 200,
+      "restore_status": "PASS",
+      "restored_points": 0,
+      "restored_vectors_config": {
+        "size": 384,
+        "distance": "Cosine"
+      }
+    }
+  ],
+  "security_checks": [
+    {
+      "check": "anonymous-denied",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "check": "invalid-denied",
+      "http_status": 401,
+      "status": "PASS"
+    },
+    {
+      "check": "authorized-read",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "check": "reader-unrelated-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "reader-write-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "ingestion-allowed-collection",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "check": "ingestion-unrelated-denied",
+      "http_status": 403,
+      "status": "PASS"
+    }
+  ],
+  "scope": "Independent recovery container only; existing 6333 remains unchanged and anonymous. Original collection snapshot files were added by the expressly requested nondestructive native backup operation; points/collection configuration were not altered.",
+  "recovery_container": "mediflow-stage1-qdrant-00c8d6e2",
+  "credentials_published": false
+}

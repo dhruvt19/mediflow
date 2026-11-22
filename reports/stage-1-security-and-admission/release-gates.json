@@ -1,0 +1,41 @@
+{
+  "stage": 1,
+  "stage0_prerequisite": "PASS (S0-RC-4, verified before product changes)",
+  "stage1_exit": "PASS",
+  "scope": "Full Stage 1 contract for the approved sole-owner personal-laptop environment",
+  "task_status": {
+    "S01.01": "PASS",
+    "S01.02": "PASS",
+    "S01.03": "PASS",
+    "S01.04": "PASS",
+    "S01.05": "PASS",
+    "S01.06": "PASS"
+  },
+  "production_status": "BLOCKED",
+  "provider_calls": 1,
+  "live_reconciliations": 0,
+  "eligible_original_leases": 0,
+  "unknown_original_leases_retained": 3,
+  "original_quota_configuration_unchanged": true,
+  "original_three_lease_rows_unchanged": true,
+  "original_quota_bytes_unchanged": false,
+  "quota_changes": "Legitimate normal login/request accounting, one global and one existing-user provider call credit, expired counter pruning on normal admission. Pre-call state backed up; no credits refunded, no unknown lease released.",
+  "readiness": "503 usage_controls_unavailable; uncertainty deliberately remains visible",
+  "original_operator_bucket": "Still conservatively full at 3/3; operator status/guarded reconciliation mechanism verified without releasing unknown requests",
+  "authenticated_admission": "PASS: existing original account, actual login/JWT middleware, original provider adapter/HTTPS and durable store, one synthetic request on a verification-only temporary route",
+  "blockers": [],
+  "residual_risks": [
+    "Three original requests lack authoritative terminal proof and remain accounted for; operator bucket and readiness remain degraded.",
+    "Sonar embedded H2, local HTTP, seven-day scoped tokens and single-host quota storage are not a production deployment.",
+    "Full shipped clinical/browser/workflow behavior, production load/TLS/recovery objectives and later-stage defects remain outside this Stage 1 proof."
+  ],
+  "historical_project_scores": {
+    "implementation": 79.75,
+    "e2e": 66.5,
+    "production": 42.75
+  },
+  "new_project_scores_awarded": false,
+  "supersedes": "history/initial-release-gates.json",
+  "classification_correction": "Earlier report conflated CLI operator bucket with normal authenticated application admission and inferred native PostgreSQL exposure from listener alone. Additional authenticated provider and PostgreSQL HBA network-denial evidence resolve those specific findings without new identities, limits, namespaces or network changes.",
+  "completed_utc": "2026-11-19T11:33:12.045223+00:00"
+}

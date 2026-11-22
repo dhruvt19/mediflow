@@ -1,0 +1,842 @@
+[
+  {
+    "id": "FR-001",
+    "requirement": "Capture verbal/typed/form input; extract/validate mandatory fields, flag ambiguity; staff confirm; persist before progression.",
+    "source": "PRGD \u00a77 FR-001 P0169\u2013P0179; \u00a712 US-1.1; \u00a724.5",
+    "implementation": [
+      "backend/app/services/intake_service.py",
+      "backend/app/services/patient_intake_service.py",
+      "frontend/components/PatientIntakeWorkflow.tsx"
+    ],
+    "api_route": "/api/v1/encounters/{encounter_id}/intake-records; /api/v1/patient-intake and session demographics/symptoms/answers/complete/transfer-to-encounter",
+    "service": "IntakeService / PatientIntakeService",
+    "database_impact": "patients, patient_intake_sessions (version), intake_records, encounters, audit_events; explicit transfer separate from complete",
+    "actor": "Administrator; AI intake component",
+    "authorization": "require_admin interview endpoints; manual endpoint require_any_role plus scoped encounter; state/version validation",
+    "test_coverage": [
+      "backend/tests/test_intake_records.py",
+      "backend/tests/test_patient_intake.py",
+      "backend/tests/test_patient_intake_state_machine.py",
+      "backend/tests/test_patient_intake_concurrency.py"
+    ],
+    "e2e_evidence": "Historical browser manual intake subset and guarded tests; full live interview/transfer NOT_RUN here.",
+    "status": "Partial",
+    "gap": "Manual required set is chief_complaint only; approve mandatory-field/voice scope and completeness criteria; no demonstrated complete live extraction/confirmation flow.",
+    "owner": "PO / TL; CR consulted",
+    "decision": "D07 mandatory fields and input scope",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "FR-002",
+    "requirement": "Retrieve authorized history/encounters/uploads/medications/allergies; consolidated expandable records; deny unauthorized retrieval and audit denial.",
+    "source": "PRGD \u00a77 FR-002 P0180\u2013P0190; \u00a717.4; BR-04",
+    "implementation": [
+      "backend/app/services/records_retrieval_service.py",
+      "backend/app/services/patient_history_service.py",
+      "backend/app/services/patient_access.py"
+    ],
+    "api_route": "/api/v1/patients/{patient_id}; /api/v1/encounters/{encounter_id}; /api/v1/patient-intake/{session_id}/history; related patient file/medication routes",
+    "service": "RealRecordsRetrievalService / PatientHistoryService",
+    "database_impact": "patients, encounters, intake_records, clinical_documents, appointments; separate medication_records and patient_files metadata",
+    "actor": "Scoped Doctor; admin record views",
+    "authorization": "EncounterService scope first; patient views also allow non-cancelled appointment; invisible patient IDs return not-found",
+    "test_coverage": [
+      "backend/tests/test_records_retrieval_unit.py",
+      "backend/tests/test_records_retrieval_integration.py",
+      "backend/tests/test_patient_intake_security.py"
+    ],
+    "e2e_evidence": "Historical guarded DB/authorization coverage; broad live source expansion NOT_RUN.",
+    "status": "Partial",
+    "gap": "Agent retrieval is bounded encounter context, no dedicated retrieval audit (source expressly defers to workflow.started); uploads opaque; reconcile wider relationship policy vs active assignment.",
+    "owner": "TL; PO/CR policy",
+    "decision": "D01 relationship scope; D07 retrieval events",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "FR-003",
+    "requirement": "Approved versioned protocols; semantic+keyword retrieval, filters/fusion/rerank, citations; explicit abstention on no relevant protocol.",
+    "source": "PRGD \u00a77 FR-003 P0191\u2013P0201; \u00a721",
+    "implementation": [
+      "backend/app/rag/hybrid.py",
+      "backend/app/rag/retrievers.py",
+      "backend/app/rag/ingestion.py",
+      "backend/app/services/knowledge_retrieval_agent.py"
+    ],
+    "api_route": "/api/v1/knowledge/retrieve; /api/v1/knowledge/health; internal graph knowledge node",
+    "service": "KnowledgeRetrievalApplicationService / KnowledgeRetrievalAgent",
+    "database_impact": "Qdrant chunks + Elasticsearch corpus; provenance/checkpoints/revisions; no cross-index atomic replacement",
+    "actor": "Authenticated scoped staff / graph service",
+    "authorization": "knowledge endpoint role dependency; corpus filters are not tenant isolation",
+    "test_coverage": [
+      "backend/tests/test_rag_integration.py",
+      "backend/tests/test_knowledge_agent_rag_integration.py",
+      "backend/tests/test_citation_grounding.py"
+    ],
+    "e2e_evidence": "Historical real-model 15-query benchmark; out-of-domain evidence_found=true FAIL; no current live rerun.",
+    "status": "Partial",
+    "gap": "A02 failed replacement loses corpus; A09 model identity; A16 no-match failure; superseded-version retention/parallel behavior not fully accepted.",
+    "owner": "TL / Knowledge owner unassigned; CR corpus approval",
+    "decision": "D04 corpus/model; A02/A09/A16 remediation",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "FR-004",
+    "requirement": "Generate SOAP/consultation/referral drafts from context/notes/evidence; visible AI not-final label, citations per clinical claim and confidence/insufficiency.",
+    "source": "PRGD \u00a77 FR-004 P0202\u2013P0212; \u00a7\u00a720\u201322",
+    "implementation": [
+      "backend/app/services/documentation_agent.py",
+      "backend/app/llm/grounding.py",
+      "backend/app/llm/citation_grounding.py",
+      "frontend/components/workflow/WorkflowSection.tsx"
+    ],
+    "api_route": "/api/v1/workflows POST/GET; internal documentation node; revisions endpoint",
+    "service": "DocumentationAgent / WorkflowOrchestrationService",
+    "database_impact": "document_revisions, graph checkpoints; clinical_documents only on graph acceptance",
+    "actor": "Doctor reviewer; scoped initiator",
+    "authorization": "workflow start scoped encounter; grounding/output contract; no direct provider write to final records",
+    "test_coverage": [
+      "backend/tests/test_documentation_agent.py",
+      "backend/tests/test_claim_level_grounding.py",
+      "backend/tests/test_workflow_phase6.py"
+    ],
+    "e2e_evidence": "Historical real service chain four sections/insufficient; full real-provider browser persistence/review NOT_RUN.",
+    "status": "Partial",
+    "gap": "Every claim/all document types/label+confidence UI and clinical correctness require CR acceptance; A01/A04 deployment/admission prevent broad live chain claim.",
+    "owner": "TL / CR",
+    "decision": "D02 labels; D04 provider; clinical UAT",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "FR-005",
+    "requirement": "Source inspection/edit/approve/reject/regenerate; actor/time/immutable decision; approval-to-finalization semantics.",
+    "source": "PRGD \u00a77 FR-005 P0213\u2013P0223; \u00a7\u00a719,23; BR-01",
+    "implementation": [
+      "backend/app/services/workflow_orchestration_service.py",
+      "backend/app/services/clinical_document_service.py",
+      "backend/app/services/regeneration_policy.py",
+      "frontend/components/workflow/WorkflowReviewActions.tsx",
+      "frontend/components/ClinicalDocumentWorkspace.tsx"
+    ],
+    "api_route": "/api/v1/workflows/{workflow_id}/resume; /api/v1/clinical-documents/{document_id}/submit|finalize|reject|reopen; PATCH document",
+    "service": "WorkflowOrchestrationService / ClinicalDocumentService",
+    "database_impact": "document_revisions, clinical_documents (version), audit_events + independent checkpoints",
+    "actor": "Assigned Doctor approves/regenerates/finalizes; admin can graph-reject",
+    "authorization": "require_doctor manual mutations; assigned-doctor graph approve/regenerate; advisory lock/review-round checks",
+    "test_coverage": [
+      "backend/tests/test_clinical_documents.py",
+      "backend/tests/test_document_revisions.py",
+      "backend/tests/test_workflow_phase7.py",
+      "backend/tests/test_workflow_transaction_faults.py"
+    ],
+    "e2e_evidence": "Historical guarded tests; complete clinician live provider journey NOT_RUN.",
+    "status": "Partial",
+    "gap": "Graph approve creates drafted document, contradicting FR-005 finalized; manual reopen unlimited vs bounded AI regeneration; clinical cancellation/escalation/version-bound action decisions pending.",
+    "owner": "CR accountable / TL responsible; PO terminology",
+    "decision": "D02 explicit workflow model",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "FR-006",
+    "requirement": "Post-approval follow-up/appointment proposals; backend permissions/duplicates/availability; staff authorization; execute+confirm; conflicting slot rejected and alternative proposed.",
+    "source": "PRGD \u00a77 FR-006 P0224\u2013P0234; \u00a723; BR-02",
+    "implementation": [
+      "backend/app/services/workflow_action_service.py",
+      "backend/app/workflow_actions/approval.py",
+      "backend/app/services/appointment_service.py",
+      "frontend/components/workflow/WorkflowActionPanel.tsx"
+    ],
+    "api_route": "/api/v1/workflows/{workflow_id}/actions POST/GET; /api/v1/appointments",
+    "service": "WorkflowActionService / ActionDispatcher / AppointmentService",
+    "database_impact": "workflow_action_executions, appointments, patient_tasks, communication_drafts, audit_events, idempotency_keys",
+    "actor": "Assigned Doctor executes workflow actions; admin scheduling via separate API",
+    "authorization": "graph approval + matching persisted document; typed allowlist; advisory locks/unique logical identity; no finalized/content version gate",
+    "test_coverage": [
+      "backend/tests/test_workflow_action_authorization.py",
+      "backend/tests/test_workflow_action_concurrency.py",
+      "backend/tests/test_appointments.py",
+      "backend/tests/test_workflow_action_integration.py"
+    ],
+    "e2e_evidence": "Historical local action/overlap/replay tests; real-provider browser explicit action NOT_RUN.",
+    "status": "Partial",
+    "gap": "Graph action is mock; no demonstrated automatic conflict alternative proposal; real actions are local records; gate permits action before finalization and does not invalidate on content edit.",
+    "owner": "TL / CR; PO scope",
+    "decision": "D02 finalization and stale approval; D07 alternatives/integrations",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "FR-007",
+    "requirement": "Two-role API/query/screen/record/action access; deny/log unauthorized actions including admin clinical approval; reconcile four-role draft statement.",
+    "source": "PRGD \u00a77 FR-007 P0235\u2013P0245; \u00a75.3 vs \u00a76.3 P0162",
+    "implementation": [
+      "backend/app/dependencies/auth.py",
+      "backend/app/dependencies/rbac.py",
+      "backend/app/models/enums.py",
+      "backend/app/services/patient_access.py",
+      "frontend/lib/session.ts",
+      "frontend/components/layout/nav.ts"
+    ],
+    "api_route": "/api/v1/auth/login|register; /api/v1/users/me; all protected routes",
+    "service": "AuthService / role dependencies / scoped services",
+    "database_impact": "users, encounter/appointment relationships, audit_events",
+    "actor": "doctor/admin only",
+    "authorization": "JWT signature/expiry + active DB user; role dependency and query/service scope; frontend not authority",
+    "test_coverage": [
+      "backend/tests/test_auth.py",
+      "backend/tests/test_jwt_validation.py",
+      "backend/tests/test_workflow_action_authorization.py",
+      "backend/tests/test_patient_intake_security.py"
+    ],
+    "e2e_evidence": "Historical login/logout/unauth redirect + guarded role tests; complete permission grid NOT_RUN here.",
+    "status": "Partial",
+    "gap": "Four-role sentence conflicts with two-role normative table; production SSO/MFA missing; verify full denied-event coverage and active-care boundaries.",
+    "owner": "PO accountable; TL responsible; CR/Security approval",
+    "decision": "D01 no role expansion without approval",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "FR-008",
+    "requirement": "Capture every agent/retrieval/generation/edit/approval/tool/action/failure; append-only admin filter/query/export; decision/audit atomicity.",
+    "source": "PRGD \u00a77 FR-008 P0246\u2013P0256; \u00a7\u00a76.3,25.2; BR-03",
+    "implementation": [
+      "backend/app/services/audit_service.py",
+      "backend/app/models/audit_event.py",
+      "backend/app/api/v1/endpoints/audit_events.py",
+      "backend/app/mcp/invocation_audit.py",
+      "backend/alembic/versions/27a2751926f7_create_audit_events_table.py"
+    ],
+    "api_route": "/api/v1/audit-events GET; no dedicated export endpoint found",
+    "service": "AuditService and domain services / MCP audit",
+    "database_impact": "audit_events append-only DB trigger; decision/domain same transaction; checkpoint separate",
+    "actor": "System writers; Administrator reader",
+    "authorization": "require_admin query; no audit mutation endpoint; DB immutability trigger",
+    "test_coverage": [
+      "backend/tests/test_audit_events.py",
+      "backend/tests/test_audit_rollback.py",
+      "backend/tests/test_mcp_audit.py"
+    ],
+    "e2e_evidence": "Historical browser patient.created + guarded transaction/immutability tests; complete qualifying-event/export run NOT_RUN.",
+    "status": "Partial",
+    "gap": "Dedicated records retrieval event deliberately absent; role-denial completeness/export and all-event reconciliation not proven. Append-only trigger alone is not independent tamper-proof storage.",
+    "owner": "TL / Security; PO/CR event scope",
+    "decision": "D07 event catalogue/export; A11",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-001",
+    "requirement": "Progressive intake/identity matching and explicit transfer",
+    "source": "docs/phase-11a-patient-intake.md",
+    "implementation": [
+      "backend/app/services/patient_intake_service.py"
+    ],
+    "api_route": "/api/v1/patient-intake",
+    "service": "backend/app/services/patient_intake_service.py",
+    "database_impact": "patient_intake_sessions, patients, intake_records",
+    "actor": "Administrator",
+    "authorization": "require_admin + session/version guards",
+    "test_coverage": [
+      "backend/tests/test_patient_intake.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "Live interview/transfer pending",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-002",
+    "requirement": "Pre-visit deterministic context and guarded narrative",
+    "source": "frontend/components/pre-visit/PreVisitCopilot.tsx",
+    "implementation": [
+      "backend/app/services/pre_visit_summary_service.py"
+    ],
+    "api_route": "/api/v1/pre-visit-summaries",
+    "service": "backend/app/services/pre_visit_summary_service.py",
+    "database_impact": "pre_visit_summaries",
+    "actor": "Care-related Doctor / admin read as endpoint permits",
+    "authorization": "PatientAccessService + endpoint dependency",
+    "test_coverage": [
+      "backend/tests/test_pre_visit_summary.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "Historical degraded UI; real narrative UAT pending",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-003",
+    "requirement": "Clinical proposals and immutable clinician decisions",
+    "source": "docs/phase-11c-clinical-proposals.md",
+    "implementation": [
+      "backend/app/services/clinical_proposal_decision_service.py"
+    ],
+    "api_route": "/api/v1/clinical-proposals",
+    "service": "backend/app/services/clinical_proposal_decision_service.py",
+    "database_impact": "clinical_proposals, proposal_decisions",
+    "actor": "Admin or care-related Doctor can decide as implemented; clinician-only policy needs approval",
+    "authorization": "require_any_role endpoint + PatientAccessService.may_read and optimistic proposal version; no doctor-only decision check found",
+    "test_coverage": [
+      "backend/tests/test_clinical_proposal_decision.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "Proposal decisions only affect proposal projection/audit, not clinical records/actions. Admin can decide via patient visibility; reconcile clinical-review role policy under D01/D07. Full live acceptance pending.",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-004",
+    "requirement": "Medication history, never prescribing",
+    "source": "docs/phase-12-patient-record-extensions.md",
+    "implementation": [
+      "backend/app/services/medication_record_service.py"
+    ],
+    "api_route": "/api/v1/medication-records",
+    "service": "backend/app/services/medication_record_service.py",
+    "database_impact": "medication_records",
+    "actor": "Scoped staff per endpoint",
+    "authorization": "PatientAccessService + role dependency",
+    "test_coverage": [
+      "backend/tests/test_medication_records.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "Historical guarded tests; full browser UAT pending",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-005",
+    "requirement": "Opaque attachment upload/download/delete",
+    "source": "docs/phase-12-patient-record-extensions.md",
+    "implementation": [
+      "backend/app/services/patient_file_service.py"
+    ],
+    "api_route": "/api/v1/patients/{patient_id}/files and patient-files",
+    "service": "backend/app/services/patient_file_service.py",
+    "database_impact": "patient_files + local bytes",
+    "actor": "Scoped staff per endpoint",
+    "authorization": "PatientAccessService; opaque storage IDs",
+    "test_coverage": [
+      "backend/tests/test_patient_files.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "A10 deletion DB/bytes failure; browser upload acceptance pending",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-006",
+    "requirement": "Invoices/payments local settlement records",
+    "source": "docs/phase-12-patient-record-extensions.md",
+    "implementation": [
+      "backend/app/services/billing_service.py"
+    ],
+    "api_route": "/api/v1/invoices",
+    "service": "backend/app/services/billing_service.py",
+    "database_impact": "invoices, invoice_lines, payments",
+    "actor": "Administrator",
+    "authorization": "require_admin billing mutations; scoped reads",
+    "test_coverage": [
+      "backend/tests/test_billing.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "Contradicts PRGD billing exclusion; no gateway/claims",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-007",
+    "requirement": "Recorded counselling sessions",
+    "source": "docs/phase-12-patient-record-extensions.md",
+    "implementation": [
+      "backend/app/services/counselling_session_service.py"
+    ],
+    "api_route": "/api/v1/counselling-sessions",
+    "service": "backend/app/services/counselling_session_service.py",
+    "database_impact": "counselling_sessions",
+    "actor": "Scoped staff per endpoint",
+    "authorization": "role dependency + patient scope",
+    "test_coverage": [
+      "backend/tests/test_counselling_sessions.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "No clinical efficacy validation; inclusion approval pending",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-008",
+    "requirement": "In-process read-only MCP gateway",
+    "source": "PRGD \u00a720.3 differs from current gateway scope",
+    "implementation": [
+      "backend/app/mcp/gateway.py"
+    ],
+    "api_route": "internal only; no MCP network API",
+    "service": "backend/app/mcp/gateway.py",
+    "database_impact": "audit_events; domain reads",
+    "actor": "Trusted application-resolved actor",
+    "authorization": "gateway identity/capability scope, not remote caller metadata auth",
+    "test_coverage": [
+      "backend/tests/test_mcp_authorization.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "Historical gateway tests; remote action requirement not met",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-009",
+    "requirement": "Offline AI evaluation/regression and golden datasets",
+    "source": "docs/evaluation-metrics.md",
+    "implementation": [
+      "backend/app/evaluation"
+    ],
+    "api_route": "CLI/internal only",
+    "service": "backend/app/evaluation",
+    "database_impact": "evaluation artifacts; no clinical mutations",
+    "actor": "Authorized developer/evaluator",
+    "authorization": "offline/live opt-in; artifact paths",
+    "test_coverage": [
+      "backend/tests/test_evaluation_configuration.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "A15 precision denominator; benchmark not production clinical certification",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-010",
+    "requirement": "Durable checkpoint/domain reconciliation",
+    "source": "docs/mf04-workflow-recovery.md",
+    "implementation": [
+      "backend/app/services/workflow_orchestration_service.py"
+    ],
+    "api_route": "/api/v1/workflows and revisions",
+    "service": "backend/app/services/workflow_orchestration_service.py",
+    "database_impact": "checkpoints, document_revisions, clinical_documents",
+    "actor": "Scoped caller/authorized operator",
+    "authorization": "identity-protected harness; request locks",
+    "test_coverage": [
+      "backend/tests/test_workflow_transaction_faults.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "Historical fault tests; production fault/restore drill pending",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-011",
+    "requirement": "Transport idempotency and provider admission controls",
+    "source": "docs/mf05-usage-controls.md",
+    "implementation": [
+      "backend/app/usage_controls.py"
+    ],
+    "api_route": "/api/v1/all protected API/BFF transports",
+    "service": "backend/app/usage_controls.py",
+    "database_impact": "idempotency_keys + local SQLite leases",
+    "actor": "Authenticated users / approved operator",
+    "authorization": "rate/quota fail closed; replay reauthorization",
+    "test_coverage": [
+      "backend/tests/test_traffic_controls.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "A01 uncertain leases; distributed admission not verified",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "EXT-012",
+    "requirement": "Registry, encounters, manual scheduling/task/communication views",
+    "source": "README.md Phase 2/8/12; PRGD FR-001/002/006",
+    "implementation": [
+      "backend/app/services/encounter_service.py"
+    ],
+    "api_route": "/api/v1/patients; encounters; appointments; patient-tasks; communication-drafts",
+    "service": "backend/app/services/encounter_service.py",
+    "database_impact": "patients, encounters, appointments, patient_tasks, communication_drafts",
+    "actor": "Admin registry; scoped Doctor care",
+    "authorization": "require_admin registry writes; scoped clinical queries",
+    "test_coverage": [
+      "backend/tests/test_encounters.py"
+    ],
+    "e2e_evidence": "Historical implementation/tests only; acceptance workflow not rerun in Stage 0.",
+    "status": "Partial",
+    "gap": "Historical CRUD subset; no external delivery",
+    "owner": "TL responsible; PO inclusion / CR clinical scope",
+    "decision": "D07 inclusion; associated D01\u2013D06 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-001",
+    "requirement": "Retrieval p95 \u22642s; complete draft p95 \u22648s",
+    "source": "PRGD \u00a78 NFR-001; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/rag/hybrid.py",
+      "backend/app/services/documentation_agent.py",
+      "backend/app/core/observability.py"
+    ],
+    "api_route": "/api/v1/knowledge/retrieve; workflows",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Partial",
+    "gap": "Latency instrumentation/test boundary incomplete; no approved load measurement",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-002",
+    "requirement": "Horizontal agent/search scaling; \u2265500 concurrent encounters",
+    "source": "PRGD \u00a78 NFR-002; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/orchestration/graph.py",
+      "backend/app/usage_controls.py"
+    ],
+    "api_route": "/api/v1/workflows",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Partial",
+    "gap": "Monolith/no independent workers; SQLite admission; no 500 active workload proof",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-003",
+    "requirement": "99.5% uptime during hospital operating hours",
+    "source": "PRGD \u00a78 NFR-003; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/api/v1/endpoints/health.py",
+      "backend/app/core/observability.py"
+    ],
+    "api_route": "/api/v1/health; ready",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Blocked",
+    "gap": "No approved calendar/hosted SLI window/operational evidence",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-004",
+    "requirement": "Checkpointed retries/recovery without data loss",
+    "source": "PRGD \u00a78 NFR-004; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/orchestration/runtime.py",
+      "backend/app/services/workflow_orchestration_service.py"
+    ],
+    "api_route": "/api/v1/workflows",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Partial",
+    "gap": "Separate checkpoint/domain transactions; production crash matrix unverified",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-005",
+    "requirement": "TLS1.2+ transit; AES256 at rest",
+    "source": "PRGD \u00a78 NFR-005; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/core/config.py",
+      "backend/Dockerfile"
+    ],
+    "api_route": "all network/storage",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Blocked",
+    "gap": "Local HTTP/search storage lacks production encryption proof",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-006",
+    "requirement": "Hospital SSO/OIDC and MFA",
+    "source": "PRGD \u00a78 NFR-006; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/dependencies/auth.py",
+      "backend/app/security/jwt.py"
+    ],
+    "api_route": "/api/v1/auth/login",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Missing",
+    "gap": "Password/JWT exists; hospital federation/MFA implementation not found",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-007",
+    "requirement": "Fine-grained API/query authorization",
+    "source": "PRGD \u00a78 NFR-007; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/dependencies/rbac.py",
+      "backend/app/services/patient_access.py"
+    ],
+    "api_route": "all protected routes",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Partial",
+    "gap": "Two-role scope; D01 clinical data access policy pending",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-008",
+    "requirement": "Healthcare safeguards; no formal certification",
+    "source": "PRGD \u00a78 NFR-008; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/core/config.py",
+      "backend/app/services/audit_service.py"
+    ],
+    "api_route": "all data flows",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Blocked",
+    "gap": "Legal/clinical/provider terms and controls review pending; no compliance claim",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-009",
+    "requirement": "WCAG2.1 AA core workflows",
+    "source": "PRGD \u00a78 NFR-009; linked detailed sections 21\u201330",
+    "implementation": [
+      "frontend/app",
+      "frontend/components"
+    ],
+    "api_route": "review/intake UI",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Blocked",
+    "gap": "No comprehensive automated+manual/screen reader audit",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-010",
+    "requirement": "Each agent independently deployable/versioned",
+    "source": "PRGD \u00a78 NFR-010; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/orchestration/graph.py",
+      "backend/Dockerfile"
+    ],
+    "api_route": "internal agents",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Missing",
+    "gap": "Shared API process/image and no versioned worker contracts; D05 pending",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-011",
+    "requirement": "Real-time latency/error/queue dashboards",
+    "source": "PRGD \u00a78 NFR-011; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/core/observability.py",
+      "backend/app/api/v1/endpoints/health.py"
+    ],
+    "api_route": "/api/v1/metrics",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Partial",
+    "gap": "Process-local JSON metrics; no central durable agent dashboards/queue",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-012",
+    "requirement": "Central structured correlated logging",
+    "source": "PRGD \u00a78 NFR-012; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/core/logging.py",
+      "backend/app/core/observability.py"
+    ],
+    "api_route": "all API/agent events",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Partial",
+    "gap": "Structured context exists; central sink/redaction/access/retention unverified",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-013",
+    "requirement": "RPO\u226415m; RTO\u22644h PostgreSQL",
+    "source": "PRGD \u00a78 NFR-013; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/db/safety.py"
+    ],
+    "api_route": "operator recovery",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Blocked",
+    "gap": "No production independent PITR/restore drill",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-014",
+    "requirement": "Daily full backup and continuous WAL",
+    "source": "PRGD \u00a78 NFR-014; linked detailed sections 21\u201330",
+    "implementation": [
+      "backend/app/db/safety.py"
+    ],
+    "api_route": "operator backup",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Missing",
+    "gap": "No approved deployed backup/WAL ownership or automation evidence",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-015",
+    "requirement": "Externalized UI text for future multilingual rollout",
+    "source": "PRGD \u00a78 NFR-015; linked detailed sections 21\u201330",
+    "implementation": [
+      "frontend/components",
+      "frontend/app"
+    ],
+    "api_route": "UI",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Partial",
+    "gap": "Embedded English strings; full text externalization not implemented/verified",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-016",
+    "requirement": "Latest two Chrome/Edge/Safari/Firefox majors",
+    "source": "PRGD \u00a78 NFR-016; linked detailed sections 21\u201330",
+    "implementation": [
+      "frontend/package.json"
+    ],
+    "api_route": "UI",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Blocked",
+    "gap": "No approved version snapshot or full OS/browser run",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  },
+  {
+    "id": "NFR-017",
+    "requirement": "Tablet review/intake \u2265768px",
+    "source": "PRGD \u00a78 NFR-017; linked detailed sections 21\u201330",
+    "implementation": [
+      "frontend/app/globals.css"
+    ],
+    "api_route": "UI",
+    "service": "Cross-cutting; exact components in Implementation",
+    "database_impact": "Applicable domain/checkpoint/search/files/logs/backup stores",
+    "actor": "User/service/operator as control applies",
+    "authorization": "Not a new access grant; role/identity/data controls require D01/D03/D04",
+    "test_coverage": [],
+    "e2e_evidence": "NOT_RUN for production acceptance; scoped historical tests do not establish this NFR.",
+    "status": "Partial",
+    "gap": "Styles exist; keyboard/touch/reflow matrix not verified",
+    "owner": "TL responsible; SRE/Security/CR accountable by ownership ledger",
+    "decision": "D03/D04/D05/D06/D08 as applicable",
+    "evidence": "Static source at preserved baseline; historical independent audit PROJECT_AUDIT_REPORT.md / TEST_EXECUTION_REPORT.md; current checks only as recorded in STAGE_0_VERIFICATION_REPORT.md"
+  }
+]

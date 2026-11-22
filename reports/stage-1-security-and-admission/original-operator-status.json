@@ -1,0 +1,29 @@
+{
+  "exit_code": 0,
+  "original_store_sha256_before": "490f53b4b0da1e65bf47de191144da6bc9ab4345616f17305c16b6fdecb3b6d7",
+  "original_store_sha256_after": "490f53b4b0da1e65bf47de191144da6bc9ab4345616f17305c16b6fdecb3b6d7",
+  "store_unchanged": true,
+  "status": {
+    "enabled": true,
+    "leases": [
+      {
+        "lease_id": "491036f26ae34e33b74e2d308d919acb",
+        "expires_utc_epoch": 1793781614,
+        "uncertain": true,
+        "expired": true
+      },
+      {
+        "lease_id": "5de5b805917f457a902ec01ea1f914eb",
+        "expires_utc_epoch": 1793772877,
+        "uncertain": true,
+        "expired": true
+      },
+      {
+        "lease_id": "f0bd6393e671425aa74f904fe2e37e9d",
+        "expires_utc_epoch": 1794982896,
+        "uncertain": true,
+        "expired": true
+      }
+    ]
+  }
+}

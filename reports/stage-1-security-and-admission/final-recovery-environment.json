@@ -1,0 +1,7 @@
+{
+  "owned_recovery_container": "mediflow-stage1-app-recovery-6f234b06",
+  "stopped_after_verification": true,
+  "owned_named_volume_retained": "mediflow-stage1-app-recovery-6f234b06-data",
+  "actual_original_5545_not_restarted": true,
+  "actual_original_5545_running": true
+}

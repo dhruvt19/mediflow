@@ -39,6 +39,8 @@ class RagRuntime:
         reranker: CrossEncoderReranker,
         retriever: HybridRetriever,
         ingestion: IngestionService,
+        ingestion_qdrant_client: QdrantClient | None = None,
+        ingestion_elasticsearch_client: Elasticsearch | None = None,
     ) -> None:
         self._qdrant_client = qdrant_client
         self._elasticsearch_client = elasticsearch_client
@@ -48,17 +50,25 @@ class RagRuntime:
         self.reranker = reranker
         self.retriever = retriever
         self.ingestion = ingestion
+        self._ingestion_qdrant_client = ingestion_qdrant_client
+        self._ingestion_elasticsearch_client = ingestion_elasticsearch_client
 
     @classmethod
     def create(cls, settings: Settings) -> RagRuntime:
         timeout = settings.rag_request_timeout_seconds
         qdrant_client = QdrantClient(
             url=settings.qdrant_url,
+            api_key=settings.qdrant_api_key or None,
             timeout=timeout,
             check_compatibility=True,
         )
         elasticsearch_client = Elasticsearch(
             settings.elasticsearch_url,
+            basic_auth=(
+                (settings.elasticsearch_username, settings.elasticsearch_password)
+                if settings.elasticsearch_username and settings.elasticsearch_password
+                else None
+            ),
             request_timeout=timeout,
         )
         qdrant = QdrantRepository(
@@ -86,13 +96,37 @@ class RagRuntime:
             rerank_candidates=settings.rag_rerank_candidates,
             reranker_model=settings.reranker_model,
         )
-        ingestion = IngestionService(qdrant, elasticsearch, embeddings)
-        logger.info(
-            "RagRuntime initialized (qdrant=%s, elasticsearch=%s, embedding_model=%s)",
-            settings.qdrant_url,
-            settings.elasticsearch_url,
-            settings.embedding_model,
-        )
+        ingestion_qdrant_client = None
+        ingestion_elasticsearch_client = None
+        ingestion_qdrant = qdrant
+        ingestion_elasticsearch = elasticsearch
+        if settings.qdrant_ingestion_api_key:
+            ingestion_qdrant_client = QdrantClient(
+                url=settings.qdrant_url,
+                api_key=settings.qdrant_ingestion_api_key,
+                timeout=timeout,
+                check_compatibility=True,
+            )
+            ingestion_qdrant = QdrantRepository(
+                ingestion_qdrant_client,
+                collection_name=settings.qdrant_collection,
+                vector_size=settings.embedding_dimension,
+            )
+        if settings.elasticsearch_ingestion_username:
+            ingestion_elasticsearch_client = Elasticsearch(
+                settings.elasticsearch_url,
+                basic_auth=(
+                    settings.elasticsearch_ingestion_username,
+                    settings.elasticsearch_ingestion_password,
+                ),
+                request_timeout=timeout,
+            )
+            ingestion_elasticsearch = ElasticsearchRepository(
+                ingestion_elasticsearch_client,
+                index_name=settings.elasticsearch_index,
+            )
+        ingestion = IngestionService(ingestion_qdrant, ingestion_elasticsearch, embeddings)
+        logger.info("RagRuntime initialized", extra={"event": "rag.initialized"})
         return cls(
             qdrant_client=qdrant_client,
             elasticsearch_client=elasticsearch_client,
@@ -102,9 +136,20 @@ class RagRuntime:
             reranker=reranker,
             retriever=retriever,
             ingestion=ingestion,
+            ingestion_qdrant_client=ingestion_qdrant_client,
+            ingestion_elasticsearch_client=ingestion_elasticsearch_client,
         )
 
     def close(self) -> None:
+        for client in (self._ingestion_qdrant_client, self._ingestion_elasticsearch_client):
+            if client is not None:
+                try:
+                    client.close()
+                except Exception:
+                    logger.warning(
+                        "Ingestion client close failed",
+                        extra={"event": "rag.ingestion.close_failed"},
+                    )
         try:
             self._qdrant_client.close()
         except Exception:

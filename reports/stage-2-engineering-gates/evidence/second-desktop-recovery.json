@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "action": "Relaunched installed Docker Desktop after all host Docker processes were absent",
+  "root_cause": "Not established",
+  "original_identities_images_bindings_mounts_preserved": true,
+  "started_originals": [
+    "/mediflow-test-pg",
+    "/mediflow-postgres-app",
+    "/mediflow-stage4-scratch-20261118",
+    "/mediflow-stage3-pytest-20261118",
+    "/mediflow-stage2-pytest-20261117",
+    "/mediflow-stage2-e2e-20261117",
+    "/mediflow-acceptance-20261102",
+    "/mediflow-mf04-faults-20261102",
+    "/mediflow-damaged-inspection-20261102",
+    "/mediflow-backup-validation-20261102",
+    "/mediflow-phase12-test-pg",
+    "/mediflow-postgres-test"
+  ],
+  "retired_fixtures_and_corrupt_legacy_database_excluded": true,
+  "schema_operations": 0,
+  "persistent_resources_deleted": 0,
+  "quota_changes": 0
+}

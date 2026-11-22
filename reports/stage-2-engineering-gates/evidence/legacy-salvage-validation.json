@@ -1,0 +1,49 @@
+{
+  "candidate": "e6371b85539201254cfa08db0ebe8bf62d03df33e4edf3c43d2abb7616dd44d9",
+  "name": "mediflow-stage2-salvage-validation-57c318e33a1a548a",
+  "volume": "mediflow-stage2-salvage-validation-57c318e33a1a548a-data",
+  "network": "none",
+  "host_ports": false,
+  "source_volume_modified": false,
+  "wal_reset": false,
+  "cutover": false,
+  "input_kind": "experimental reconstructed-checkpoint read-only logical salvage",
+  "preincident_business_equality_proven": false,
+  "original_owners_and_acls_restored": true,
+  "database_owners_locales_and_acls_match_source": true,
+  "extra_bootstrap_role_created": false,
+  "structural_validation": "PASS",
+  "databases": {
+    "mediflow": {
+      "restore": "PASS",
+      "amcheck": "PASS",
+      "unvalidated_constraints": 0,
+      "tables": 17,
+      "input_sha256": "14beb7b95eb5636fbadc52d969d057a57b1a4cf6d412831fe82be878207e9000",
+      "source_row_counts_and_data_digests_equal": true
+    },
+    "mediflow_test": {
+      "restore": "PASS",
+      "amcheck": "PASS",
+      "unvalidated_constraints": 0,
+      "tables": 4,
+      "input_sha256": "29f6a08c4f8e8d373b04f64ba06303c9c1ecb684dd4f7d05a044991802de003c",
+      "source_row_counts_and_data_digests_equal": true
+    },
+    "postgres": {
+      "restore": "PASS",
+      "amcheck": "PASS",
+      "unvalidated_constraints": 0,
+      "tables": 0,
+      "input_sha256": "ecdb6eca11a4b8c2e57f1819656de83e3b958a663f2c19c9ab6201fae5180e33",
+      "source_row_counts_and_data_digests_equal": true
+    }
+  },
+  "source_archive_sha256": "67dbd9d3ab14b6f6024cf2838a33574c65b4deb98dd136abae2dac612ed886d9",
+  "gate_limit": "Structural recovery of an explicitly reconstructed archived-source snapshot; not proof of pre-incident business completeness, clinical suitability or source cutover.",
+  "operator_script_hashes": {
+    "try_paused_forensic_export.py": "e0235f6ebb9c0f6cb2454262fbf711f9c69e3af2acc3c89cec0ab3b14834d143",
+    "inspect_restarted_salvage_metadata.py": "ad91d26875d482190e9855fb5d14343266b9f825993626aa3318bedd3d8210f7",
+    "validate_salvaged_exports.py": "ca46dc4a5bb7f9966f4769256dfcbc05ec5dbb43a992d1dbbfd80f70fd8b6915"
+  }
+}

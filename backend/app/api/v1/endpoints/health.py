@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import DatabaseUnavailableError
+from app.core.observability import metrics
 from app.core.traffic import TrafficUnavailable, get_traffic_controls
 from app.schemas.common import HealthResponse
 
@@ -28,6 +29,24 @@ def usage_readiness(request: Request) -> dict[str, str]:
     if not controls.readiness():
         raise TrafficUnavailable()
     return {**readiness, "usage_controls": "ready", "enforcement_scope": "single_host"}
+
+
+@router.get("/metrics")
+def process_metrics(request: Request) -> dict[str, object]:
+    """Expose this process's counters. They are not a cluster total."""
+
+    registry = getattr(request.app.state, "operational_metrics", metrics)
+    series = [
+        {
+            "operation": operation,
+            "outcome": outcome,
+            "category": category,
+            "count": measurement.count,
+            "duration_ms_total": measurement.duration_ms_total,
+        }
+        for (operation, outcome, category), measurement in sorted(registry.snapshot().items())
+    ]
+    return {"scope": "single_process", "series": series}
 
 
 @router.get("/health", response_model=HealthResponse)

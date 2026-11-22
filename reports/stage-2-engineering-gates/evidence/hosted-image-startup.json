@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "backend_image": "mediflow-api:ci",
+  "frontend_image": "mediflow-frontend:ci",
+  "probes": {
+    "backend": "{\"database\": \"ready\", \"usage_controls\": \"ready\", \"enforcement_scope\": \"single_host\"}",
+    "frontend": "200"
+  },
+  "real_provider_calls": 0,
+  "provider_key_supplied": false,
+  "backend_network_internal": true,
+  "frontend_network": "none",
+  "persistent_mounts": false,
+  "host_ports_published": false
+}

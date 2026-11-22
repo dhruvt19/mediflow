@@ -22,7 +22,7 @@ from app.llm.structured import complete_structured
 from app.llm.types import LlmRequest
 from app.orchestration.state import KnowledgeRetrievalResult, WorkflowState
 from app.rag.models import RankedPassage, RetrievalResult
-from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
+from app.services.knowledge_retrieval_service import KnowledgeSearchService
 
 logger = get_logger(__name__)
 
@@ -72,8 +72,7 @@ class KnowledgeRetrievalAgent:
     def __init__(
         self,
         llm_client: object,
-        knowledge_service: KnowledgeRetrievalApplicationService
-        | EmptyKnowledgeRetrievalApplicationService,
+        knowledge_service: KnowledgeSearchService,
     ) -> None:
         self._llm = llm_client
         self._knowledge = knowledge_service
@@ -88,6 +87,7 @@ class KnowledgeRetrievalAgent:
                 system_prompt=KNOWLEDGE_QUERY_SYSTEM,
                 user_prompt=_build_user_prompt(state),
                 workflow_id=state.get("workflow_id"),
+                case_id=state.get("case_id"),
             ),
             KnowledgeQueryOutput,
         )

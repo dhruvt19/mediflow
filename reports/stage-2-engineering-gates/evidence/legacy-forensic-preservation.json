@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "source_container": "ef9ab4321bfecaa34f3bdf52aa600256e92c8959d9bad6d4bbbc25edf64ef2b6",
+  "source_volume": "mediflow_mediflow_postgres_data",
+  "source_stopped": true,
+  "all_other_users_of_volume_stopped": true,
+  "archive_private": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage2-20261120T061200Z\\legacy-postgres-forensic.tar",
+  "sha256": "67dbd9d3ab14b6f6024cf2838a33574c65b4deb98dd136abae2dac612ed886d9",
+  "bytes": 149480448,
+  "archive_members": 1729,
+  "read_only_mount": true,
+  "source_mutations": 0,
+  "wal_reset_operations": 0,
+  "database_restore_operations": 0,
+  "root_cause": "Not established; checkpoint failure discovered after approved engine recovery"
+}

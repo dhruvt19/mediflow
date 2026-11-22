@@ -1,3 +1,22 @@
+# MediFlow project audit — 19 November 2026
+
+**Release decision: NO.** The Phase 12 academic product is estimated at **95% implemented, 76% E2E verified and 45% production ready**. Functional pending is 5 percentage points on the rubric. Stage 4 alone is **87.26% verified**, with hosted CI and the shared Elasticsearch rollout open. These are rubric scores rather than schedule estimates. Confidence is medium.
+
+The baseline is `master` at `e9726a6`, aligned with the locally known `origin/master`, plus 21 modified and 24 untracked non-ignored paths. Before this report update, Git listed 765 tracked and 794 tracked or untracked non-ignored paths. See the file matrix for coverage limits. The release blockers are the shared search service accepting anonymous requests (one confirmed P1), the outstanding live-provider acceptance gate (one P1), and the unpublished hosted CI workflow (one P1). No P0 was confirmed within the evidence reviewed.
+
+**Stack and current health.** Next.js 16.4.6 and React 19.2.8, Python 3.12.2 and FastAPI, SQLAlchemy/Alembic and PostgreSQL, LangGraph checkpoints, Qdrant and Elasticsearch, and an OpenAI-compatible provider path. Local TypeScript, ESLint, Vitest, Ruff and guarded offline pytest passed. The disposable Docker frontend, API and database ran together. Prior browser/API evidence shows clinical document finalization with synthetic records and a fake LLM. Current and historical test scopes are in the [execution report](TEST_EXECUTION_REPORT.md).
+
+**What changed.** Since the 17 November baseline (`7304737`), Git reports 372 changed paths through the current HEAD. Stage 1 added the protected DB guard and upgraded Next.js. Stage 2 exercised safe startup and synthetic finalization, added explicit interview transfer and reviewed action dispatch, and strengthened grounding. Stage 3 added dummy-hash authentication, workflow durability and guarded acceptance. The local Stage 4 diff adds CI, containers, startup secret validation, authenticated search and readiness/metrics operations. Git establishes changes and sequence; attributing individual changes to a specific agent would require provenance beyond the repository.
+
+**Partial or missing release work.** The graph action node remains a mock by design. Real side effects go through the separate approved action path. An unchanged-threshold live benchmark has yet to pass. Hosted CI evidence, a shared-search restore rehearsal, aggregated monitoring and a release-environment rehearsal remain open. The draft PRGD's expanded roles, SSO/MFA and other draft requirements remain outside the scored Phase 12 scope.
+
+See [score and feature tracker](PROJECT_COMPLETION_TRACKER.md), [current defects](ERROR_AND_BUG_REPORT.md), [release steps](PROJECT_ROADMAP.md), [architecture](ARCHITECTURE.md), and [Stage 4 criterion evidence](STAGE4_REMEDIATION_TRACKER.md).
+
+## Historical baseline — 17 November 2026
+
+The original audit below records the earlier checkout and test session. This update supersedes its point-in-time conclusions.
+
+
 # MediFlow project audit
 
 Audit date: 17 November 2026. Repository: `C:\Users\USER\Downloads\Mediflow`. Git HEAD: `7304737` (`chore: shorten pylint guard comments on RBAC-protected list routes`), branch `master`, even with `origin/master`. The running system is the uncommitted working tree, not that commit.

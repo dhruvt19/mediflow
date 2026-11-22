@@ -15,6 +15,8 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, ValidationError, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 
 class Environment(str, Enum):
@@ -24,6 +26,79 @@ class Environment(str, Enum):
     TEST = "test"
     STAGING = "staging"
     PRODUCTION = "production"
+
+
+_PLACEHOLDER_MARKERS = (
+    "change-me",
+    "changeme",
+    "replace-me",
+    "replace-with",
+    "replace_with",
+    "your-secret",
+    "your_secret",
+    "placeholder",
+    "development",
+    "dev-secret",
+    "test-only",
+    "do-not-use-in-production",
+    "example",
+)
+
+
+def _insecure_secret(value: str, *, default: str, minimum_bytes: int) -> bool:
+    folded = value.casefold()
+    return (
+        value == default
+        or value != value.strip()
+        or len(value.encode("utf-8")) < minimum_bytes
+        or len(set(value)) < 8
+        or any(marker in folded for marker in _PLACEHOLDER_MARKERS)
+    )
+
+
+def _insecure_database_url(value: str, *, default: str) -> bool:
+    try:
+        url = make_url(value)
+        password = url.password or ""
+        return (
+            value == default
+            or value != value.strip()
+            or url.drivername != "postgresql+psycopg"
+            or not url.host
+            or not url.database
+            or not url.username
+            # Preserve TLS options, but disallow libpq host/port/user/password
+            # query overrides that could replace the validated target/credentials.
+            or bool(
+                set(url.query)
+                - {
+                    "sslmode",
+                    "sslrootcert",
+                    "sslcert",
+                    "sslkey",
+                    "connect_timeout",
+                    "application_name",
+                }
+            )
+            or password.casefold() in {"postgres", "mediflow", "password", "admin"}
+            or _insecure_secret(password, default="", minimum_bytes=16)
+        )
+    except (ArgumentError, ValueError, TypeError):
+        return True
+
+
+def _reject_setting(settings_type: type, loc: str, code: str, message: str) -> None:
+    raise ValidationError.from_exception_data(
+        settings_type.__name__,
+        [
+            {
+                "type": PydanticCustomError(code, message),
+                "loc": (loc,),
+                "input": None,
+            }
+        ],
+        hide_input=True,
+    )
 
 
 class Settings(BaseSettings):
@@ -48,7 +123,7 @@ class Settings(BaseSettings):
 
     # --- Database ---
     database_url: str = Field(
-        default="postgresql+psycopg://mediflow:change-me@localhost:5432/mediflow"
+        default="postgresql+psycopg://mediflow:change-me@localhost:5432/mediflow", repr=False
     )
 
     # --- JWT / Auth ---
@@ -63,8 +138,15 @@ class Settings(BaseSettings):
 
     # --- Phase 5: Hybrid RAG (knowledge indexes only; never patient data) ---
     qdrant_url: str = Field(default="http://localhost:6333")
+    qdrant_api_key: str = Field(default="", repr=False)
+    qdrant_ingestion_api_key: str = Field(default="", repr=False)
     qdrant_collection: str = Field(default="mediflow_knowledge")
     elasticsearch_url: str = Field(default="http://localhost:9200")
+    elasticsearch_username: str = Field(default="")
+    elasticsearch_password: str = Field(default="", repr=False)
+    elasticsearch_ingestion_username: str = Field(default="")
+    elasticsearch_ingestion_password: str = Field(default="", repr=False)
+    rag_separate_ingestion_credentials: bool = False
     elasticsearch_index: str = Field(default="mediflow_knowledge")
     embedding_model: str = Field(default="BAAI/bge-small-en-v1.5")
     embedding_dimension: int = Field(default=384, gt=0)
@@ -166,51 +248,70 @@ class Settings(BaseSettings):
         return value
 
     @model_validator(mode="after")
-    def _validate_jwt_signing_configuration(self) -> Self:
-        """Production-like deployments require explicit, non-placeholder HMAC keys."""
+    def _validate_production_secrets(self) -> Self:
+        """Staging and production refuse missing or placeholder credentials.
+
+        Development and test keep their explicit synthetic defaults. Error
+        payloads never include the secret value.
+        """
+        if bool(self.elasticsearch_username) != bool(self.elasticsearch_password):
+            _reject_setting(
+                type(self),
+                "elasticsearch_password",
+                "elasticsearch_configuration",
+                "Elasticsearch username and password must be supplied together.",
+            )
+        if bool(self.elasticsearch_ingestion_username) != bool(
+            self.elasticsearch_ingestion_password
+        ):
+            _reject_setting(
+                type(self),
+                "elasticsearch_ingestion_password",
+                "elasticsearch_configuration",
+                "Elasticsearch ingestion username and password must be supplied together.",
+            )
+        if self.rag_separate_ingestion_credentials and (
+            not self.qdrant_api_key
+            or not self.qdrant_ingestion_api_key
+            or self.qdrant_api_key == self.qdrant_ingestion_api_key
+            or not self.elasticsearch_username
+            or not self.elasticsearch_ingestion_username
+            or self.elasticsearch_username == self.elasticsearch_ingestion_username
+        ):
+            _reject_setting(
+                type(self),
+                "rag_separate_ingestion_credentials",
+                "search_identity_configuration",
+                "Separate configured query and ingestion identities are required.",
+            )
         if self.app_env not in (Environment.PRODUCTION, Environment.STAGING):
             return self
 
-        key = self.jwt_secret_key
-        default = type(self).model_fields.get("jwt_secret_key").default
-        placeholders = (
-            "change-me",
-            "changeme",
-            "replace-me",
-            "replace_with",
-            "your-secret",
-            "your_secret",
-            "placeholder",
-            "development",
-            "dev-secret",
-            "test-only",
-            "do-not-use-in-production",
-            "example",
-        )
+        field_definitions = dict(type(self).model_fields)
+        jwt_default = str(field_definitions["jwt_secret_key"].default)
         minimum_bytes = {"HS256": 32, "HS384": 48, "HS512": 64}[self.jwt_algorithm]
-        if (
-            key == default
-            or key != key.strip()
-            or len(key.encode("utf-8")) < minimum_bytes
-            or len(set(key)) < 8
-            or any(marker in key.casefold() for marker in placeholders)
-        ):
-            # Do not attach the settings input: it contains signing material.
-            # Even errors()/json(), in addition to startup tracebacks, stay safe.
-            raise ValidationError.from_exception_data(
-                type(self).__name__,
-                [
-                    {
-                        "type": PydanticCustomError(
-                            "jwt_signing_configuration",
-                            "Secure explicit JWT signing configuration is required "
-                            "for staging/production.",
-                        ),
-                        "loc": ("jwt_secret_key",),
-                        "input": None,
-                    }
-                ],
-                hide_input=True,
+        if _insecure_secret(self.jwt_secret_key, default=jwt_default, minimum_bytes=minimum_bytes):
+            _reject_setting(
+                type(self),
+                "jwt_secret_key",
+                "jwt_signing_configuration",
+                "Secure explicit JWT signing configuration is required for staging/production.",
+            )
+        database_default = str(field_definitions["database_url"].default)
+        if _insecure_database_url(self.database_url, default=database_default):
+            _reject_setting(
+                type(self),
+                "database_url",
+                "database_configuration",
+                "A non-placeholder database URL is required for staging/production.",
+            )
+        if _insecure_secret(self.traffic_key_secret, default="", minimum_bytes=32):
+            _reject_setting(
+                type(self),
+                "traffic_key_secret",
+                "traffic_configuration",
+                "A non-placeholder traffic authentication secret is required "
+                "for staging/production.",
             )
         return self
 

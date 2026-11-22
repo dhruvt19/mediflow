@@ -11,13 +11,13 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import math
 import sqlite3
 import time
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -51,6 +51,37 @@ class ProviderInputTooLarge(AppError):
 
     def __init__(self) -> None:
         super().__init__("The AI input exceeds the configured capacity.")
+
+
+@dataclass(frozen=True)
+class TerminalEvidence:
+    """Trusted operator's independent terminal evidence, never a TTL inference."""
+
+    reference_sha256: str
+    provider_request_reference: str
+    outcome: str
+    operator: str
+
+    def __post_init__(self) -> None:
+        if (
+            not all(
+                isinstance(value, str)
+                for value in (
+                    self.reference_sha256,
+                    self.provider_request_reference,
+                    self.outcome,
+                    self.operator,
+                )
+            )
+            or len(self.reference_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in self.reference_sha256)
+            or self.outcome not in {"completed", "failed", "cancelled", "not_executed"}
+            or not self.provider_request_reference.strip()
+            or not self.operator.strip()
+            or len(self.provider_request_reference) > 256
+            or len(self.operator) > 128
+        ):
+            raise ValueError("Independent terminal evidence metadata is required.")
 
 
 class TrafficControls:
@@ -114,7 +145,7 @@ class TrafficControls:
         ).hexdigest()
 
     @contextmanager
-    def transaction(self) -> Iterator[sqlite3.Connection]:
+    def transaction(self, *, prune_expired: bool = True) -> Iterator[sqlite3.Connection]:
         db = None
         try:
             # Never silently recreate a deleted store while a worker is alive.
@@ -124,7 +155,8 @@ class TrafficControls:
             db.execute("PRAGMA synchronous=EXTRA")
             db.execute("BEGIN IMMEDIATE")
             now = int(self.clock())
-            db.execute("DELETE FROM counters WHERE end <= ?", (now,))
+            if prune_expired:
+                db.execute("DELETE FROM counters WHERE end <= ?", (now,))
             yield db
             db.commit()
         except (OSError, sqlite3.Error):
@@ -198,25 +230,78 @@ class TrafficControls:
             else:
                 db.execute("UPDATE leases SET uncertain=1 WHERE id=?", (lease,))
 
-    def reconcile(self, lease: str, *, provider_confirmed_terminal: bool) -> None:
-        """Operator-only release; never infer termination from elapsed time."""
-        if not provider_confirmed_terminal:
+    def reconcile(
+        self,
+        lease: str,
+        *,
+        provider_confirmed_terminal: bool,
+        evidence: TerminalEvidence | None = None,
+    ) -> bool:
+        """Archive a terminal uncertain lease atomically; never refund call credits.
+
+        Only the explicitly authorized operator command calls this method. The
+        audit table is created on that operation, not on application startup.
+        Repeated matching evidence returns False; conflicting evidence fails.
+        """
+        if provider_confirmed_terminal is not True or not isinstance(evidence, TerminalEvidence):
             raise ValueError("Provider termination must be independently confirmed.")
-        with self.transaction() as db:
+        with self.transaction(prune_expired=False) as db:
             db.execute(
-                "DELETE FROM leases WHERE id=? AND (uncertain=1 OR expires<=?)",
-                (lease, int(self.clock())),
+                "CREATE TABLE IF NOT EXISTS reconciliation_audit ("
+                "lease_id TEXT PRIMARY KEY, subject TEXT NOT NULL, expires INTEGER NOT NULL, "
+                "uncertain INTEGER NOT NULL, reconciled_at INTEGER NOT NULL, "
+                "outcome TEXT NOT NULL, evidence_sha256 TEXT NOT NULL, "
+                "provider_reference_tag TEXT NOT NULL, operator_tag TEXT NOT NULL)"
             )
+            previous = db.execute(
+                "SELECT outcome,evidence_sha256 FROM reconciliation_audit WHERE lease_id=?",
+                (lease,),
+            ).fetchone()
+            if previous:
+                if previous != (evidence.outcome, evidence.reference_sha256):
+                    raise ValueError("Conflicting reconciliation evidence.")
+                return False
+            row = db.execute(
+                "SELECT subject,expires,uncertain FROM leases WHERE id=?", (lease,)
+            ).fetchone()
+            if row is None:
+                raise ValueError("Unknown lease; no accounting change made.")
+            if not row[2] and row[1] > int(self.clock()):
+                raise ValueError("Active lease is not eligible for operator reconciliation.")
+            db.execute(
+                "INSERT INTO reconciliation_audit VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    lease,
+                    *row,
+                    int(self.clock()),
+                    evidence.outcome,
+                    evidence.reference_sha256,
+                    self.identity("provider_reference", evidence.provider_request_reference),
+                    self.identity("operator", evidence.operator),
+                ),
+            )
+            db.execute("DELETE FROM leases WHERE id=?", (lease,))
+            return True
+
+    def status(self) -> list[dict[str, object]]:
+        """Inspect reservations without pruning counters or changing any lease."""
+        try:
+            with sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=2) as db:
+                return [
+                    {
+                        "lease_id": row[0],
+                        "expires_utc_epoch": row[1],
+                        "uncertain": bool(row[2]),
+                        "expired": row[1] <= int(self.clock()),
+                    }
+                    for row in db.execute("SELECT id,expires,uncertain FROM leases ORDER BY id")
+                ]
+        except (OSError, sqlite3.Error):
+            raise TrafficUnavailable() from None
 
     def readiness(self) -> bool:
-        with self.transaction() as db:
-            return (
-                db.execute(
-                    "SELECT count(*) FROM leases WHERE uncertain=1 OR expires<=?",
-                    (math.floor(self.clock()),),
-                ).fetchone()[0]
-                == 0
-            )
+        """Report uncertain capacity without mutating historical quota counters."""
+        return not any(lease["uncertain"] or lease["expired"] for lease in self.status())
 
 
 def enabled(settings: Settings) -> bool:

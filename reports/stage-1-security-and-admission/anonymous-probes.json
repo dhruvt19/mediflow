@@ -1,0 +1,65 @@
+[
+  {
+    "url": "http://127.0.0.1:9200/",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:9200/_cat/indices?format=json&h=index,docs.count,store.size",
+    "status": 200,
+    "metadata": [
+      {
+        "index": "mediflow_test_8f8db68e892c4efb90638adefd913317",
+        "docs.count": "0",
+        "store.size": "249b"
+      },
+      {
+        "index": "mediflow_knowledge",
+        "docs.count": "43",
+        "store.size": "63.1kb"
+      },
+      {
+        "index": "mediflow_demo_knowledge",
+        "docs.count": "43",
+        "store.size": "63.1kb"
+      }
+    ]
+  },
+  {
+    "url": "http://127.0.0.1:9200/_snapshot",
+    "status": 200,
+    "metadata": {}
+  },
+  {
+    "url": "http://127.0.0.1:6333/collections",
+    "status": 200,
+    "metadata": {
+      "result": {
+        "collections": [
+          {
+            "name": "mediflow_demo_knowledge"
+          },
+          {
+            "name": "mediflow_knowledge"
+          },
+          {
+            "name": "mediflow_test_8f8db68e892c4efb90638adefd913317"
+          }
+        ]
+      },
+      "status": "ok",
+      "time": 0.001114294
+    }
+  },
+  {
+    "url": "http://127.0.0.1:9000/api/system/status",
+    "status": 200
+  },
+  {
+    "url": "http://127.0.0.1:8000/api/v1/ready",
+    "error_type": "URLError"
+  },
+  {
+    "url": "http://127.0.0.1:8086/api/v1/ready",
+    "error_type": "URLError"
+  }
+]

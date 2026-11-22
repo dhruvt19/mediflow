@@ -1,0 +1,63 @@
+{
+  "contract_version": "S0-RC-4",
+  "production_status": "BLOCKED",
+  "patient_data_use": "BLOCKED",
+  "conditions": [
+    {
+      "id": "PC-01",
+      "requirement": "Qualified clinical workflow/corpus review and UAT",
+      "owner_role": "Appropriate clinical reviewer before real clinical use",
+      "mandatory": true,
+      "status": "PENDING"
+    },
+    {
+      "id": "PC-02",
+      "requirement": "Security, privacy, identity and provider/data-use acceptance",
+      "owner_role": "Owner plus appropriate institutional/professional review for the actual deployment",
+      "mandatory": true,
+      "status": "PENDING"
+    },
+    {
+      "id": "PC-03",
+      "requirement": "Actual operating account, budget, staff/key/backup authority",
+      "owner_role": "Owner and actual production operators/custodians",
+      "mandatory": true,
+      "status": "PENDING"
+    },
+    {
+      "id": "PC-04",
+      "requirement": "Correctness/data-integrity/authorization fixes for A01-A16 and S0-R01",
+      "owner_role": "Project owner/developer",
+      "mandatory": true,
+      "status": "PENDING"
+    },
+    {
+      "id": "PC-05",
+      "requirement": "Independent worker implementation and compatible versioned deployment contracts",
+      "owner_role": "Project owner/developer",
+      "mandatory": true,
+      "status": "PENDING"
+    },
+    {
+      "id": "PC-06",
+      "requirement": "Real-provider LLM/RAG grounding/no-match and full workflow failure/denial evidence",
+      "owner_role": "Project owner/developer and applicable clinical review",
+      "mandatory": true,
+      "status": "PENDING"
+    },
+    {
+      "id": "PC-07",
+      "requirement": "Original load/latency/availability/RPO/RTO/accessibility/browser measurements",
+      "owner_role": "Owner plus actual operational/accessibility reviewers as applicable",
+      "mandatory": true,
+      "status": "PENDING"
+    },
+    {
+      "id": "PC-08",
+      "requirement": "Candidate-specific production release/rollout/rollback approval and evidence",
+      "owner_role": "Owner and actual deployment authorities",
+      "mandatory": true,
+      "status": "PENDING"
+    }
+  ]
+}

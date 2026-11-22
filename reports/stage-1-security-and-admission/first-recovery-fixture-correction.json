@@ -1,0 +1,7 @@
+{
+  "status": "FAILED_TEST_FIXTURE_CORRECTED",
+  "reason": "The first scratch recovery database used tmpfs and a dynamically republished port; those are unsuitable for stop/start persistence/reconnection testing. Its owned test API process was stopped after it could not reconnect. Original source database and quota were not changed.",
+  "replacement_fixture": "Owned named volume plus fixed localhost mapping, restored from the same private native dump",
+  "original_application_database_port": 5545,
+  "original_source_database_restarted": false
+}

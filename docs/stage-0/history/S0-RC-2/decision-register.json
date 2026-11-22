@@ -1,0 +1,85 @@
+{
+  "contract_version": "S0-RC-2",
+  "request_authority": {
+    "actor": "requesting user",
+    "source": "current chat user instruction",
+    "quote": "do whaever you need to do to complete stage 0",
+    "scope": "Engineering work and routine technical preparation; no inferred clinical/data/production sign-off"
+  },
+  "decisions": [
+    {
+      "id": "D01",
+      "title": "Roles and access",
+      "selected_or_proposed_contract": "Keep Doctor and Administrator as the current product roles; do not invent two new roles. Production clinical-record access requires an assigned active encounter; an appointment alone is not proposed as sufficient clinical-history authority. Clinically relevant history can be read for that authorized patient, while mutation stays scoped to the assigned encounter. Admin operational termination must be distinct from a clinician review decision; clinical proposal acceptance requires the agreed clinician permission. These are target-policy proposals where they differ from source.",
+      "required_authority": "Product Owner; Clinical Reviewer; Security",
+      "status": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+      "owner_engineering_plan": "APPROVED",
+      "human_domain_release_approval": "PENDING"
+    },
+    {
+      "id": "D02",
+      "title": "Review, finalization and actions",
+      "selected_or_proposed_contract": "Keep distinct draft acceptance and clinical finalization. Graph acceptance creates a drafted document; explicit doctor submit/finalize commits reviewed content. A separate explicit action confirmation must bind the finalized document identity, version/content identity and current actor authorization. Edits/rejection/reopen invalidate stale eligibility. Retain default two AI regenerations and the existing configurable 0-10 bound; human rejection/reopen remains uncapped and audited unless a reviewer approves another policy. Graph completion and communication drafts never mean external execution.",
+      "required_authority": "Product Owner; Clinical Reviewer; Security",
+      "status": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+      "owner_engineering_plan": "APPROVED",
+      "human_domain_release_approval": "PENDING"
+    },
+    {
+      "id": "D03",
+      "title": "Deployment target",
+      "selected_or_proposed_contract": "AWS ap-south-1 reference architecture selected; private ECS/BFF/API, RDS PostgreSQL, compatible private Elasticsearch/Qdrant, S3, KMS/Secrets Manager and central telemetry. No account provisioned, spend approved, actual operator appointed or clinical-data residency accepted. See PRODUCTION_REFERENCE_ARCHITECTURE.md.",
+      "required_authority": "Project Owner; production operator; Security",
+      "status": "REFERENCE_ARCHITECTURE_SELECTED; INSTITUTIONAL_ACCEPTANCE_PENDING",
+      "owner_engineering_plan": "TECHNICAL_SELECTION_DELEGATED",
+      "human_domain_release_approval": "PENDING"
+    },
+    {
+      "id": "D04",
+      "title": "Provider and data boundary",
+      "selected_or_proposed_contract": "For synthetic engineering tests retain the previously exercised Groq OpenAI-compatible adapter and openai/gpt-oss-120b alias, BAAI/bge-small-en-v1.5 embeddings and cross-encoder/ms-marco-MiniLM-L-6-v2 reranker. Record exact model/asset revisions during provisioning; aliases are not immutable revisions. No silent fallback, PHI transfer, live patient messaging or provider-budget bypass. Production provider/region/retention/data-use approval remains required; no paid call is made by Stage 0 closeout.",
+      "required_authority": "Project Owner; Clinical Reviewer; production Security/Privacy",
+      "status": "SYNTHETIC_PROVIDER_SELECTED; PRODUCTION_DATA_APPROVAL_PENDING",
+      "owner_engineering_plan": "TECHNICAL_SELECTION_DELEGATED",
+      "human_domain_release_approval": "PENDING"
+    },
+    {
+      "id": "D05",
+      "title": "Agent deployment requirement",
+      "selected_or_proposed_contract": "Retain original production NFR-010 and affected NFR-002: independently deployable/versioned workers remain mandatory implementation/verification work. Choose Option A for the production target. The current modular monolith remains the preserved engineering baseline, not a waiver or a 100% claim. Do not implement worker extraction during Stage 0.",
+      "required_authority": "Delegated engineering selection; Project Owner confirms release contract",
+      "status": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+      "owner_engineering_plan": "APPROVED",
+      "human_domain_release_approval": "PENDING"
+    },
+    {
+      "id": "D06",
+      "title": "Budgets and scoring",
+      "selected_or_proposed_contract": "Retain all original PRGD targets and the ten original weighted I/E/P progress categories. Baseline estimates remain 79.75 / 66.5 / 42.75 with no increase for documentation. The 37 requirement rows, 12 E2E scenarios and 15 production controls are conjunctive coverage/release checklists, not replacement equal-weight score denominators. Approved measurement methods and actual target environment/cost plan are required before benchmarks; no 30-day availability or p95 target is claimed achieved.",
+      "required_authority": "Delegated scoring correction; Project Owner/SRE/Clinical Reviewer approve measurement contract",
+      "status": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+      "owner_engineering_plan": "APPROVED",
+      "human_domain_release_approval": "PENDING"
+    },
+    {
+      "id": "D07",
+      "title": "Shipped scope and audit",
+      "selected_or_proposed_contract": "Retain FR-001 through FR-008, NFR-001 through NFR-017 and all 12 shipped extension groups in traceability. Preserve existing enabled billing/counselling/files/medication features and require correctness/security for anything shipped; do not implement insurance/payment gateways or silently remove features. Require full qualifying-event coverage and authorized audit export. Typed/transcribed input is the engineering baseline; any voice/audio capture obligation requires an explicit product disposition, not a hidden omission.",
+      "required_authority": "Project Owner; Clinical Reviewer",
+      "status": "OWNER_PLAN_APPROVED; DOMAIN_RELEASE_APPROVAL_PENDING",
+      "owner_engineering_plan": "APPROVED",
+      "human_domain_release_approval": "PENDING"
+    },
+    {
+      "id": "D08",
+      "title": "Ownership and authority",
+      "selected_or_proposed_contract": "The requesting user is the project decision contact, as evidenced by the direct instruction to complete Stage 0; no personal/legal identity or professional qualification is inferred. Codex is the delegated technical preparation/execution assistant, not a human approver. Named clinical reviewer, production operator, security/privacy reviewers and recovery/key custodians remain unassigned unless the user identifies them. Existing shared/protected resources remain unchanged; authorizations are specific to the actual operation.",
+      "required_authority": "Requesting project owner; required deployment/domain reviewers",
+      "status": "PROJECT_CONTACT_IDENTIFIED; QUALIFIED_REVIEWERS_PENDING",
+      "owner_engineering_plan": "TECHNICAL_SELECTION_DELEGATED",
+      "human_domain_release_approval": "PENDING"
+    }
+  ],
+  "owner_plan_approval_evidence": "docs/stage-0/approval-evidence/project-owner-plan-approval.json",
+  "technical_delegation": "User: do whaever is the best"
+}

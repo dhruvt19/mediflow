@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "tests": 34,
+  "includes": "Existing database guards, three no-connection refusal cases and three CLI boundaries",
+  "ruff": "PASS",
+  "format": "PASS",
+  "test_connections_blocked_by_independent_plugin": true,
+  "new_default_endpoint": "127.0.0.1:9",
+  "ddl_requires": "Owned container receipt, effective libpq target match and actual PostgreSQL cluster identity",
+  "provider_calls": 0,
+  "shared_database_writes": 0
+}

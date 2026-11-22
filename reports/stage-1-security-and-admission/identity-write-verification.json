@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "check": "source-query-index-write-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "source-ingestion-index-write-allowed",
+      "http_status": 201,
+      "status": "PASS"
+    },
+    {
+      "check": "source-query-vector-write-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "source-ingestion-vector-write-allowed",
+      "http_status": 200,
+      "status": "PASS"
+    },
+    {
+      "check": "source-ingestion-unrelated-index-create-denied",
+      "http_status": 403,
+      "status": "PASS"
+    },
+    {
+      "check": "source-ingestion-global-vector-management-denied",
+      "http_status": 403,
+      "status": "PASS"
+    }
+  ],
+  "sentinel_document_removed": true,
+  "original_index_content_hash_unchanged": true,
+  "original_vector_payload_and_vectors_hash_unchanged": true,
+  "scope": "Owner-approved maintenance verification; temporary generated synthetic records only, no original records edited/deleted."
+}

@@ -1,0 +1,67 @@
+{
+  "services": [
+    {
+      "service": "mediflow-postgres",
+      "restart_status": "PASS",
+      "data_fingerprint_match": true,
+      "details": {
+        "mediflow": "38cea4607faf7a2cfcff7c0796a223e95e2b326900a44f215bba437394454b21",
+        "mediflow_test": "c154e6828c61b21b87097bce239d114fe935b9453bdb15196786ec38ba20e584",
+        "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "limit": null
+    },
+    {
+      "service": "mediflow-postgres-app",
+      "restart_status": "PASS",
+      "data_fingerprint_match": true,
+      "details": {
+        "mediflow": "b399622a9ceb15ee04dd5fb07cf2289fbd7efa0cf67530ff6be9ce64236c4415",
+        "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "limit": null
+    },
+    {
+      "service": "mediflow-test-pg",
+      "restart_status": "PASS",
+      "data_fingerprint_match": true,
+      "details": {
+        "mediflow_test": "b0711605ccf66a18e758be13f93ea710d1dbe473a8f256f125d54dbcd28e9656",
+        "postgres": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "limit": null
+    },
+    {
+      "service": "mediflow-elasticsearch",
+      "restart_status": "PASS",
+      "data_fingerprint_match": true,
+      "details": {
+        "mediflow_test_8f8db68e892c4efb90638adefd913317": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "mediflow_knowledge": "08e517eaac263e4be65b5b1e427f52d9f18988761c07a111d262122c817e229c",
+        "mediflow_demo_knowledge": "08e517eaac263e4be65b5b1e427f52d9f18988761c07a111d262122c817e229c"
+      },
+      "limit": null
+    },
+    {
+      "service": "mediflow-qdrant",
+      "restart_status": "PASS",
+      "data_fingerprint_match": true,
+      "details": {
+        "mediflow_demo_knowledge": "92dc3a28f16ccdbb95e37dfea18abf3027f25ef47e619da228ff9c1cd38911d4",
+        "mediflow_knowledge": "92dc3a28f16ccdbb95e37dfea18abf3027f25ef47e619da228ff9c1cd38911d4",
+        "mediflow_test_8f8db68e892c4efb90638adefd913317": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "limit": null
+    },
+    {
+      "service": "mediflow-sonarqube",
+      "restart_status": "PASS",
+      "data_fingerprint_match": true,
+      "details": null,
+      "limit": "SonarQube protected data not read without operator login; same retained volumes/cold backup and anonymous denial verified"
+    }
+  ],
+  "protected_5543_id_unchanged": true,
+  "protected_5543_not_restarted": true,
+  "live_quota_reconciliation": false
+}

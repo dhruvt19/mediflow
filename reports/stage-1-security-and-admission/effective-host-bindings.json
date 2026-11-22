@@ -1,0 +1,47 @@
+[
+  {
+    "LocalAddress": "::",
+    "LocalPort": 5432,
+    "OwningProcess": 7796
+  },
+  {
+    "LocalAddress": "127.0.0.1",
+    "LocalPort": 9200,
+    "OwningProcess": 18356
+  },
+  {
+    "LocalAddress": "127.0.0.1",
+    "LocalPort": 9000,
+    "OwningProcess": 18356
+  },
+  {
+    "LocalAddress": "127.0.0.1",
+    "LocalPort": 6334,
+    "OwningProcess": 18356
+  },
+  {
+    "LocalAddress": "127.0.0.1",
+    "LocalPort": 6333,
+    "OwningProcess": 18356
+  },
+  {
+    "LocalAddress": "127.0.0.1",
+    "LocalPort": 5543,
+    "OwningProcess": 18356
+  },
+  {
+    "LocalAddress": "127.0.0.1",
+    "LocalPort": 5434,
+    "OwningProcess": 18356
+  },
+  {
+    "LocalAddress": "127.0.0.1",
+    "LocalPort": 5433,
+    "OwningProcess": 18356
+  },
+  {
+    "LocalAddress": "0.0.0.0",
+    "LocalPort": 5432,
+    "OwningProcess": 7796
+  }
+]

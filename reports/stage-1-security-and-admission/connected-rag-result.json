@@ -1,0 +1,11 @@
+{
+  "identity_scope": "mediflow_test_* ES; individually minted mediflow_test_UUID Qdrant grants",
+  "provider_calls": 0,
+  "test_identity_production_denied": 403,
+  "exit_code": 0,
+  "status": "PASS",
+  "scope": "Actual authenticated original search/vector services; disposable test resources; HashEmbeddingService and FakeLlmClient. No live provider proof.",
+  "test_user_revoked": true,
+  "test_role_removed": true,
+  "old_test_credentials_denied": true
+}

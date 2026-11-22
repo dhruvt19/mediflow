@@ -1,3 +1,18 @@
+# MediFlow issue status — 19 November 2026
+
+- **E-11 / R18, P1, confirmed open.** Read-only GET to loopback 9200 returned HTTP 200 without credentials. The older service still permits anonymous access. The source restrictions and authenticated disposable stack do not change the running shared deployment. Remediation and retest: verified backup/restore, coordinated TLS and scoped credential rollout, then validation of anonymous rejection, trusted client access and retained data.
+- **E-04 / R15, P1, open acceptance failure.** The preserved benchmark recorded 178 generated and 45 failed and did not pass. Offline grounding improved in R9; a new unchanged-threshold live result is still required. The failure applies to the benchmark that was run.
+- **E-05/E-08 / R16, P1, release evidence gap.** Application Dockerfiles and CI now exist. The current CI workflow is untracked in this checkout and hosted history had no matching run. Required checks are enabled. Verify on the exact reviewed PR head after publication.
+- **E-06 and E-14, remediated within scope.** R7 verified the approved action UI and dispatcher. The graph mock remains outside the side-effect path. R8 implemented explicit interview transfer.
+- **E-07, remediated.** R11 records dummy-hash authentication and its guarded check. **E-09, remediated.** Ruff formatting passed across 468 files.
+- **Stage 4 initial ordinary-conftest failure, harness limitations.** Preserved result was 15 failures and 2,567 passes. Missing evidence/guarded fixtures, cleanup preflight and the concurrency harness explain the documented failures. Focused guarded regressions and corrected offline cases passed. No broad ordinary-conftest rerun is credited.
+- **P3 tooling warnings.** Fresh Vitest warned about future native loading of the ESM-config-as-CommonJS file. Backend tests emitted Starlette/AnyIO and pytest plugin warnings. Current exits were green.
+
+## Historical issue ledger — 17 November 2026
+
+Original reproductions and contemporaneous status follow.
+
+
 # Error and bug report
 
 Date: 17 November 2026. Status values: Confirmed, Hypothesis, or Not reproduced.

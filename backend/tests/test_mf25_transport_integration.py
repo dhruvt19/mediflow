@@ -77,6 +77,8 @@ def test_mf25_lost_response_replays_through_frontend_and_postgres(
                 node,
                 "node_modules/vitest/vitest.mjs",
                 "run",
+                "--config",
+                "vitest.connected.config.ts",
                 "tests/transport-postgres.integration.test.ts",
                 "--pool=threads",
                 "--maxWorkers=1",

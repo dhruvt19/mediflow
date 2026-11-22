@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "candidate_container": "120083e39a9668e28bbf206cea9d6ea048477f9c6c246d0f7cf0684c84bbdfda",
+  "candidate_name": "mediflow-stage2-legacy-candidate-89bada7f2e04e6fb",
+  "candidate_volume": "mediflow-stage2-legacy-candidate-89bada7f2e04e6fb-data",
+  "candidate_stopped_after_verification": true,
+  "network": "none",
+  "host_bindings": [],
+  "source_container": "ef9ab4321bfecaa34f3bdf52aa600256e92c8959d9bad6d4bbbc25edf64ef2b6",
+  "source_volume_unmodified": true,
+  "databases": [
+    {
+      "database": "mediflow",
+      "tables": 17,
+      "backup_sha256": "6c0337a1d147b9b9651d41414e8855656236a9a65d555169b59e16e6ae0967df",
+      "backup_modified_utc": "2026-11-19T08:58:14.412610+00:00"
+    },
+    {
+      "database": "mediflow_test",
+      "tables": 4,
+      "backup_sha256": "a1e5ac10be96f04b68a8c7b770739e83c80bcb5091f4684c012a30de7bbdd6bf",
+      "backup_modified_utc": "2026-11-19T08:58:16.485250+00:00"
+    },
+    {
+      "database": "postgres",
+      "tables": 0,
+      "backup_sha256": "13cdcac39a6145d982e0a16522dc26ef7cf4836af37fb3b7b4169aa9da4822be",
+      "backup_modified_utc": "2026-11-19T08:58:17.202816+00:00"
+    }
+  ],
+  "original_roles_restored_privately": true,
+  "new_bootstrap_role": "stage2_recovery",
+  "source_cutover_performed": false,
+  "possible_data_loss": "Changes after the Stage 1 logical backups are not proven recoverable; owner approval required before any cutover",
+  "root_cause": "Not established; no pg_resetwal or repair attempted"
+}

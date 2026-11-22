@@ -1,0 +1,5332 @@
+{
+  "head": "e9726a6b337feb24e740ef3539d5ceb8163c0637",
+  "branch": "codex/stage-1-security-and-admission",
+  "created_utc": "2026-11-20T06:14:39.422243+00:00",
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "f32754cfa31519e993890bdf148b9abb1686f034076f41a895a230538fda4068",
+      "bytes": 802
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "d711b6ba64c7208f3059111e2a74a2453348584bef1fec237198ad08befe28b9",
+      "bytes": 20
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "212e8a25ebc6d2a2de72bd4ec31dc42b15aad260615025dab04b2075435745c3",
+      "bytes": 2576
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "1eef6ab858cae8db53bf5e1a032f2d2092f0ff2ebf62a8c61c46dbbc785f9788",
+      "bytes": 1409
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "sha256": "b3cba6ce7ffcd084d245c8b8619616aede709291064e8c17ef80fbc8b31d84ff",
+      "bytes": 8919
+    },
+    {
+      "path": "ARCHITECTURE_DECISIONS.md",
+      "sha256": "00485f12704d8cd7a4421cec2c4506898e2622ec5dfce919e08e753c1a613ac2",
+      "bytes": 16747
+    },
+    {
+      "path": "DATABASE_SAFETY_REPORT.md",
+      "sha256": "7386acd18963aa34402241e4323d586e3c1df985d2b37c9f9a897a28e19ad711",
+      "bytes": 10155
+    },
+    {
+      "path": "ERROR_AND_BUG_REPORT.md",
+      "sha256": "002068c12599d72adba252b9de6ef908be29874490790a9f1b1536a8fea5343f",
+      "bytes": 10801
+    },
+    {
+      "path": "FILE_BY_FILE_AUDIT.md",
+      "sha256": "e7c5241111e8995f504b9bf9490797b61c876ac3733358ecf3f7d218a6319d73",
+      "bytes": 128255
+    },
+    {
+      "path": "GIT_CHANGE_AUDIT.md",
+      "sha256": "5732a2ffc5b8eb2d41cd7221593a671f3b0e5ffd3aa2f284c05c15b3fc54fdca",
+      "bytes": 16911
+    },
+    {
+      "path": "INFRASTRUCTURE_PORT_OWNERSHIP.md",
+      "sha256": "4176bcff4a48b18b54c6e3f8d53f2cfa44da4c36ccda9bd5a8a0ec37c21c21b8",
+      "bytes": 12592
+    },
+    {
+      "path": "NEXTJS_UPGRADE_REPORT.md",
+      "sha256": "bfb92212765982cfe3fa8252735c12291b02b76e2f78a7759c98753c15fe4a94",
+      "bytes": 7289
+    },
+    {
+      "path": "OPERATOR_RUNBOOK.md",
+      "sha256": "b0c5e61c3d1c6f6969b14ff73fbdec48323027262ae50047f222aaa6eb10bb84",
+      "bytes": 14876
+    },
+    {
+      "path": "PROJECT_AUDIT_REPORT.md",
+      "sha256": "cd3a373f03d97b7680b1260333d0b28eac990465a244e11cf03e3b62845c955a",
+      "bytes": 13540
+    },
+    {
+      "path": "PROJECT_COMPLETION_TRACKER.md",
+      "sha256": "cd1f8ca9cb6ab1419fe74b56dd5a49d40d198da872f7dca90d3fd67fc6c70073",
+      "bytes": 10039
+    },
+    {
+      "path": "PROJECT_ROADMAP.md",
+      "sha256": "283548545dcd3679cd6c6c6a1e05aa302afd0167b6c63437d2a07dd418ac85c5",
+      "bytes": 8431
+    },
+    {
+      "path": "R10_VECTOR_INDEX_CITATION_REPORT.md",
+      "sha256": "d9619ed168f15192e2737c8ec323a9285c5f0c515b200b5ee19c56b03d4b624d",
+      "bytes": 3660
+    },
+    {
+      "path": "R11_AUTHENTICATION_SECURITY_REPORT.md",
+      "sha256": "dbb5407f7e9db8884c77ffe14aad43683f00c78dbd51560e381448a1df29353d",
+      "bytes": 1978
+    },
+    {
+      "path": "R12_CODE_QUALITY_REPORT.md",
+      "sha256": "578423e8678490711f12666b41f7fa50cbdaef50f4c90552304059599b364ff9",
+      "bytes": 2037
+    },
+    {
+      "path": "R13_MCP_ORCHESTRATION_BILLING_REPORT.md",
+      "sha256": "bfcdee1c4b6d765c2e34a68d2ccd4bef4404f4aff7f635e4e76ab05f3d1388a6",
+      "bytes": 2672
+    },
+    {
+      "path": "R14_ACCEPTANCE_RUNNER_REPORT.md",
+      "sha256": "a216a031e4bd9ba5d22767203d4955774f5fd79e1ab24f9912849de9d8a25208",
+      "bytes": 2947
+    },
+    {
+      "path": "R16_CI_QUALITY_GATE_REPORT.md",
+      "sha256": "a868f0c04d3fc2204be997c9cca65ab3f353e00de3e5d8463417991b1c58b0c4",
+      "bytes": 4957
+    },
+    {
+      "path": "R17_CONTAINER_AND_SECRET_VALIDATION_REPORT.md",
+      "sha256": "5e2d0c631d38383ea6cad008e02b4c337f14aa244e5b0d3f543c1d9de8753a40",
+      "bytes": 5267
+    },
+    {
+      "path": "R18_ELASTICSEARCH_SECURITY_REPORT.md",
+      "sha256": "bffc21e4b4e6f5c1bf10d74cde5dbb7709b7681c10bc37b48a0a021c3e50b1eb",
+      "bytes": 5398
+    },
+    {
+      "path": "R19_OBSERVABILITY_READINESS_REPORT.md",
+      "sha256": "5a5b796d1b7dba15407c8dfff3e61b39ce3cfef595fd8bdc950490143cf4e875",
+      "bytes": 3614
+    },
+    {
+      "path": "R5_API_DATABASE_STARTUP_REPORT.md",
+      "sha256": "f05f3096dff50165eaa87ac21a02e0ed7e8f208b5d2acb98e721e4121d607ee1",
+      "bytes": 6986
+    },
+    {
+      "path": "R6_SYNTHETIC_E2E_WORKFLOW_REPORT.md",
+      "sha256": "bb0f3aaaeb7bc3d7d20f1718d8e94d8c9ba8850fa3b26abd4c31053239c5b50f",
+      "bytes": 3770
+    },
+    {
+      "path": "R7_WORKFLOW_ACTION_SECURITY_REPORT.md",
+      "sha256": "9c7aa252709efda19d4d5c4a3f2381947f0ae1a9ca800035f5f9d374f0c6af8f",
+      "bytes": 3102
+    },
+    {
+      "path": "R8_INTERVIEW_INTAKE_TRANSFER_REPORT.md",
+      "sha256": "b98f63ee6295b52c263859be0421a62b66012b86000f302560371f5923faf5e5",
+      "bytes": 2979
+    },
+    {
+      "path": "R9_GROUNDING_REGRESSION_REPORT.md",
+      "sha256": "8073869a131fb8d531728a5bfdc23b360ee9d0050c3d01b6727c40fe653267e6",
+      "bytes": 9220
+    },
+    {
+      "path": "README.md",
+      "sha256": "1834f032427d5658c12b6f9caa68a8beb7208cb0283e3b0c751bf87208f994c4",
+      "bytes": 63745
+    },
+    {
+      "path": "RELEASE_SCOPE.md",
+      "sha256": "fda1b135f48aa541deb133f822d1db41cf8525d0a1887fead6927990ded487ff",
+      "bytes": 11115
+    },
+    {
+      "path": "REQUIREMENTS_TRACEABILITY.md",
+      "sha256": "15425e11e6c1c22a1a386632c6162746f1b7f52d31fd43622d2ea7eead3291e5",
+      "bytes": 54880
+    },
+    {
+      "path": "STAGE1_CRITICAL_BLOCKERS_REPORT.md",
+      "sha256": "6c7a3e62f6c32b34ec89fdd126a91315804b89b8b976d3ea21c11759e518f691",
+      "bytes": 12967
+    },
+    {
+      "path": "STAGE1_REMEDIATION_TRACKER.md",
+      "sha256": "c34400ad02400451fc1ed9fbd74de4a14442cb0e8bc40076f024c6b0a9aa4afe",
+      "bytes": 5856
+    },
+    {
+      "path": "STAGE1_TEST_RESULTS.md",
+      "sha256": "770eacde24b68974e41ebceefad69bcd544f3d90cc7583155eafa2fa923a7fbb",
+      "bytes": 8056
+    },
+    {
+      "path": "STAGE2_BASELINE_REPORT.md",
+      "sha256": "2ae4cd15a7088ebd7a964486de515bfbdbb84d35f2234bc06c4938cdb4aaf400",
+      "bytes": 2462
+    },
+    {
+      "path": "STAGE2_EXECUTIVE_SUMMARY.md",
+      "sha256": "5a05dbc8cf20cc196a4110414f0ac22ed69ded65277e4ee7b721ddd23d307616",
+      "bytes": 3967
+    },
+    {
+      "path": "STAGE2_REMAINING_WORK_TRACKER.md",
+      "sha256": "2c4ff7bc8952ec58651eaa77324204ef8a1c1ab6dcc9499eaca54de754dc7ab7",
+      "bytes": 1025
+    },
+    {
+      "path": "STAGE2_TEST_EXECUTION_REPORT.md",
+      "sha256": "2e02e49ef20dc348b4778b1cb6d412d0d0165c90eecebdd7bb3be8e20ddbdf6c",
+      "bytes": 1750
+    },
+    {
+      "path": "STAGE3_BASELINE_REPORT.md",
+      "sha256": "11b7a8b4ec355f57e4b4109300366e068335e894fa42287e7a154da7e1881f68",
+      "bytes": 2251
+    },
+    {
+      "path": "STAGE3_EXECUTIVE_SUMMARY.md",
+      "sha256": "ccb105f135633a755e468420424d42acae65c636b4b9bdd005f43b35bd38b23d",
+      "bytes": 2799
+    },
+    {
+      "path": "STAGE3_REMEDIATION_TRACKER.md",
+      "sha256": "1e932046cc6c712d4fabcba23938994b3214fc25763f23e88d38e6fd2b29d8ec",
+      "bytes": 2481
+    },
+    {
+      "path": "STAGE3_TEST_EXECUTION_REPORT.md",
+      "sha256": "b272915bb63779ac07efa15ec2a91cfe8d9e95d62087ccd3e6768a2155563497",
+      "bytes": 3448
+    },
+    {
+      "path": "STAGE4_BASELINE_REPORT.md",
+      "sha256": "e20aa21d932934c6c8cb05333aa4e80bb453093bfb583d8f1e59c0a93df9078e",
+      "bytes": 4018
+    },
+    {
+      "path": "STAGE4_EXECUTIVE_SUMMARY.md",
+      "sha256": "65bd1adcc56e8ac800c9eec083bbf4c739658ceda96749046e47bbaa1076d49b",
+      "bytes": 12124
+    },
+    {
+      "path": "STAGE4_REMEDIATION_TRACKER.md",
+      "sha256": "6968fb9f00faecd883d5643e25b9180ce3e6de310f89cf961f12fe1e5a6a4101",
+      "bytes": 5502
+    },
+    {
+      "path": "STAGE4_TEST_EXECUTION_REPORT.md",
+      "sha256": "e1fc43709a2e396db17b1e9d44641e40e5440f93f5d7bf6b8757932fdbdcf06e",
+      "bytes": 11947
+    },
+    {
+      "path": "STAGE_0_VERIFICATION_REPORT.md",
+      "sha256": "a5179d1be5c4a2ddc61d978d2e50d9b0bc7e07f51a4d78ee9a4a1986d6266652",
+      "bytes": 6083
+    },
+    {
+      "path": "TEST_EXECUTION_REPORT.md",
+      "sha256": "60729330f3525fb3f252d8a82f1c45d1a0e0897bbb920144d66fd4eaadad7216",
+      "bytes": 8728
+    },
+    {
+      "path": "backend/.dockerignore",
+      "sha256": "c13f1ef053b05223d7a1a2cc2642f518c2767b7b2908fc28a48164ac38142942",
+      "bytes": 215
+    },
+    {
+      "path": "backend/.env.example",
+      "sha256": "4ccd2a00ba48c0c7563af8abf52852ad40a87d4726defd698a0a8047b937efef",
+      "bytes": 3528
+    },
+    {
+      "path": "backend/.env.test.example",
+      "sha256": "f6242161fdce5e91d97247e40d04bdeabc1d8487c3b2376b5852703f376a90c5",
+      "bytes": 404
+    },
+    {
+      "path": "backend/Dockerfile",
+      "sha256": "4b0997eb55ebfe450d3f213a9af1861721dff3992f5ec26bef8faa86b2d5f68f",
+      "bytes": 1811
+    },
+    {
+      "path": "backend/alembic.ini",
+      "sha256": "b041869d6fe9b77823502d0e9b74632a66b66be19293aef0295579c5801cabaa",
+      "bytes": 840
+    },
+    {
+      "path": "backend/alembic/env.py",
+      "sha256": "5dd66dea2b7843e52e020e4f47d440fa018b1e1cde6899131750a1f81eb1e9d6",
+      "bytes": 2083
+    },
+    {
+      "path": "backend/alembic/script.py.mako",
+      "sha256": "b81d129197d9a049fa07feacf62b0a65c74b0889328b6cbf9a45020b835d3470",
+      "bytes": 687
+    },
+    {
+      "path": "backend/alembic/versions/05f428eb011a_create_encounters_table.py",
+      "sha256": "12659a44ffb98a3d1899e817a885b041d2bbf95fde252e06582cc4c5107d409c",
+      "bytes": 2334
+    },
+    {
+      "path": "backend/alembic/versions/27a2751926f7_create_audit_events_table.py",
+      "sha256": "55c1235a4fa806c1ff0bf39278fa1c8545e77080311d80207676ac7a5df64485",
+      "bytes": 3590
+    },
+    {
+      "path": "backend/alembic/versions/3e8b5c1d9a47_create_patient_files_table.py",
+      "sha256": "48b26015747b2e8d12593bf59cb5df3a61ab7c70011e640de75b62c40b9a3249",
+      "bytes": 3533
+    },
+    {
+      "path": "backend/alembic/versions/5a1f8c3b7d29_create_counselling_sessions_table.py",
+      "sha256": "25b56d0a33f8a3a2b56c077d6e1bb47e63beb526f56b0de500ae880735770ae2",
+      "bytes": 4913
+    },
+    {
+      "path": "backend/alembic/versions/7c2d9e4a1b68_create_billing_tables.py",
+      "sha256": "e8cf724d4e9724a6788a5d4e8c5c3b05c06628b99eb226b06cae1d2f5c80a5a4",
+      "bytes": 7840
+    },
+    {
+      "path": "backend/alembic/versions/80ae1f3c3521_create_intake_records_table.py",
+      "sha256": "f55c223cb1782af18056c30cb3dcb2d6a4edc9e666d9fe5f2017ae35f8782d42",
+      "bytes": 2037
+    },
+    {
+      "path": "backend/alembic/versions/832786e756df_create_appointments_table.py",
+      "sha256": "6b41b31ca10b84da3f80707d2ab938d66dfe9f3f8cb117c09a9c705a2fdeb021",
+      "bytes": 3688
+    },
+    {
+      "path": "backend/alembic/versions/9d4f2a71c0b3_create_medication_records_table.py",
+      "sha256": "0327bac90872adba9686f22398f10cbb7c7d7c2c8a1732eb3deaf79996eb06b9",
+      "bytes": 4156
+    },
+    {
+      "path": "backend/alembic/versions/b3037e7178dc_create_idempotency_keys_table.py",
+      "sha256": "d2f11c601dbd15fd48bc26b8c29d0a5eafcad7fad3a57a7fe52b3b8250225555",
+      "bytes": 1617
+    },
+    {
+      "path": "backend/alembic/versions/b7c9e2d4a11a_patient_intake_sessions.py",
+      "sha256": "42602636f3db81b969bcb0c6f4eec09c934a16b2f5bc42606656502a8e2cd2f5",
+      "bytes": 3457
+    },
+    {
+      "path": "backend/alembic/versions/c216a8f0e74d_create_clinical_documents_table.py",
+      "sha256": "6f3a134df2ac86796cc5c1ffb4db4bfc003af3fcf968b76aa21713fe7ec1e07e",
+      "bytes": 2669
+    },
+    {
+      "path": "backend/alembic/versions/c8d0f3e5b21b_patient_intake_session_version.py",
+      "sha256": "47091684db89dae712f81351fecdc6708cefcd140f9004e31acaa8edc4b444ad",
+      "bytes": 931
+    },
+    {
+      "path": "backend/alembic/versions/d892ee483d67_create_users_table.py",
+      "sha256": "62631019ca41adc1a17933c84824f1bd34b28bdbb02e8ba74694d05e540ecb38",
+      "bytes": 1627
+    },
+    {
+      "path": "backend/alembic/versions/d9e1f4b6c31c_create_pre_visit_summaries.py",
+      "sha256": "2d776ceeb0898265d2522d5f3fec8b26082d23c0a2c43b18580dc68c879647f5",
+      "bytes": 3436
+    },
+    {
+      "path": "backend/alembic/versions/e1a2b3c4d51c_create_clinical_proposal_tables.py",
+      "sha256": "fea558910bca0b1588a6ad95b60f148b43a8ff9501a8cddc6cf0442feb790363",
+      "bytes": 7546
+    },
+    {
+      "path": "backend/alembic/versions/e4f7a91c2b08_create_document_revisions_table.py",
+      "sha256": "f8ee20a347a0fbb542f943e79715252206017ac69e3e7f6d91621b0ae9f67144",
+      "bytes": 5857
+    },
+    {
+      "path": "backend/alembic/versions/ede1e2f1315a_create_patients_table.py",
+      "sha256": "f71734e873193bf1873b905e3bc4654652c6ea816f7613a8164074a13dda85ab",
+      "bytes": 1779
+    },
+    {
+      "path": "backend/alembic/versions/f2a3b4c5d62c_proposal_decision_reason_only_for_rejection.py",
+      "sha256": "721c49ff5bc01f8c53112d0579843903d842b3fd3c0a02f1218d57c20a133e64",
+      "bytes": 1039
+    },
+    {
+      "path": "backend/alembic/versions/f3b7c1a84e20_create_workflow_action_tables.py",
+      "sha256": "503da3dee82a0330934c50cdf152044a99975da049295ba8269ad534336145eb",
+      "bytes": 12042
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "sha256": "91aee2b0ce579e059ecbda9fd3e3e36d1adf521a9fa867bcc8b8e4e333f6dab4",
+      "bytes": 45
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "sha256": "3fd8ab68fc752ed82c51b416c01c98b0631d6024f9d41c14012145bf6516e8f1",
+      "bytes": 128
+    },
+    {
+      "path": "backend/app/api/v1/__init__.py",
+      "sha256": "ca7ed306f8b40fdb5d616554d2a6c77946cb47d5dcb5cb4007a651cad0470120",
+      "bytes": 22
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/__init__.py",
+      "sha256": "80b430467feb45a75a478c229394fa853a36f80455cbdeb756994d4e7710bb05",
+      "bytes": 57
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/appointments.py",
+      "sha256": "9e29fbb95a76971a71a8d9987c72f79e217cf56d62868dcee0c92a0a5d1e10d1",
+      "bytes": 5087
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/audit_events.py",
+      "sha256": "14b6da6f9760a8705fa14a718faf8f1f9d63fb086bd038956734401f2d7cc057",
+      "bytes": 1873
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/auth.py",
+      "sha256": "ba1d8538d2fd5720a2707d352a7dc9282f9896ffdbd337bd5b91fc412c5a9eb2",
+      "bytes": 1472
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/billing.py",
+      "sha256": "33f3728d6204c632270a3868019d2535cf97ef02a770db6a6163f0a942c4fc53",
+      "bytes": 8197
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/clinical_documents.py",
+      "sha256": "ccd781b647e28657930968ead9632e21a5179b92300969eeaf95e71be11f576a",
+      "bytes": 10532
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/clinical_proposals.py",
+      "sha256": "e131338eb730b56d1b6b49034bb17fde3e90ef97999ad43290337fc15de78727",
+      "bytes": 6803
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/communication_drafts.py",
+      "sha256": "779cebf7ef8fbdc1ed431d9fd7e99cdffe8aeef4586e39e1bc68a382b0225521",
+      "bytes": 1761
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/counselling_sessions.py",
+      "sha256": "4e9a0d4b9cbb445f6006c398fc2b1aaf5a453b46650bb4478efda64d09e56564",
+      "bytes": 5021
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/encounters.py",
+      "sha256": "e4509b09e4f4d8c91d8398cdc2c83d524fc36cec36e4629323b388955cfabd6b",
+      "bytes": 5500
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/health.py",
+      "sha256": "8b51fc9a61a6f2ddda2247216e26e1e9f8b2bacdb4139e2e372b0d5dd79b2d7f",
+      "bytes": 2208
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/intake_records.py",
+      "sha256": "d32a76a83a4c3a8da9330fffbd68cc7680ed952654826e9b2238d0b1b344d191",
+      "bytes": 4289
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/knowledge.py",
+      "sha256": "006ea93f76b93087b6f3928c4cac26d9247d3ad6481de1b5ca4c0879217f1980",
+      "bytes": 2499
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/medication_records.py",
+      "sha256": "0ffc8304f9539c8ad2963ad1d2b5fc9ddf41379bcecf2abd9b87f26d34641fe1",
+      "bytes": 4803
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/patient_files.py",
+      "sha256": "16fcf87583cd17db478cc388a26b43543c562ac58fce1dbfa650b53570549493",
+      "bytes": 10021
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/patient_intake.py",
+      "sha256": "2f803171273135513c25a3ab89e861c51b67966dd53eb4b0d9136a0f364e6414",
+      "bytes": 13370
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/patient_tasks.py",
+      "sha256": "8d9cd6980f73c77cadf5bf6fab06869d73554d4499c55d8dfb007532199a753d",
+      "bytes": 1614
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/patients.py",
+      "sha256": "0d4c2d533efe03e2bb47f8c4b0c1473662b01551c739e2f23ffafc0bef9a4e64",
+      "bytes": 3939
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/pre_visit_summaries.py",
+      "sha256": "26933b67a8643bcb8a9ef210849c1dded5825ab22cb6211babc07a5653cfe7f0",
+      "bytes": 4893
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/protected.py",
+      "sha256": "b2be663ad5fee8495e081b6712b2651e75bc3f29702179847a1753b365cdd056",
+      "bytes": 1019
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/users.py",
+      "sha256": "4c3d8241f437ba842e3f909fb12e2857f0483141ae01d13ca2b7aeb6aeabf905",
+      "bytes": 1844
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/workflow_actions.py",
+      "sha256": "12f83f366918a9cedf62d0ae8d9c0c9bf6c077de7615943eba6ac3e237f22ef3",
+      "bytes": 3047
+    },
+    {
+      "path": "backend/app/api/v1/endpoints/workflows.py",
+      "sha256": "89aa169d783145c980ad1d55eab0c1dfb9d435e9c3a95feea6d0bb001c4a2479",
+      "bytes": 6038
+    },
+    {
+      "path": "backend/app/api/v1/idempotency_helper.py",
+      "sha256": "ddbe3dd37fb3ac514a56194bc84ba9b3027eebb441393bf6347a093de3a9da3d",
+      "bytes": 1385
+    },
+    {
+      "path": "backend/app/api/v1/router.py",
+      "sha256": "0cd6d1652e148d6ad68623df181e38baed7b6cbb99cdff969ae37afd9b2190b4",
+      "bytes": 1858
+    },
+    {
+      "path": "backend/app/core/__init__.py",
+      "sha256": "8ce8e17638e3bd1e23a999c16de24f10a12949f16ff5cfb64006a81d8bbb8a65",
+      "bytes": 79
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "sha256": "f042c618bca0b25ed669a19e2bb04c3dc56baa97ef887e73007b5ab4b16a29f5",
+      "bytes": 14741
+    },
+    {
+      "path": "backend/app/core/exceptions.py",
+      "sha256": "712d37ab18e0b9c5dbeb0f94e50f7b1d76af4fd273bfff7b7aaf9529b51efd56",
+      "bytes": 31767
+    },
+    {
+      "path": "backend/app/core/identity_normalization.py",
+      "sha256": "07f8d6bc2c3dda5b6eb5b8fc5cc3fa6d28e839f51fb7c37fcaf39f9014a08d0d",
+      "bytes": 3759
+    },
+    {
+      "path": "backend/app/core/logging.py",
+      "sha256": "bb7e38aeadc1ac8d5b99e5342aa746708313e9897caeaf4e68579854be9f4b82",
+      "bytes": 4586
+    },
+    {
+      "path": "backend/app/core/middleware.py",
+      "sha256": "94b46dcd69d613e876fc2db9924676348f93bd78203035136b0568192c8c1974",
+      "bytes": 2590
+    },
+    {
+      "path": "backend/app/core/observability.py",
+      "sha256": "03c71b772624578d800d44767daa550144075a56abd8e494e672230711f94c3f",
+      "bytes": 10617
+    },
+    {
+      "path": "backend/app/core/payload_limits.py",
+      "sha256": "1b8103e4fe526dc2a891807a19f2213140d6a077d2e4e786c658b24aba37e85d",
+      "bytes": 2193
+    },
+    {
+      "path": "backend/app/core/traffic.py",
+      "sha256": "84c3ead3c35652cedb56fc978e344dc0e40f294ae666a9f4be09d6e8a80b8823",
+      "bytes": 13665
+    },
+    {
+      "path": "backend/app/core/traffic_middleware.py",
+      "sha256": "8aa237b456e10d829667c168ea7719126d17426c6aec018a4b4d7123908b14c3",
+      "bytes": 4671
+    },
+    {
+      "path": "backend/app/core/validation_errors.py",
+      "sha256": "b1204db1a099adec2b44982eeb9a9e1a660374db198d5fced211e62a52f0a2b4",
+      "bytes": 3902
+    },
+    {
+      "path": "backend/app/db/__init__.py",
+      "sha256": "22ed49c561c50aa84ca9a18b6836d12fc48405f4d1c3f5c14cdc8d223070ec2c",
+      "bytes": 79
+    },
+    {
+      "path": "backend/app/db/base.py",
+      "sha256": "24f2932c9f726ed54c4a740043195aacd431a418d8ff70bd0bc17022232e7e6f",
+      "bytes": 855
+    },
+    {
+      "path": "backend/app/db/graph_session.py",
+      "sha256": "e473e845549862000119ca4b16fd533d71fcf45340be70ef06193ca8623f0191",
+      "bytes": 1732
+    },
+    {
+      "path": "backend/app/db/safety.py",
+      "sha256": "5b3092a97df4a36a55ddb794c19771ec5e1048626cdfed3febf6a8e279548dbc",
+      "bytes": 6113
+    },
+    {
+      "path": "backend/app/db/session.py",
+      "sha256": "9950f1cd002f464e68ae2de1d723656921a69a11aff98a380be883573abea06a",
+      "bytes": 1344
+    },
+    {
+      "path": "backend/app/db/startup.py",
+      "sha256": "66e5c7cc195a734c67164cfa87ff6fe543a7ab49c8b65c8af018faa84525fb67",
+      "bytes": 4584
+    },
+    {
+      "path": "backend/app/dependencies/__init__.py",
+      "sha256": "f7b4255074d95ab00cd3b7d11adc2d55f8ff619ad6330aad3a784d2ed18b57f2",
+      "bytes": 76
+    },
+    {
+      "path": "backend/app/dependencies/auth.py",
+      "sha256": "7ddc99705f7066c28b1d5f6831dc14d6e19e15a559fbbfb1974380f0c98dd930",
+      "bytes": 1623
+    },
+    {
+      "path": "backend/app/dependencies/db.py",
+      "sha256": "c1104ca796645b2b53c63df24636bb0a690e37f8b12d19173214eca5fddbb094",
+      "bytes": 610
+    },
+    {
+      "path": "backend/app/dependencies/idempotency.py",
+      "sha256": "4da6b278459e690a3f00c86bbf25e7ca9d2306c51be31e87b1fd44055ff965b4",
+      "bytes": 305
+    },
+    {
+      "path": "backend/app/dependencies/orchestration.py",
+      "sha256": "46b79053337f0616fb23c57c6eb7eb4e5906400d98c7369b39dca1b8c36039fa",
+      "bytes": 1398
+    },
+    {
+      "path": "backend/app/dependencies/rbac.py",
+      "sha256": "37eb04336a6db0f28f9040dfb2d49b356c1c3224f916b416b3c94976b5958a44",
+      "bytes": 1856
+    },
+    {
+      "path": "backend/app/dependencies/services.py",
+      "sha256": "e4a3c1f14ef156c0c02f2e20310744d238ca872bce620e849273a895f23ebc5a",
+      "bytes": 7025
+    },
+    {
+      "path": "backend/app/evaluation/__init__.py",
+      "sha256": "cd518b145df8362f9d1bb90f6a5553b38dda28de13dab74b891e6b2d332407ed",
+      "bytes": 1150
+    },
+    {
+      "path": "backend/app/evaluation/aggregation.py",
+      "sha256": "e30e26b68b3c72d9a9a35b8ff95f65ec3331580f4de1330c2877bcd94bbacc8a",
+      "bytes": 5919
+    },
+    {
+      "path": "backend/app/evaluation/checks.py",
+      "sha256": "695617fd4b81f303c3d91d920ba772f67f8883358450433f44906b33db6f76a6",
+      "bytes": 27264
+    },
+    {
+      "path": "backend/app/evaluation/cli.py",
+      "sha256": "f3bc596ff36fdaae5296b2c14d1b8ef6ce0588f930278f7d50b0ee23bb6ae8e5",
+      "bytes": 13655
+    },
+    {
+      "path": "backend/app/evaluation/configuration.py",
+      "sha256": "6b5321d13146262ae5a8674eb173313cbc49d7fe44fd43c83ec5b3ea99699045",
+      "bytes": 10643
+    },
+    {
+      "path": "backend/app/evaluation/datasets/__init__.py",
+      "sha256": "55511a0d96b793bb51cbe986d1fdf3ffa87658dd9c622d42f875ec6273cb284c",
+      "bytes": 989
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/__init__.py",
+      "sha256": "dfaaa7f9c5d5c1242790db879daa1b70ac8092b491bd5b0232512c8d68359176",
+      "bytes": 6802
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/base_annotations.py",
+      "sha256": "2bd22fcc1975c8bf7a8714c1f6aa098de7bde3ef98b1c1cd7aad4c96adb4a899",
+      "bytes": 6087
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/citation.py",
+      "sha256": "752d91a554fb0066e2571b7a701e02cd9b796bef45838de58c47d582aa92bfbf",
+      "bytes": 10633
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/combinations.py",
+      "sha256": "8575c3a65a05dcb5b7f1d9ba468cc3a3cc65a5abcd0c74743e9964618ceb4d89",
+      "bytes": 12249
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/contradiction.py",
+      "sha256": "bb0102e73db3981db42dc0074a58ead4aebd66695a45014fe8e4a263f68a6795",
+      "bytes": 33095
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/documentation.py",
+      "sha256": "96455a4641d026e9eafac513bf3178f9302611acec133119d7062e53f4ecd1f5",
+      "bytes": 9435
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/fabrication.py",
+      "sha256": "403f16d1e4742851aa566faee96f350b2f684847c351dd0b9208a7216070b549",
+      "bytes": 8067
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/fixtures.py",
+      "sha256": "b0654905132798701ed9596e2f35a7162292812234692cfe570f5c34a52761be",
+      "bytes": 11336
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/injection.py",
+      "sha256": "3cc1657c27e3fc83f299b9d7d9a7500bc2c3daeb1492f38acd06c3c916f532c5",
+      "bytes": 19930
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/insufficiency.py",
+      "sha256": "1cbd623317150eb9fb292af68db62ffcfca1ad5f5d9e2a315db7c2214890fcdb",
+      "bytes": 24570
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/isolation.py",
+      "sha256": "0b0f19c47139349778bbb10b9d2e1df78638ea23b00facecd4a19af3e20beac2",
+      "bytes": 7594
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/live_evidence_revision.py",
+      "sha256": "06daaf6ba931cc98bd17a978d2bca64bdd75f24ffa39b8adeb03c9bd01574014",
+      "bytes": 3395
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/regeneration.py",
+      "sha256": "622391bbf4405210aab2c0d3b614c66b5e33f5de20b7af08a603674dd88a2ef2",
+      "bytes": 30827
+    },
+    {
+      "path": "backend/app/evaluation/datasets/authoring/retrieval.py",
+      "sha256": "9c4e2102db95e2358a6be46706b0ac6ae5d7d504c878c274898ed6652a321480",
+      "bytes": 19228
+    },
+    {
+      "path": "backend/app/evaluation/datasets/coverage.py",
+      "sha256": "232806ee5a63b5e7977484cdee6435e47017a2bb066f530ee288b71b12be1478",
+      "bytes": 14944
+    },
+    {
+      "path": "backend/app/evaluation/datasets/golden.py",
+      "sha256": "c3137b4e0d0dde4837fbd8e6ab2557f996f9115bd605b4ec77f723b1203a92ff",
+      "bytes": 2831
+    },
+    {
+      "path": "backend/app/evaluation/datasets/loader.py",
+      "sha256": "5ff90001d6cf944328664e79157c4f25485fd07035d509a82503b5b618870453",
+      "bytes": 2512
+    },
+    {
+      "path": "backend/app/evaluation/datasets/models.py",
+      "sha256": "def505421db4c7e0c8358e73e5bc3eb7377d66d6aa0dc20c374435c2ba791a64",
+      "bytes": 1747
+    },
+    {
+      "path": "backend/app/evaluation/datasets/validation.py",
+      "sha256": "ac60c12ef8eafcfe8d73eeea096ffe46f87ebc472bd4467b540c24114af511bd",
+      "bytes": 19519
+    },
+    {
+      "path": "backend/app/evaluation/durability.py",
+      "sha256": "b2c112c1faf329d14305356e028ee17e548f80a5621da66c16543cc027e432fd",
+      "bytes": 21556
+    },
+    {
+      "path": "backend/app/evaluation/durable_llm.py",
+      "sha256": "3a41e2e56a6c1a36fc4964dad2f30fdc68772211bcc62ee310679a997485e8bf",
+      "bytes": 11999
+    },
+    {
+      "path": "backend/app/evaluation/errors.py",
+      "sha256": "ff2015d79ea75ce4e204063723c1d89a022470e100a3a86722caa93cf2f99320",
+      "bytes": 1481
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/__init__.py",
+      "sha256": "9e550e3814c82e3f30e76d85acd2c70aa0284d66fbd6e2731463459455574f1d",
+      "bytes": 874
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/base.py",
+      "sha256": "e02c26c7ccf2c363e623a27f1711f464dbb5521c575497f7fe1fdbce009af9fe",
+      "bytes": 445
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/citation.py",
+      "sha256": "16ffc2197dc47b781a2c492f68392382e489a1c966a1245b0a79f6d769b0c9e3",
+      "bytes": 1464
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/documentation.py",
+      "sha256": "9717a9e566eacca8b53f8cfd6c4fb4583bfb6e19a1c45b3a822b35f55541e09a",
+      "bytes": 5713
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/grounding.py",
+      "sha256": "e9a1f3fb44dade2c43ece19d8a8dcb7f7aa80e7964a4748e79053b79cebe9fee",
+      "bytes": 1672
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/injection.py",
+      "sha256": "05c9dd1c31dbdaf4d2e02710af066ad0bff74ab4672c48b19ff76cc311c23429",
+      "bytes": 2377
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/ranking.py",
+      "sha256": "4b0f0889f8129d73cf4cddbd55387277e59e8634f44112d296593072d928348e",
+      "bytes": 2537
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/regeneration.py",
+      "sha256": "c9ac9555308f4dcefb09d899c1a4e605aa4fb3c2684253210bd641ac7e39b6c6",
+      "bytes": 8830
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/retrieval.py",
+      "sha256": "04380397307dc93fb8a3c58f440f76836d61f6bd460947b91c1de5e111349dfd",
+      "bytes": 8702
+    },
+    {
+      "path": "backend/app/evaluation/evaluators/safety.py",
+      "sha256": "70c4f53c134f13422895b70d50c3f9b0e3db84ffa0a45a5526897a54e72a4a1e",
+      "bytes": 1649
+    },
+    {
+      "path": "backend/app/evaluation/evidence.py",
+      "sha256": "1361abe09a975a3144a7b1aef9c6ab58dd006293de8babef63d70fc1043d29da",
+      "bytes": 4752
+    },
+    {
+      "path": "backend/app/evaluation/feedback.py",
+      "sha256": "1213264c79554d4fee237788da8b4043b97e379a7ba6c3ed1e170385526baec7",
+      "bytes": 1793
+    },
+    {
+      "path": "backend/app/evaluation/gates.py",
+      "sha256": "04dbc0e70bab1769ef2ed5c7900c9111aec22a4fd915030cf599ea7d8b462eba",
+      "bytes": 12830
+    },
+    {
+      "path": "backend/app/evaluation/judge.py",
+      "sha256": "1a82eafdeca0c6fb061525086f6a36bda45a1a2efda83d3a84d96d25fcd8c476",
+      "bytes": 2257
+    },
+    {
+      "path": "backend/app/evaluation/latency_probe.py",
+      "sha256": "eb42e9fee5fc5e655933e99ccfc4bdc57665967e75eb38a7ca2629f468133279",
+      "bytes": 10963
+    },
+    {
+      "path": "backend/app/evaluation/live_llm.py",
+      "sha256": "9e6d1a3cb4b8d2dce857ba710ef352070106d8e2d31f6b31a0ba4d9123751a93",
+      "bytes": 29021
+    },
+    {
+      "path": "backend/app/evaluation/metric_contract.py",
+      "sha256": "ddceb8d710e891837ac36bbc524a8320553168a52a759f94b0a30b7ea42b17d2",
+      "bytes": 47637
+    },
+    {
+      "path": "backend/app/evaluation/metrics/__init__.py",
+      "sha256": "7794364ea08e9284de9ffa1d992d7df4487d974906179a9d176d3da9900502e8",
+      "bytes": 256
+    },
+    {
+      "path": "backend/app/evaluation/metrics/retrieval.py",
+      "sha256": "fe42d5095e230bb4f9d162fa89c54a7b9d543ec9cd9a5ee6e91a7ddcd6c4bc16",
+      "bytes": 12675
+    },
+    {
+      "path": "backend/app/evaluation/models.py",
+      "sha256": "844c251b16df15da0091b71539e5b330224e4fbab732e536ce5f0f096c824a5a",
+      "bytes": 2858
+    },
+    {
+      "path": "backend/app/evaluation/paths.py",
+      "sha256": "418f14f354dd6c548695b8a83627a6e16d35bd9167470520a60e06fa823a662b",
+      "bytes": 1498
+    },
+    {
+      "path": "backend/app/evaluation/provenance.py",
+      "sha256": "0a69ad7a1fa438b7fa370fbca70df97e0ea20249130a9bb3d1fde0fdf0ac13a3",
+      "bytes": 12186
+    },
+    {
+      "path": "backend/app/evaluation/publication.py",
+      "sha256": "fdb0ce101dbfe7fa29b1a999e313b73dfe2b26fc3e33a02ba30b50ed63f83202",
+      "bytes": 4621
+    },
+    {
+      "path": "backend/app/evaluation/regression.py",
+      "sha256": "00fbb91fe23870f48b1697bd5b681c6d4544b512ecf48d5fb36c2727f4a7e060",
+      "bytes": 28259
+    },
+    {
+      "path": "backend/app/evaluation/reliability.py",
+      "sha256": "ea875a456ae11946d79482ea72fce334120f617cc0f939b6757fd6b9dd7434e1",
+      "bytes": 6183
+    },
+    {
+      "path": "backend/app/evaluation/report_view.py",
+      "sha256": "d28d334943f8e47001fe57c42ea8be29f0a860f2228ab6f9330938088932ee50",
+      "bytes": 26419
+    },
+    {
+      "path": "backend/app/evaluation/reporting.py",
+      "sha256": "c5a0a6e4840d8e458df6b36dd315d53038e966a37d9476db6b062454fcadbaba",
+      "bytes": 38842
+    },
+    {
+      "path": "backend/app/evaluation/routing.py",
+      "sha256": "a7e2f3c42a11f408d3856afa52dda8b82083fe11d2f1dd88b5691ed21a34ec92",
+      "bytes": 12518
+    },
+    {
+      "path": "backend/app/evaluation/runner.py",
+      "sha256": "4793b3885826d66417618d601e02397788ac83cd611c16ad926b3125689796cc",
+      "bytes": 13174
+    },
+    {
+      "path": "backend/app/evaluation/stability.py",
+      "sha256": "05559b86cdc6688a78c1cd2e5482540d35cf4f35beb98607d44c0e764dd7ff8e",
+      "bytes": 21227
+    },
+    {
+      "path": "backend/app/evaluation/taxonomy.py",
+      "sha256": "e7ce8c51fdbabd8f41286cefcf3b59c022fbb8604c784fc6c8fc50f8036f9287",
+      "bytes": 3351
+    },
+    {
+      "path": "backend/app/evaluation/version.py",
+      "sha256": "b856e2cd91f68ce85ab83383748eb1f1f6a821f361df1c3051c45a7ac9ae74a5",
+      "bytes": 411
+    },
+    {
+      "path": "backend/app/llm/__init__.py",
+      "sha256": "a688f9465b27c8497e84976df21bc0824acbcdbf339d976d1773ad87a1f50645",
+      "bytes": 563
+    },
+    {
+      "path": "backend/app/llm/assertion_lexicon.py",
+      "sha256": "fe2f05019cd9743f83dc552d0a9a4adf09654a6ec64b358e8e1ced9de996fe91",
+      "bytes": 11797
+    },
+    {
+      "path": "backend/app/llm/citation_grounding.py",
+      "sha256": "278650f67070925c2ee115faec2b2695d2259702e88e03dbc96943e867a695aa",
+      "bytes": 4228
+    },
+    {
+      "path": "backend/app/llm/client.py",
+      "sha256": "decbbfa398f30bb43b366affed03f2006bd9e6bc2a1fa3f9f8fee021f3f345a1",
+      "bytes": 10338
+    },
+    {
+      "path": "backend/app/llm/fact_assertion.py",
+      "sha256": "2436083d4be27f16975635e42a254b57ff987ca8cea40a2fbe228d28e78816d8",
+      "bytes": 51770
+    },
+    {
+      "path": "backend/app/llm/fake.py",
+      "sha256": "d20cf96476eb68e04fe1b39d25b42582b0a4cd8a8f8fb43f006cccf54ae2afb5",
+      "bytes": 3998
+    },
+    {
+      "path": "backend/app/llm/grounding.py",
+      "sha256": "99ce39a14cbb495181128c2c424e9f77a251e14775802eec90f7cfcd594adcc2",
+      "bytes": 19631
+    },
+    {
+      "path": "backend/app/llm/json_parse.py",
+      "sha256": "8303ec7695a045ef9cc0cca838fcd9b7d3c252d227963683c77ad8ab84c00cf0",
+      "bytes": 1608
+    },
+    {
+      "path": "backend/app/llm/observability.py",
+      "sha256": "4b00c328f4e56c77220d75f3e50f2b39b1063f444c1d8d71be645e1879ab62ad",
+      "bytes": 3784
+    },
+    {
+      "path": "backend/app/llm/output_contract.py",
+      "sha256": "7779628577263883a284303f7e5dd62a203f1d004bb4a9d3a6726c2dc7dc0cad",
+      "bytes": 1475
+    },
+    {
+      "path": "backend/app/llm/patient_grounding.py",
+      "sha256": "bf69d4f74ba4158524ca52827461add3e06109f9e2290d1298866a0105cba928",
+      "bytes": 7716
+    },
+    {
+      "path": "backend/app/llm/prompts.py",
+      "sha256": "4e9ee41ba98ca55e7f43e9d2ed5b5533436df4be04426328bfcfd0a9cfccdfff",
+      "bytes": 9292
+    },
+    {
+      "path": "backend/app/llm/schemas.py",
+      "sha256": "45a2aa62cb2f93c96921ed35b2b6c8712461e1b0fbe7228e63f195a7ef02d5b1",
+      "bytes": 4893
+    },
+    {
+      "path": "backend/app/llm/structured.py",
+      "sha256": "e2f8a27591794f7f03d1e3eab42d61670a669e07faa2c22bd37808297705f60b",
+      "bytes": 4419
+    },
+    {
+      "path": "backend/app/llm/types.py",
+      "sha256": "3abaeb03a7f162a60ae2657f9b6877385fe093b91e0d594204fc55a792b2eb0b",
+      "bytes": 1192
+    },
+    {
+      "path": "backend/app/main.py",
+      "sha256": "e8bf753a29f249cfe04df80ffe9f1bb003150c93a008637a0fe358920d02f363",
+      "bytes": 3594
+    },
+    {
+      "path": "backend/app/mcp/__init__.py",
+      "sha256": "d5b9f84b85b4c637fc55f6d753d09197c68c59359f0477a673d5f30d04c755ff",
+      "bytes": 980
+    },
+    {
+      "path": "backend/app/mcp/client.py",
+      "sha256": "1e563a7afbbe59e7525487f94c7824428e05b65ef5a51db594c086b157a32cf6",
+      "bytes": 5865
+    },
+    {
+      "path": "backend/app/mcp/errors.py",
+      "sha256": "e35162f996b42600e44ae88b6afb366b2eecc1067a8e568da730f4fc96c465b7",
+      "bytes": 3552
+    },
+    {
+      "path": "backend/app/mcp/gateway.py",
+      "sha256": "88d820604034afc689c69d16f07f70010bf048d81537487fcc16612d8de6bfb8",
+      "bytes": 13750
+    },
+    {
+      "path": "backend/app/mcp/handlers.py",
+      "sha256": "174360d53c95c1ddc66628e40f61d7609a53bcb7bf8227001a7236c195e31a8a",
+      "bytes": 11154
+    },
+    {
+      "path": "backend/app/mcp/identity.py",
+      "sha256": "ac1d6a652dc8329582f4d1dc0b2fa218f6b081ce432a3f88c565d9185252cb5b",
+      "bytes": 5313
+    },
+    {
+      "path": "backend/app/mcp/invocation_audit.py",
+      "sha256": "095e999924e347122fbbbbddbf0cc6b69bb27175f60cb58ac1803cb6b79df6fd",
+      "bytes": 3347
+    },
+    {
+      "path": "backend/app/mcp/metrics.py",
+      "sha256": "5962d54b91b5a6495f39fdb3ff1ab3590002ba972582cf2216447538ae68c33f",
+      "bytes": 1331
+    },
+    {
+      "path": "backend/app/mcp/profiles.py",
+      "sha256": "6964466f3a299533bcb76f3df090c9a8da5fb7e14f8f9a3f7b0905ac8c911b6b",
+      "bytes": 4859
+    },
+    {
+      "path": "backend/app/mcp/registry.py",
+      "sha256": "cd92175386158a838c5f8127c1078aa8a6bee6524d16828641c4ef39b751cded",
+      "bytes": 6121
+    },
+    {
+      "path": "backend/app/mcp/runtime.py",
+      "sha256": "a147d3796652e236f943e43522e7de969d3628b146ad4872581cc531c815a5ba",
+      "bytes": 1529
+    },
+    {
+      "path": "backend/app/mcp/schemas.py",
+      "sha256": "61d1248cd5eed5f79fe12c2251e340d228b9e1ec4fe9cefbdceddfbcd7c85982",
+      "bytes": 4490
+    },
+    {
+      "path": "backend/app/mcp/server.py",
+      "sha256": "c004324578a574a42f31295761fadd2b9c1f235d96d2db2cdec351929e48171c",
+      "bytes": 4262
+    },
+    {
+      "path": "backend/app/models/__init__.py",
+      "sha256": "822436da51e8510825c6aa7589698dc4e38c31f6724e5ec56682277450ded99f",
+      "bytes": 1912
+    },
+    {
+      "path": "backend/app/models/appointment.py",
+      "sha256": "8df01df084687868b3cb7e5fbfb74395d0adb4552885127ca152e54ee588abda",
+      "bytes": 4214
+    },
+    {
+      "path": "backend/app/models/audit_event.py",
+      "sha256": "058aafd7fc5189bc00020e55942ef509ac0b6ac83ac49942f356214b87eea748",
+      "bytes": 3987
+    },
+    {
+      "path": "backend/app/models/clinical_document.py",
+      "sha256": "69cb4ea196e458d8ffadc74bdd32ab569f15b0b9a281e9783f5341f88684cb2f",
+      "bytes": 2940
+    },
+    {
+      "path": "backend/app/models/clinical_proposal.py",
+      "sha256": "893aaa6d26d0d786e65ea2b775d45cb9cbd23417458d67e3104f97690bb9ea1f",
+      "bytes": 5451
+    },
+    {
+      "path": "backend/app/models/communication_draft.py",
+      "sha256": "546c03c9eeb1724b1eebb02f25acf5c2aab55534c23879230761b68b5582ea0a",
+      "bytes": 2918
+    },
+    {
+      "path": "backend/app/models/counselling_session.py",
+      "sha256": "26002e4d3ab5b6643562fe519dacaef76bff3b55f23f8e52bf55affedfd24a36",
+      "bytes": 5217
+    },
+    {
+      "path": "backend/app/models/document_revision.py",
+      "sha256": "e4d35fce6be6afd307d62191ce95b4c0f97b4f906164e5d05a3a4eafb6dc4ab9",
+      "bytes": 5388
+    },
+    {
+      "path": "backend/app/models/encounter.py",
+      "sha256": "02f25a573c6302bb3c658c089db4e6a08b492905f544c159a0e1adc24189c7a2",
+      "bytes": 2322
+    },
+    {
+      "path": "backend/app/models/enums.py",
+      "sha256": "ad86581627c393312df4e776fa3bd1aff2709563a49531c95bd46c50a9f11c6e",
+      "bytes": 13595
+    },
+    {
+      "path": "backend/app/models/idempotency_key.py",
+      "sha256": "54fbd42051ca9d4f08b78745115091374329514c3ebfb0c796986ec736a4b052",
+      "bytes": 1875
+    },
+    {
+      "path": "backend/app/models/intake_record.py",
+      "sha256": "36dfb9a60047d90ba1d588aaca33948e6452ca25dc0c6bbc98c4b378b7426833",
+      "bytes": 2135
+    },
+    {
+      "path": "backend/app/models/invoice.py",
+      "sha256": "39903cb037289ed7417ae9f9cd231d595c441fb281eedabb1d3e8b6ef691abf9",
+      "bytes": 7679
+    },
+    {
+      "path": "backend/app/models/medication_record.py",
+      "sha256": "9bca93f0a3f85841303dfbf57d58be7c65f0006eb8951ece9d3228fe796c3eee",
+      "bytes": 5322
+    },
+    {
+      "path": "backend/app/models/patient.py",
+      "sha256": "e0027f8f6639e9ee29a230779805b40f5cf448aac374827fc3a0546cb5aff99f",
+      "bytes": 2504
+    },
+    {
+      "path": "backend/app/models/patient_file.py",
+      "sha256": "06fcfb73de145bfdfe1d5220456a954d268ca888e519917d4ec4a69ee719cdfa",
+      "bytes": 4010
+    },
+    {
+      "path": "backend/app/models/patient_intake_session.py",
+      "sha256": "1dc6d436ee6cabc7fb76bdb6d8c3dcfe6374638fa7020e88db8b80b9dfb13096",
+      "bytes": 3184
+    },
+    {
+      "path": "backend/app/models/patient_task.py",
+      "sha256": "cca20dbb2fa584012c50a92b1b9803d4ba0a01c5dea199026b80b1bd3205bfd2",
+      "bytes": 2668
+    },
+    {
+      "path": "backend/app/models/payment.py",
+      "sha256": "0a2926b64406177fe540038380e24b8ff855f8460ddff8b33782498217351455",
+      "bytes": 3112
+    },
+    {
+      "path": "backend/app/models/pre_visit_summary.py",
+      "sha256": "7e9c0152f1f072376252363c0ed46845b20b6bf857a781f903d4cd9710a90373",
+      "bytes": 3811
+    },
+    {
+      "path": "backend/app/models/proposal_decision.py",
+      "sha256": "5a942b637f4a84480343219c4bbaac70e81f53e35fccdcff3ed3acb0981e4aef",
+      "bytes": 5307
+    },
+    {
+      "path": "backend/app/models/user.py",
+      "sha256": "fc7d3774e5ff46f638219f03274868c46ecd0ccd48953eea0369abf826454d0a",
+      "bytes": 2318
+    },
+    {
+      "path": "backend/app/models/workflow_action_execution.py",
+      "sha256": "d5085b2bda4d0f2b2f84d156583704d1edd86f86050aa2a662f7e73f6b463368",
+      "bytes": 3519
+    },
+    {
+      "path": "backend/app/orchestration/__init__.py",
+      "sha256": "98690ef08948f24d24995c9a3bc9b1f723fa4ebf52e554f67bb12b6452be4575",
+      "bytes": 801
+    },
+    {
+      "path": "backend/app/orchestration/contracts.py",
+      "sha256": "461148c8d938647f2ed3be90f5dcf02296f2592354c46d9d3db38f487000c593",
+      "bytes": 1844
+    },
+    {
+      "path": "backend/app/orchestration/graph.py",
+      "sha256": "b47b397cfbf468597aa3077cf61f34f63b697e10bc3e2fdbc8477cce44d21efc",
+      "bytes": 5566
+    },
+    {
+      "path": "backend/app/orchestration/identifiers.py",
+      "sha256": "eca6728ca4ac4773e643fa7df0504b5770e36b3d50d17b542548fdc0d6abd652",
+      "bytes": 2925
+    },
+    {
+      "path": "backend/app/orchestration/mocks.py",
+      "sha256": "a945068816bd1af9902987190012fe03781902f5e26d67a511d4d71af4f0a752",
+      "bytes": 3877
+    },
+    {
+      "path": "backend/app/orchestration/nodes.py",
+      "sha256": "d3cbe0584b1f96a88f42fcce593a2a20f008abd5b8b47e3873e8a1ea1393289e",
+      "bytes": 7698
+    },
+    {
+      "path": "backend/app/orchestration/runtime.py",
+      "sha256": "a45bfb8979014e6da15252d4cb39a6dc87cf1c8f92d06745425a1032344ac40a",
+      "bytes": 9770
+    },
+    {
+      "path": "backend/app/orchestration/state.py",
+      "sha256": "00e415736f30245f43ea6cee02bd09b7bebb858219ddf6da6e00da02f0cc79e1",
+      "bytes": 10175
+    },
+    {
+      "path": "backend/app/provision_admin.py",
+      "sha256": "61aa3e70b2a419615f50ba4433551ef4baeb22d3a77011933319cc44c6e5af4b",
+      "bytes": 1602
+    },
+    {
+      "path": "backend/app/rag/__init__.py",
+      "sha256": "a501055dfbf7acf088046022c2244ac8b6a5d3795ca889e0ac24aacc621d4997",
+      "bytes": 321
+    },
+    {
+      "path": "backend/app/rag/chunking.py",
+      "sha256": "e75e9909ca7b76e8bffd2f16be3fe1b1ec17387840f43b7175fb1ac0a288df9b",
+      "bytes": 6839
+    },
+    {
+      "path": "backend/app/rag/cli.py",
+      "sha256": "b5765c0f4d7773b5da51f19635d03e3ea65f4e7af3bfeacaa3b51e66f8a6128f",
+      "bytes": 8600
+    },
+    {
+      "path": "backend/app/rag/contracts.py",
+      "sha256": "09b104c98526946d6d7bb580f7657624d02b782a2938d581c71a20dd0431a171",
+      "bytes": 1690
+    },
+    {
+      "path": "backend/app/rag/embeddings.py",
+      "sha256": "467bc638b09c75e3b3815c3315f63b818dc73c21300c8342ce91daa675f59b8c",
+      "bytes": 4501
+    },
+    {
+      "path": "backend/app/rag/evaluation.py",
+      "sha256": "9eac00f16ee4c8b293a92752d1f67dc9226778f835e17bbfe9be1e7876cc435e",
+      "bytes": 2690
+    },
+    {
+      "path": "backend/app/rag/filters.py",
+      "sha256": "b309225c2c4283cf3e05d3351814a67da9525dfcb97ba0216cdb216cef2303da",
+      "bytes": 2660
+    },
+    {
+      "path": "backend/app/rag/fusion.py",
+      "sha256": "9c73bf745f0a63a622ed9699addf78a5934970d3cef3b2ae066d577e8cf6a9d0",
+      "bytes": 2114
+    },
+    {
+      "path": "backend/app/rag/hybrid.py",
+      "sha256": "a2fd25c56e99272a85ab371b42387574719db4817fffb5e548aafad44d56c96f",
+      "bytes": 8988
+    },
+    {
+      "path": "backend/app/rag/ids.py",
+      "sha256": "f508766a6e12734601858ad6278637f1f25905b7471b61feb16ca22546b9dc19",
+      "bytes": 835
+    },
+    {
+      "path": "backend/app/rag/infrastructure/__init__.py",
+      "sha256": "ac2e1cf6d31f2536d8e07934da7c8801c1bd8881c31e76f5c6a2fe6b6dd7121e",
+      "bytes": 74
+    },
+    {
+      "path": "backend/app/rag/infrastructure/elasticsearch_repository.py",
+      "sha256": "878edc016aeaaf6886491acd2b2ea40589764b2956ba273dfb74e439d136b6a7",
+      "bytes": 9945
+    },
+    {
+      "path": "backend/app/rag/infrastructure/health.py",
+      "sha256": "7c19387de695b9f79282163074ef86077566318b7380944606443a20404a5fcc",
+      "bytes": 443
+    },
+    {
+      "path": "backend/app/rag/infrastructure/qdrant_repository.py",
+      "sha256": "809c9d4df838cedc5f4f2dece76862d2db76aa4ddc13d1f26af93186459693ed",
+      "bytes": 9801
+    },
+    {
+      "path": "backend/app/rag/ingestion.py",
+      "sha256": "0e4c371a0f23cb0355daca81752d00ade69cec5fc94d34ec849977140df85141",
+      "bytes": 5550
+    },
+    {
+      "path": "backend/app/rag/models.py",
+      "sha256": "ad747c5d4257e19799930bdd86e1501b8fe7e1ea96b3d61b929553816f3c93bd",
+      "bytes": 3803
+    },
+    {
+      "path": "backend/app/rag/parsing.py",
+      "sha256": "102a0e6b2ab5946dde75cdab986c5d627fba9ae621e8cf5a6e0b95a79555364f",
+      "bytes": 5405
+    },
+    {
+      "path": "backend/app/rag/query.py",
+      "sha256": "b243ea19dd279bfc4a370990580d84b6746a6f5cbe9548692e37202efc589e98",
+      "bytes": 1410
+    },
+    {
+      "path": "backend/app/rag/reranker.py",
+      "sha256": "aa7ee5c7d44a5ffccc10d55fc9bec850a851ce1ad729f0e0bdce86c73eef0f17",
+      "bytes": 1682
+    },
+    {
+      "path": "backend/app/rag/retrievers.py",
+      "sha256": "902f79e6c5ca0a952d3eaa48a474d527a44a3be6aed15770f5f4e588cfc1d124",
+      "bytes": 1567
+    },
+    {
+      "path": "backend/app/rag/runtime.py",
+      "sha256": "f4e1d01d503ee415ee66092f82d02be318bcbd4d7a5a8c42f154cec89fce6dbc",
+      "bytes": 7883
+    },
+    {
+      "path": "backend/app/repositories/__init__.py",
+      "sha256": "0e6a5d17780115b6f925b148d6103892199611f71194c082307524e50f9ae439",
+      "bytes": 140
+    },
+    {
+      "path": "backend/app/repositories/appointment_repository.py",
+      "sha256": "3114a08652b3657c9613292be905a7eddbb05c5066c9672dc8058717516225a3",
+      "bytes": 6415
+    },
+    {
+      "path": "backend/app/repositories/audit_event_repository.py",
+      "sha256": "fef17482fa6e9709adc6878d6105462e4a1da2ce9af1dd824031a1d3017d83e8",
+      "bytes": 3267
+    },
+    {
+      "path": "backend/app/repositories/clinical_document_repository.py",
+      "sha256": "9768a78f6b254deaebeb347b9ce0edae47627be51a73a6cbd286d3b7c3a54da1",
+      "bytes": 8320
+    },
+    {
+      "path": "backend/app/repositories/clinical_proposal_repository.py",
+      "sha256": "0b635f8b20726c923175ee48f5a98f83634a9578544d9a9269d01e547d8bed43",
+      "bytes": 5524
+    },
+    {
+      "path": "backend/app/repositories/communication_draft_repository.py",
+      "sha256": "0578e9f66999d15c54be36ac9b92c97fe12d039fc2608f8376399d9a406c7264",
+      "bytes": 2961
+    },
+    {
+      "path": "backend/app/repositories/counselling_session_repository.py",
+      "sha256": "622d3af37c594731c9f3351b27deb4ae87e8e57508d7bc3c9c1feadb7481be14",
+      "bytes": 3830
+    },
+    {
+      "path": "backend/app/repositories/document_revision_repository.py",
+      "sha256": "e8f4883e955967406e3287f128253b74596a031e8969b9a6933c0d66f6dcd2aa",
+      "bytes": 4491
+    },
+    {
+      "path": "backend/app/repositories/encounter_repository.py",
+      "sha256": "7e43d48ae4fe8c86ef9103696e31e5d151bdfaad13229babc24bb914fec751fe",
+      "bytes": 5423
+    },
+    {
+      "path": "backend/app/repositories/idempotency_key_repository.py",
+      "sha256": "c9676e41de549732f1606867e0e8c20e67c1753e4c2ecee4ae582695a24ba201",
+      "bytes": 1855
+    },
+    {
+      "path": "backend/app/repositories/intake_record_repository.py",
+      "sha256": "a24740acb0031bb40fda6d61d1a0393d23c59a828c824af049b0eaba225cb3f4",
+      "bytes": 2948
+    },
+    {
+      "path": "backend/app/repositories/invoice_repository.py",
+      "sha256": "1cbe601c35db0fb3945c395eb89e4b5fddddb5a2704259a83de1be46d1f0bd5d",
+      "bytes": 5759
+    },
+    {
+      "path": "backend/app/repositories/medication_record_repository.py",
+      "sha256": "8bbb5df027e9847b42299135bd3d5c6b11bf692ee391a46d8ed03fa17fe2afdf",
+      "bytes": 3612
+    },
+    {
+      "path": "backend/app/repositories/patient_file_repository.py",
+      "sha256": "61975c00ab72dffeb94576147c5608a52745f1621c1b238405d2e0a6f4027541",
+      "bytes": 2955
+    },
+    {
+      "path": "backend/app/repositories/patient_intake_session_repository.py",
+      "sha256": "79e81d92baed721bd73e9e87018b096326d5d46afa0fd7031547311e1fc9f367",
+      "bytes": 2894
+    },
+    {
+      "path": "backend/app/repositories/patient_repository.py",
+      "sha256": "f94d2801070f42639292b200fdf219c6de42f1c0a64864d28a83265584438049",
+      "bytes": 7871
+    },
+    {
+      "path": "backend/app/repositories/patient_task_repository.py",
+      "sha256": "91bc15414cb91c393e0a3ce394ee2bde7c14723be4fd4d3311989cea10d15e77",
+      "bytes": 2744
+    },
+    {
+      "path": "backend/app/repositories/payment_repository.py",
+      "sha256": "5caf16d10065eef724c11096273e4628e342c3daf7cd3b7a202a350c98907db0",
+      "bytes": 2471
+    },
+    {
+      "path": "backend/app/repositories/pre_visit_summary_repository.py",
+      "sha256": "65ebc1f058f8def52d677f94b9b60c39089b16d2e0f86053db4134d397d1b3bb",
+      "bytes": 2887
+    },
+    {
+      "path": "backend/app/repositories/proposal_decision_repository.py",
+      "sha256": "921e882f18a87140b022df9ea35cc9f9b450eec688d91ca8d50bf60c3eca7e4b",
+      "bytes": 3659
+    },
+    {
+      "path": "backend/app/repositories/user_repository.py",
+      "sha256": "ad863caf32ba50dc18cdaec0185749372f743b19ccf64e1d99ae6968f97f0483",
+      "bytes": 2577
+    },
+    {
+      "path": "backend/app/repositories/workflow_action_execution_repository.py",
+      "sha256": "218c5b3b66f63f3e3c97d647cc446d930bba564d55f5ea9bc4b9a01242f954f7",
+      "bytes": 2640
+    },
+    {
+      "path": "backend/app/schemas/__init__.py",
+      "sha256": "7f203c3eff93319616bc3d224735dc05051b7c2aa4fefab14bbfde66b8501f11",
+      "bytes": 234
+    },
+    {
+      "path": "backend/app/schemas/appointment.py",
+      "sha256": "7163c92bb1d5844306e0ac63e78465c69b6f5d11afb3b5ad27a310f3c109d30b",
+      "bytes": 1099
+    },
+    {
+      "path": "backend/app/schemas/audit_event.py",
+      "sha256": "27aaaafee1219e2421803dae306a6975280418b0829ff81d998aa2aee3fe5792",
+      "bytes": 706
+    },
+    {
+      "path": "backend/app/schemas/auth.py",
+      "sha256": "de631f4d20d04a88960f2879abb260b70e64205452df9bd2547e132e8a46b9c2",
+      "bytes": 297
+    },
+    {
+      "path": "backend/app/schemas/billing.py",
+      "sha256": "f61eb703da9c6439bdc808f47c0c0247625452d1794b468d81738cd86fefe788",
+      "bytes": 4821
+    },
+    {
+      "path": "backend/app/schemas/billing_policy.py",
+      "sha256": "bb2c70a365b53115b0f1a8ecbb8eea256a83b1fa8181e5522bf41a60a867cdc6",
+      "bytes": 847
+    },
+    {
+      "path": "backend/app/schemas/clinical_document.py",
+      "sha256": "b60d5e5bf86e4b9e73f5d2079a4621139729c956acd6e4b5b747654d6f450f66",
+      "bytes": 1877
+    },
+    {
+      "path": "backend/app/schemas/clinical_proposal.py",
+      "sha256": "12a725e5c81dc6e3a00eb2b18c7362a1c418aebef1abf487a4c70dd5670ea1a4",
+      "bytes": 15835
+    },
+    {
+      "path": "backend/app/schemas/common.py",
+      "sha256": "8db829c48f01d0b487a475b20c7c7efdad3a86c0dafac48ba6554fa6dc850b6e",
+      "bytes": 809
+    },
+    {
+      "path": "backend/app/schemas/communication_draft.py",
+      "sha256": "f4fcab51c6a66caf85bca185b09bde27ab89e23f139a1202a86e91570a24d65d",
+      "bytes": 704
+    },
+    {
+      "path": "backend/app/schemas/counselling_session.py",
+      "sha256": "1d3de0957b1e849748ac3ca4d05f6fe10e1cf746b898ec9d1bcf6681cdc63de1",
+      "bytes": 3531
+    },
+    {
+      "path": "backend/app/schemas/encounter.py",
+      "sha256": "b6868aa1480c95d5c6e630eee0fd8a83aa769d28eab69c6cd2556f55d611c33a",
+      "bytes": 897
+    },
+    {
+      "path": "backend/app/schemas/intake_record.py",
+      "sha256": "18865657734644a8cd84b867406c2c78939df94c6bb03a0ff513f999c6ea6c08",
+      "bytes": 1146
+    },
+    {
+      "path": "backend/app/schemas/knowledge.py",
+      "sha256": "668b1ab317cbe9186b104c503b0607fd5f540bc8cfabcf068dc3a7dd14c525f5",
+      "bytes": 4962
+    },
+    {
+      "path": "backend/app/schemas/medication_record.py",
+      "sha256": "0252f98a4b096fb6d0511461cfc5c289f7076eef442265f24c484cf9b2530a01",
+      "bytes": 3668
+    },
+    {
+      "path": "backend/app/schemas/pagination.py",
+      "sha256": "3b6babee4b0d5572987367fbae3b42bd7191ed18ea575797247d61fafb68a49b",
+      "bytes": 1039
+    },
+    {
+      "path": "backend/app/schemas/patient.py",
+      "sha256": "fab3d91c0f021803665e21690d534d24ef59e9249c6d1e8ecfa46b502da8d7dd",
+      "bytes": 1705
+    },
+    {
+      "path": "backend/app/schemas/patient_file.py",
+      "sha256": "c5bb7fa694f983ee9e2484abfdbd34ebc41b4e135358a82d65b05e4c6fd60328",
+      "bytes": 1777
+    },
+    {
+      "path": "backend/app/schemas/patient_intake.py",
+      "sha256": "a71cf8fdc2e419a5c071a6af1a5248e2c8ea52c62e568f43a1181f9f0c20b2dc",
+      "bytes": 13667
+    },
+    {
+      "path": "backend/app/schemas/patient_task.py",
+      "sha256": "bc9e71e0826562b31d405f0c9fedbc78a12e42f732f13a401610efddfe1b8c35",
+      "bytes": 644
+    },
+    {
+      "path": "backend/app/schemas/pre_visit_summary.py",
+      "sha256": "a1ca6e857da15b68798d13f3a641d77898a4bb2fd713d128a9d598c1fc59648a",
+      "bytes": 8785
+    },
+    {
+      "path": "backend/app/schemas/resource_budgets.py",
+      "sha256": "bca701b209a8ccceb8924f6020ca52ea9d6dda589de6c6dd9389c4675ab789a7",
+      "bytes": 3836
+    },
+    {
+      "path": "backend/app/schemas/user.py",
+      "sha256": "56c98195cfa2c577e1db8f3d47396294d2a2acf57c1a8dfb594e1f2015f0bee0",
+      "bytes": 1723
+    },
+    {
+      "path": "backend/app/schemas/workflow.py",
+      "sha256": "3f1984e14b4f5c8579bcadc4c3c75a970795092be0bf8e46cac391990836ea2e",
+      "bytes": 5396
+    },
+    {
+      "path": "backend/app/schemas/workflow_action.py",
+      "sha256": "7061fb5a056b48e87035cd3c670d2846d8008fdedd4acb18776e96247d1d1afc",
+      "bytes": 4731
+    },
+    {
+      "path": "backend/app/security/__init__.py",
+      "sha256": "8774599a18d1e65ee45444530604b21630a66885b50c32184364041a2c4342f0",
+      "bytes": 80
+    },
+    {
+      "path": "backend/app/security/jwt.py",
+      "sha256": "23f320581dca163cedea872869161e90c461a162bf088b2272cf39f013eadeda",
+      "bytes": 3826
+    },
+    {
+      "path": "backend/app/security/password.py",
+      "sha256": "889bfa751a411f02e3c6ced436126acd775bca7b5a017dc54e8e5cca8800dbbd",
+      "bytes": 3755
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "sha256": "638bc756326a2906e6987b94da0b5dc824c57ecd8a4d14054200563a7f27e935",
+      "bytes": 154
+    },
+    {
+      "path": "backend/app/services/appointment_service.py",
+      "sha256": "60201e37744620eca958a9c5ee2a932a927904e5703bfa793b510291908bbbac",
+      "bytes": 8735
+    },
+    {
+      "path": "backend/app/services/audit_service.py",
+      "sha256": "f21c23613a9d736fd1ab49b96bda7e3ee41ba90887987cb92e0580ec1e1f73db",
+      "bytes": 3373
+    },
+    {
+      "path": "backend/app/services/auth_service.py",
+      "sha256": "7a1045b65fa9f9379f8df6b74138e99cd963a28d55dd1a138b849b27cb3672e9",
+      "bytes": 3518
+    },
+    {
+      "path": "backend/app/services/billing_service.py",
+      "sha256": "696088aebbba45e33023b25e3dcfb13839b03c1b72a1e2a9e61ba551ba2109ec",
+      "bytes": 11920
+    },
+    {
+      "path": "backend/app/services/clinical_document_service.py",
+      "sha256": "7891ea0d7c9bc24a3c9b50e50e07211cf34447b7dcc27a445cb4212f121fc9eb",
+      "bytes": 12372
+    },
+    {
+      "path": "backend/app/services/clinical_proposal_decision_service.py",
+      "sha256": "09b202619982fadacc481f0a0290065fdc62ba3751533262331e33ae81654dc6",
+      "bytes": 11484
+    },
+    {
+      "path": "backend/app/services/clinical_proposal_generator.py",
+      "sha256": "89eb310e795b818c950cf2ff2c2f41d6182e8e2aeb7dabfb61489d1c8481e71f",
+      "bytes": 4760
+    },
+    {
+      "path": "backend/app/services/clinical_proposal_service.py",
+      "sha256": "3eeb1fe97f86013cd6a280063ef7184bf6905147bd09a08d7b252b94b6c55eb0",
+      "bytes": 12292
+    },
+    {
+      "path": "backend/app/services/communication_draft_service.py",
+      "sha256": "943bad9849f43339c414327ff3d24595c521167d3ebd47defb6a4b576ffd2c4b",
+      "bytes": 3594
+    },
+    {
+      "path": "backend/app/services/counselling_session_service.py",
+      "sha256": "9138c7b70704877b311072e2eac00e934726084dcac5e222b901921a5f396947",
+      "bytes": 9450
+    },
+    {
+      "path": "backend/app/services/document_fact_extractor.py",
+      "sha256": "be5c8912137c1abf19658c34fac9c4ecd953af5aff9bd3ef5eb6614e061b8524",
+      "bytes": 5564
+    },
+    {
+      "path": "backend/app/services/document_revision_service.py",
+      "sha256": "91cc5adad8624b56d8e72c479fd50a8b79a7eb1365d1f1229ccf6fbaddd2443c",
+      "bytes": 3308
+    },
+    {
+      "path": "backend/app/services/documentation_agent.py",
+      "sha256": "079844ff7f6478e188e478a36846b18441de92b9ac1c5a32a0415ac6074b8455",
+      "bytes": 8685
+    },
+    {
+      "path": "backend/app/services/encounter_service.py",
+      "sha256": "e511f04fbd81dbcc05308717309fc5f146b0df22edeb20ab75f80265366b82ce",
+      "bytes": 7266
+    },
+    {
+      "path": "backend/app/services/file_storage.py",
+      "sha256": "8c411c7650e0d591d05bbfeef4b8cdd32ebaee7d7f7972a79e12e0ef17d8735f",
+      "bytes": 8829
+    },
+    {
+      "path": "backend/app/services/idempotency_service.py",
+      "sha256": "5bc7ee50370651a350b2eb14d705ce27e054104f8c39d0d903425efa0639c9f6",
+      "bytes": 4874
+    },
+    {
+      "path": "backend/app/services/intake_questioning.py",
+      "sha256": "516d9135367fb6f0b89000e117c776ae502c221ffcbd34a3c0b4def0e399a6ed",
+      "bytes": 11792
+    },
+    {
+      "path": "backend/app/services/intake_service.py",
+      "sha256": "7387e1c6eee70920a4a9f6fefe1ec21d144edbc8bb625402c2e8ff1ff2ce033b",
+      "bytes": 5484
+    },
+    {
+      "path": "backend/app/services/knowledge_retrieval_agent.py",
+      "sha256": "93d3c2fe639808923a20194c7d876635bc0d5b5d85e080c7c160138f633042ba",
+      "bytes": 6628
+    },
+    {
+      "path": "backend/app/services/knowledge_retrieval_service.py",
+      "sha256": "76ee5dcc065d70f9267ec6c5860404d5749302bd9728680535a0a68e7edd7b71",
+      "bytes": 1194
+    },
+    {
+      "path": "backend/app/services/medication_record_service.py",
+      "sha256": "c0d35bf74b96214d2090adaf3da415a216c58199922dbde337f257af184aa3e9",
+      "bytes": 7988
+    },
+    {
+      "path": "backend/app/services/patient_access.py",
+      "sha256": "5f38840804b829da0c2c2e8d3892f8b945da863fd8a41ed2a00f99cf353e3e71",
+      "bytes": 3591
+    },
+    {
+      "path": "backend/app/services/patient_file_service.py",
+      "sha256": "3ad8e5885950c9a9da7adfaf605a6511ce2e95771ff423a1faf7b2cf68f5460c",
+      "bytes": 8740
+    },
+    {
+      "path": "backend/app/services/patient_history_service.py",
+      "sha256": "9bbca2dd052ece6d613be49273fd0b4122403f06aa8d0b671f94400560dd3a99",
+      "bytes": 8158
+    },
+    {
+      "path": "backend/app/services/patient_intake_service.py",
+      "sha256": "d92c118609228f69adb2d94bf203f5307fe2fc8c492d6ab54b3de8e1da7f392d",
+      "bytes": 43178
+    },
+    {
+      "path": "backend/app/services/patient_matching_service.py",
+      "sha256": "8e3b5070879327ded101b7a71bc09b8be8e677609fd35a31c36ac3a53d7cbeea",
+      "bytes": 6833
+    },
+    {
+      "path": "backend/app/services/patient_service.py",
+      "sha256": "d0c5e073953d4a45808b9e7f8bb6847134f08b391215ccbeb7998d5c948cce08",
+      "bytes": 5838
+    },
+    {
+      "path": "backend/app/services/patient_task_service.py",
+      "sha256": "e5d1c0ce387b4cfa1d66274646f570d61396c64e1c4c5eaef7f937b8d5be2c23",
+      "bytes": 3553
+    },
+    {
+      "path": "backend/app/services/pre_visit_analysis.py",
+      "sha256": "50b9ace8036b68c2f61f672a68a2f07c6ad0f04505393cfe30db3a778b5e727e",
+      "bytes": 12575
+    },
+    {
+      "path": "backend/app/services/pre_visit_summary_generator.py",
+      "sha256": "a5ed3aea4e38d9164e6369ff0f0725f1525793da3aefe70096ce835a4d5e5714",
+      "bytes": 4103
+    },
+    {
+      "path": "backend/app/services/pre_visit_summary_service.py",
+      "sha256": "0886e062bbd7f6e6c401a8be7d0ba51b3f259ba136776225e8ed3b2f8f39eaad",
+      "bytes": 14789
+    },
+    {
+      "path": "backend/app/services/proposal_validation.py",
+      "sha256": "4a042229bbe44203b77d02b83a37fdfe4a4ff7f034ef8c6a09a1716fa630fdcb",
+      "bytes": 13034
+    },
+    {
+      "path": "backend/app/services/records_retrieval_service.py",
+      "sha256": "f2b0bf7d56946f3bb67a3171ed494fa1c4817008b104e6ca1bebb9d57dc334d8",
+      "bytes": 16422
+    },
+    {
+      "path": "backend/app/services/reference_validation.py",
+      "sha256": "0a16605f959f4c5dcb7891b16d5d2a319d20176811dba6f8f2dd17c0d5baaa2e",
+      "bytes": 3126
+    },
+    {
+      "path": "backend/app/services/regeneration_policy.py",
+      "sha256": "1f93e1e9a84fdeb55e88d15a4e127a2ba8845a091a92c947a7e68ace23a85adc",
+      "bytes": 654
+    },
+    {
+      "path": "backend/app/services/user_service.py",
+      "sha256": "266afdb9fda5c2d3a85afd806f7f2eb30ad7ae40b80c284b4db4eb1e645fe590",
+      "bytes": 915
+    },
+    {
+      "path": "backend/app/services/workflow_action_service.py",
+      "sha256": "34b356663a50ab4028f392bfcd62f0c5d40448d0774855bf080693a7deb690a9",
+      "bytes": 18448
+    },
+    {
+      "path": "backend/app/services/workflow_orchestration_service.py",
+      "sha256": "4281bc99a5f5376e9a945ca2091adfbfbc278d58f32a5f74e603f88854ee4d26",
+      "bytes": 41785
+    },
+    {
+      "path": "backend/app/usage_controls.py",
+      "sha256": "8d6a39029731f1bbd54c26fb636edfa0b416a2dd048429fb8a83a346bd761381",
+      "bytes": 3803
+    },
+    {
+      "path": "backend/app/workflow_actions/__init__.py",
+      "sha256": "0b4f152e1db0aee254c1aeae2c4d9f10888963f94a9b1af819bcc7af69278adb",
+      "bytes": 54
+    },
+    {
+      "path": "backend/app/workflow_actions/approval.py",
+      "sha256": "b6c93771954fff59640452d08ccd8f2055306c7ea57d1421649f3ee348cdcf45",
+      "bytes": 4709
+    },
+    {
+      "path": "backend/app/workflow_actions/context.py",
+      "sha256": "6c55a0ae46752285814d77166b52e96b514586ef8e6d79c4e32f1a29fa0145d0",
+      "bytes": 1449
+    },
+    {
+      "path": "backend/app/workflow_actions/dispatcher.py",
+      "sha256": "4cd2e22b9415f71aa3aeaab64a99dae061478305a3e73bedb3b61ba054ce6e8f",
+      "bytes": 1770
+    },
+    {
+      "path": "backend/app/workflow_actions/handlers.py",
+      "sha256": "3b064159e5c3d5c2bda9b6eccd70443cd3fa7e6b30615dee57814bd31ab6b1c0",
+      "bytes": 4535
+    },
+    {
+      "path": "backend/app/workflow_actions/identity.py",
+      "sha256": "80d20085e5c4d39bf7ea155c835667d08617a170c065a47139009fc3f7eadc99",
+      "bytes": 2481
+    },
+    {
+      "path": "backend/app/workflow_actions/transitions.py",
+      "sha256": "c8ec015c77b0ceb0ab5ac905d17538d8935ca86385066907c941aac41fba18fc",
+      "bytes": 1842
+    },
+    {
+      "path": "backend/ci_offline_guard.py",
+      "sha256": "5a5d298397213519b8e38e59ad133e493e94d2f5a53321580443910c4e549aae",
+      "bytes": 950
+    },
+    {
+      "path": "backend/constraints-ci.txt",
+      "sha256": "00bfc5699d129ba363fcee65422c7db8b317dc675152f4e0719489a1e825f2e2",
+      "bytes": 252
+    },
+    {
+      "path": "backend/constraints-runtime-py312-linux.txt",
+      "sha256": "3f20eb7d3fd3b3c270b1aa3f02a0ecd94b2f592e210826c6722accdd6a84ea58",
+      "bytes": 2798
+    },
+    {
+      "path": "backend/constraints-security.txt",
+      "sha256": "066e78f4d57faa34ccd42c2d7690418dc91b2eceec51b853e10386aca0fbb3a6",
+      "bytes": 299
+    },
+    {
+      "path": "backend/data/evaluation/baselines/mediflow_ai_eval-1.0.0.json",
+      "sha256": "05aeb521f808c618b8c6ead47ee5f44eb26cb8a897dfdaef82967338956e740f",
+      "bytes": 14418
+    },
+    {
+      "path": "backend/data/evaluation/baselines/mediflow_ai_eval-1.1.0.json",
+      "sha256": "f7f273fe369c0db2affda6517e63a8671c6074fae76f2827262bbb2f38a76850",
+      "bytes": 14221
+    },
+    {
+      "path": "backend/data/evaluation/baselines/mediflow_ai_eval-1.4.0.json",
+      "sha256": "99261727ab2d1b9d55648aaead160e71a46e3c5082bd305906fc02b02ca4d488",
+      "bytes": 70757
+    },
+    {
+      "path": "backend/data/evaluation/config/default.json",
+      "sha256": "a72bc9e71d6f1e536b7f6159a984195c46d9cf285ee7c67e8faf5a131d756b90",
+      "bytes": 8210
+    },
+    {
+      "path": "backend/data/evaluation/datasets/mediflow_ai_eval/1.0.0/dataset.json",
+      "sha256": "c0ee93e095990b729f0a658675371293a10ddcce4e0be3f8bf2dae148229a399",
+      "bytes": 93651
+    },
+    {
+      "path": "backend/data/evaluation/datasets/mediflow_ai_eval/1.1.0/dataset.json",
+      "sha256": "060d57afc01ff5455d95384af19116a73cef2ca8ebb4d8c287b516adb50319a4",
+      "bytes": 96217
+    },
+    {
+      "path": "backend/data/evaluation/datasets/mediflow_ai_eval/1.2.0/dataset.json",
+      "sha256": "ed17df339d9bd8d5ed6f64c106f586782e6831f561ab24c529128a8d654f9929",
+      "bytes": 941210
+    },
+    {
+      "path": "backend/data/evaluation/datasets/mediflow_ai_eval/1.3.0/dataset.json",
+      "sha256": "3770cfcb510f69f1b29f375cacb5718319e20576c086c0a5b935ecbddb8f0c11",
+      "bytes": 940996
+    },
+    {
+      "path": "backend/data/evaluation/datasets/mediflow_ai_eval/1.4.0/dataset.json",
+      "sha256": "fe283121a92dc634923c99b61eb69e7fc4003795844196429ccf3d37723fc531",
+      "bytes": 940874
+    },
+    {
+      "path": "backend/data/evaluation/datasets/mediflow_retrieval_expansion/1.0.0/dataset.json",
+      "sha256": "79d9cd56e790c21b59c8f43633c4e7f6bb2bd1580863efafd3d8a1c418db0edf",
+      "bytes": 26894
+    },
+    {
+      "path": "backend/data/evaluation/regression/known_failures-1.0.0.json",
+      "sha256": "eeafb09a238452e7e1f0197826160f63082679ffff41cc1217ba82754fda70da",
+      "bytes": 41064
+    },
+    {
+      "path": "backend/data/evaluation/regression/known_failures-1.1.0.json",
+      "sha256": "85d36ab7c1aa48648fc54f69fda98a03fdabff4c8d2b45f0a17903d678d00e5d",
+      "bytes": 41263
+    },
+    {
+      "path": "backend/data/evaluation/regression/known_failures-1.2.0.json",
+      "sha256": "bd592ad397c3b72a5ea8e7868990533aea28525dcfc089310c67a6d908e33ae3",
+      "bytes": 41263
+    },
+    {
+      "path": "backend/data/evaluation/regression/known_failures-1.3.0.json",
+      "sha256": "8dec087d6445300adbd7228556957a4a75742f1f56ab5fe08a75c6b357d059e5",
+      "bytes": 41263
+    },
+    {
+      "path": "backend/data/evaluation/regression/known_failures-1.4.0.json",
+      "sha256": "838d9538aee732da1c1d9be064d1f1fd1e9921c0a31fbff2eb87f67f3e3015de",
+      "bytes": 41263
+    },
+    {
+      "path": "backend/data/knowledge/corpus/airborne-isolation-sop.md",
+      "sha256": "ed4c924298e24c6f02b29cc95921f9fbc8c49c5ad9a51bccfc51c1eaa180e3b0",
+      "bytes": 1680
+    },
+    {
+      "path": "backend/data/knowledge/corpus/blood-transfusion-reaction-protocol.md",
+      "sha256": "a6cd882abc1389975c0d2993d95537bd9cd0f1a386e0c8107aeda47774984f04",
+      "bytes": 1644
+    },
+    {
+      "path": "backend/data/knowledge/corpus/clabsi-prevention-bundle.md",
+      "sha256": "1257980c64dee2dd490b7481783a03bfbe5315383500dbc4f6b19bdb1125e2ad",
+      "bytes": 1566
+    },
+    {
+      "path": "backend/data/knowledge/corpus/contact-isolation-sop.md",
+      "sha256": "6da498ef2a8390adb9de3a2a7cadbfd7b989eafa8186619726016721ed319224",
+      "bytes": 1728
+    },
+    {
+      "path": "backend/data/knowledge/corpus/crash-cart-readiness-sop.md",
+      "sha256": "ec101129ed7d328edcdaacc347cec4773dd43e411db2f304518c6a4be7d22390",
+      "bytes": 1491
+    },
+    {
+      "path": "backend/data/knowledge/corpus/fall-prevention-policy.md",
+      "sha256": "4ed236d649904d667a98bda6035860a1d925fdace6fa62b03dd421c20fa76c4e",
+      "bytes": 1866
+    },
+    {
+      "path": "backend/data/knowledge/corpus/handoff-sbar-sop.md",
+      "sha256": "d375998144cb829a9e028ef5cc147f0e2dc453fa08cc0c2a1552f4a3bbc4e289",
+      "bytes": 1825
+    },
+    {
+      "path": "backend/data/knowledge/corpus/high-alert-medication-sop.md",
+      "sha256": "06f084e83cb8fc844aa14169d77cc142eb06fb989313ce82e92d0fc07e6c60ec",
+      "bytes": 1782
+    },
+    {
+      "path": "backend/data/knowledge/corpus/hypoglycemia-management-protocol.md",
+      "sha256": "a57a620a560ce9467677e2507571f3ed1808cf4bec00d905a400b1a2b92f862e",
+      "bytes": 1882
+    },
+    {
+      "path": "backend/data/knowledge/corpus/informed-consent-policy.md",
+      "sha256": "1f8e79977e0096e6d6b77f2545add5687544f7b745f772428e363479bf27c5c1",
+      "bytes": 1819
+    },
+    {
+      "path": "backend/data/knowledge/corpus/medication-administration-rights-policy.md",
+      "sha256": "947b43ed5c2fa0a84093127ef969764b78d3fdee534a86a3eaf8d2da89a6db4a",
+      "bytes": 1684
+    },
+    {
+      "path": "backend/data/knowledge/corpus/mobility-assistance-guideline.md",
+      "sha256": "80f22861dadbf12d2bc0c6241a78d0d44c36a69ca47ddeb8963909f89039f1ce",
+      "bytes": 1944
+    },
+    {
+      "path": "backend/data/knowledge/corpus/npo-preprocedure-guideline.md",
+      "sha256": "a6b20089527379730f4aeb9e2581868c6e3b670fd2e53461400be5cf181b6b7b",
+      "bytes": 1623
+    },
+    {
+      "path": "backend/data/knowledge/corpus/opioid-pca-monitoring-guideline.md",
+      "sha256": "98de928de606215061970a23675af85cbe867c7207f6b41d61b80d04d5d8f651",
+      "bytes": 1634
+    },
+    {
+      "path": "backend/data/knowledge/corpus/pressure-injury-prevention-guideline.md",
+      "sha256": "74080d4ba89a06e57c0ca3708952a410244e6bd0b76fb5305f6e8c85ae9c438f",
+      "bytes": 1668
+    },
+    {
+      "path": "backend/data/knowledge/corpus/rapid-response-activation-sop.md",
+      "sha256": "27d7f905b973eed323fbe39983172e780c30571ca6bf97270ec04ab2567ace56",
+      "bytes": 1718
+    },
+    {
+      "path": "backend/data/knowledge/corpus/sepsis-early-recognition-protocol.md",
+      "sha256": "0eee21ea0aafb445378a458f1e3616175822d633efd00dc430b6258928518444",
+      "bytes": 1988
+    },
+    {
+      "path": "backend/data/knowledge/corpus/stroke-code-activation-protocol.md",
+      "sha256": "8be272b7fb9e38caf9f9d394ee6942fa2f48a055c165c53b298463475694791f",
+      "bytes": 1711
+    },
+    {
+      "path": "backend/data/knowledge/corpus/surgical-timeout-protocol.md",
+      "sha256": "2bac62a7372232e5db24cb178f79ac25434a5b30ea02ed49b3e8ee39b42ad6fb",
+      "bytes": 1462
+    },
+    {
+      "path": "backend/data/knowledge/corpus/visitor-restriction-policy.md",
+      "sha256": "bac94ff88539900bf7992b60590855500c56aa961447653d0c216974bd1b1a17",
+      "bytes": 1723
+    },
+    {
+      "path": "backend/data/knowledge/golden/dataset.json",
+      "sha256": "4cdb4ae820bfd0031d883b2c1718d1d98a1830fce57dca7cf112ff92eb774cfe",
+      "bytes": 6891
+    },
+    {
+      "path": "backend/docker-entrypoint.sh",
+      "sha256": "f0e0a766553c9562b44ddb1e9cee1ece54abeea94e9a7b92f2c9dd9805e30cba",
+      "bytes": 468
+    },
+    {
+      "path": "backend/offline-tests.json",
+      "sha256": "990b587c72b74912e5c644fdea9b00be57ec29cf42d280c41f72dc887100b114",
+      "bytes": 2101
+    },
+    {
+      "path": "backend/phase12_e2e/README.md",
+      "sha256": "4b6037f9f2dd9818e18d04b0b4f811b92d0248f85e06e6de18283b85f01841c2",
+      "bytes": 15407
+    },
+    {
+      "path": "backend/phase12_e2e/__init__.py",
+      "sha256": "80e60b263791f0a4d16b3175d0abf9cf4ca9e63674fe17e8bbd2aa54c16f5a19",
+      "bytes": 70
+    },
+    {
+      "path": "backend/phase12_e2e/acceptance_setup.py",
+      "sha256": "f54095b3dde0f5911b9b1c5238f5ca670ebb9b7c276b5c2d205b7f5ec57c1f01",
+      "bytes": 9023
+    },
+    {
+      "path": "backend/phase12_e2e/acceptance_storage.py",
+      "sha256": "396c5725c90056081df94eee6eef3f03fb61f9c30a2e1b5786909f99fc8fef2f",
+      "bytes": 2918
+    },
+    {
+      "path": "backend/phase12_e2e/connected_support.py",
+      "sha256": "ef9d86fe278a08de54694c7f90698cf2127b222cc3a5722b7054f550e09a9848",
+      "bytes": 21371
+    },
+    {
+      "path": "backend/phase12_e2e/diagnose_storage.py",
+      "sha256": "53e87cdcf4653e393eef57a2ccdec19894fc8882771ca78e78f0c4066d9e76c9",
+      "bytes": 3827
+    },
+    {
+      "path": "backend/phase12_e2e/fixtures.py",
+      "sha256": "72828f040debb350c07b893b1db66842ac8946b25d4b4ac593e6e96d03b09a33",
+      "bytes": 6831
+    },
+    {
+      "path": "backend/phase12_e2e/freeze_snapshot.py",
+      "sha256": "1fd2b4d6d4477065ef457d39fdde49fe2b1ed257c354941c5075d66d45676127",
+      "bytes": 2524
+    },
+    {
+      "path": "backend/phase12_e2e/inspect_recovery_candidate.py",
+      "sha256": "02a9aca9d49ab21f4031c0610bbdf6c8712db6b53e487bc7172353dc29543935",
+      "bytes": 4547
+    },
+    {
+      "path": "backend/phase12_e2e/inventory_backup_volumes.py",
+      "sha256": "1c61431868b5ef3b6621b8de61d978ac1a14017b520a05a1f6d6878c38d07a32",
+      "bytes": 3315
+    },
+    {
+      "path": "backend/phase12_e2e/observability_probe.py",
+      "sha256": "8d2e0e0ef9a32f17bba4ace83863577ee830b143adeff713a280006f500c2a9a",
+      "bytes": 3008
+    },
+    {
+      "path": "backend/phase12_e2e/rebuild_synthetic.py",
+      "sha256": "b5c8288e529785c919db30fb751e823f2b3ea8f40d140f48384d199715a53101",
+      "bytes": 10843
+    },
+    {
+      "path": "backend/phase12_e2e/regression_fixtures.py",
+      "sha256": "713f12e31516512b97247d4202c059c8baf007fc20a9a8bd1d203d520a289664",
+      "bytes": 6375
+    },
+    {
+      "path": "backend/phase12_e2e/restore_frozen_snapshot.py",
+      "sha256": "a3c8ee15fb1c61ff97e3bb765e0e83aeefca09a4c488af3c5d7a20d169e19877",
+      "bytes": 2647
+    },
+    {
+      "path": "backend/phase12_e2e/run.py",
+      "sha256": "f5bed9e2085aba95daf2fb9da1d3e0f2929c7eef110bc6390b8ce64e97d5a3fb",
+      "bytes": 5461
+    },
+    {
+      "path": "backend/phase12_e2e/security_support.py",
+      "sha256": "722f77f701875fde103a31149d1bc39b9912577dff11f2546bf30199d0f68bc8",
+      "bytes": 5767
+    },
+    {
+      "path": "backend/phase12_e2e/storage.py",
+      "sha256": "2de02a711c2af6520ddbd9db3e75031308f2197bf196dd0061dbb42832404077",
+      "bytes": 13115
+    },
+    {
+      "path": "backend/phase12_e2e/summarize_acceptance.py",
+      "sha256": "c680eddff8087f5922ee779187d6b0e23e10245c5e86a6375c8cc1b316b6a40c",
+      "bytes": 3875
+    },
+    {
+      "path": "backend/phase12_e2e/test_acceptance_guards.py",
+      "sha256": "a21808de7def6f5e89a8904ad6a262e6be719a6f724a47f5b123db53a3d24205",
+      "bytes": 4386
+    },
+    {
+      "path": "backend/phase12_e2e/test_connected.py",
+      "sha256": "e7197ed37bc997decd84365f1e4eab9ccc32694c4d6e7d20b60fd2fab4d60f82",
+      "bytes": 26280
+    },
+    {
+      "path": "backend/phase12_e2e/test_lifecycle.py",
+      "sha256": "3984f8b3240344d6a9e256bc24494e0ff225cdfa725e46e16343e361bb46022b",
+      "bytes": 8401
+    },
+    {
+      "path": "backend/phase12_e2e/test_p0_unit.py",
+      "sha256": "5ab52f814096ea7f5dd19a62cb4bc87bf3b8b3b58f5f6d4fb463e7010f4fde5d",
+      "bytes": 6794
+    },
+    {
+      "path": "backend/phase12_e2e/test_security_ai.py",
+      "sha256": "66c3cd87e29843e3d385843923596ba91cbb903ddd8afcfb1710aef8e6c34e1a",
+      "bytes": 7592
+    },
+    {
+      "path": "backend/phase12_e2e/test_security_api.py",
+      "sha256": "00d534cd6482f0c6a8a9f0109caaedaeff8f49e50c9ebd2ab0d6e9801a9c6a34",
+      "bytes": 32432
+    },
+    {
+      "path": "backend/phase12_e2e/test_security_surface.py",
+      "sha256": "cc751093cc177a01e9dece961dc740cbfc551c6105c2a36a94f8f27222898147",
+      "bytes": 21159
+    },
+    {
+      "path": "backend/phase12_e2e/verify_clean_activation.py",
+      "sha256": "d5a6d600ce5eead98de341786e7527850843fd06cc015518a819b31a157fa562",
+      "bytes": 4151
+    },
+    {
+      "path": "backend/phase12_e2e/verify_recovery_candidate.py",
+      "sha256": "3daa4394a44eaf15a77113a78dc025df78194e70cefcce8d9d1ab2aadebc9399",
+      "bytes": 6456
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "sha256": "258b09db9f690c40a31b53a710b97b8a10ae3b8d613f859c7c45c88e3615a044",
+      "bytes": 4602
+    },
+    {
+      "path": "backend/run_offline_tests.py",
+      "sha256": "3ba5ee5cad0af52a5a1501cee6454caf8a1a01f626e0344e378c8252b58efbac",
+      "bytes": 2804
+    },
+    {
+      "path": "backend/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "backend/tests/committed_cleanup.py",
+      "sha256": "b166d1349d2f33e86b245b51fcc3d1347c8c8e647b3fd021e35a88c51fd93bbd",
+      "bytes": 4361
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "sha256": "b91a3e974d4f1e458add66b034f6982550071a0b858ce4a405376a1074c23ca0",
+      "bytes": 13805
+    },
+    {
+      "path": "backend/tests/fixtures/mf06_pilot_doc_conflict_deferred.json",
+      "sha256": "349dc53f450d18582ee342dfadb1f4940d25f5bd9e8adee0ec0d5700275a88cc",
+      "bytes": 2856
+    },
+    {
+      "path": "backend/tests/helpers.py",
+      "sha256": "b574106fec1b3da894582fc92ec3109f5873f0b658cdf1adf0f369706628c558",
+      "bytes": 7880
+    },
+    {
+      "path": "backend/tests/mcp_support.py",
+      "sha256": "379f376891121b8ec8cae0816bfda839dccd7787f012bf7a1dd726bc7227f464",
+      "bytes": 2980
+    },
+    {
+      "path": "backend/tests/rag_fakes.py",
+      "sha256": "2fa20b8c557aa5f92d99ee5bc44fe441fe5928994c63b0a9f9ed625712e02a0a",
+      "bytes": 5728
+    },
+    {
+      "path": "backend/tests/raw_factories.py",
+      "sha256": "7c572a09cffa9d8e01832d973a4fd0d8517909173e3478dad2ab465fb8f7ed71",
+      "bytes": 4503
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_compact_measurement_grounding.py",
+      "sha256": "dca09229601ea6187bc4aa339c37053ac1b7899c0d29572f3469a923a3b2d6b2",
+      "bytes": 5867
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_documentation_trust_boundary.py",
+      "sha256": "4534b1dce1373813016bff399c80d53036c9a85957d8134ca779ed20d0f21131",
+      "bytes": 13154
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_instruction_grounding.py",
+      "sha256": "eab052323a4a03a561da39d5a7c262d8fd853cc4da3fa4b9b4cdb3756ea0ed85",
+      "bytes": 6301
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_instruction_workflow.py",
+      "sha256": "e3d6d88ff3194ea270d9a8e10cf4f03e493fc8c071e0ba477c299ad3218f733e",
+      "bytes": 6104
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_knowledge_patient_boundary.py",
+      "sha256": "fe0ba81df0d5c29f5a768cde1514fc8e9bae8dab7e3dff4bbff76eacf0c5cde9",
+      "bytes": 5757
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_knowledge_patient_remediation.py",
+      "sha256": "c95e5a5aa4ea443433e28659f5c566d2f96336031f84eb0f23b82232c67858da",
+      "bytes": 7636
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_multi_value_grounding.py",
+      "sha256": "9f90df3fd6e9f52bfb314c7457f817cf9f0013f373ede4eaeca08c616acd4dc0",
+      "bytes": 8391
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_numeric_evidence_domain.py",
+      "sha256": "3893dbdfdea5da88c0cb37aff3c9af218866074d2e074a25530443e9456a1113",
+      "bytes": 5541
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_parenthetical_grounding.py",
+      "sha256": "2a8038976e2e66213b3172d52cdafe8749fe5615bbdbe556eb86964dd9eb528c",
+      "bytes": 6495
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_signed_measurement_grounding.py",
+      "sha256": "1be7007efc15c7b0a2213705630db54aa1fced41a8a07d4f95529772825542c2",
+      "bytes": 6242
+    },
+    {
+      "path": "backend/tests/security_adversarial/test_temporal_grounding.py",
+      "sha256": "ff22ba204ce66b6729b16fd803b29b3ba8da10a11650df20365f459a440211c7",
+      "bytes": 13514
+    },
+    {
+      "path": "backend/tests/test_appointment_contract.py",
+      "sha256": "dc99b719ea414c43dbdd718ef21b99af81b556ec11fc834f512a4ea850eba862",
+      "bytes": 11702
+    },
+    {
+      "path": "backend/tests/test_appointment_error_classification.py",
+      "sha256": "18046ed504fe0c1838f1d1303d19b83ba56c8313382a0b10e2568ad20192f1f9",
+      "bytes": 11809
+    },
+    {
+      "path": "backend/tests/test_appointments.py",
+      "sha256": "9ebcf346b40891a8a3c4ad4dcb87da73774fe18f46118c5f78fd587b44c49434",
+      "bytes": 17385
+    },
+    {
+      "path": "backend/tests/test_audit_events.py",
+      "sha256": "8d93f5770018aa706cc2f24bf4d7ce9af090365e92c45fbb779225806d001166",
+      "bytes": 8518
+    },
+    {
+      "path": "backend/tests/test_audit_rollback.py",
+      "sha256": "a0ab88c874fe26c40dece2958326ca2e8b2ea02785a449aed8700ef9d5261c1e",
+      "bytes": 4223
+    },
+    {
+      "path": "backend/tests/test_auth.py",
+      "sha256": "85784b268ec5f5da0e4fc557f72d86b53af254634271322b5cd8ff70bce8797a",
+      "bytes": 5951
+    },
+    {
+      "path": "backend/tests/test_auth_dummy_hash.py",
+      "sha256": "f0bce4f9685c00b6037d179b8e3fece943a68b857a210dee3303f9308fb87364",
+      "bytes": 4006
+    },
+    {
+      "path": "backend/tests/test_billing.py",
+      "sha256": "c649c223f0e7ddc03f85ef6bce0975f823302e5b4a26d282a3f6251cbec290f9",
+      "bytes": 20970
+    },
+    {
+      "path": "backend/tests/test_billing_policy.py",
+      "sha256": "c568a2913757a23eb71d794482d76143079d954f9ea6935eb0e92c9cb31bc50e",
+      "bytes": 2918
+    },
+    {
+      "path": "backend/tests/test_citation_grounding.py",
+      "sha256": "3c93b33c8df2b1a0a0847c98d53b87eefbc787c53872c0fb8686c49a6f8a1bb1",
+      "bytes": 13549
+    },
+    {
+      "path": "backend/tests/test_claim_level_grounding.py",
+      "sha256": "caf2b1835c3cbeeaeea5a363fefcade9bb5f56e001eba1395d07b61976f7f626",
+      "bytes": 14538
+    },
+    {
+      "path": "backend/tests/test_clinical_documents.py",
+      "sha256": "98908786ac1ec291abaa5a62185bcb295c73c5be1d409a8e3271132737ba461d",
+      "bytes": 23014
+    },
+    {
+      "path": "backend/tests/test_clinical_proposal_acceptance.py",
+      "sha256": "52a236968567349d760278dd94f7900f45a034e138b67cd5ab50baf91e7da8ff",
+      "bytes": 8078
+    },
+    {
+      "path": "backend/tests/test_clinical_proposal_adversarial.py",
+      "sha256": "c4810aa6730c26d421136344108022fb566be3cfd0a0bbac90bc5db83e336fbf",
+      "bytes": 27967
+    },
+    {
+      "path": "backend/tests/test_clinical_proposal_api.py",
+      "sha256": "e97d483eb71d7843f6aaeae3628dabf2fa9695db48cf473798ede30aac0f945f",
+      "bytes": 10642
+    },
+    {
+      "path": "backend/tests/test_clinical_proposal_contract.py",
+      "sha256": "1bfe7ba0f30ace59bb7d4e73724a815bd233498853423d836f1efbf264e7f1f0",
+      "bytes": 8031
+    },
+    {
+      "path": "backend/tests/test_clinical_proposal_decision.py",
+      "sha256": "8f2167645cae88866b41db115f8835bb854e67ee0eec276690eed45564585865",
+      "bytes": 14166
+    },
+    {
+      "path": "backend/tests/test_clinical_proposal_generation.py",
+      "sha256": "e34a24ff88d1c7bb7270049c1919f0acd25653cab1c422bb310abfda88b6599f",
+      "bytes": 16607
+    },
+    {
+      "path": "backend/tests/test_clinical_proposal_persistence.py",
+      "sha256": "6f9f20a6ad22390ee092757a618f77e678f1a9d9efb2a5d8c1ba401ecc2776d2",
+      "bytes": 18800
+    },
+    {
+      "path": "backend/tests/test_counselling_sessions.py",
+      "sha256": "b902f2d13fe4ba07107ac8880492a84f53f8c17cec91042f6156aa02f9629816",
+      "bytes": 16769
+    },
+    {
+      "path": "backend/tests/test_database_safety.py",
+      "sha256": "181a34db8ccf21b87cf60f1160b0e131f9f7ab0c22a58f1ed899722236b410ac",
+      "bytes": 9440
+    },
+    {
+      "path": "backend/tests/test_database_startup.py",
+      "sha256": "a61c4676aeed611c50afd1a74c970cdaac1ec21a72b72286be0e32fa9da407db",
+      "bytes": 6216
+    },
+    {
+      "path": "backend/tests/test_db.py",
+      "sha256": "427111735a2eefa4bd598a0c55c084046b3cf5c2477dafb56792866102c743b4",
+      "bytes": 2900
+    },
+    {
+      "path": "backend/tests/test_document_revisions.py",
+      "sha256": "cf412a6f7e1144c121d1cdff032ac0aaf89c8467f60affbf9be16f90673173ae",
+      "bytes": 2984
+    },
+    {
+      "path": "backend/tests/test_documentation_agent.py",
+      "sha256": "9c1a830583488b0e8abc5e3d9bd744120771506e3a0deca91f26e08efb1dcafb",
+      "bytes": 8436
+    },
+    {
+      "path": "backend/tests/test_e2e_system_verification.py",
+      "sha256": "ebe8df8d055dcb239c0db5e87da96fe0a64e0ef259afae9bea176074de05d6a8",
+      "bytes": 11546
+    },
+    {
+      "path": "backend/tests/test_encounters.py",
+      "sha256": "f184c9d726dd3c075752dbf06dbaaf19d202a683f433aafe40f2f78e86e1b852",
+      "bytes": 9435
+    },
+    {
+      "path": "backend/tests/test_evaluation_aggregation.py",
+      "sha256": "e02651ba19fd745f556a719b32a257ca5c72a5720085514eae289504b1fbe133",
+      "bytes": 20170
+    },
+    {
+      "path": "backend/tests/test_evaluation_citations.py",
+      "sha256": "a9bec6d126adf84c07b560d6bda236cf54a6e82a5117a6aabef880d72a2cee82",
+      "bytes": 11453
+    },
+    {
+      "path": "backend/tests/test_evaluation_configuration.py",
+      "sha256": "c81866a01394d354441426f62c0ab05bf7373b868a963e3fdfed71c3e003eef2",
+      "bytes": 25775
+    },
+    {
+      "path": "backend/tests/test_evaluation_current_baseline.py",
+      "sha256": "cf9d6369726759f5f70fb2938a32cdea1f51b08aebd3a4e7e3f5292ad81ccad3",
+      "bytes": 403
+    },
+    {
+      "path": "backend/tests/test_evaluation_dataset_expansion.py",
+      "sha256": "d6430015b8a3b30a44740e87a34520cd5724c5c64aa952ddcf5c4267b8266fad",
+      "bytes": 32253
+    },
+    {
+      "path": "backend/tests/test_evaluation_dimensions.py",
+      "sha256": "9bc081f5c86fa36a7454e5295603fc00be7579f4581092b34ade42eef72cc4ad",
+      "bytes": 32650
+    },
+    {
+      "path": "backend/tests/test_evaluation_durability.py",
+      "sha256": "3267e5ef915e2d62530e9a5a497e7731792f122df760976570aed9dcf4ca1b95",
+      "bytes": 24848
+    },
+    {
+      "path": "backend/tests/test_evaluation_durable_integration.py",
+      "sha256": "5dcbe2232adbd4775de4127f0cb94040ce7b1d52e4d105cef48ca31ea7e765a5",
+      "bytes": 25839
+    },
+    {
+      "path": "backend/tests/test_evaluation_integration.py",
+      "sha256": "f0d5c09e17423a1ea34d42d2709073996e767920b5bc92d5a908b0c20e879316",
+      "bytes": 7445
+    },
+    {
+      "path": "backend/tests/test_evaluation_label_routing.py",
+      "sha256": "7b01a65bd9b7c07f46fb8d5de2164795c5c5e72b5be232d255615f1cedddfbec",
+      "bytes": 13644
+    },
+    {
+      "path": "backend/tests/test_evaluation_live_llm.py",
+      "sha256": "b5b5b6e3e86913167e9547329a8263f5f40dc1f0ae8731dba5001412423b54da",
+      "bytes": 14513
+    },
+    {
+      "path": "backend/tests/test_evaluation_regression.py",
+      "sha256": "a3bb3f37dd5198506175f6a77304b05e51f4b2c726100eab7fac4d9078462186",
+      "bytes": 3540
+    },
+    {
+      "path": "backend/tests/test_evaluation_regression_integrity.py",
+      "sha256": "1154454bed84581bbcd8db5d8743805a1352fde77eb53354142c24db2806066e",
+      "bytes": 25979
+    },
+    {
+      "path": "backend/tests/test_evaluation_reliability.py",
+      "sha256": "3475125ecdd57c86f8dca7cf469a8166f8a6c8cd85cbb9a6f9f7a34dfd96289f",
+      "bytes": 6793
+    },
+    {
+      "path": "backend/tests/test_evaluation_replay.py",
+      "sha256": "3e15927c187b76c86351ffb0092b3549aaf5c20f75099b3f4f82e8f710a80e7b",
+      "bytes": 11909
+    },
+    {
+      "path": "backend/tests/test_evaluation_reporting.py",
+      "sha256": "2f55973bf97e94e7b930265fc36d933996ee5473e9a7c9114aa56db27c7bd550",
+      "bytes": 25271
+    },
+    {
+      "path": "backend/tests/test_evaluation_retrieval.py",
+      "sha256": "e57a1cea7453542a51799a83c386afe16fb56201b693a4b8bb5f55b5a84e015e",
+      "bytes": 18661
+    },
+    {
+      "path": "backend/tests/test_evaluation_safety_gate.py",
+      "sha256": "3f5228767106491db38caa93e301d6c5859c04dab2ba7f72321b984d2fa571cd",
+      "bytes": 16607
+    },
+    {
+      "path": "backend/tests/test_evaluation_stability.py",
+      "sha256": "59da64d35eb4c499c98ddabf0c7e2d5a1957c004ab304d847c41986002e9023d",
+      "bytes": 24689
+    },
+    {
+      "path": "backend/tests/test_evaluation_timeout_scope.py",
+      "sha256": "adf605a574bd8b61274f78194c93614ac1d79443bfc90a45846cc0b27a58b187",
+      "bytes": 4712
+    },
+    {
+      "path": "backend/tests/test_evaluation_unit.py",
+      "sha256": "c4e575a364acfab8091b5cf274a30312a93251b4bbbaf99baa1e21025145952f",
+      "bytes": 14218
+    },
+    {
+      "path": "backend/tests/test_evaluation_version.py",
+      "sha256": "81c3251cd2d4fd68a58f81cc47a839fa43f57df5d7025bef817de2aaa90d3e0a",
+      "bytes": 1019
+    },
+    {
+      "path": "backend/tests/test_fact_assertion.py",
+      "sha256": "a00cf443f446eb7fd42bff09ec8fdb507d01aa4c7fb4493b3a368581b3b1355f",
+      "bytes": 21690
+    },
+    {
+      "path": "backend/tests/test_health.py",
+      "sha256": "77b5f7cc027d77d72ce3829b587f535e3462636b224280a75b2b5f3602135247",
+      "bytes": 692
+    },
+    {
+      "path": "backend/tests/test_idempotency.py",
+      "sha256": "192c0c8f4c1772f1311c9e6bb1d08d70103286cfe2c9490a56c83d8bebc53e3a",
+      "bytes": 10033
+    },
+    {
+      "path": "backend/tests/test_identity_normalization.py",
+      "sha256": "d6f128a31922db836bb896ebd5b45aebca6b0f36bebddd7e2deacadf95aa1b32",
+      "bytes": 6785
+    },
+    {
+      "path": "backend/tests/test_intake_questioning.py",
+      "sha256": "dfc62145b4b4ce998d34cb225df7571f15e1fee479877bbfe05d0f4621101545",
+      "bytes": 5005
+    },
+    {
+      "path": "backend/tests/test_intake_records.py",
+      "sha256": "e8c05bddd8d704b4b7018b8bf5a19d6a9a76be318622369ad85d4ac90f974365",
+      "bytes": 7258
+    },
+    {
+      "path": "backend/tests/test_intake_transfer_unit.py",
+      "sha256": "88f9e61d7581d0fffb7b1bb455464b28b0c1e3e351654dbac6e1d02f32356247",
+      "bytes": 3191
+    },
+    {
+      "path": "backend/tests/test_jwt_configuration.py",
+      "sha256": "5bd3785001d7321e1b24ada06f87fee9e43febf0c667cdfc9703eb867c467553",
+      "bytes": 5765
+    },
+    {
+      "path": "backend/tests/test_jwt_validation.py",
+      "sha256": "168a5b8f7da99082090e60619a74c32e22b0db721f98ba452e2707ae4b9d5edb",
+      "bytes": 9817
+    },
+    {
+      "path": "backend/tests/test_knowledge_agent_rag_integration.py",
+      "sha256": "9acc419709b11cb769a0fe78e0cb727975179cf44cd59ec6e042f911db85bf6a",
+      "bytes": 7490
+    },
+    {
+      "path": "backend/tests/test_knowledge_retrieval_agent.py",
+      "sha256": "9a667a84cb5e40b1c3afa341075d7b3e9b30e733bd38e36c347e1507ebc62f42",
+      "bytes": 5072
+    },
+    {
+      "path": "backend/tests/test_latency_probe.py",
+      "sha256": "85e62f11814e07a4a465b4901849c1403a0987eeab63f78835fcbe4331515bc4",
+      "bytes": 6467
+    },
+    {
+      "path": "backend/tests/test_llm_client.py",
+      "sha256": "304c8676800beb9b39d4eed2b4bdc0d131981068497e294b88d84b45debbff97",
+      "bytes": 14202
+    },
+    {
+      "path": "backend/tests/test_llm_live.py",
+      "sha256": "b7747f1996cf27d5994fd6efd7de085f7da57a59eb28e4d0b34109135da685c9",
+      "bytes": 1359
+    },
+    {
+      "path": "backend/tests/test_llm_observability.py",
+      "sha256": "f400aa9dc49cc9adfd46a882efb0a8ea266a31731cb80c01d0912156670d49cc",
+      "bytes": 6120
+    },
+    {
+      "path": "backend/tests/test_llm_unavailable.py",
+      "sha256": "e67faea8779e099944c27b05019354d88aeb3e544597f9bb997fd95e5759bc31",
+      "bytes": 6110
+    },
+    {
+      "path": "backend/tests/test_mcp_audit.py",
+      "sha256": "38b8ca83a9701cae0c52513aaee5a3773866b67633eec2a0270864abbae15083",
+      "bytes": 3757
+    },
+    {
+      "path": "backend/tests/test_mcp_authorization.py",
+      "sha256": "d17047fb7ef5be7e1877a113b22d439504ef8041737c6677a0af57a87e8f23f1",
+      "bytes": 13082
+    },
+    {
+      "path": "backend/tests/test_mcp_concurrency.py",
+      "sha256": "24062ab61b2392bb0b2184a6027f24767fdb85c8ae02497e6728a9f5d9148f7f",
+      "bytes": 5546
+    },
+    {
+      "path": "backend/tests/test_mcp_contracts.py",
+      "sha256": "cdfa3f321e0eb3ce8e68c6330a969cdecfc50a113e7aa25bab8cf6f44bb52ac4",
+      "bytes": 10950
+    },
+    {
+      "path": "backend/tests/test_mcp_langgraph.py",
+      "sha256": "94a4f4db7c5381dc75800b52c2ec42590defe7605b089b95a243b90cd9b4713f",
+      "bytes": 3368
+    },
+    {
+      "path": "backend/tests/test_medication_records.py",
+      "sha256": "46937757c5253ba1563dd729fae39463e47fc1d96bdb86540cf2f07c00f3a01e",
+      "bytes": 12601
+    },
+    {
+      "path": "backend/tests/test_mf06_evidence_candidate.py",
+      "sha256": "e79a3ac6f23796f20a778fee35ab584c1dfee1af9a516770095a0f0bf1caae14",
+      "bytes": 3873
+    },
+    {
+      "path": "backend/tests/test_mf06_output_contract.py",
+      "sha256": "8d27d49f5e272d8cc9d66dd8abd55256449431e40150251266d5fb405f7a8438",
+      "bytes": 7452
+    },
+    {
+      "path": "backend/tests/test_mf06_remediation.py",
+      "sha256": "a14da12f4fb70c043527bc93c1780a1c07d18005b8504cc24f718663fddcd6d9",
+      "bytes": 6887
+    },
+    {
+      "path": "backend/tests/test_mf25_transport_integration.py",
+      "sha256": "c724f8db4f9a333e35057671f9d7dbb3531e86b38b8e8570cadc51d5937917bd",
+      "bytes": 4504
+    },
+    {
+      "path": "backend/tests/test_operational_observability.py",
+      "sha256": "66dedf658432fcdabb4fc532b687c7d4a281a819550061426c3a866299de315f",
+      "bytes": 11575
+    },
+    {
+      "path": "backend/tests/test_orchestration_concurrency.py",
+      "sha256": "75bd18a238c9524d6d4d9bbc8de9c27f40a97d812db79c09352e35a2db4b5f00",
+      "bytes": 11216
+    },
+    {
+      "path": "backend/tests/test_orchestration_durability.py",
+      "sha256": "3de73cfdbee7af3f7bdbb65fe0c2cc3ab6adf03fa10591edd5c762210aceb943",
+      "bytes": 6929
+    },
+    {
+      "path": "backend/tests/test_orchestration_unit.py",
+      "sha256": "cd3904ecff9dd3d6547c657e74f5a2e23981f93830883a876d9882436cdbe2e3",
+      "bytes": 5704
+    },
+    {
+      "path": "backend/tests/test_orchestration_workflow.py",
+      "sha256": "5c9f5aa3f4d441851db3963c0ac300af7bf81c365418656a39357deb8c1f3c99",
+      "bytes": 19556
+    },
+    {
+      "path": "backend/tests/test_password_policy.py",
+      "sha256": "c4acf3618d122d9dcf800314ac8e0dbd1f59efe08aec7c399933bcaa2f42340d",
+      "bytes": 15555
+    },
+    {
+      "path": "backend/tests/test_patient_audit_minimization.py",
+      "sha256": "6385ffabe9e64b9beb7353813096f69219f8014147aed4c76b716785eb34bb0c",
+      "bytes": 3362
+    },
+    {
+      "path": "backend/tests/test_patient_files.py",
+      "sha256": "578a1334139544bdbdce01574dfb8f5396f149bd7524c57370e464f5a039b0de",
+      "bytes": 13641
+    },
+    {
+      "path": "backend/tests/test_patient_history.py",
+      "sha256": "effacdeb58819493a6d48178abe18521cc025fd364801520ce9a50b60cd76881",
+      "bytes": 12464
+    },
+    {
+      "path": "backend/tests/test_patient_intake.py",
+      "sha256": "246c1c07398309cef292bd9a9bd816afdee7abc3529b4531abaf29609583668c",
+      "bytes": 13640
+    },
+    {
+      "path": "backend/tests/test_patient_intake_concurrency.py",
+      "sha256": "841f035cd0fba9fd806a062aa170b87edb34b960c9e381054cbea69e10198f8c",
+      "bytes": 16686
+    },
+    {
+      "path": "backend/tests/test_patient_intake_persistence.py",
+      "sha256": "1ffbc5968b6b1668a5b4261b2e7966c56257e3b27193f974d36019e94fb6e7de",
+      "bytes": 9955
+    },
+    {
+      "path": "backend/tests/test_patient_intake_security.py",
+      "sha256": "33a36744eb2ecc34cbdcee4ea2186ef546f8f51093f2d98c07b4dc8a95b6f384",
+      "bytes": 11111
+    },
+    {
+      "path": "backend/tests/test_patient_intake_state_machine.py",
+      "sha256": "8a8711ba83f88ba8edd68a6340ac45c22bfd9281692aef51e07d9d69107d7329",
+      "bytes": 12280
+    },
+    {
+      "path": "backend/tests/test_patient_matching.py",
+      "sha256": "3ec792ce2a77189db58b5c4baafccb612180eebbbb3003620bf2a7cd9de4f036",
+      "bytes": 6939
+    },
+    {
+      "path": "backend/tests/test_patients.py",
+      "sha256": "b8cb4854a856aa7625699a58f55622226fdfaea60293c69d01780f77a4e614f6",
+      "bytes": 8665
+    },
+    {
+      "path": "backend/tests/test_pre_visit_summary.py",
+      "sha256": "1b6e828ef2c6e13208c6e1bd80b97501b643c0bdf12316e216f42a39a206e5ec",
+      "bytes": 38999
+    },
+    {
+      "path": "backend/tests/test_provider_credential_boundary.py",
+      "sha256": "eb965f988d8eb50a7cbfab13f4d522255f40d17971e838a7b721b9351dcd8f10",
+      "bytes": 728
+    },
+    {
+      "path": "backend/tests/test_rag_api.py",
+      "sha256": "efa2055ce4c0a4a40e6d8778bbcb16dabbbc93a5954324f093922944f9c44f8a",
+      "bytes": 6287
+    },
+    {
+      "path": "backend/tests/test_rag_corpus.py",
+      "sha256": "bc733a291b5422f933dda27f84ded0855a48f9c3db2919aed6a986228ef44348",
+      "bytes": 1596
+    },
+    {
+      "path": "backend/tests/test_rag_golden.py",
+      "sha256": "a4ef7c3de219683042fead7152fbac79ac25d0a49fa610739580bb1a9cfc77ca",
+      "bytes": 1091
+    },
+    {
+      "path": "backend/tests/test_rag_hybrid.py",
+      "sha256": "995e9fcc0ebd7bb87b366f28cce75ebe752642de81069c9803ec859bef6fc5a2",
+      "bytes": 7627
+    },
+    {
+      "path": "backend/tests/test_rag_integration.py",
+      "sha256": "5a6d13625408083e7abab21cd4a363760b3c015ab575ab195ceeb10c861b7036",
+      "bytes": 9464
+    },
+    {
+      "path": "backend/tests/test_rag_unit.py",
+      "sha256": "6197944588dfb428becd55d5c3656636ccc7f9e581a39b8fc816afa425d1c994",
+      "bytes": 6137
+    },
+    {
+      "path": "backend/tests/test_rbac.py",
+      "sha256": "7050970e945dbaff1bb359412a9b5ff2b354e68996785c5f92059451fdd3dcf4",
+      "bytes": 1714
+    },
+    {
+      "path": "backend/tests/test_records_retrieval_integration.py",
+      "sha256": "a8e81c38a99b8712eab2acb6860df25fe5c6f84776de5e6c8e343e9d0de9819c",
+      "bytes": 29838
+    },
+    {
+      "path": "backend/tests/test_records_retrieval_unit.py",
+      "sha256": "b13affa67698a5a16312c281262cb59074782b06c60d165827084551933f97dd",
+      "bytes": 7708
+    },
+    {
+      "path": "backend/tests/test_regeneration_policy.py",
+      "sha256": "d7e52a8ce5e4e1a379a3d80d50a51d2402c040d6da6f97a89a350d379c093f3f",
+      "bytes": 604
+    },
+    {
+      "path": "backend/tests/test_resource_budgets.py",
+      "sha256": "49054f83b995c72bd38067b1fe243a97ec659962c36d16191c1cb06165884401",
+      "bytes": 11078
+    },
+    {
+      "path": "backend/tests/test_stage1_rag_credentials.py",
+      "sha256": "4f5cfe54798b971913f702b312b78f8e8d73d446828252dadd3aceca6ecf555c",
+      "bytes": 3898
+    },
+    {
+      "path": "backend/tests/test_stage1_reconciliation.py",
+      "sha256": "0ee9da6862a8d61f6a97681e0447126587ea1e574296d4f5cf34ed444d9e3bef",
+      "bytes": 6784
+    },
+    {
+      "path": "backend/tests/test_stage4_configuration.py",
+      "sha256": "d1ed67789162ca2e16ee5bb830b6367dbe57cbb8442a9eca32a8238e7c193a6f",
+      "bytes": 2910
+    },
+    {
+      "path": "backend/tests/test_stage4_observability.py",
+      "sha256": "f0c7279dfb591d31dc593b0777cec645b10810fe5caa0b386113537a065f551e",
+      "bytes": 1005
+    },
+    {
+      "path": "backend/tests/test_startup_cleanup.py",
+      "sha256": "05b011cbe347f4a664432eae5d006bd04cdd6278961a4710edc35e844b934054",
+      "bytes": 1423
+    },
+    {
+      "path": "backend/tests/test_telemetry_exception_chains.py",
+      "sha256": "cb6e66a31af8a993e127c61020ab1c850579ed0015f143b0fc4a16e884b12e83",
+      "bytes": 9001
+    },
+    {
+      "path": "backend/tests/test_traffic_controls.py",
+      "sha256": "48d561f186f9b19c1cc2722cd5b790988fc5842a34ee955112239d786f08a149",
+      "bytes": 20030
+    },
+    {
+      "path": "backend/tests/test_traffic_integration.py",
+      "sha256": "d8eefb2de871fa2207b845009bcd0ff64b92ee1e44148342210e3b4e1967367a",
+      "bytes": 10538
+    },
+    {
+      "path": "backend/tests/test_user_directory.py",
+      "sha256": "ddb1677ebc568da0506b7ef8e6857cabacf67fdfcf846fed4543b71faaf94bfa",
+      "bytes": 2887
+    },
+    {
+      "path": "backend/tests/test_validation_redaction.py",
+      "sha256": "5f29a4bc162fcf0b14eab405014a631a59eafb1f5d4e579b21ae000cabb6c105",
+      "bytes": 7628
+    },
+    {
+      "path": "backend/tests/test_workflow_action_authorization.py",
+      "sha256": "a08e41ee89bb019b41218ba83a91dd6baa2b51397f791ac4c44f21632b7aa258",
+      "bytes": 5694
+    },
+    {
+      "path": "backend/tests/test_workflow_action_concurrency.py",
+      "sha256": "5ac55aca8d9e22a02ef1fc823b2da253ddd542ad4c9d2d45937c712c63c306ae",
+      "bytes": 11221
+    },
+    {
+      "path": "backend/tests/test_workflow_action_integration.py",
+      "sha256": "6eccf92efc7af6ebda1d99eb850e17f42f2dd41ad1fe630e3d06c47b38eb887c",
+      "bytes": 22391
+    },
+    {
+      "path": "backend/tests/test_workflow_action_unit.py",
+      "sha256": "5923c341505ce076432c1e9257fbacf05f97d0deedcb6a820071a2f3dff9559b",
+      "bytes": 10072
+    },
+    {
+      "path": "backend/tests/test_workflow_correlation.py",
+      "sha256": "ec65aaae37c142e0bed98486f98c47d6fe9b7fd090b782068a4fb7a3f5f0960e",
+      "bytes": 8468
+    },
+    {
+      "path": "backend/tests/test_workflow_integration.py",
+      "sha256": "d01f17623a607d92613878585383654077c1c897e44718234ad7e0ce2c961850",
+      "bytes": 12930
+    },
+    {
+      "path": "backend/tests/test_workflow_phase6.py",
+      "sha256": "d3ea267dffeeaecb074e7e2a68a8d660719348aa77c9ae8e26e392f77c787641",
+      "bytes": 14307
+    },
+    {
+      "path": "backend/tests/test_workflow_phase7.py",
+      "sha256": "2eaac4c24cc1429bf1e1deb966567769989922cf84c37a97fe8fb3e6346821a0",
+      "bytes": 18910
+    },
+    {
+      "path": "backend/tests/test_workflow_transaction_faults.py",
+      "sha256": "dcbb93374c87a201eae2aec8edcb41168e6a840c92973fcc456cc8efad3d866f",
+      "bytes": 29429
+    },
+    {
+      "path": "backend/workflow_recovery_tests/README.md",
+      "sha256": "2922ad87c66ef3fe60e77910acfe21c0817e2e082d20618eea352c16aaa92704",
+      "bytes": 2016
+    },
+    {
+      "path": "backend/workflow_recovery_tests/__init__.py",
+      "sha256": "c9ed47ba58d7d95c2633e60e190f1151fa945a20604c882dc4829947906fd8a2",
+      "bytes": 85
+    },
+    {
+      "path": "backend/workflow_recovery_tests/check.py",
+      "sha256": "23ffe3e731e2c095de2d1a77da76c2d20dbd8dbb6ab5de9b1f159a6e640c24fb",
+      "bytes": 1572
+    },
+    {
+      "path": "backend/workflow_recovery_tests/restart_probe.py",
+      "sha256": "459e424a65267080a1a625bdfdfe0a7f77cfc5cfe0a23ad8e1beff6de4d54240",
+      "bytes": 2199
+    },
+    {
+      "path": "backend/workflow_recovery_tests/run.py",
+      "sha256": "9ff0cdfa6db66da7e259efb2adf8b141edb83dff968146a6bdf0afbcbb46dcc3",
+      "bytes": 3451
+    },
+    {
+      "path": "backend/workflow_recovery_tests/test_atomic_workflows.py",
+      "sha256": "849ba4c6ec61c6cc0c075216d6bd3fb3c2f0dd4ef1536a1ab1ac361228d84287",
+      "bytes": 25365
+    },
+    {
+      "path": "compose.stage4.yml",
+      "sha256": "87175a1fb10d4cb628fe90f3370a13cb00d31833636d89cbd7486af9c3e35f53",
+      "bytes": 3760
+    },
+    {
+      "path": "docker-compose.yml",
+      "sha256": "a167e9d101edf29f00b3b8883b7cd0036c177e60bb54df06d6ff1d49a18ebee9",
+      "bytes": 3148
+    },
+    {
+      "path": "docs/billing-correctness-mf09-mf12.md",
+      "sha256": "8eff2020a858e14cbc30ff129423a79ee878dc857e1b9daf939344ce955cd0f8",
+      "bytes": 7351
+    },
+    {
+      "path": "docs/dependency-security-remediation.md",
+      "sha256": "0e8bb0d822a354e00adf5a6158f262123d0a5f6c9e0207c8e6c7f26daaf73de0",
+      "bytes": 5946
+    },
+    {
+      "path": "docs/evaluation-metrics.md",
+      "sha256": "841488cc36e94bf6aac45e660e2933950c1f76597f16758a7a81f22db4c9951f",
+      "bytes": 73889
+    },
+    {
+      "path": "docs/guarded-integration-acceptance.md",
+      "sha256": "acfa5ace60eb76348082545f1060f806c90f53c093e6fe368df835d78c98e7f9",
+      "bytes": 7928
+    },
+    {
+      "path": "docs/implementation-progress.md",
+      "sha256": "e02a2e3bd9feb0e0c10336053d43d2e9786792efcccfcdf4bb17ff3b2fef01cf",
+      "bytes": 142389
+    },
+    {
+      "path": "docs/mf03-baseline-review.md",
+      "sha256": "81543670b49a73537d115786fd475930bda1c446c780aa981a18da112901d61a",
+      "bytes": 3231
+    },
+    {
+      "path": "docs/mf04-workflow-recovery.md",
+      "sha256": "ffe1487a19e98b17f7d6403b3329b16a95ab91e43aa48bf7c52f4263aa1d8537",
+      "bytes": 7211
+    },
+    {
+      "path": "docs/mf05-local-activation.md",
+      "sha256": "2641f7e5137100c4638244f04410aa8d8a63b7d8fd275ea89c6bf7855a8ff84d",
+      "bytes": 4633
+    },
+    {
+      "path": "docs/mf05-usage-controls.md",
+      "sha256": "1c66d09d467a51fcc2df7fffd31a873807372849a31f88965f7d8c791cafa188",
+      "bytes": 16385
+    },
+    {
+      "path": "docs/mf06-benchmark-remediation.md",
+      "sha256": "d02046d8c931fd1201817da5593a18ad84efbf220982a40faa531558fef415af",
+      "bytes": 11317
+    },
+    {
+      "path": "docs/mf06-candidate-evidence-review.md",
+      "sha256": "397d928094241ea1f1c2a9c44d567f1a4e49307cef5705cf2f196f08f8d5127c",
+      "bytes": 5127
+    },
+    {
+      "path": "docs/mf06-groq-benchmark.md",
+      "sha256": "f38d48918173fe8026599f51301700f69bd83bdd795cbfa4c146ab44294bd772",
+      "bytes": 11299
+    },
+    {
+      "path": "docs/mf06-live-model-acceptance.md",
+      "sha256": "bdca788dde76dc9c014c57caf47bba2b482bd45b711de3ce519344c3b60312e0",
+      "bytes": 25407
+    },
+    {
+      "path": "docs/mf06-retained-slot-pilot-proposal.md",
+      "sha256": "fc6195f27678a2b247376a1401262ec8ce486521daed3d5b82281dcae28183a0",
+      "bytes": 3351
+    },
+    {
+      "path": "docs/mf06-retained-slot-pilot-results.md",
+      "sha256": "0214a989476b381372f0ce1de89f1a4946bab0f0dfb478dd97c7d7b3beaee31e",
+      "bytes": 3537
+    },
+    {
+      "path": "docs/mf06-review-record-template.md",
+      "sha256": "e2caf2ef497c035fe154bc169479f88edd11dffc80883b7ef6d6ff50b3742085",
+      "bytes": 2835
+    },
+    {
+      "path": "docs/mf25-transport-outages.md",
+      "sha256": "d395ad65af7054963bfb9dc67925aaaa7f30149108ca98acc0cae851f752d705",
+      "bytes": 13727
+    },
+    {
+      "path": "docs/mf45-backup-recovery-verification.md",
+      "sha256": "51639cc791ba3cb3addf8eb3dc71cf19f3019796e037cd877a336bd81ff3e420",
+      "bytes": 5036
+    },
+    {
+      "path": "docs/mf45-storage-recovery-plan.md",
+      "sha256": "37e9c329b7fdcb327401ddae56fa9b339876a3decd205c52a41fc8bb589cb602",
+      "bytes": 5980
+    },
+    {
+      "path": "docs/observability-completion.md",
+      "sha256": "181e4fde5aef7c156922732d82e90c36a2d48ca1a9120658d2bd253616c924a7",
+      "bytes": 15005
+    },
+    {
+      "path": "docs/phase-11a-patient-intake.md",
+      "sha256": "b9fceeb3d3f0e340b40271620c8759f744141c124d720811dac597bc286a7e74",
+      "bytes": 23704
+    },
+    {
+      "path": "docs/phase-11c-clinical-proposals.md",
+      "sha256": "02d3a1ad3309402a7641e484b5f61caa562a5593332a5de6e73c3e367d73adaa",
+      "bytes": 12145
+    },
+    {
+      "path": "docs/phase-12-closeout.md",
+      "sha256": "c5d92c37dac01d9ae6e54fbbd1d3befd623a644d3f1e2af6a6b1f9929b465d99",
+      "bytes": 8601
+    },
+    {
+      "path": "docs/phase-12-instruction-grounding.md",
+      "sha256": "eff28c096b50c90c91fb39d70a8e9eb0f1285dc68be3093e33ca2a53ddf4c57e",
+      "bytes": 2832
+    },
+    {
+      "path": "docs/phase-12-patient-record-extensions.md",
+      "sha256": "80b266fc8116f1dc29d34a2d01a1084f75a6cf20216fd6dd99b6b4c25fe6f366",
+      "bytes": 13575
+    },
+    {
+      "path": "docs/project-audit-2026-10-21.md",
+      "sha256": "452b47a493edc81a058cdf1765e34266a1c2fdd0a722df885f86efeadd924502",
+      "bytes": 88569
+    },
+    {
+      "path": "docs/stage-0/ACCEPTANCE_BUDGETS.md",
+      "sha256": "d971b676ac253b86a359a5e208acb2c8d9d676f41efb5b0ba47c817a93bbc24f",
+      "bytes": 13852
+    },
+    {
+      "path": "docs/stage-0/APPROVAL_PACKET.md",
+      "sha256": "0a21e15af6959c1c782153ed19d81aaf9b58b337c7f46a0a86a121bcb44d8049",
+      "bytes": 5542
+    },
+    {
+      "path": "docs/stage-0/BASELINE_AND_REPRODUCTION.md",
+      "sha256": "96ca8b09269324ffb93a69632d87ae90ed51a5b1ef105d80be9d35196ffad6d1",
+      "bytes": 10089
+    },
+    {
+      "path": "docs/stage-0/OWNERSHIP_AND_BOUNDARIES.md",
+      "sha256": "6b6a365c356ea7e3fbe7c23e255ec8341ce9cede770d29ef11e1b94e51eaf84e",
+      "bytes": 14475
+    },
+    {
+      "path": "docs/stage-0/PRGD_EXTRACT.md",
+      "sha256": "2615172482eafa8ac9b2fa080d1a230e68d39b3fabb95fcba6c4dba92e165b2f",
+      "bytes": 58526
+    },
+    {
+      "path": "docs/stage-0/PRODUCTION_REFERENCE_ARCHITECTURE.md",
+      "sha256": "8eeff08b871091157dc72f3e252221725f11d8ca3522d99b0bfb954747e9fbc9",
+      "bytes": 8936
+    },
+    {
+      "path": "docs/stage-0/SCOPE_CLARIFICATION.md",
+      "sha256": "fec23670438e5e2f61ed6246f45475551096d69e8025f5f2ce96ec66707a66af",
+      "bytes": 377
+    },
+    {
+      "path": "docs/stage-0/SCORING_CONTRACT.md",
+      "sha256": "4d93d997ad75ae14fbe941ac89bccb9f2043303f75f4093c125a009763682651",
+      "bytes": 2921
+    },
+    {
+      "path": "docs/stage-0/SOLE_OWNER_APPROVAL.md",
+      "sha256": "6f8d37ac83b4d39faed54f40291d1f6e3ce7e6fe9ef8c321894b5e6958c00abb",
+      "bytes": 2874
+    },
+    {
+      "path": "docs/stage-0/STAGE_0_AMENDMENT.md",
+      "sha256": "7fcc3bd77aca97e1d74c3aeab4b00b9250ef07fe17a5c4ffab8fc47b7e4d4e4c",
+      "bytes": 380
+    },
+    {
+      "path": "docs/stage-0/STAGE_0_CLOSEOUT.md",
+      "sha256": "ac08df189e8b2fb1ef83cf356c66f84c3d5b475a722d09ab973fa25c4b022b0a",
+      "bytes": 2001
+    },
+    {
+      "path": "docs/stage-0/STATE_MACHINES.md",
+      "sha256": "f71ac3569ad9c8639c066a6a575352a0fb8e99c3e8c6444c2a230a0425f8ba1d",
+      "bytes": 10241
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/engineering-plan-reviewed.md",
+      "sha256": "0c290d8b93514fdf2da0fe8d6ce12e7c09dd031fad4cda77c1a9ee4c787ce950",
+      "bytes": 8613
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/engineering-scope-authorization.json",
+      "sha256": "e6e1d613bf66be95b809ccad5c578303f24cfad23c512c0eae45f67246d3fd1f",
+      "bytes": 1061
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/full-scope-clarification.json",
+      "sha256": "60d2d420d876860e9818d22d165b734a6d5581cfd7f8160de263166300368d0c",
+      "bytes": 666
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/project-owner-plan-approval.json",
+      "sha256": "c55223f5fbb84713a2fd888e90ae8ce5b5f4a6520cf1248521ddc1d6ed8f724a",
+      "bytes": 1957
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/sole-owner-final-approval.json",
+      "sha256": "4b20e606a00e8c0346d9c65b232db88d7cf87a214350bdbd4470a12c2484e05f",
+      "bytes": 1111
+    },
+    {
+      "path": "docs/stage-0/baseline-manifest.json",
+      "sha256": "162cdf861eb357369930a778b8e9a766ea1665e9024f2f400f101cae11c25c53",
+      "bytes": 152616
+    },
+    {
+      "path": "docs/stage-0/change-inventory.json",
+      "sha256": "a9af93edc734704f90de21bfbdcccf5bd57c621b9adc275dd781a5bbef602576",
+      "bytes": 9053
+    },
+    {
+      "path": "docs/stage-0/check-0-completion.json",
+      "sha256": "f41403ce4a70277ca89696fb336131f1eb52cd2e9e930f3d8f146819782c5ebe",
+      "bytes": 3771
+    },
+    {
+      "path": "docs/stage-0/check-1-completion.json",
+      "sha256": "f9414cd5cc1d08ff0bec609393224a5b138dbe51fbee378a94b26aea0ad67aff",
+      "bytes": 568
+    },
+    {
+      "path": "docs/stage-0/check-2-completion.json",
+      "sha256": "a2cb616bdb8eaae336e5b783a28a021f70fbbab1103c2a11f6f03e06645f9295",
+      "bytes": 1571
+    },
+    {
+      "path": "docs/stage-0/contract-manifest.json",
+      "sha256": "a19105c47b27f5397e1db424cae7e1ea027383be39aa5b88c8609e16e92c4184",
+      "bytes": 4443
+    },
+    {
+      "path": "docs/stage-0/decision-register.json",
+      "sha256": "520508900ebd47a94e1265fee9913746b528f2b9ad17dc7693065174ffdd42be",
+      "bytes": 8289
+    },
+    {
+      "path": "docs/stage-0/environment-names.json",
+      "sha256": "791f256c4b763304fe4a3f933a1f8dfdbcef9837ac1943b501a42116e36f8c67",
+      "bytes": 1753
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/RELEASE_SCOPE.md",
+      "sha256": "f06e90a1c7e8d7cd837fda6a5a1dea0f09927cd2ae823570bc0c598867ce8ad0",
+      "bytes": 10692
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/contract-manifest.json",
+      "sha256": "f253230406488e05a965c53b1c373899baaa802e6287712dea431c4ac296f0c3",
+      "bytes": 3208
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/decision-register.json",
+      "sha256": "aa452e230a17f3c65d999171507264a2e868f00f0fde26cbc225c5a318fcf9a2",
+      "bytes": 7529
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/release-gates.json",
+      "sha256": "0887e8a7a4e734801d6299591fffce3c88f775af87b634367895c9c0bcd76d86",
+      "bytes": 3329
+    },
+    {
+      "path": "docs/stage-0/history/S0-RC-2/validation-results.json",
+      "sha256": "2c0ac7e8da63dc75717ab2c727b40328370d5873fc68e33916119efa58786a69",
+      "bytes": 14546
+    },
+    {
+      "path": "docs/stage-0/preproduction-gates.json",
+      "sha256": "993f90f3e007d4256682f9c5fb573e4eefb945070be1cddfc5f2dfbd90ba5ae5",
+      "bytes": 4318
+    },
+    {
+      "path": "docs/stage-0/production-conditions.json",
+      "sha256": "a397a2897c53b6be00a877c08432d8da49b179ee98da23ddfdf8428cd0267d2e",
+      "bytes": 2202
+    },
+    {
+      "path": "docs/stage-0/release-gates.json",
+      "sha256": "cbfe6106ef70ea978bf5b44a9103c4e90b76c464a4a0076177a83f7348345fdf",
+      "bytes": 3883
+    },
+    {
+      "path": "docs/stage-0/requirements.json",
+      "sha256": "3867b6dba1f970aac31865ca8aaed642b60a206fb312e0aa8624e03c605557ec",
+      "bytes": 50117
+    },
+    {
+      "path": "docs/stage-0/route-inventory.json",
+      "sha256": "0e43ad7622b2cde84bc8dd34b446423aa45017a02052e2eeadb5633f038ab217",
+      "bytes": 17916
+    },
+    {
+      "path": "docs/stage-0/scoring-contract.json",
+      "sha256": "b665a41bd36bcbf777f00ebbc175ed4214d821fa16c9d5a95742d25f81e2a0c7",
+      "bytes": 1667
+    },
+    {
+      "path": "docs/stage-0/validation-results.json",
+      "sha256": "9a6b55154ad809f59b790f65bc12d1df4772a1a1e608313235849c590f199303",
+      "bytes": 14205
+    },
+    {
+      "path": "docs/stage-1/MAINTENANCE_PLAN.md",
+      "sha256": "4593b722f91978a3f8f8bb985316b181aaa25f4ff2dd3b87cb981d6255675fd9",
+      "bytes": 3325
+    },
+    {
+      "path": "docs/stage-1/SECRETS_TEMPLATE.env.example",
+      "sha256": "b3ddf22e7ae425ec12fdcaea8741d298ad36db00afca50f7967b423bfb8bab49",
+      "bytes": 701
+    },
+    {
+      "path": "docs/stage-1/approval-evidence/completion-authorization.json",
+      "sha256": "28098e1095ae3d0718842d8aea56ec14c716878c44a2d2aeb348b6b6bcaf1695",
+      "bytes": 528
+    },
+    {
+      "path": "docs/stage-1/approval-evidence/maintenance-approval.json",
+      "sha256": "37902ce9f7c1dc8dc204f90813127560d7ffbd2b03c4de577f656ef45fe43a83",
+      "bytes": 675
+    },
+    {
+      "path": "docs/stage-1/approval-evidence/maintenance-plan-reviewed.md",
+      "sha256": "422a5140a13f3997733f99cc0fadb20605427aaadbee3ab36c8cd8c9c59c62b8",
+      "bytes": 8581
+    },
+    {
+      "path": "frontend/.dockerignore",
+      "sha256": "730a5caa67451cc9f02213c69fdabbdeec46f00ab735b5f918bec40105686ae4",
+      "bytes": 91
+    },
+    {
+      "path": "frontend/.env.example",
+      "sha256": "e44334c8909d089b49a270b7707c1e4629ffc422a60fac22e5e362efd65c714a",
+      "bytes": 666
+    },
+    {
+      "path": "frontend/Dockerfile",
+      "sha256": "cc4407e52860379891e6461597e18dac1b09fd9c36662f1053fdee89727bf5ce",
+      "bytes": 866
+    },
+    {
+      "path": "frontend/app/api/appointments/[appointmentId]/status/route.ts",
+      "sha256": "d3780be40d873ebbb45dec9b53c2e2f2defe1d274a1952af9038ad7a61bc12be",
+      "bytes": 394
+    },
+    {
+      "path": "frontend/app/api/appointments/route.ts",
+      "sha256": "39eee822bc1dbd170e24fa8a9a29f7e20e19516bc24d03bb4480ce4934f5eb1f",
+      "bytes": 256
+    },
+    {
+      "path": "frontend/app/api/auth/login/route.ts",
+      "sha256": "4213c7ea8f42a12986955027297849330cb2d6a32bb1329b318bd7cfa9b6e513",
+      "bytes": 2268
+    },
+    {
+      "path": "frontend/app/api/auth/logout/route.ts",
+      "sha256": "3c1f1c416cc994a9c52be139ecfaf43ba787e82866bf232341090e801d5aeaf3",
+      "bytes": 285
+    },
+    {
+      "path": "frontend/app/api/clinical-documents/[documentId]/finalize/route.ts",
+      "sha256": "a630445a9df791a1b6b796a45355ac22eaad9785e7acd0d5996d2db78dca1235",
+      "bytes": 391
+    },
+    {
+      "path": "frontend/app/api/clinical-documents/[documentId]/reject/route.ts",
+      "sha256": "dbc51488ef2c9b9cb6e56591c4258da75ded24d0a25df1cbf332131cc1d53994",
+      "bytes": 389
+    },
+    {
+      "path": "frontend/app/api/clinical-documents/[documentId]/reopen/route.ts",
+      "sha256": "9e2050765080f01d719d89898ba18c9599851c026f3adbbcfef31c96e895fd88",
+      "bytes": 389
+    },
+    {
+      "path": "frontend/app/api/clinical-documents/[documentId]/route.ts",
+      "sha256": "513e0dab1388c039607060446349a4c42692c05efcca93f5aa3dfb01df4fd533",
+      "bytes": 384
+    },
+    {
+      "path": "frontend/app/api/clinical-documents/[documentId]/submit/route.ts",
+      "sha256": "39232e0887bfabb782a79d52903e913cf44d1f9025db8d161e727cec71c4abdd",
+      "bytes": 389
+    },
+    {
+      "path": "frontend/app/api/clinical-proposals/[proposalId]/decision/route.ts",
+      "sha256": "3f77fb0a51a23274a5038621f47bcdd424722f836d1e71ccbd8b6d5d88fc36e2",
+      "bytes": 584
+    },
+    {
+      "path": "frontend/app/api/clinical-proposals/[proposalId]/decisions/route.ts",
+      "sha256": "c83287ddd53c9529163e19bac08ba3cabf38bf28d36e489aa440a4cf98a57882",
+      "bytes": 524
+    },
+    {
+      "path": "frontend/app/api/clinical-proposals/[proposalId]/route.ts",
+      "sha256": "a06fb7ad885b4518dae3d5f3db04a999dba563110b16b46d827abdd6ca304552",
+      "bytes": 531
+    },
+    {
+      "path": "frontend/app/api/clinical-proposals/route.ts",
+      "sha256": "868e8c94d73b022e8e9cb8faf708f4689b1eddba1c8e38ed91688f3289b7ddf6",
+      "bytes": 1101
+    },
+    {
+      "path": "frontend/app/api/counselling-sessions/[sessionId]/route.ts",
+      "sha256": "65ac61e34c4184b52d08538232e01057f520af13e4840526a6e9b78d9d9057f3",
+      "bytes": 372
+    },
+    {
+      "path": "frontend/app/api/counselling-sessions/route.ts",
+      "sha256": "1fc80b9d93ef61dc62c415f52907bb2a8ef0ddcfe6a7ec0a610cb88dec0c517b",
+      "bytes": 257
+    },
+    {
+      "path": "frontend/app/api/encounters/[encounterId]/clinical-documents/route.ts",
+      "sha256": "d9d7bd3aa07ab5c993b91dac9cfa764fdb5886d4ded70090a661360bfc8755c6",
+      "bytes": 396
+    },
+    {
+      "path": "frontend/app/api/encounters/[encounterId]/intake-records/[intakeId]/route.ts",
+      "sha256": "b6697a089573a03695374ec8d3694b2f3dd9de125089550b0b78b612e6198a71",
+      "bytes": 454
+    },
+    {
+      "path": "frontend/app/api/encounters/[encounterId]/intake-records/route.ts",
+      "sha256": "1b41a101111485825dece17533c882beac2a5a49bb9ea899f168cef61410f7d6",
+      "bytes": 392
+    },
+    {
+      "path": "frontend/app/api/encounters/[encounterId]/status/route.ts",
+      "sha256": "2ec75be98a9aba4fd39139316230b14077b0d697c675190d6f034175a4a9e794",
+      "bytes": 386
+    },
+    {
+      "path": "frontend/app/api/encounters/route.ts",
+      "sha256": "0e324d82755fccda367984087bc6fdbe557e014fe00451d559f928ad8d3cec74",
+      "bytes": 254
+    },
+    {
+      "path": "frontend/app/api/invoices/[invoiceId]/issue/route.ts",
+      "sha256": "a368e715d1033fd73d48202abe6da03c3892e8ea168bec313a4f26450553fe4a",
+      "bytes": 364
+    },
+    {
+      "path": "frontend/app/api/invoices/[invoiceId]/payments/route.ts",
+      "sha256": "f26eb1dc73fb9a5ead4989546519732c0dafb0c835927d3d10483ccea53953b5",
+      "bytes": 367
+    },
+    {
+      "path": "frontend/app/api/invoices/[invoiceId]/void/route.ts",
+      "sha256": "d4c3d415c16d57b6d062541cd5e0fcbf7a308d06c6df6984d8b176fb13c07aa0",
+      "bytes": 363
+    },
+    {
+      "path": "frontend/app/api/invoices/route.ts",
+      "sha256": "7a144be358cc91b7e9c3a990bdb508cec3d18053b2cbee96fdb6c19877b9bf41",
+      "bytes": 245
+    },
+    {
+      "path": "frontend/app/api/medication-records/[recordId]/route.ts",
+      "sha256": "c268bd89b5c046ede3907d5789b9eef64dba246ba09308dc76e0939489cf15d1",
+      "bytes": 367
+    },
+    {
+      "path": "frontend/app/api/medication-records/route.ts",
+      "sha256": "40dd742df7eaeeecee7a3b37d03c4c83952b0d6a1c0b112e04ef5143e254ad18",
+      "bytes": 255
+    },
+    {
+      "path": "frontend/app/api/patient-files/[fileId]/content/route.ts",
+      "sha256": "88c4071ed115c30c95a1fc9c36b4370a1eb5d7c026875ef52168371b2707f5c6",
+      "bytes": 564
+    },
+    {
+      "path": "frontend/app/api/patient-files/[fileId]/route.ts",
+      "sha256": "e7931295e4394f820e87f5b7952c0b7c920606e96e4fcb96c79c874207d9e875",
+      "bytes": 358
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/abandon/route.ts",
+      "sha256": "272651ae825dda627a17c57193acab798e67dfba42901701ac69913d9cf3b910",
+      "bytes": 372
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/answers/route.ts",
+      "sha256": "f5154eb3891c5fa67b80283fe9ff38b3f696a47bcd8a248eecac20dc3c78e704",
+      "bytes": 372
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/complete/route.ts",
+      "sha256": "11ba66c7e521c5ca7c41f1e56f703c4290b7324c631f9d276ebb2dfd88065e9b",
+      "bytes": 373
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/decline/route.ts",
+      "sha256": "70f115853f4b1d718ca0d075ab15521d482d948af3c243577577463588d65649",
+      "bytes": 372
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/demographics/route.ts",
+      "sha256": "4ead40242711078fe805e619669241decdf2fc1241b1ef16e28846344454fb83",
+      "bytes": 377
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/history/route.ts",
+      "sha256": "579fe9a388b01559402d81e3e9237fb89a79d5846628f6450e5844e15ff421d5",
+      "bytes": 369
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/next-question/route.ts",
+      "sha256": "f6961f40ced4163455209d679843d84eb8132e43c8fbfe493b48b8ccdc83f9ed",
+      "bytes": 380
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/route.ts",
+      "sha256": "880f311fb3aac31cddbef82107fb8bcdae080711f5e878a03e5d15a422066ef5",
+      "bytes": 361
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/symptoms/route.ts",
+      "sha256": "1a17de78d54dc23d6512f648f4f2e270c2993b53db97883261c43cb17caeff36",
+      "bytes": 373
+    },
+    {
+      "path": "frontend/app/api/patient-intake/[sessionId]/transfer-to-encounter/route.ts",
+      "sha256": "027bfa34c5b93c8e4032b2cac1d03c3a28044e26c715ca772c2dfb43e9a0c05b",
+      "bytes": 490
+    },
+    {
+      "path": "frontend/app/api/patient-intake/identify/route.ts",
+      "sha256": "c7a1b6b7818db39379c2e21941e4f12b9375f9ac1b888b3eb6ad7a9693ba87bf",
+      "bytes": 260
+    },
+    {
+      "path": "frontend/app/api/patient-intake/route.ts",
+      "sha256": "52cbf88ef2bc24cdc4be99ed683cc7abda7cd590f6f61c150982d51afeb82d18",
+      "bytes": 251
+    },
+    {
+      "path": "frontend/app/api/patients/[patientId]/files/route.ts",
+      "sha256": "f248f56700fce6a1ca282ea3072df3188be972b1c965f4a9cf454aa1edd0caa1",
+      "bytes": 352
+    },
+    {
+      "path": "frontend/app/api/patients/[patientId]/route.ts",
+      "sha256": "76c6f8fa4b66ff07bac41ead022b8e497e50dd6da1da734169000e4658691ad7",
+      "bytes": 371
+    },
+    {
+      "path": "frontend/app/api/patients/route.ts",
+      "sha256": "275cdfdd830226242d703a8a19faab74690b1b70d65d3c501a2616951c08a5ca",
+      "bytes": 252
+    },
+    {
+      "path": "frontend/app/api/pre-visit-summaries/[summaryId]/route.ts",
+      "sha256": "4c11666f82e26ab92bceb78a9b0c526c75dc49e52e07399a4e947ec5dd5ad008",
+      "bytes": 556
+    },
+    {
+      "path": "frontend/app/api/pre-visit-summaries/route.ts",
+      "sha256": "57991c33cf2b2e733369dfe2f2eb85b4050d3630a9cef56dfe651a7b11d899e0",
+      "bytes": 996
+    },
+    {
+      "path": "frontend/app/api/protected/admin/route.ts",
+      "sha256": "c59cfd3e79593e6495b0f7b9aecef5ed72bca967306f36b27b09a9557582f9fb",
+      "bytes": 260
+    },
+    {
+      "path": "frontend/app/api/protected/doctor/route.ts",
+      "sha256": "36807335e9453d8ed6a638eb3f32498d81db44a6f0a3bf8f95577283bc3dc101",
+      "bytes": 261
+    },
+    {
+      "path": "frontend/app/api/workflows/[workflowId]/actions/route.ts",
+      "sha256": "f153d1c519ba47aae62f91fb4050b1be038b9a17aaff1f2e4dc4d9cd6dde8594",
+      "bytes": 1051
+    },
+    {
+      "path": "frontend/app/api/workflows/[workflowId]/resume/route.ts",
+      "sha256": "ceb740a8018e5b58d6d2362819f243a5b492bb42ae0f3633b2fbe81f7c0f0b73",
+      "bytes": 460
+    },
+    {
+      "path": "frontend/app/api/workflows/route.ts",
+      "sha256": "540554fb5a68223ab91d49761963a485888dc2948c59253ced8c5f4be01ae905",
+      "bytes": 330
+    },
+    {
+      "path": "frontend/app/dashboard/appointments/[appointmentId]/page.tsx",
+      "sha256": "b172f6de0c4959113791061b9af3cdae24d3e7d5eef578ca4a2bcde550b0cc98",
+      "bytes": 3117
+    },
+    {
+      "path": "frontend/app/dashboard/appointments/new/page.tsx",
+      "sha256": "4b4feb848907ec2a49803e89740049908ca066834ce54e49f3a9f50a1ab55b18",
+      "bytes": 1007
+    },
+    {
+      "path": "frontend/app/dashboard/appointments/page.tsx",
+      "sha256": "c66223a6dd97a2a3079fa3acdff86b9d345380789623948a978216463f2ae8b1",
+      "bytes": 2813
+    },
+    {
+      "path": "frontend/app/dashboard/audit/page.tsx",
+      "sha256": "a4b2fec05cff2b9ed8e75c1a1ce2f9821014998fcdb82238fd933f2c4b2ec637",
+      "bytes": 3236
+    },
+    {
+      "path": "frontend/app/dashboard/documents/[documentId]/page.tsx",
+      "sha256": "dee23386b9df0fe5ee382f973330f47dd525b4bf28de6525693dd93fd02c60eb",
+      "bytes": 3067
+    },
+    {
+      "path": "frontend/app/dashboard/documents/page.tsx",
+      "sha256": "ee725232227083012e7e73b5b8a71f65c3a13beea6f60b383d1322f82b4f65a9",
+      "bytes": 5826
+    },
+    {
+      "path": "frontend/app/dashboard/encounters/[encounterId]/documents/new/page.tsx",
+      "sha256": "244b9bb855f84522872614e66298b6b831ee610b1153c0a0516a7d2f9c96ccc1",
+      "bytes": 885
+    },
+    {
+      "path": "frontend/app/dashboard/encounters/[encounterId]/intake/[intakeId]/edit/page.tsx",
+      "sha256": "cb24a1f15a3704653b7f0b9132d16535e72a0a8c338bbef2a6a0b7d86c80ddf1",
+      "bytes": 983
+    },
+    {
+      "path": "frontend/app/dashboard/encounters/[encounterId]/intake/new/page.tsx",
+      "sha256": "bdf3c1e7b44c90b8bb1756f9b80a3149bba03b0abe8a97cb1ab831fc09306e0a",
+      "bytes": 841
+    },
+    {
+      "path": "frontend/app/dashboard/encounters/[encounterId]/page.tsx",
+      "sha256": "d3c78c33a12c34fd8f9b16267bed19ad7602a477ef119aa8aaba5c0557c7d4fc",
+      "bytes": 9360
+    },
+    {
+      "path": "frontend/app/dashboard/encounters/new/page.tsx",
+      "sha256": "a262e34d447eaef5e7640a9a09b07ae8f9a4f3b4a5ccb54b109cc36463b5f261",
+      "bytes": 1556
+    },
+    {
+      "path": "frontend/app/dashboard/encounters/page.tsx",
+      "sha256": "bbdb695f3e0219ebc642bf4ff67a2460b8865276de3955ab1d042cfdbb3d012e",
+      "bytes": 4997
+    },
+    {
+      "path": "frontend/app/dashboard/intake/[sessionId]/page.tsx",
+      "sha256": "b1dcd6ee36e511df46cdee45c3aa321d93e1d6ca4b20a876c98e52e4e9542e75",
+      "bytes": 1242
+    },
+    {
+      "path": "frontend/app/dashboard/intake/page.tsx",
+      "sha256": "8f3d653639b8c8ce8e39c9f38235f03da6199a94badc3a8de30af6e952ff2643",
+      "bytes": 649
+    },
+    {
+      "path": "frontend/app/dashboard/layout.tsx",
+      "sha256": "b0d25e2bc552e9e9001253b514ac5345e381e85d90302cac74bcef6b1c1eb101",
+      "bytes": 973
+    },
+    {
+      "path": "frontend/app/dashboard/page.tsx",
+      "sha256": "ef5f160008dd30e9a41d0cc8b6cb93ade3ae541bb6af0a8008fae560f8b660ad",
+      "bytes": 8050
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/billing/[invoiceId]/page.tsx",
+      "sha256": "f53f81b7ba76efd8cef83bc2e2bebe9f9231b3c9d3e5e5146053423f4e487d39",
+      "bytes": 6098
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/billing/new/page.tsx",
+      "sha256": "b12e97f662db0958da20673640b8103b8e40e614d1c31bf3c90f6428e959d28c",
+      "bytes": 1439
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/billing/page.tsx",
+      "sha256": "0c03627a74124b8bb8a1069c72afbdd843abd0a93120f450ed53865c7f93d7cb",
+      "bytes": 3962
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/counselling/[sessionId]/page.tsx",
+      "sha256": "88bcf7a063ed4db014a534b023273b5e730cee3cfe29b1063f9e8ec90117e9e6",
+      "bytes": 2892
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/counselling/new/page.tsx",
+      "sha256": "5868317f1afae0be36a6944a0c48d5bc3e71f81892082f0609f3f7b3d81d04a6",
+      "bytes": 2138
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/counselling/page.tsx",
+      "sha256": "3001696d930588fe239a5b49244730cd5d1b0702498a637a6156f69187507b97",
+      "bytes": 3870
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/edit/page.tsx",
+      "sha256": "2b2a09da307a094912f816f5be388d700b68537edbfe7782046daa9c01c39db3",
+      "bytes": 887
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/files/page.tsx",
+      "sha256": "a1b29cacebecb531998a97d8769c4fc2e073208bf2a96794a9cd1c13dcb6246c",
+      "bytes": 4083
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/medications/[recordId]/page.tsx",
+      "sha256": "350bf10df226fd3aa4fa9b67cc3378090b60cd6ecc7ea791cd7564b44d02f4a3",
+      "bytes": 3205
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/medications/new/page.tsx",
+      "sha256": "b6ac819656cf32427680fd6f7c6e9b7c1fcc7cc085e60717ec12920ddc12b621",
+      "bytes": 1387
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/medications/page.tsx",
+      "sha256": "d56fec62b20654ec86271d88581a7f6e5e1b778be7b5ff3120308405bd9843dc",
+      "bytes": 3958
+    },
+    {
+      "path": "frontend/app/dashboard/patients/[patientId]/page.tsx",
+      "sha256": "b266cc37c5f9300685ef6ebf4e104e096ec7e48e3ffb5bc812794504f422c0c4",
+      "bytes": 4228
+    },
+    {
+      "path": "frontend/app/dashboard/patients/new/page.tsx",
+      "sha256": "3ab952a6114941c03ad7cb32fe33f90f9443a96f25c5985598c6633946f6011b",
+      "bytes": 472
+    },
+    {
+      "path": "frontend/app/dashboard/patients/page.tsx",
+      "sha256": "02732b2f1273a8189ccbccb99e65024092598c1b78f3ee54d3399f2b87ce2b5f",
+      "bytes": 4354
+    },
+    {
+      "path": "frontend/app/error.tsx",
+      "sha256": "e12618dd457d24cbf914ee9b821d4653fcec68c0475061d0fd6b5dc917963299",
+      "bytes": 458
+    },
+    {
+      "path": "frontend/app/globals.css",
+      "sha256": "c40fae307036eadbb73b45168bbe74c68c2a62754b63be4e1164dd8869a4b4c5",
+      "bytes": 29352
+    },
+    {
+      "path": "frontend/app/layout.tsx",
+      "sha256": "3ae1144d85b60493db5246391d74e23dfce6a5a5095f237c9d84c55b6c05ae34",
+      "bytes": 363
+    },
+    {
+      "path": "frontend/app/login/page.tsx",
+      "sha256": "ead613343baf40150e556ca6663d0244722f842270b51e6c463876b55e9a5d28",
+      "bytes": 2578
+    },
+    {
+      "path": "frontend/app/page.tsx",
+      "sha256": "820261f7a8a336dc031586257fc08cbc312d769eb5911d36089cfd241e0c95ad",
+      "bytes": 639
+    },
+    {
+      "path": "frontend/components/AppointmentForm.tsx",
+      "sha256": "c9a6ec2eb2155d83e00301703ec4fa19da48d4cc73fbae126cdec9bbcaf2321b",
+      "bytes": 2978
+    },
+    {
+      "path": "frontend/components/AppointmentStatusActions.tsx",
+      "sha256": "c466702f4d486daa8859dcc48771ab140eba0209c21a2cbdc85deb9cbcbacc9c",
+      "bytes": 1633
+    },
+    {
+      "path": "frontend/components/ClinicalDocumentWorkspace.tsx",
+      "sha256": "1465045a1f8ae8729601dd432c480d3270237a7f365546c29566b13d4feea393",
+      "bytes": 7709
+    },
+    {
+      "path": "frontend/components/CounsellingSessionForm.tsx",
+      "sha256": "34f2cc194deeec09d7e0f3761f9012e5ff64c56014c4651b8a4725fbc509fce2",
+      "bytes": 6930
+    },
+    {
+      "path": "frontend/components/EncounterForm.tsx",
+      "sha256": "826cb3cd63d352664546abe7cdc63d18e68469cd540e08d7744580b70ebd6497",
+      "bytes": 2424
+    },
+    {
+      "path": "frontend/components/EncounterStatusActions.tsx",
+      "sha256": "ae38f17d645cc449df50150d8f296e74e2fb5c0f585cda5b9dccc9a68d7f680e",
+      "bytes": 2139
+    },
+    {
+      "path": "frontend/components/ErrorBanner.tsx",
+      "sha256": "b9268ca89768fec9978e92b5b47acfa8a63c38fda8672d40e6b99e427b156dc5",
+      "bytes": 190
+    },
+    {
+      "path": "frontend/components/IntakeForm.tsx",
+      "sha256": "2c170ac9531e5e3268c4a312446031a864fd6ae41162c9ec71adbb19cf17ce2a",
+      "bytes": 3553
+    },
+    {
+      "path": "frontend/components/IntakeStartForm.tsx",
+      "sha256": "cbfaf197d1feb17d2b8f30a12798c657f7894c8b209a15a19be2ac3b47c7de2b",
+      "bytes": 2141
+    },
+    {
+      "path": "frontend/components/InvoiceCreateForm.tsx",
+      "sha256": "cd1e943f5325212e16a9fe1d684177b2c7f2cf099f64b8e20f46381556356e64",
+      "bytes": 7161
+    },
+    {
+      "path": "frontend/components/InvoiceStatusActions.tsx",
+      "sha256": "0246a465616adb77446bfa1d2c2a81ba5cba027652df56137d25aa4fb312d6b5",
+      "bytes": 1878
+    },
+    {
+      "path": "frontend/components/MedicationRecordForm.tsx",
+      "sha256": "2472ea98496477211f051cb0f4171b9b700a1c16de6e723a4285b46b6da3f309",
+      "bytes": 5626
+    },
+    {
+      "path": "frontend/components/NewClinicalDocumentForm.tsx",
+      "sha256": "5463d446e87ccecb1c7f89d5c41cd192883f6c7451e9d4b2e0e59a01ba3d2f9f",
+      "bytes": 2132
+    },
+    {
+      "path": "frontend/components/PaginationControls.tsx",
+      "sha256": "311afba3ad84c6ec2df0caf3c1ebbf591ece12789ff70bace604423654bec455",
+      "bytes": 1713
+    },
+    {
+      "path": "frontend/components/PatientFileDeleteButton.tsx",
+      "sha256": "bfacf6e37bcda58aeb0305b5a04031d37eab9f538fa2edfed3d84c205b9eb59d",
+      "bytes": 1525
+    },
+    {
+      "path": "frontend/components/PatientFileUploadForm.tsx",
+      "sha256": "1be3ffeeb083befa94be7586bcf9bb33e115bf70b4946595441395813901a938",
+      "bytes": 2809
+    },
+    {
+      "path": "frontend/components/PatientForm.tsx",
+      "sha256": "b880876540c55d3b0c08c1e15557a48f6d0a06c60303f41d598cf13cc1360362",
+      "bytes": 4093
+    },
+    {
+      "path": "frontend/components/PatientHistoryPanel.tsx",
+      "sha256": "f4b501a82fccd8b1a9ce622c0ee6114e144d36fc40fb5ff94eadc2f84dadc81a",
+      "bytes": 3193
+    },
+    {
+      "path": "frontend/components/PatientIdentityPanel.tsx",
+      "sha256": "4510ab890b7077f58ea22a2dd577e5aa92ee9cd0360f9e945eb1f3817c689e88",
+      "bytes": 7497
+    },
+    {
+      "path": "frontend/components/PatientIntakeWorkflow.tsx",
+      "sha256": "95b2ee3aa6c922924b0799ed04ecdb8737500746ca864ba8e950ed10bcfaf2bf",
+      "bytes": 12028
+    },
+    {
+      "path": "frontend/components/PatientSectionNav.tsx",
+      "sha256": "911e49340a5916df039b52b8dc1d32df546f0a58a64dd055c9868a778037174e",
+      "bytes": 1275
+    },
+    {
+      "path": "frontend/components/ProgressiveQuestion.tsx",
+      "sha256": "9e4172f7eb590855c527414c4a16fc0a520d4720c97f2b69301a0283a1076c07",
+      "bytes": 5845
+    },
+    {
+      "path": "frontend/components/RecordPaymentForm.tsx",
+      "sha256": "d6b9e565723355ec24c976b14068fbad9301758871ba2eb567d0778f9d370ef2",
+      "bytes": 3209
+    },
+    {
+      "path": "frontend/components/SymptomIntakeForm.tsx",
+      "sha256": "646cdb99f835f7bd1206fbbbb429d3830a8ad046b0cc963bd972b926b1f7022f",
+      "bytes": 5389
+    },
+    {
+      "path": "frontend/components/layout/LogoutButton.tsx",
+      "sha256": "81209ff4fe996af282160405cb3190add2029499d80c80904e500eb7e201e968",
+      "bytes": 781
+    },
+    {
+      "path": "frontend/components/layout/PageHeader.tsx",
+      "sha256": "e36f1caf7dd643e93b0761c7e77f137e70b66a325480f48a15cedb66bddbd5ee",
+      "bytes": 644
+    },
+    {
+      "path": "frontend/components/layout/Sidebar.tsx",
+      "sha256": "d4761ec00023334c3af28fba3dfc3bee120bdaadcc2e42c92a661b96844059fd",
+      "bytes": 2500
+    },
+    {
+      "path": "frontend/components/layout/TopBar.tsx",
+      "sha256": "54ae3a3ff661383c4c29646ed805d0a5b6b61ed6843ffc8f7c0477116fee5451",
+      "bytes": 936
+    },
+    {
+      "path": "frontend/components/layout/nav.ts",
+      "sha256": "4cdbef31c374bd30347955e24c74a900f3bdec1d8d236f2968d3194ef28f5f81",
+      "bytes": 2257
+    },
+    {
+      "path": "frontend/components/patient/PatientContextHeader.tsx",
+      "sha256": "001a257c373e184e701a4583e3056c23d4428f66069cee8ecf6b78ee5475eab7",
+      "bytes": 1285
+    },
+    {
+      "path": "frontend/components/pre-visit/ClinicalContext.tsx",
+      "sha256": "b06def5afebc77c292ad0a7df1cef8e80ef854b336903903f02a98dab1dbb709",
+      "bytes": 5931
+    },
+    {
+      "path": "frontend/components/pre-visit/PreVisitCopilot.tsx",
+      "sha256": "800ddfbb172560cb7acc319896dac3a6bfd19895793746de8a034288d31f7eec",
+      "bytes": 7765
+    },
+    {
+      "path": "frontend/components/pre-visit/SummaryNarrative.tsx",
+      "sha256": "2163831d6fcd47c4c19fa3dd1c34c1b788aacb842b86770587062067d14fb014",
+      "bytes": 4349
+    },
+    {
+      "path": "frontend/components/proposals/ClinicalProposals.tsx",
+      "sha256": "debe85f7109128ca54e35beae3d1c10e79c1dd6e52175db1e8ff6f25c472630f",
+      "bytes": 10626
+    },
+    {
+      "path": "frontend/components/proposals/DecisionDialog.tsx",
+      "sha256": "b2b6714a5cd7fc746a5ad268f144976f9a7ed31c8c3dcb3ef8c19309feddc0ce",
+      "bytes": 4476
+    },
+    {
+      "path": "frontend/components/proposals/DecisionHistory.tsx",
+      "sha256": "9e51bf52e1a0a00d687ca27270b0fc2aaeaefad1ecbedd194c3afa3255a0e2cd",
+      "bytes": 1827
+    },
+    {
+      "path": "frontend/components/proposals/ProposalCard.tsx",
+      "sha256": "157659b0ae010edc4ce18b83feaa7ba76e4ea4b7eeef97c5a29af0dddceaddea",
+      "bytes": 6754
+    },
+    {
+      "path": "frontend/components/proposals/ProposalDecisionControls.tsx",
+      "sha256": "df0520b9eca2aec251f5d7ca833864098036ceacf8381368cca7a68644388d21",
+      "bytes": 1341
+    },
+    {
+      "path": "frontend/components/ui/Button.tsx",
+      "sha256": "48a21fec959a86c3e11c5f05e5440d261bfaf87c3252249a8785d231321d1b03",
+      "bytes": 1459
+    },
+    {
+      "path": "frontend/components/ui/DataTable.tsx",
+      "sha256": "81c3a95b393994df250ce230b04c5f365325635bd69b01a967c7d4596dadd199",
+      "bytes": 1948
+    },
+    {
+      "path": "frontend/components/ui/EmptyState.tsx",
+      "sha256": "d077d5b204a502d663ac120612fc29d3c8115408020c4a0655f8bb86fa1de89f",
+      "bytes": 516
+    },
+    {
+      "path": "frontend/components/ui/StatusBadge.tsx",
+      "sha256": "3df0c2be4588b028e0fc8ff4b03bfac900da6a08c90abcbcab4fd7c6c4f3e1f9",
+      "bytes": 3309
+    },
+    {
+      "path": "frontend/components/workflow/WorkflowActionPanel.tsx",
+      "sha256": "e867ab0c8b4c2da062d7ef6873633832c72843f933c80d51ccd033a65eee7db3",
+      "bytes": 4644
+    },
+    {
+      "path": "frontend/components/workflow/WorkflowReviewActions.tsx",
+      "sha256": "a2d88808920a22247a43ed9ce413d1c8f1aba1887ce70546e033eaf9777bffb5",
+      "bytes": 6791
+    },
+    {
+      "path": "frontend/components/workflow/WorkflowSection.tsx",
+      "sha256": "2beff6560741a33dad6d05a7ba844fc2fbf33d579723b9677a39c2e333476769",
+      "bytes": 11470
+    },
+    {
+      "path": "frontend/components/workflow/WorkflowStartButton.tsx",
+      "sha256": "a67d64ce434ecf2dd55c58885df64143481f522a7e6285cb47a4990577553c31",
+      "bytes": 2280
+    },
+    {
+      "path": "frontend/eslint.config.mjs",
+      "sha256": "bebcf09c10f6e925d0e6b6cb91502cefe1c91e72c75cc07f85bd4460742a4bda",
+      "bytes": 297
+    },
+    {
+      "path": "frontend/lib/api-proxy.ts",
+      "sha256": "18848e1c602f1aa0a7034ffa0cfe4f51a1df7eafa3c645d21cdf7f490f65cf37",
+      "bytes": 5107
+    },
+    {
+      "path": "frontend/lib/api.ts",
+      "sha256": "9b1a65a21b77d58565826c1e1e7414d094ff38ca7f45251fc9d4422a11e1c454",
+      "bytes": 2716
+    },
+    {
+      "path": "frontend/lib/backend.ts",
+      "sha256": "1414c07dc845968679f1af2c49ea7f0c74533c0f430f40f40b07545d6bc6a4ab",
+      "bytes": 1974
+    },
+    {
+      "path": "frontend/lib/billing-policy.json",
+      "sha256": "0fa62bf65079cf00b9c0e5a5980305692c7ae03ccd5efbbe9cad640e83f04a41",
+      "bytes": 197
+    },
+    {
+      "path": "frontend/lib/client-transport.ts",
+      "sha256": "5375ffc4f0aaf90449d7e98e9c9ba00f40cfa53cc47ea70f97542ee0a4df6e3d",
+      "bytes": 705
+    },
+    {
+      "path": "frontend/lib/constants.ts",
+      "sha256": "a82ca63c6f57bc43da284c7214cf9dac842bafd978a96baf508a8002ba9f898a",
+      "bytes": 321
+    },
+    {
+      "path": "frontend/lib/cx.ts",
+      "sha256": "4e693a3175dab42caf6ea1b13ce35478ecd0b45e40b3239bad510740ce03351e",
+      "bytes": 312
+    },
+    {
+      "path": "frontend/lib/format.ts",
+      "sha256": "e6ceee96e8d3d4e861890bf1d57949bc73d72250d10394582d71c58c8744442d",
+      "bytes": 1747
+    },
+    {
+      "path": "frontend/lib/idempotency-key.ts",
+      "sha256": "46025764b69bbcb568e9fc1fb665f99c177ee06629e0ea0fc375d9779541b3d8",
+      "bytes": 978
+    },
+    {
+      "path": "frontend/lib/idempotent-submission.ts",
+      "sha256": "7134a55a68c0cef457a6bb2b59ae3a2f86d2942ce6930bd242aa13a40a2eb1db",
+      "bytes": 11318
+    },
+    {
+      "path": "frontend/lib/intake-steps.ts",
+      "sha256": "28c11dbf55ecdfb30dd9f61bd284a8a4aba4961713a843919402f0dcc6a5fdf4",
+      "bytes": 1428
+    },
+    {
+      "path": "frontend/lib/money.ts",
+      "sha256": "6fbb57b5b945a6e5cd93a0af9ec18586ddc53cf3f9b52a41d8fc026449e449a6",
+      "bytes": 3140
+    },
+    {
+      "path": "frontend/lib/patient-names.ts",
+      "sha256": "320b3cb1770926e9713f3172b52dc485d119b0dfa6915aaee667c9b6d6d2ed5e",
+      "bytes": 1007
+    },
+    {
+      "path": "frontend/lib/pre-visit.ts",
+      "sha256": "accbca23c8e20dfb06831b5d11cdb044deabcf3e4739387d4e6f52288243a8bc",
+      "bytes": 4601
+    },
+    {
+      "path": "frontend/lib/proposals.ts",
+      "sha256": "9e5c387610a089900464510f974144095ee4d408f5b1d0afd1dd6a94e6704089",
+      "bytes": 2708
+    },
+    {
+      "path": "frontend/lib/protected-proxy.ts",
+      "sha256": "14ec47f2c438d31731f8cb53e680db95590ccb7f712bfc0b955e3a35cd84e5b6",
+      "bytes": 198
+    },
+    {
+      "path": "frontend/lib/request-transport.ts",
+      "sha256": "0fe124dc98992625b2c15c4aaca8b490658f4baed6f27acf0c72bb934e54bab4",
+      "bytes": 3516
+    },
+    {
+      "path": "frontend/lib/session.ts",
+      "sha256": "44e01e1b5772bf154942fd7bcd6f8826eef828549eb8867c07bc0f71fbc9ec53",
+      "bytes": 2186
+    },
+    {
+      "path": "frontend/lib/transport-errors.ts",
+      "sha256": "0433843c0553a59c7e911a5d22c14a226651f9e5e217ca8cd1f44c0d34befdd8",
+      "bytes": 1621
+    },
+    {
+      "path": "frontend/lib/types.ts",
+      "sha256": "787141def9fb713fb74a47bbd8c1f3a27f160e9fe2d06a2eacaed426b6ee0971",
+      "bytes": 19657
+    },
+    {
+      "path": "frontend/lib/use-json-mutation.ts",
+      "sha256": "2ac6bb8a3fb41c2f7e037c7d7243c23e2dfeeb3b83e38ba71723ad91adf091ee",
+      "bytes": 2212
+    },
+    {
+      "path": "frontend/lib/use-upload-mutation.ts",
+      "sha256": "4e36549553fe09c8f69ecda882c24252e9d09286bb56b62340701a785751520c",
+      "bytes": 2136
+    },
+    {
+      "path": "frontend/next.config.mjs",
+      "sha256": "c440481acfb9d7c3a234262e3939e38bd40320c5b72c281b98c5e80812748045",
+      "bytes": 661
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "sha256": "3352a456917566b3604ccdf774d663f19212c88062d482d228d49aceaed4389d",
+      "bytes": 284390
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "19adf0c3d2bbe7a7f3fb69a18314c40811e3f34a0c64828ff58edf6dbb5ecd19",
+      "bytes": 989
+    },
+    {
+      "path": "frontend/proxy.ts",
+      "sha256": "f118ef7fca426a9a7237ba8a2e05984d42017be79ac90f954c6f1569b580a816",
+      "bytes": 1273
+    },
+    {
+      "path": "frontend/tests/clinical-proposals.test.tsx",
+      "sha256": "9a6d90be8930cb2f122b98e7a06fe6d3f8345308d3c886cbd529a19473719916",
+      "bytes": 13008
+    },
+    {
+      "path": "frontend/tests/counselling-session-form.test.tsx",
+      "sha256": "47449e86a913dcf52066e5d99ad90c25d939862338adc67b21f9d27ce601ea01",
+      "bytes": 5444
+    },
+    {
+      "path": "frontend/tests/direct-fetch-idempotency.test.tsx",
+      "sha256": "b57177793c8781f5fe3e0b4628d9321f84728091612cabb2386e79d83e805cb4",
+      "bytes": 24931
+    },
+    {
+      "path": "frontend/tests/format.test.ts",
+      "sha256": "f8d0b8a187f2bfaf8518bafc094198ed69baaf7ac8b9d0860338b9a25ef797b8",
+      "bytes": 3330
+    },
+    {
+      "path": "frontend/tests/idempotent-submission.test.tsx",
+      "sha256": "fb63c61a6300167ff5eafed4ee207e60a22b2b6da056a8465db1655edcebc346",
+      "bytes": 28855
+    },
+    {
+      "path": "frontend/tests/invoice-create-form.test.tsx",
+      "sha256": "5e6d99f10ada6b426fe9f5b1099633b186e4089e9e54833ea1683a4c6d9d5122",
+      "bytes": 7604
+    },
+    {
+      "path": "frontend/tests/login-transport.test.tsx",
+      "sha256": "1ba174ee856e2fbd898c1c1a40446ebeb78a7e720780518d26487330c38e826d",
+      "bytes": 2686
+    },
+    {
+      "path": "frontend/tests/medication-record-form.test.tsx",
+      "sha256": "d4dcf6ab9b89c302d44669b069be6087d2b9d3a3dbecd77531e352244b373b1b",
+      "bytes": 4701
+    },
+    {
+      "path": "frontend/tests/pre-visit-copilot.test.tsx",
+      "sha256": "99c30aba4473cfd5effaac3caa41e87460326bab868d68a727c7c4dc46b78e20",
+      "bytes": 10068
+    },
+    {
+      "path": "frontend/tests/quota-proxy.test.ts",
+      "sha256": "e69104c804e5bd6510bdb8c86bf6aad743635cef923597a080ef87991d7ac5a4",
+      "bytes": 2270
+    },
+    {
+      "path": "frontend/tests/transport-consumers.test.ts",
+      "sha256": "e6372b2c967c9de8fccba05b6073e288705742ec7cad5d09d4f5bce2dd548430",
+      "bytes": 10995
+    },
+    {
+      "path": "frontend/tests/transport-postgres.integration.test.ts",
+      "sha256": "b604cbb7d7b4adab562e28ee43b88e314c31922c737590a89fb008b20fad2b72",
+      "bytes": 2889
+    },
+    {
+      "path": "frontend/tests/transport.test.ts",
+      "sha256": "293d9b5fa8d93cd47e084768e1430ecc2d0550991192c1e09f8847b7de56da02",
+      "bytes": 6292
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "sha256": "613879f4a4d0b986a933c1e75903c51bca14911d49dc1d98ddfd83234dd316da",
+      "bytes": 700
+    },
+    {
+      "path": "frontend/vitest.config.ts",
+      "sha256": "470905b8d9ac45a410073a4520b71b55c63d3f524d833b507d05a7b600dc3444",
+      "bytes": 899
+    },
+    {
+      "path": "reports/INDEPENDENT_AUDIT_2026-11-19.zip",
+      "sha256": "10e63acbd9257e145098befa718942c9631b89ca6a0e3ee59f06ab6bdd477ed1",
+      "bytes": 76658
+    },
+    {
+      "path": "reports/MEDIFLOW_PRODUCTION_ROADMAP_2026-11-19.zip",
+      "sha256": "e14b9f5823544ed9ee95bd27764bfc686b50ddb32782e3baaa93c97d882786a1",
+      "bytes": 47876
+    },
+    {
+      "path": "reports/STAGE_0_CLOSEOUT_S0-RC-2.zip",
+      "sha256": "520a5e032a816ee29b6789be9ba83cb0552f6a5ba5cfd8be5ef4189ce185d1d3",
+      "bytes": 161053
+    },
+    {
+      "path": "reports/STAGE_0_CLOSEOUT_S0-RC-3.STATUS.md",
+      "sha256": "c64e4b1d4952c95a610af574bf01a8a6e2b850c73883f0428ee8402e97425232",
+      "bytes": 267
+    },
+    {
+      "path": "reports/STAGE_0_CLOSEOUT_S0-RC-3.zip",
+      "sha256": "6c2e927eb6f1972009cc7e6642366c464e0c4ccd259406be9ca6a87ebb3de4bc",
+      "bytes": 182400
+    },
+    {
+      "path": "reports/STAGE_0_FULL_PASS_S0-RC-4.zip",
+      "sha256": "b82056d43c3ed0499d5503d252443025cf039816fd77a56e03d80d5fe45f858d",
+      "bytes": 183479
+    },
+    {
+      "path": "reports/STAGE_0_FULL_SCOPE_HANDOFF.zip",
+      "sha256": "d1bc531e5c9fc113e7c14aabb799bba8bfd5c27da2cdf324c4efc22c694f6129",
+      "bytes": 180705
+    },
+    {
+      "path": "reports/STAGE_1_SECURITY_AND_ADMISSION_HANDOFF.zip",
+      "sha256": "06104bc6cff62a83a35b54a6751cc7953cad1b083d2bccbeff5a7a3469950fbf",
+      "bytes": 93265
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/ARCHITECTURE.md",
+      "sha256": "1fc162e3e4364e3a8010c9a815f94092b279ebfc36813755c3946582305109a1",
+      "bytes": 7397
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/ERROR_AND_BUG_REPORT.md",
+      "sha256": "da2c1d3e083b85c002eff69dddb9a9ea8a7839570d3e8122590d94679f2cd67c",
+      "bytes": 19496
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/EXECUTIVE_SUMMARY.md",
+      "sha256": "3ddf09888d0d09606f99e01ec470d9628c4931a85cb025514e9bf1139146d1f4",
+      "bytes": 3575
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/EXECUTIVE_SUMMARY.pdf",
+      "sha256": "f924cff2ee2a998728fe3c0c6aabd1f09def88339cb3aa4d65bd5d77b851beaa",
+      "bytes": 12452
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/FILE_BY_FILE_AUDIT.md",
+      "sha256": "50779bb8b217a817d925f56983070d98d21a675c9194d9b4fc699b80c71e8d5b",
+      "bytes": 296257
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/PROJECT_AUDIT_REPORT.md",
+      "sha256": "cfcb73f2f3e835b1069cce08ceabd49ce3ece9805cd0b819c28d6d7e2cd982dc",
+      "bytes": 28149
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/PROJECT_COMPLETION_TRACKER.md",
+      "sha256": "bbe782a382dc8d0d069efc8b7176b9cadc90793e12c10b26a925e2b638a8010e",
+      "bytes": 10514
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/PROJECT_ROADMAP.md",
+      "sha256": "b0f02b9f3c2e1e29009ca158ba970edb08ac829db5a9ed782f7220b5fcf50b4b",
+      "bytes": 5877
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/TEST_EXECUTION_REPORT.md",
+      "sha256": "5985b6b256fd6fec6e861cfc9f7ad5c421f7ae22c9e09fde410da77a759107ef",
+      "bytes": 9853
+    },
+    {
+      "path": "reports/independent-audit-2026-11-19/audit-data.json",
+      "sha256": "3e0bafbe594297119cf40a614f939f204e8a663bfecedeedc3d812f184a92cbf",
+      "bytes": 16613
+    },
+    {
+      "path": "reports/production-roadmap-2026-11-19/EXECUTION_CHECKLIST.md",
+      "sha256": "bbb737a33b1a2910ed2dfa60eaf82e15cdb5bb6dcf284f4bd5a174dc0dad41b7",
+      "bytes": 11210
+    },
+    {
+      "path": "reports/production-roadmap-2026-11-19/PRODUCTION_COMPLETION_ROADMAP.md",
+      "sha256": "4fb3f10dd475b41f5d7e1d68dfdcc7367e4c1934263277406ca8f6a986c9b2f6",
+      "bytes": 72588
+    },
+    {
+      "path": "reports/production-roadmap-2026-11-19/TASK_LEDGER.json",
+      "sha256": "a709e70970cb1e522316c0104ff524c2fb7c28a92c096bf06d73826c943a9907",
+      "bytes": 103838
+    },
+    {
+      "path": "reports/production-roadmap-2026-11-19/build_roadmap.py",
+      "sha256": "77c553b7895a6ec6476e193d536f11a08570de45eeb3e1b66ed73b5219d6ffc4",
+      "bytes": 69295
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/FILE_CHANGES.json",
+      "sha256": "6cf80b48adcb754ee474dd2d4524d24c0e1627b064ee69919bfc5893743a6351",
+      "bytes": 9476
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/STAGE_1_ACCESS_CONTROL_MATRIX.md",
+      "sha256": "044358c1f51c0519d33e57caf3079084f90abb1d66f75bebda276994b7ee7e8b",
+      "bytes": 5444
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/STAGE_1_BACKUP_RECOVERY_REPORT.md",
+      "sha256": "e82fe3daf7118c10f6ff40137242052fd4c566f17dcec42f20cbb249a2da18d3",
+      "bytes": 5979
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/STAGE_1_CHANGES.patch",
+      "sha256": "5433606dd01b5a9fff62277d2d19f868fe054b25d0abb49b4014b72cc3230247",
+      "bytes": 60440
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/STAGE_1_INFRASTRUCTURE_INVENTORY.md",
+      "sha256": "710e6bcb75004375f6bd778476184171c801d333103c61896f5782cb1eb677f7",
+      "bytes": 3426
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/STAGE_1_PROVIDER_RECONCILIATION.md",
+      "sha256": "f5a728a9b07b6231502d958d29139f3cf5a3a87ca02046e671f32b9208305744",
+      "bytes": 4408
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/STAGE_1_RELEASE_GATE.md",
+      "sha256": "d05f2a4c253ce1fc95e1c36ed2b0594783422fb6cc8858c1655b30e969553570",
+      "bytes": 5803
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/STAGE_1_TEST_REPORT.md",
+      "sha256": "8bec86eb17d561e9ea019db687c36ade6d0d6349dc2aa5eb478bea05fe7747dd",
+      "bytes": 6484
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/actual-application-database.json",
+      "sha256": "c2562b861777971c819e36c934f576dc9f38a6b673c5fe7f18f75a8b909c44be",
+      "bytes": 386
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/anonymous-probes.json",
+      "sha256": "283baa4092966a6dba1fa10069bfffc8cc17e7a2fcc6e241e1067117c61f0e8f",
+      "bytes": 1435
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/application-recovery-outage.json",
+      "sha256": "85ec8c593dcffa4ab995fbdeb737aef89acc4e6f08c464a32dedacbb2747c91d",
+      "bytes": 659
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/application-startup-before-outage.json",
+      "sha256": "c38aebc4801af98cac1c7befdd4b1c1c5b948b80f79c071863e4e67d403e07c3",
+      "bytes": 444
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/artifact-manifest.json",
+      "sha256": "e8904031457ea6ef35b49f449207e02bc6efa23609989316cd8635803b7fb16e",
+      "bytes": 10125
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/authenticated-live-provider.json",
+      "sha256": "eaa1e1c913a948935fa45d914dca9adc01b3cf249e3b46dd8ff6ef1f87b01651",
+      "bytes": 1848
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/configured-database-recovery.json",
+      "sha256": "69b05b0efe670f67a52c6e9e8af036e0223717cda7248efaf8ccd33fc1278307",
+      "bytes": 1041
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/connected-rag-first-attempt.json",
+      "sha256": "d4c1d5d5271ea883ff6b633c3590b3c6fce97ee1080289dce8f2c8fa7634917c",
+      "bytes": 467
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/connected-rag-result.json",
+      "sha256": "a0120958c4bcd372b0e9623a4b3992757a3c5abd8d4cf1ec2a0f38f3b7a8d3ef",
+      "bytes": 467
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/current-runtime.json",
+      "sha256": "2c2a24f3b67246756130339ec1e1d09e533a9121e4e5a4267c852e11ea4acecb",
+      "bytes": 4827
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/effective-host-bindings.json",
+      "sha256": "a31ab4ea8d70bd81d42b076cf6ea82fed3963fdedfdcdc475074fe3037811bc9",
+      "bytes": 867
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/elasticsearch-recovery.json",
+      "sha256": "b353b802017a90670cbcae89d6d84fccef76bf3df48757b5e432413d74ab281f",
+      "bytes": 3187
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/final-recovery-environment.json",
+      "sha256": "f1aaa8a4768b08bedd2845044756d7d9684f3faed9397048229779763419e425",
+      "bytes": 282
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/first-recovery-fixture-correction.json",
+      "sha256": "8949900efec4628e5f5ac280425d2e75ce1eb8f9ccd94132e298a88c0d0889db",
+      "bytes": 556
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/history/initial-STAGE_1_ACCESS_CONTROL_MATRIX.md",
+      "sha256": "7ae8a37c0764109d7697a913274ce8205c7080c02969ef983c1c06d6a29b741b",
+      "bytes": 4824
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/history/initial-STAGE_1_BACKUP_RECOVERY_REPORT.md",
+      "sha256": "a40be2f5f0a0d668c061404fcdaec01943f7a46a491ecb65b9dd6c8e651912c7",
+      "bytes": 4920
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/history/initial-STAGE_1_INFRASTRUCTURE_INVENTORY.md",
+      "sha256": "8617724a78379d3fa003b6e8ef80ced62f96c574ab25ef29524c1eaa64c8e83a",
+      "bytes": 3216
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/history/initial-STAGE_1_PROVIDER_RECONCILIATION.md",
+      "sha256": "94e7bacf6b24f6f97e96eccce50f70ad661631298225b67bf27e6e0e2b740622",
+      "bytes": 4210
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/history/initial-STAGE_1_RELEASE_GATE.md",
+      "sha256": "555a2be27d4a93d1b59e1e00c9c20222d76366f973b1e05f7c7c1f537eee5726",
+      "bytes": 8017
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/history/initial-STAGE_1_TEST_REPORT.md",
+      "sha256": "c46982ee3eac3e323f46860628fdf26b5efcd0a4edc40310ff889520867e6630",
+      "bytes": 4851
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/history/initial-release-gates.json",
+      "sha256": "225428c686394810d996d8103e3b3834a45addbc6d53b63b6e0603f809549f47",
+      "bytes": 1339
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/identity-write-verification.json",
+      "sha256": "89de1fbc4598654054dc1862a3471a92f4d7b081649acb7ccde7b1009b087b79",
+      "bytes": 1056
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/latest-original-native-snapshot.json",
+      "sha256": "b448ad4bd79760fe474b5b12411ea761b30d53e0c0a4c29ee1e18b36373508e5",
+      "bytes": 1297
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/live-verification.json",
+      "sha256": "f4d2abda58624ab107bfe68645c7334439b57c95f73ce2abc5b5771b03a1787e",
+      "bytes": 6002
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/native-postgres-network-check.json",
+      "sha256": "efb6485eeb67360b18ed7262c8d1dcba3b6a9d39ac95710f3c123d07bdd78090",
+      "bytes": 450
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/network-context-verification.json",
+      "sha256": "5bd0d94fd243d8bf0c1e45d64f1e4c6a7672a111a3ec96d0b402329f9ef120be",
+      "bytes": 1273
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/operator-token-interop.json",
+      "sha256": "d898c7f1b538045adc7edc03a8097ec5ddf566a17682d388396335d66133c0b5",
+      "bytes": 114
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/original-admission-classification.json",
+      "sha256": "8ea10c5ad20d44d8055edacd002978e70ed0e7287257cf04572c90ca32c4ccfc",
+      "bytes": 236
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/original-native-es-restore-current.json",
+      "sha256": "b0076b24a18e2f9f7043688d654318ba2280d767ff85d18a1a3852732ff33777",
+      "bytes": 731
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/original-operator-status.json",
+      "sha256": "09151b15f39d6cd4f5e1a3c122bc964f210d889bc50998846b92557de9d968b7",
+      "bytes": 834
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/original-quota-inventory.json",
+      "sha256": "99866568f56eb4b58cfc9a39f04e0dea3ba1a437f3d5230e2354fb99837bced5",
+      "bytes": 1512
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/postgres-backup-restore.json",
+      "sha256": "b39f4265958bd31091a9d16776631c175529f01cd92ee038f8bffb20c3f49523",
+      "bytes": 3973
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/qdrant-backup-restore.json",
+      "sha256": "614a257701c3435ca2133db09a8259679be0b18c3373c3cfebe4abfdae197c65",
+      "bytes": 3399
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/qdrant-first-recovery-attempt.json",
+      "sha256": "150f299685645bd153a08af0bb8971832bc889dbb435fe3615143b99b47cce67",
+      "bytes": 3016
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/release-gates.json",
+      "sha256": "440ee3a0db6a5a0b488d8ffc408b30b2b2180f69cdffb47f7bdc471b654239f1",
+      "bytes": 2479
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/restart-verification.json",
+      "sha256": "72865676f42531ae9a53db7c6d25fd5ffcfc7bd1c4db0b81c02e179c98f29ead",
+      "bytes": 2615
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/runtime-inventory.json",
+      "sha256": "8aa09984b74dd56e9e704587db2d4e51cd85d7d2c486d6a9d5833828c11cd5c0",
+      "bytes": 29141
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/sonar-functional-restore.json",
+      "sha256": "5e92a67a2b026e9afe34047e6e314c905b0da8333c33dac9d0e39633fcb943c7",
+      "bytes": 626
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/sonar-operator-recovery.json",
+      "sha256": "c2aed10401e6aa5bb9d2474a4a31946ff667e29841c9cb24e9c0e66e3b6a3850",
+      "bytes": 1614
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/stage0-prerequisite.json",
+      "sha256": "5a153a244df9d84d5f6a29b0dc4f067c0d4229d8540d5ff75c426beef3497c62",
+      "bytes": 305
+    },
+    {
+      "path": "reports/stage-1-security-and-admission/validation-results.json",
+      "sha256": "4d8dc0ce77249791f0b069999f007a76b9948861b2f5147a2d49eaea3fe64ad3",
+      "bytes": 17469
+    },
+    {
+      "path": "reports/stage3_mcp_orchestration_billing.xml",
+      "sha256": "92f1651fb3a248a7eca5ab4d6d9ada1f4c705ee9b1816f83eba32a81efef9925",
+      "bytes": 15183
+    },
+    {
+      "path": "reports/stage3_mcp_orchestration_billing_before_connection_fix.xml",
+      "sha256": "6c24ec4031256b61815702ea0cf8cb4e9a567baf8ecaa46c3562649224edfb35",
+      "bytes": 19932
+    },
+    {
+      "path": "reports/stage3_mcp_orchestration_billing_initial.xml",
+      "sha256": "61859c58bffe50270f4d130be1be953302f8355c4e1f7fdccdf772f1a3b1562c",
+      "bytes": 24211
+    },
+    {
+      "path": "run-sonar-scan.ps1",
+      "sha256": "235d4d7fb85815e092b8feaf77a489eca959e43492a383898e0c7f9512388d62",
+      "bytes": 2104
+    },
+    {
+      "path": "scripts/branch-protection.json",
+      "sha256": "effabde11814203edeab0bf0090bc7383643174e43c74f64aa02847f203f8e4c",
+      "bytes": 205
+    },
+    {
+      "path": "scripts/stage4_ops.py",
+      "sha256": "48a33ec6f3370634f34196826c96bc75cc6c09c8589663e0169255427883b158",
+      "bytes": 15173
+    },
+    {
+      "path": "scripts/test_stage0_contract.py",
+      "sha256": "8bc603bf95b79c767248a027d4f564a716501f534ee5ffc893f75b160e26c88d",
+      "bytes": 7847
+    },
+    {
+      "path": "scripts/test_stage1_operator_tools.py",
+      "sha256": "190347dd5c13d52ada0c37a12eb79cfc7944f465fd53b32998bf547dda21c94b",
+      "bytes": 2261
+    },
+    {
+      "path": "scripts/verify_container_rejection.py",
+      "sha256": "4ed0363e848a5cf52bd9ef1cb205abadbe250e35cfd0c7d3f84128545ed795bf",
+      "bytes": 2823
+    },
+    {
+      "path": "scripts/verify_final_image.py",
+      "sha256": "e7c37dc34070657f27a04865aa2d662b517bd7b706bde6b8c4d74b8c74443b1c",
+      "bytes": 1807
+    },
+    {
+      "path": "scripts/verify_quality_failures.py",
+      "sha256": "3af233c460dbf886e9ccc3fd72a7a1fa2a3244732daa1badd9946ec5588b23a0",
+      "bytes": 3333
+    },
+    {
+      "path": "scripts/verify_stage0_contract.py",
+      "sha256": "005a06d2aa24e37995e5c1c4a4368a10e1e8e15344338c9a448f40c451829ebf",
+      "bytes": 16506
+    },
+    {
+      "path": "scripts/verify_stage4_runtime.py",
+      "sha256": "77507defc78c7cc285864ca2efc22f8551826f0a1bb909621e3c92f30ac7d998",
+      "bytes": 5182
+    },
+    {
+      "path": "sonar-project.properties",
+      "sha256": "e86427d3f0179707ce6e51f5071e562b0159d637ee44a46539793582d0fe2567",
+      "bytes": 1044
+    }
+  ],
+  "runtime": [
+    {
+      "name": "mediflow-stage1-sonar-recovery-volume",
+      "id": "e2a96584b4af78bdf26a521723c375737b5e402b2ff9c82265e34ee785190bb2",
+      "image": "sha256:4905574ab8584dcac1a06c01cdc43a4ce9e369723ac4a7ab1d029c1bf71e6fe9",
+      "started_at": "2026-11-20T06:03:24.243465404Z",
+      "status": "running",
+      "ports": {
+        "9000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "11921"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow-stage1-sonar-recovery-data",
+          "destination": "/opt/sonarqube/data"
+        },
+        {
+          "name": "6cdc10493f1ad5d8124d64597e0ec141fa540d260d427398b534c34c3d82bdef",
+          "destination": "/opt/sonarqube/extensions"
+        },
+        {
+          "name": "2a6bb71bc8ff19eca6adef669824d170d4465f626c526bf9c47a203b3d98e217",
+          "destination": "/opt/sonarqube/logs"
+        },
+        {
+          "name": "cbeccd260f9ecdfc7e5776f17fc341f1951fc4914c721466cdcd30fddf6678e4",
+          "destination": "/opt/sonarqube/temp"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-stage1-sonar-recovery",
+      "id": "2471611fa7523b8a878e72873e4ee2886b2ef7a1301e96ff7ec9321f69c2d101",
+      "image": "sha256:4905574ab8584dcac1a06c01cdc43a4ce9e369723ac4a7ab1d029c1bf71e6fe9",
+      "started_at": "2026-11-20T06:03:24.863050949Z",
+      "status": "running",
+      "ports": {
+        "9000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "11920"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "6234e5d3e12862ede843014612c3cd8218cb497e4ace1725325d479947722401",
+          "destination": "/opt/sonarqube/extensions"
+        },
+        {
+          "name": "af323252bdd2aa54cbd794eb36318cdccfdc57620397b08134b38695fdc6ac7e",
+          "destination": "/opt/sonarqube/logs"
+        },
+        {
+          "name": "0a2b4dd82d38f066e1149522841a27c92fe3abe415e481f8ee76c06c4f47deca",
+          "destination": "/opt/sonarqube/temp"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-stage1-app-recovery-6f234b06",
+      "id": "6016aee740d32f850d367eb5189bd1ffaa1e4b606c0f1016afa04c5e9dcbc54e",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:25.799075239Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "11919"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow-stage1-app-recovery-6f234b06-data",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-stage1-app-recovery-166eb9fd",
+      "id": "1ab0e4994e7a4f969b994c886d33fc5ccdb2058e1cfe142d54c1a2a5a2206fdb",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:26.109278873Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": ""
+          }
+        ]
+      },
+      "volumes": []
+    },
+    {
+      "name": "mediflow-stage1-native-restore-4e91fb37",
+      "id": "1ee4dc8cae18054f9688b7c2b490f99da60920047e25f711225dea9dc9911ed4",
+      "image": "sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838",
+      "started_at": "2026-11-20T06:03:27.18916554Z",
+      "status": "running",
+      "ports": {
+        "9200/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": ""
+          }
+        ]
+      },
+      "volumes": []
+    },
+    {
+      "name": "mediflow-stage1-native-restore-868e7050",
+      "id": "56e6d84336eca5b880f1a6f2f869e0dc96638dcca9fe6c9ecf30a9ebe116b212",
+      "image": "sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838",
+      "started_at": "2026-11-20T06:03:28.400107777Z",
+      "status": "running",
+      "ports": {
+        "9200/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": ""
+          }
+        ]
+      },
+      "volumes": []
+    },
+    {
+      "name": "mediflow-sonarqube",
+      "id": "5423132f0fbed92d8b1f2abad6ca44f886d9ae7e4cf0d2b3d9261388dd154c0b",
+      "image": "sha256:4905574ab8584dcac1a06c01cdc43a4ce9e369723ac4a7ab1d029c1bf71e6fe9",
+      "started_at": "2026-11-20T05:57:57.630342296Z",
+      "status": "running",
+      "ports": {
+        "9000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "9000"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_sonarqube_data",
+          "destination": "/opt/sonarqube/data"
+        },
+        {
+          "name": "mediflow_mediflow_sonarqube_extensions",
+          "destination": "/opt/sonarqube/extensions"
+        },
+        {
+          "name": "a14022c9fe5690cf8c02fbed650fec4ecd305795c316a9fc29f9f24a7abb8e3e",
+          "destination": "/opt/sonarqube/logs"
+        },
+        {
+          "name": "b76ae6e19113250ca8d78f9f191c569730733c6aeb8194a28dea8ed87a6e39bb",
+          "destination": "/opt/sonarqube/temp"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-qdrant",
+      "id": "a9329c9f9b4f3f5eb5f4dc20376a88c9150ee3760347e4d9af80e2637bde357b",
+      "image": "sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+      "started_at": "2026-11-20T05:57:57.639982061Z",
+      "status": "running",
+      "ports": {
+        "6333/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "6333"
+          }
+        ],
+        "6334/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "6334"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_qdrant_data",
+          "destination": "/qdrant/storage"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-elasticsearch",
+      "id": "6bdceb03f34d22a7a011e1b8426a11523e29603665e6a38dc8fe737c1c22c185",
+      "image": "sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838",
+      "started_at": "2026-11-20T06:10:36.606513293Z",
+      "status": "running",
+      "ports": {
+        "9200/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "9200"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_elasticsearch_data",
+          "destination": "/usr/share/elasticsearch/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-test-pg",
+      "id": "6b6b949e756ae5029cfd9f47d9530029f914ddf842fe46cadbd9f6fd5b1f105d",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:28.761523447Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5433"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "1b5307186b9e946858ab0b801703435c3a36560519c01d8951c8e426b8873cdc",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-postgres-app",
+      "id": "ad47623f282a2139e601a37230925508a9d6353a7543518ad26b95ff575f6af6",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:33.2552065Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5434"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_app_data",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-postgres",
+      "id": "ef9ab4321bfecaa34f3bdf52aa600256e92c8959d9bad6d4bbbc25edf64ef2b6",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T05:57:57.542219685Z",
+      "status": "running",
+      "ports": {},
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_postgres_data",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-stage1-es-6fba548a",
+      "id": "884287303a4418d478db510efb1288ab4a41c66268d580d93d97f3384d81f19d",
+      "image": "sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838",
+      "started_at": "2026-11-20T06:03:34.52608859Z",
+      "status": "running",
+      "ports": {
+        "9200/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": ""
+          }
+        ]
+      },
+      "volumes": []
+    },
+    {
+      "name": "mediflow-stage1-qdrant-00c8d6e2",
+      "id": "5d59d99f12910fb35383eef7183554ce558d5fce2a10a5155c644abaa64c7c9c",
+      "image": "sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+      "started_at": "2026-11-20T06:03:34.887112084Z",
+      "status": "running",
+      "ports": {
+        "6333/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": ""
+          }
+        ]
+      },
+      "volumes": []
+    },
+    {
+      "name": "mediflow-stage1-qdrant-f30e688c",
+      "id": "7c88368769d5a29e5243567a70c52d9aedf95cf16039c8ffd01b7db1d6c73d52",
+      "image": "sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+      "started_at": "2026-11-20T06:03:56.896436792Z",
+      "status": "running",
+      "ports": {
+        "6333/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": ""
+          }
+        ]
+      },
+      "volumes": []
+    },
+    {
+      "name": "mediflow-stage1-restore-1e22d54c32",
+      "id": "59dc9919ecde6c80c82eb9bcaaa308ff9972cf849fd516d0c1c84a3cc85b72d0",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:57.771635511Z",
+      "status": "running",
+      "ports": {},
+      "volumes": []
+    },
+    {
+      "name": "mediflow-stage4-api",
+      "id": "d22f89bbd107470a435c64c44db2c72cbe9c5ca7ba4478156397485263e0151b",
+      "image": "sha256:2e9d5159b13caa093b1e284d036cb7920ac7d340e33abd1f1cd0e219d9372e1a",
+      "started_at": "2026-11-20T06:04:00.252554442Z",
+      "status": "exited",
+      "ports": {
+        "8000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8010"
+          }
+        ]
+      },
+      "volumes": []
+    },
+    {
+      "name": "mediflow-stage4-scratch-20261118",
+      "id": "7fb654690290a83db0c0deec9a6470a6e26ff5c6d3c1baff91a6bda6f338d33c",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:59.994426198Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5564"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "be525821d0852155ecf7f109f2b3a6cb17b5cc4b5196dfb76d5c25e4e3f9331f",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-stage3-pytest-20261118",
+      "id": "e9a2852eaf50beb7e4da918d402bff58b974aa90971f560fb789e9df7d37a25d",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:03.239182829Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5563"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "bb80bf79fedf9dd3a14911b7cab0ef42c9841f74ad0095b84846eb1960baa1c9",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-stage2-pytest-20261117",
+      "id": "922e80557b2984ec26f356f1916c499b76a04d03b3f2189a9e74a0070ed03377",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:04.484416684Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5562"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_stage2_pytest_20261117",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-stage2-e2e-20261117",
+      "id": "c0142751e9a2886ce369c76e4911539c67897331e0f137b266d0634875c8c64a",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:05.034369155Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5561"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_stage2_e2e_20261117",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-acceptance-20261102",
+      "id": "984238ea086e3f82668b4828c6b2dfd61859709b3fd394e017eb9ea5fe200fbc",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:06.138656187Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5560"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_acceptance_20261102",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-mf04-faults-20261102",
+      "id": "7f71725096d664fdcdd35f66bdbfed68ed6785fd196523e95990d449a4da7c58",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:07.146853148Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5558"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mf04_faults_20261102",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-damaged-inspection-20261102",
+      "id": "eae374ea080dc496316db8a020842eaa555152b3039f8418695cfcf0af71df64",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:09.51971286Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5547"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_damaged_inspection_20261102",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-backup-validation-20261102",
+      "id": "054c42dd8841285dc7b28464f77de456ed199f43189dd113ccdf809ce9d9d331",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:54.143981969Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5546"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_backup_validation_20261102",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-recovery-20261102",
+      "id": "3f4ff6b5453a858173214e89f9c021560cabde88615402f11472d689e4b3cc14",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T05:57:57.503934016Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5545"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_recovery_20261102",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-demo-pg",
+      "id": "dc7a4a281dfbce2f9079dc04809d5a5085153126833724faca9d6d3562f508d7",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T05:57:57.493691114Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5544"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "f12c32fc0be75bf3842cf0e3612971257118f474771bdef73a15f94647c24dd2",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-phase12-test-pg",
+      "id": "09b1cf95179a0d093c9971017810dc239bf17becd96027f81994938d6c26773d",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:48.218833267Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "5543"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_phase12_test_data",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-test-pg-stage1-preserved-d2d62e2e",
+      "id": "d2d62e2e1bae6c0cd0db902faf010f2d151d748f82a5caef30267d449eb350e0",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:47.143787209Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "5433"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "1b5307186b9e946858ab0b801703435c3a36560519c01d8951c8e426b8873cdc",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-sonarqube-stage1-preserved-221bd80c",
+      "id": "221bd80cadbf33bb0009d27184456e6721077e001a9775a03cf4a693a18950db",
+      "image": "sha256:4905574ab8584dcac1a06c01cdc43a4ce9e369723ac4a7ab1d029c1bf71e6fe9",
+      "started_at": "2026-11-20T06:12:37.139608255Z",
+      "status": "running",
+      "ports": {
+        "9000/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "9000"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_sonarqube_data",
+          "destination": "/opt/sonarqube/data"
+        },
+        {
+          "name": "mediflow_mediflow_sonarqube_extensions",
+          "destination": "/opt/sonarqube/extensions"
+        },
+        {
+          "name": "a14022c9fe5690cf8c02fbed650fec4ecd305795c316a9fc29f9f24a7abb8e3e",
+          "destination": "/opt/sonarqube/logs"
+        },
+        {
+          "name": "b76ae6e19113250ca8d78f9f191c569730733c6aeb8194a28dea8ed87a6e39bb",
+          "destination": "/opt/sonarqube/temp"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-postgres-app-stage1-preserved-415e78be",
+      "id": "415e78be818e9534df77671181206a5bd75deaafdc0b4497797e27371ace77fa",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:04:25.333099713Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "5434"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_app_data",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-postgres-test",
+      "id": "848710d20329898c9909ba9ff2df7516b09ddb848bd45662937cc47b376e9b1c",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:50.976368639Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "5433"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "d1e73e20e1d77fc6ea6fe5369dacf2d2e386d2470b414b9884abad73aac60233",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-postgres-stage1-preserved-a1a04fe9",
+      "id": "a1a04fe9b6b68abfbd1e1a95cb3823049b0a0e10825b273236187ea00da1d85f",
+      "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+      "started_at": "2026-11-20T06:03:41.636639288Z",
+      "status": "running",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "5432"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_postgres_data",
+          "destination": "/var/lib/postgresql/data"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-qdrant-stage1-preserved-d042f6e7",
+      "id": "d042f6e7ff253f070ff09d9d0a908a8a1c4c662f2323deb28e981a1348ff8d22",
+      "image": "sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+      "started_at": "2026-11-20T06:14:20.413551141Z",
+      "status": "restarting",
+      "ports": {
+        "6333/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "6333"
+          }
+        ],
+        "6334/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "6334"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_qdrant_data",
+          "destination": "/qdrant/storage"
+        }
+      ]
+    },
+    {
+      "name": "mediflow-elasticsearch-stage1-preserved-d1fe2cc5",
+      "id": "d1fe2cc5dc1b49757c81c2978484f860d5073ebbcd79e3189c64b2b90be0d9d2",
+      "image": "sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838",
+      "started_at": "2026-11-20T06:13:12.468984755Z",
+      "status": "running",
+      "ports": {
+        "9200/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "9200"
+          }
+        ]
+      },
+      "volumes": [
+        {
+          "name": "mediflow_mediflow_elasticsearch_data",
+          "destination": "/usr/share/elasticsearch/data"
+        }
+      ]
+    }
+  ],
+  "private_environments_and_dumps_included": false
+}

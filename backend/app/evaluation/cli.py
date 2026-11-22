@@ -308,8 +308,6 @@ def _retired_signatures(report: object) -> tuple[str, ...]:
     accepted, so the policy cannot be skipped by omitting a file.
     """
 
-    from app.evaluation.regression import load_known_failures
-
     dataset = getattr(report, "dataset", {}) or {}
     version = str(dataset.get("version") or "")
     return tuple(load_known_failures(known_failures_path(version)).retired_signatures)

@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import path from "node:path";
 
 /**
@@ -21,5 +21,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
+    // This real PostgreSQL transport case runs in the guarded Python harness.
+    // Its dedicated CI gate must pass; it is not an optional skipped unit test.
+    exclude: [...configDefaults.exclude, "tests/transport-postgres.integration.test.ts"],
+    passWithNoTests: false,
   },
 });

@@ -1,0 +1,10 @@
+{
+  "status": "fulfilled",
+  "value": {
+    "chunk_id": "097487",
+    "wall_time_seconds": 0.0000265,
+    "exit_code": 0,
+    "original_token_count": 345,
+    "output": "The bundle contains these 10 refs:\nfef25abf8f2db57bdc802c0f44e95e8e30f0cb8e refs/cline/checkpoints/session_1790764999540_3yq55/1\n28214baafd3ca3fcecbbd2cb6a929797e14fad85 refs/cline/checkpoints/session_1790764999540_3yq55/2\n4814682c4b3c8dfb7e19bd56ce8954d09e89a024 refs/codex/turn-diffs/captures/1795074279490/94b5d074-31d3-49be-a29a-dae0a018d134/base\n2c8533eda6915b1c4fd842c7fe6e289f707f15d4 refs/codex/turn-diffs/checkpoints/ae6f518d9f363560fbabc735fa835f42/f9581f582a8315d637f9440112cc6cd0/1795000373987/35b67564-bb75-46fc-9f77-5248f1aadade\n4814682c4b3c8dfb7e19bd56ce8954d09e89a024 refs/codex/turn-diffs/checkpoints/b8e1f426f0dedab084b9a8e3c426e55d/12353f38b60303beef6aca1b2e2777ce/1795074317838/a4938e39-bdc7-4f86-a4b1-a74c880a7964\n579c8c5541cbfd65ef02d8fff61452cc25a43d11 refs/codex/turn-diffs/checkpoints/f4360a8ab72f39fecd147522a0e527c1/557aceedfe17a8a899dc9c837ba53e44/1795069385046/70fe4ba8-6e23-45f6-b78d-f86c98695093\ne9726a6b337feb24e740ef3539d5ceb8163c0637 refs/heads/master\ne9726a6b337feb24e740ef3539d5ceb8163c0637 refs/remotes/origin/HEAD\ne9726a6b337feb24e740ef3539d5ceb8163c0637 refs/remotes/origin/master\ne9726a6b337feb24e740ef3539d5ceb8163c0637 HEAD\nThe bundle records a complete history.\nThe bundle uses this hash algorithm: sha1\nC:/Users/USER/.codex/private-baselines/mediflow-stage0-20261119-131518/history.bundle is okay\nPrivate audit files verified: 3028\r\n"
+  }
+}

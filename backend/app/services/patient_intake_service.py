@@ -733,9 +733,7 @@ class PatientIntakeService:
                 "An intake cannot transfer without required demographics."
             )
 
-        encounter = self._encounters.get_scoped_encounter(
-            encounter_id, current_user=current_user
-        )
+        encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
         if encounter.patient_id != record.patient_id:
             raise PermissionDeniedError(
                 "Refusing to transfer interview data onto a different patient's encounter."
@@ -751,11 +749,7 @@ class PatientIntakeService:
             raise InvalidIntakeStateError(
                 "This interview was already transferred to a different encounter."
             )
-        if (
-            record.encounter_id == encounter_id
-            and isinstance(prior_id, str)
-            and prior_id
-        ):
+        if record.encounter_id == encounter_id and isinstance(prior_id, str) and prior_id:
             existing = self._intake_records.get_by_id(uuid.UUID(prior_id))
             if existing is not None and existing.encounter_id == encounter_id:
                 return TransferIntakeToEncounterResponse(
@@ -767,9 +761,7 @@ class PatientIntakeService:
                     view=self._view(record),
                 )
 
-        others, total = self._intake_records.list_for_encounter(
-            encounter_id, limit=1, offset=0
-        )
+        _, total = self._intake_records.list_for_encounter(encounter_id, limit=1, offset=0)
         if total > 0:
             raise InvalidIntakeStateError(
                 "The encounter already has an intake record; refusing a duplicate transfer."

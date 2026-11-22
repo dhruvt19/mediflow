@@ -1,0 +1,625 @@
+[
+  {
+    "method": "POST",
+    "route": "/api/v1/appointments",
+    "file": "backend/app/api/v1/endpoints/appointments.py",
+    "line": 50,
+    "handler": "create_appointment"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/appointments",
+    "file": "backend/app/api/v1/endpoints/appointments.py",
+    "line": 73,
+    "handler": "list_appointments"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/appointments/{appointment_id}",
+    "file": "backend/app/api/v1/endpoints/appointments.py",
+    "line": 96,
+    "handler": "get_appointment"
+  },
+  {
+    "method": "PATCH",
+    "route": "/api/v1/appointments/{appointment_id}/status",
+    "file": "backend/app/api/v1/endpoints/appointments.py",
+    "line": 106,
+    "handler": "update_appointment_status"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/audit-events",
+    "file": "backend/app/api/v1/endpoints/audit_events.py",
+    "line": 27,
+    "handler": "list_audit_events"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/auth/register",
+    "file": "backend/app/api/v1/endpoints/auth.py",
+    "line": 18,
+    "handler": "register"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/auth/login",
+    "file": "backend/app/api/v1/endpoints/auth.py",
+    "line": 29,
+    "handler": "login"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/invoices",
+    "file": "backend/app/api/v1/endpoints/billing.py",
+    "line": 45,
+    "handler": "create_invoice"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/invoices",
+    "file": "backend/app/api/v1/endpoints/billing.py",
+    "line": 68,
+    "handler": "list_invoices"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/invoices/{invoice_id}",
+    "file": "backend/app/api/v1/endpoints/billing.py",
+    "line": 91,
+    "handler": "get_invoice"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/invoices/{invoice_id}/lines",
+    "file": "backend/app/api/v1/endpoints/billing.py",
+    "line": 101,
+    "handler": "list_invoice_lines"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/invoices/{invoice_id}/payments",
+    "file": "backend/app/api/v1/endpoints/billing.py",
+    "line": 121,
+    "handler": "list_invoice_payments"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/invoices/{invoice_id}/issue",
+    "file": "backend/app/api/v1/endpoints/billing.py",
+    "line": 139,
+    "handler": "issue_invoice"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/invoices/{invoice_id}/void",
+    "file": "backend/app/api/v1/endpoints/billing.py",
+    "line": 162,
+    "handler": "void_invoice"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/invoices/{invoice_id}/payments",
+    "file": "backend/app/api/v1/endpoints/billing.py",
+    "line": 185,
+    "handler": "post_payment"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/encounters/{encounter_id}/clinical-documents",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 43,
+    "handler": "create_clinical_document"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/encounters/{encounter_id}/clinical-documents",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 71,
+    "handler": "list_clinical_documents"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/clinical-documents",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 89,
+    "handler": "list_clinical_documents_scoped"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/clinical-documents/{document_id}",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 118,
+    "handler": "get_clinical_document"
+  },
+  {
+    "method": "PATCH",
+    "route": "/api/v1/clinical-documents/{document_id}",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 128,
+    "handler": "update_clinical_document"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/clinical-documents/{document_id}/submit",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 152,
+    "handler": "submit_clinical_document"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/clinical-documents/{document_id}/finalize",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 178,
+    "handler": "finalize_clinical_document"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/clinical-documents/{document_id}/reject",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 204,
+    "handler": "reject_clinical_document"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/clinical-documents/{document_id}/reopen",
+    "file": "backend/app/api/v1/endpoints/clinical_documents.py",
+    "line": 230,
+    "handler": "reopen_clinical_document"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/clinical-proposals",
+    "file": "backend/app/api/v1/endpoints/clinical_proposals.py",
+    "line": 42,
+    "handler": "generate_proposals"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/clinical-proposals/{proposal_id}/decision",
+    "file": "backend/app/api/v1/endpoints/clinical_proposals.py",
+    "line": 89,
+    "handler": "decide_on_proposal"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/clinical-proposals/{proposal_id}",
+    "file": "backend/app/api/v1/endpoints/clinical_proposals.py",
+    "line": 125,
+    "handler": "get_proposal"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/clinical-proposals/{proposal_id}/decisions",
+    "file": "backend/app/api/v1/endpoints/clinical_proposals.py",
+    "line": 136,
+    "handler": "list_proposal_decisions"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/clinical-proposals",
+    "file": "backend/app/api/v1/endpoints/clinical_proposals.py",
+    "line": 153,
+    "handler": "list_proposals"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/communication-drafts",
+    "file": "backend/app/api/v1/endpoints/communication_drafts.py",
+    "line": 20,
+    "handler": "list_communication_drafts"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/communication-drafts/{draft_id}",
+    "file": "backend/app/api/v1/endpoints/communication_drafts.py",
+    "line": 37,
+    "handler": "get_communication_draft"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/counselling-sessions",
+    "file": "backend/app/api/v1/endpoints/counselling_sessions.py",
+    "line": 41,
+    "handler": "record_counselling_session"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/counselling-sessions",
+    "file": "backend/app/api/v1/endpoints/counselling_sessions.py",
+    "line": 66,
+    "handler": "list_counselling_sessions"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/counselling-sessions/{session_id}",
+    "file": "backend/app/api/v1/endpoints/counselling_sessions.py",
+    "line": 89,
+    "handler": "get_counselling_session"
+  },
+  {
+    "method": "PATCH",
+    "route": "/api/v1/counselling-sessions/{session_id}",
+    "file": "backend/app/api/v1/endpoints/counselling_sessions.py",
+    "line": 99,
+    "handler": "update_counselling_session"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/encounters",
+    "file": "backend/app/api/v1/endpoints/encounters.py",
+    "line": 32,
+    "handler": "create_encounter"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/encounters",
+    "file": "backend/app/api/v1/endpoints/encounters.py",
+    "line": 55,
+    "handler": "list_encounters"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/encounters/{encounter_id}",
+    "file": "backend/app/api/v1/endpoints/encounters.py",
+    "line": 80,
+    "handler": "get_encounter"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/encounters/{encounter_id}/workflow",
+    "file": "backend/app/api/v1/endpoints/encounters.py",
+    "line": 90,
+    "handler": "get_encounter_workflow"
+  },
+  {
+    "method": "PATCH",
+    "route": "/api/v1/encounters/{encounter_id}/status",
+    "file": "backend/app/api/v1/endpoints/encounters.py",
+    "line": 110,
+    "handler": "update_encounter_status"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/ready",
+    "file": "backend/app/api/v1/endpoints/health.py",
+    "line": 17,
+    "handler": "usage_readiness"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/metrics",
+    "file": "backend/app/api/v1/endpoints/health.py",
+    "line": 35,
+    "handler": "process_metrics"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/health",
+    "file": "backend/app/api/v1/endpoints/health.py",
+    "line": 53,
+    "handler": "health_check"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/encounters/{encounter_id}/intake-records",
+    "file": "backend/app/api/v1/endpoints/intake_records.py",
+    "line": 28,
+    "handler": "create_intake_record"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/encounters/{encounter_id}/intake-records",
+    "file": "backend/app/api/v1/endpoints/intake_records.py",
+    "line": 54,
+    "handler": "list_intake_records"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/encounters/{encounter_id}/intake-records/{intake_id}",
+    "file": "backend/app/api/v1/endpoints/intake_records.py",
+    "line": 72,
+    "handler": "get_intake_record"
+  },
+  {
+    "method": "PATCH",
+    "route": "/api/v1/encounters/{encounter_id}/intake-records/{intake_id}",
+    "file": "backend/app/api/v1/endpoints/intake_records.py",
+    "line": 83,
+    "handler": "update_intake_record"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/knowledge/health",
+    "file": "backend/app/api/v1/endpoints/knowledge.py",
+    "line": 36,
+    "handler": "knowledge_health"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/knowledge/retrieve",
+    "file": "backend/app/api/v1/endpoints/knowledge.py",
+    "line": 56,
+    "handler": "retrieve_knowledge"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/medication-records",
+    "file": "backend/app/api/v1/endpoints/medication_records.py",
+    "line": 39,
+    "handler": "record_medication"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/medication-records",
+    "file": "backend/app/api/v1/endpoints/medication_records.py",
+    "line": 64,
+    "handler": "list_medications"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/medication-records/{record_id}",
+    "file": "backend/app/api/v1/endpoints/medication_records.py",
+    "line": 87,
+    "handler": "get_medication"
+  },
+  {
+    "method": "PATCH",
+    "route": "/api/v1/medication-records/{record_id}",
+    "file": "backend/app/api/v1/endpoints/medication_records.py",
+    "line": 97,
+    "handler": "update_medication"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patients/{patient_id}/files",
+    "file": "backend/app/api/v1/endpoints/patient_files.py",
+    "line": 57,
+    "handler": "upload_patient_file"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patients/{patient_id}/files",
+    "file": "backend/app/api/v1/endpoints/patient_files.py",
+    "line": 114,
+    "handler": "list_patient_files"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patient-files/{file_id}",
+    "file": "backend/app/api/v1/endpoints/patient_files.py",
+    "line": 137,
+    "handler": "get_patient_file"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patient-files/{file_id}/content",
+    "file": "backend/app/api/v1/endpoints/patient_files.py",
+    "line": 147,
+    "handler": "download_patient_file"
+  },
+  {
+    "method": "DELETE",
+    "route": "/api/v1/patient-files/{file_id}",
+    "file": "backend/app/api/v1/endpoints/patient_files.py",
+    "line": 183,
+    "handler": "delete_patient_file"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/identify",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 54,
+    "handler": "identify_patient"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 64,
+    "handler": "start_intake"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patient-intake/{session_id}",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 92,
+    "handler": "get_intake_state"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/{session_id}/demographics",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 101,
+    "handler": "submit_demographics"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/{session_id}/symptoms",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 124,
+    "handler": "submit_symptoms"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/{session_id}/next-question",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 147,
+    "handler": "request_next_question"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/{session_id}/answers",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 169,
+    "handler": "submit_answer"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/{session_id}/decline",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 192,
+    "handler": "decline_question"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patient-intake/{session_id}/history",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 217,
+    "handler": "get_patient_history"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/{session_id}/transfer-to-encounter",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 245,
+    "handler": "transfer_intake_to_encounter"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/{session_id}/complete",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 276,
+    "handler": "complete_intake"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patient-intake/{session_id}/abandon",
+    "file": "backend/app/api/v1/endpoints/patient_intake.py",
+    "line": 298,
+    "handler": "abandon_intake"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patient-tasks",
+    "file": "backend/app/api/v1/endpoints/patient_tasks.py",
+    "line": 20,
+    "handler": "list_patient_tasks"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patient-tasks/{task_id}",
+    "file": "backend/app/api/v1/endpoints/patient_tasks.py",
+    "line": 37,
+    "handler": "get_patient_task"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/patients",
+    "file": "backend/app/api/v1/endpoints/patients.py",
+    "line": 28,
+    "handler": "create_patient"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patients",
+    "file": "backend/app/api/v1/endpoints/patients.py",
+    "line": 51,
+    "handler": "list_patients"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/patients/{patient_id}",
+    "file": "backend/app/api/v1/endpoints/patients.py",
+    "line": 69,
+    "handler": "get_patient"
+  },
+  {
+    "method": "PATCH",
+    "route": "/api/v1/patients/{patient_id}",
+    "file": "backend/app/api/v1/endpoints/patients.py",
+    "line": 79,
+    "handler": "update_patient"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/pre-visit-summaries",
+    "file": "backend/app/api/v1/endpoints/pre_visit_summaries.py",
+    "line": 42,
+    "handler": "create_pre_visit_summary"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/pre-visit-summaries/{summary_id}",
+    "file": "backend/app/api/v1/endpoints/pre_visit_summaries.py",
+    "line": 103,
+    "handler": "get_pre_visit_summary"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/pre-visit-summaries",
+    "file": "backend/app/api/v1/endpoints/pre_visit_summaries.py",
+    "line": 112,
+    "handler": "list_pre_visit_summaries"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/doctor/ping",
+    "file": "backend/app/api/v1/endpoints/protected.py",
+    "line": 24,
+    "handler": "doctor_ping"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/admin/ping",
+    "file": "backend/app/api/v1/endpoints/protected.py",
+    "line": 29,
+    "handler": "admin_ping"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/users/me",
+    "file": "backend/app/api/v1/endpoints/users.py",
+    "line": 22,
+    "handler": "read_current_user"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/users",
+    "file": "backend/app/api/v1/endpoints/users.py",
+    "line": 29,
+    "handler": "list_users"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/workflows/{workflow_id}/actions",
+    "file": "backend/app/api/v1/endpoints/workflow_actions.py",
+    "line": 35,
+    "handler": "execute_workflow_action"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/workflows/{workflow_id}/actions",
+    "file": "backend/app/api/v1/endpoints/workflow_actions.py",
+    "line": 60,
+    "handler": "list_workflow_actions"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/workflows",
+    "file": "backend/app/api/v1/endpoints/workflows.py",
+    "line": 38,
+    "handler": "start_workflow"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/workflows/{workflow_id}",
+    "file": "backend/app/api/v1/endpoints/workflows.py",
+    "line": 77,
+    "handler": "get_workflow"
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/workflows/{workflow_id}/revisions",
+    "file": "backend/app/api/v1/endpoints/workflows.py",
+    "line": 88,
+    "handler": "list_workflow_revisions"
+  },
+  {
+    "method": "POST",
+    "route": "/api/v1/workflows/{workflow_id}/resume",
+    "file": "backend/app/api/v1/endpoints/workflows.py",
+    "line": 111,
+    "handler": "resume_workflow"
+  }
+]

@@ -1,0 +1,98 @@
+{
+  "status": "PASS",
+  "environment": "Native Windows diagnostic toolchain; canonical Linux evidence is recorded separately",
+  "checks": [
+    {
+      "gate": "ruff-lint",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        ".",
+        "../scripts",
+        "../frontend/runtime_os_patch.py",
+        "--config",
+        "pyproject.toml"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow\\backend",
+      "exit_code": 0,
+      "status": "PASS",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "gate": "ruff-format",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        ".",
+        "../scripts",
+        "../frontend/runtime_os_patch.py",
+        "--config",
+        "pyproject.toml"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow\\backend",
+      "exit_code": 0,
+      "status": "PASS",
+      "log_sha256": "14cd9920e1b6bbaae446bb9a28789d278bea54c3ba8b471d60ca57d57b13c420"
+    },
+    {
+      "gate": "script-tests",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 0,
+      "status": "PASS",
+      "log_sha256": "c1ac4a05cdda575d6f83f17d061d9e3b77260d7630e1ee70aa1e122c69cabbb7"
+    },
+    {
+      "gate": "workflow-policy-ci",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "scripts/engineering_gates.py",
+        "workflow",
+        ".github/workflows/ci.yml"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 0,
+      "status": "PASS",
+      "log_sha256": "744fd00e654e79b8dc093dea5508ed52fa3b5aac9bb54fdb476bcc46c24e69ec"
+    },
+    {
+      "gate": "workflow-policy-release",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe",
+        "scripts/engineering_gates.py",
+        "workflow",
+        ".github/workflows/release-checks.yml"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 0,
+      "status": "PASS",
+      "log_sha256": "1812aa601c3d1d74d3a6ca7d1e3a64ff7be7ca0f513b88edaab1859c6561302f"
+    },
+    {
+      "gate": "workflow-actionlint",
+      "command": [
+        "C:\\Users\\USER\\Downloads\\Mediflow\\audit\\stage-2\\actionlint\\actionlint.exe",
+        "-color"
+      ],
+      "cwd": "C:\\Users\\USER\\Downloads\\Mediflow",
+      "exit_code": 0,
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

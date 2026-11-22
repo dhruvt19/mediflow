@@ -1,0 +1,92 @@
+{
+  "databases": [
+    {
+      "container": "mediflow-postgres",
+      "database": "mediflow",
+      "backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\postgres-backups\\mediflow-postgres-database-0.dump",
+      "sha256": "6c0337a1d147b9b9651d41414e8855656236a9a65d555169b59e16e6ae0967df",
+      "bytes": 56344,
+      "original_table_count": 17,
+      "other_client_connections": 0,
+      "restore_status": "PASS",
+      "restore_exit_code": 0,
+      "restored_table_count": 17
+    },
+    {
+      "container": "mediflow-postgres",
+      "database": "mediflow_test",
+      "backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\postgres-backups\\mediflow-postgres-database-1.dump",
+      "sha256": "a1e5ac10be96f04b68a8c7b770739e83c80bcb5091f4684c012a30de7bbdd6bf",
+      "bytes": 5169090,
+      "original_table_count": 4,
+      "other_client_connections": 0,
+      "restore_status": "PASS",
+      "restore_exit_code": 0,
+      "restored_table_count": 4
+    },
+    {
+      "container": "mediflow-postgres",
+      "database": "postgres",
+      "backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\postgres-backups\\mediflow-postgres-database-2.dump",
+      "sha256": "13cdcac39a6145d982e0a16522dc26ef7cf4836af37fb3b7b4169aa9da4822be",
+      "bytes": 1032,
+      "original_table_count": 0,
+      "other_client_connections": 0,
+      "restore_status": "PASS",
+      "restore_exit_code": 0,
+      "restored_table_count": 0
+    },
+    {
+      "container": "mediflow-postgres-app",
+      "database": "mediflow",
+      "backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\postgres-backups\\mediflow-postgres-app-database-0.dump",
+      "sha256": "8b32f59905e48465f0cd322bcf2cccdb006d33f88407523284ad2a78eb8195b6",
+      "bytes": 79176,
+      "original_table_count": 21,
+      "other_client_connections": 0,
+      "restore_status": "PASS",
+      "restore_exit_code": 0,
+      "restored_table_count": 21
+    },
+    {
+      "container": "mediflow-postgres-app",
+      "database": "postgres",
+      "backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\postgres-backups\\mediflow-postgres-app-database-1.dump",
+      "sha256": "a91ff30db38b35dde2ddf8ec2eb9b0a8ea1d5014ee2c4273bf1bb3d271ff053b",
+      "bytes": 1032,
+      "original_table_count": 0,
+      "other_client_connections": 0,
+      "restore_status": "PASS",
+      "restore_exit_code": 0,
+      "restored_table_count": 0
+    },
+    {
+      "container": "mediflow-test-pg",
+      "database": "mediflow_test",
+      "backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\postgres-backups\\mediflow-test-pg-database-0.dump",
+      "sha256": "26337a95cde3158ef72a84888d38514d1b4ec0126a38d4a0f37a2d0cdd1e06b5",
+      "bytes": 119703,
+      "original_table_count": 4,
+      "other_client_connections": 0,
+      "restore_status": "PASS",
+      "restore_exit_code": 0,
+      "restored_table_count": 4
+    },
+    {
+      "container": "mediflow-test-pg",
+      "database": "postgres",
+      "backup": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\postgres-backups\\mediflow-test-pg-database-1.dump",
+      "sha256": "abbfac4d86d66cd57a008b848b8db4ce713667244f4cdce4eddf1716b33371c3",
+      "bytes": 1032,
+      "original_table_count": 0,
+      "other_client_connections": 0,
+      "restore_status": "PASS",
+      "restore_exit_code": 0,
+      "restored_table_count": 0
+    }
+  ],
+  "owned_recovery_container": "mediflow-stage1-restore-1e22d54c32",
+  "originals_stopped_or_restarted": false,
+  "protected_5543_accessed": false,
+  "limits": "Per-database consistent logical dumps; no coordinated cross-database recovery point. Role/global restoration and row-by-row clinical validation not claimed."
+}

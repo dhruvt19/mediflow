@@ -1,0 +1,1009 @@
+[
+  {
+    "id": "d22f89bbd107470a435c64c44db2c72cbe9c5ca7ba4478156397485263e0151b",
+    "name": "mediflow-stage4-api",
+    "image": "mediflow-api:stage4",
+    "image_id": "sha256:2e9d5159b13caa093b1e284d036cb7920ac7d340e33abd1f1cd0e219d9372e1a",
+    "state": "exited",
+    "health": "unhealthy",
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": null,
+    "ports": {
+      "8000/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "8010"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "APP_ENV",
+      "DATABASE_URL",
+      "ELASTICSEARCH_URL",
+      "GPG_KEY",
+      "JWT_SECRET_KEY",
+      "LANG",
+      "PATH",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION",
+      "QDRANT_URL",
+      "TRAFFIC_CONTROLS_ENABLED",
+      "TRAFFIC_KEY_SECRET",
+      "TRAFFIC_STORE_PATH"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "7fb654690290a83db0c0deec9a6470a6e26ff5c6d3c1baff91a6bda6f338d33c",
+    "name": "mediflow-stage4-scratch-20261118",
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "stage4-scratch",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5564"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "be525821d0852155ecf7f109f2b3a6cb17b5cc4b5196dfb76d5c25e4e3f9331f",
+        "Source": "/var/lib/docker/volumes/be525821d0852155ecf7f109f2b3a6cb17b5cc4b5196dfb76d5c25e4e3f9331f/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "APP_ENV",
+      "DATABASE_URL",
+      "DOCKER_PG_LLVM_DEPS",
+      "ELASTICSEARCH_URL",
+      "GOSU_VERSION",
+      "JWT_SECRET_KEY",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER",
+      "QDRANT_URL",
+      "TRAFFIC_CONTROLS_ENABLED",
+      "TRAFFIC_KEY_SECRET",
+      "TRAFFIC_STORE_PATH"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "e9a2852eaf50beb7e4da918d402bff58b974aa90971f560fb789e9df7d37a25d",
+    "name": "mediflow-stage3-pytest-20261118",
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "stage3-pytest-disposable",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5563"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "bb80bf79fedf9dd3a14911b7cab0ef42c9841f74ad0095b84846eb1960baa1c9",
+        "Source": "/var/lib/docker/volumes/bb80bf79fedf9dd3a14911b7cab0ef42c9841f74ad0095b84846eb1960baa1c9/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "922e80557b2984ec26f356f1916c499b76a04d03b3f2189a9e74a0070ed03377",
+    "name": "mediflow-stage2-pytest-20261117",
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "stage2-pytest-synthetic",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5562"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_stage2_pytest_20261117",
+        "Source": "/var/lib/docker/volumes/mediflow_stage2_pytest_20261117/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "c0142751e9a2886ce369c76e4911539c67897331e0f137b266d0634875c8c64a",
+    "name": "mediflow-stage2-e2e-20261117",
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "stage2-disposable-synthetic",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5561"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_stage2_e2e_20261117",
+        "Source": "/var/lib/docker/volumes/mediflow_stage2_e2e_20261117/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "984238ea086e3f82668b4828c6b2dfd61859709b3fd394e017eb9ea5fe200fbc",
+    "name": "mediflow-acceptance-20261102",
+    "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "guarded-acceptance",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5560"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_acceptance_20261102",
+        "Source": "/var/lib/docker/volumes/mediflow_acceptance_20261102/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "7f71725096d664fdcdd35f66bdbfed68ed6785fd196523e95990d449a4da7c58",
+    "name": "mediflow-mf04-faults-20261102",
+    "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "mf04-fault-tests",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5558"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_mf04_faults_20261102",
+        "Source": "/var/lib/docker/volumes/mediflow_mf04_faults_20261102/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "eae374ea080dc496316db8a020842eaa555152b3039f8418695cfcf0af71df64",
+    "name": "mediflow-damaged-inspection-20261102",
+    "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "frozen-snapshot-inspection",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5547"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_damaged_inspection_20261102",
+        "Source": "/var/lib/docker/volumes/mediflow_damaged_inspection_20261102/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "054c42dd8841285dc7b28464f77de456ed199f43189dd113ccdf809ce9d9d331",
+    "name": "mediflow-backup-validation-20261102",
+    "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "backup-validation",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5546"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_backup_validation_20261102",
+        "Source": "/var/lib/docker/volumes/mediflow_backup_validation_20261102/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "3f4ff6b5453a858173214e89f9c021560cabde88615402f11472d689e4b3cc14",
+    "name": "mediflow-recovery-20261102",
+    "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "synthetic-rebuild",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5545"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_recovery_20261102",
+        "Source": "/var/lib/docker/volumes/mediflow_recovery_20261102/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "unless-stopped",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "dc7a4a281dfbce2f9079dc04809d5a5085153126833724faca9d6d3562f508d7",
+    "name": "mediflow-demo-pg",
+    "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "local-demo",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5544"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "f12c32fc0be75bf3842cf0e3612971257118f474771bdef73a15f94647c24dd2",
+        "Source": "/var/lib/docker/volumes/f12c32fc0be75bf3842cf0e3612971257118f474771bdef73a15f94647c24dd2/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "unless-stopped",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "09b1cf95179a0d093c9971017810dc239bf17becd96027f81994938d6c26773d",
+    "name": "mediflow-phase12-test-pg",
+    "image": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": "healthy",
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": "isolated-test",
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "5543"
+        }
+      ]
+    },
+    "networks": [
+      "mediflow_phase12_test_net"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_phase12_test_data",
+        "Source": "/var/lib/docker/volumes/mediflow_phase12_test_data/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "d2d62e2e1bae6c0cd0db902faf010f2d151d748f82a5caef30267d449eb350e0",
+    "name": "mediflow-test-pg",
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": null,
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "5433"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "1b5307186b9e946858ab0b801703435c3a36560519c01d8951c8e426b8873cdc",
+        "Source": "/var/lib/docker/volumes/1b5307186b9e946858ab0b801703435c3a36560519c01d8951c8e426b8873cdc/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "221bd80cadbf33bb0009d27184456e6721077e001a9775a03cf4a693a18950db",
+    "name": "mediflow-sonarqube",
+    "image": "sonarqube:community",
+    "image_id": "sha256:4905574ab8584dcac1a06c01cdc43a4ce9e369723ac4a7ab1d029c1bf71e6fe9",
+    "state": "running",
+    "health": "healthy",
+    "compose_project": "mediflow",
+    "compose_service": "sonarqube",
+    "purpose": null,
+    "ports": {
+      "9000/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "9000"
+        }
+      ]
+    },
+    "networks": [
+      "mediflow_default"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_mediflow_sonarqube_data",
+        "Source": "/var/lib/docker/volumes/mediflow_mediflow_sonarqube_data/_data",
+        "Destination": "/opt/sonarqube/data",
+        "RW": true
+      },
+      {
+        "Type": "volume",
+        "Name": "mediflow_mediflow_sonarqube_extensions",
+        "Source": "/var/lib/docker/volumes/mediflow_mediflow_sonarqube_extensions/_data",
+        "Destination": "/opt/sonarqube/extensions",
+        "RW": true
+      },
+      {
+        "Type": "volume",
+        "Name": "a14022c9fe5690cf8c02fbed650fec4ecd305795c316a9fc29f9f24a7abb8e3e",
+        "Source": "/var/lib/docker/volumes/a14022c9fe5690cf8c02fbed650fec4ecd305795c316a9fc29f9f24a7abb8e3e/_data",
+        "Destination": "/opt/sonarqube/logs",
+        "RW": true
+      },
+      {
+        "Type": "volume",
+        "Name": "b76ae6e19113250ca8d78f9f191c569730733c6aeb8194a28dea8ed87a6e39bb",
+        "Source": "/var/lib/docker/volumes/b76ae6e19113250ca8d78f9f191c569730733c6aeb8194a28dea8ed87a6e39bb/_data",
+        "Destination": "/opt/sonarqube/temp",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "unless-stopped",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_RUNNING",
+      "ES_TMPDIR",
+      "JAVA_HOME",
+      "JAVA_VERSION",
+      "LANG",
+      "LANGUAGE",
+      "LC_ALL",
+      "PATH",
+      "SONARQUBE_HOME",
+      "SONAR_FORCEAUTHENTICATION",
+      "SONAR_VERSION",
+      "SQ_DATA_DIR",
+      "SQ_EXTENSIONS_DIR",
+      "SQ_LOGS_DIR",
+      "SQ_TEMP_DIR"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": "false",
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "415e78be818e9534df77671181206a5bd75deaafdc0b4497797e27371ace77fa",
+    "name": "mediflow-postgres-app",
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": null,
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "5434"
+        }
+      ]
+    },
+    "networks": [
+      "bridge"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_app_data",
+        "Source": "/var/lib/docker/volumes/mediflow_app_data/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "848710d20329898c9909ba9ff2df7516b09ddb848bd45662937cc47b376e9b1c",
+    "name": "mediflow-postgres-test",
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": null,
+    "compose_project": null,
+    "compose_service": null,
+    "purpose": null,
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "5433"
+        }
+      ]
+    },
+    "networks": [],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "d1e73e20e1d77fc6ea6fe5369dacf2d2e386d2470b414b9884abad73aac60233",
+        "Source": "/var/lib/docker/volumes/d1e73e20e1d77fc6ea6fe5369dacf2d2e386d2470b414b9884abad73aac60233/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "a1a04fe9b6b68abfbd1e1a95cb3823049b0a0e10825b273236187ea00da1d85f",
+    "name": "mediflow-postgres",
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+    "state": "running",
+    "health": "healthy",
+    "compose_project": "mediflow",
+    "compose_service": "db",
+    "purpose": null,
+    "ports": {
+      "5432/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "5432"
+        }
+      ]
+    },
+    "networks": [
+      "mediflow_default"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_mediflow_postgres_data",
+        "Source": "/var/lib/docker/volumes/mediflow_mediflow_postgres_data/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "unless-stopped",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DOCKER_PG_LLVM_DEPS",
+      "GOSU_VERSION",
+      "LANG",
+      "PATH",
+      "PGDATA",
+      "PG_MAJOR",
+      "PG_SHA256",
+      "PG_VERSION",
+      "POSTGRES_DB",
+      "POSTGRES_PASSWORD",
+      "POSTGRES_USER"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "d042f6e7ff253f070ff09d9d0a908a8a1c4c662f2323deb28e981a1348ff8d22",
+    "name": "mediflow-qdrant",
+    "image": "qdrant/qdrant:v1.19.1",
+    "image_id": "sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+    "state": "running",
+    "health": "healthy",
+    "compose_project": "mediflow",
+    "compose_service": "qdrant",
+    "purpose": null,
+    "ports": {
+      "6333/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "6333"
+        }
+      ],
+      "6334/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "6334"
+        }
+      ]
+    },
+    "networks": [
+      "mediflow_default"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_mediflow_qdrant_data",
+        "Source": "/var/lib/docker/volumes/mediflow_mediflow_qdrant_data/_data",
+        "Destination": "/qdrant/storage",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "unless-stopped",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "DIR",
+      "PATH",
+      "RUN_MODE",
+      "TZ"
+    ],
+    "security_enabled_flag": null,
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  },
+  {
+    "id": "d1fe2cc5dc1b49757c81c2978484f860d5073ebbcd79e3189c64b2b90be0d9d2",
+    "name": "mediflow-elasticsearch",
+    "image": "docker.elastic.co/elasticsearch/elasticsearch:8.19.3",
+    "image_id": "sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838",
+    "state": "running",
+    "health": "healthy",
+    "compose_project": "mediflow",
+    "compose_service": "elasticsearch",
+    "purpose": null,
+    "ports": {
+      "9200/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "9200"
+        }
+      ]
+    },
+    "networks": [
+      "mediflow_default"
+    ],
+    "mounts": [
+      {
+        "Type": "volume",
+        "Name": "mediflow_mediflow_elasticsearch_data",
+        "Source": "/var/lib/docker/volumes/mediflow_mediflow_elasticsearch_data/_data",
+        "Destination": "/usr/share/elasticsearch/data",
+        "RW": true
+      }
+    ],
+    "restart_policy": {
+      "Name": "unless-stopped",
+      "MaximumRetryCount": 0
+    },
+    "environment_names": [
+      "ELASTIC_CONTAINER",
+      "ES_JAVA_OPTS",
+      "PATH",
+      "SHELL",
+      "discovery.type",
+      "ingest.geoip.downloader.enabled",
+      "xpack.ml.enabled",
+      "xpack.security.enabled",
+      "xpack.security.http.ssl.enabled"
+    ],
+    "security_enabled_flag": "false",
+    "sonar_force_authentication_flag": null,
+    "qdrant_auth_configured": false,
+    "ownership": "Personal laptop owner confirmed in chat; legacy clients/maintenance scope not yet validated"
+  }
+]

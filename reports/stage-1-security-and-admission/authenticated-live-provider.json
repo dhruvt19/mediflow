@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "provider_attempts": 1,
+  "login_http_status": 200,
+  "missing_token_status": 401,
+  "invalid_token_status": 401,
+  "authenticated_request_status": 200,
+  "live_result": {
+    "nonempty_response": true,
+    "content_sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526",
+    "model": "openai/gpt-oss-120b",
+    "usage": {
+      "prompt_tokens": 99,
+      "completion_tokens": 43,
+      "total_tokens": 142
+    }
+  },
+  "readiness_after_call": 503,
+  "readiness_error_code": "usage_controls_unavailable",
+  "provider_response": {
+    "http_status": 200,
+    "provider_request_reference": "req_01m7srfwsweb4bb5av6sgzvtd6"
+  },
+  "at_dispatch": {
+    "global_reserved": 4,
+    "configured_global_limit": 4,
+    "authenticated_user_reserved": 1,
+    "configured_user_limit": 3,
+    "original_reservations_unchanged": true,
+    "new_lease_id": "2ee828f197a84ef3ace506db7c8e12f5"
+  },
+  "original_three_reservations_unchanged": true,
+  "provider_credit_deltas": [
+    {
+      "scope": "global",
+      "increase": 1
+    },
+    {
+      "scope": "existing_authenticated_user",
+      "increase": 1
+    }
+  ],
+  "unexpired_prior_counters_not_decreased": true,
+  "expired_history_preserved_in_private_pre_call_backup": true,
+  "quota_store_or_limits_changed": false,
+  "new_account_created": false,
+  "new_quota_namespace_created": false,
+  "graceful_shutdown": true,
+  "scope": "Existing original recovery account authenticated through original login/JWT dependency/middleware; verification-only temporary route; original provider factory/real HTTPS transport/original durable quota store. One synthetic attempt, no clinical data or original lease reconciliation.",
+  "latency_measurement": "Not collected; adapter default 0.0 is not an observed response time."
+}

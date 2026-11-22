@@ -1,0 +1,44 @@
+{
+  "snapshot": {
+    "snapshot": "after-client-migration",
+    "uuid": "SrFtKv_GSf-xXqRz6o24vw",
+    "repository": "stage1_native",
+    "version_id": 8536000,
+    "version": "8.19.0-8.19.3",
+    "indices": [
+      "mediflow_demo_knowledge",
+      "mediflow_test_8f8db68e892c4efb90638adefd913317",
+      ".security-7",
+      "mediflow_knowledge",
+      ".ds-ilm-history-7-2026.11.19-000001",
+      ".ds-.logs-deprecation.elasticsearch-default-2026.11.19-000001"
+    ],
+    "data_streams": [
+      "ilm-history-7",
+      ".logs-deprecation.elasticsearch-default"
+    ],
+    "include_global_state": true,
+    "state": "SUCCESS",
+    "start_time": "2026-11-19T09:24:43.107Z",
+    "start_time_in_millis": 1795080283107,
+    "end_time": "2026-11-19T09:24:43.507Z",
+    "end_time_in_millis": 1795080283507,
+    "duration_in_millis": 400,
+    "failures": [],
+    "shards": {
+      "total": 6,
+      "failed": 0,
+      "successful": 6
+    },
+    "feature_states": [
+      {
+        "feature_name": "security",
+        "indices": [
+          ".security-7"
+        ]
+      }
+    ]
+  },
+  "private_repository": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage1-20261119T085359Z\\elasticsearch-original-native-snapshots",
+  "includes_global_state": true
+}

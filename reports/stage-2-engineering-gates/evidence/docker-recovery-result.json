@@ -1,0 +1,102 @@
+{
+  "status": "BLOCKED",
+  "original_containers": 35,
+  "identities_images_bindings_volumes_preserved": true,
+  "protected_5543_restart_explicitly_approved": true,
+  "protected_database_schema_operations": 0,
+  "deleted_persistent_resources": 0,
+  "quota_release_operations": 0,
+  "retired_quarantine_restored": [
+    "mediflow-postgres-stage1-preserved-a1a04fe9",
+    "mediflow-postgres-app-stage1-preserved-415e78be",
+    "mediflow-test-pg-stage1-preserved-d2d62e2e",
+    "mediflow-elasticsearch-stage1-preserved-d1fe2cc5",
+    "mediflow-qdrant-stage1-preserved-d042f6e7",
+    "mediflow-sonarqube-stage1-preserved-221bd80c"
+  ],
+  "preexisting_regression": "Stage 1 retired originals were already running/restarting in the Stage 2 input inventory; they are stopped again per the original Stage 1 retirement contract.",
+  "steps": [
+    {
+      "phase": "normal Docker Desktop restart",
+      "status": "RUNNING"
+    },
+    {
+      "phase": "normal Docker Desktop restart",
+      "exit_code": 1
+    },
+    {
+      "phase": "terminate only docker-desktop WSL distribution",
+      "status": "RUNNING"
+    },
+    {
+      "phase": "terminate only docker-desktop WSL distribution",
+      "exit_code": 0
+    },
+    {
+      "phase": "launch existing Docker Desktop",
+      "status": "STARTED"
+    },
+    {
+      "phase": "quit only verified Desktop host processes after failed normal stop",
+      "status": "PASS"
+    },
+    {
+      "phase": "relaunch Desktop after host process exit",
+      "status": "STARTED"
+    },
+    {
+      "phase": "recovered engine API",
+      "status": "PASS",
+      "server": "29.8.0"
+    },
+    {
+      "phase": "restore Stage 1 retired-container quarantine",
+      "status": "PASS",
+      "retired_ids": [
+        "a1a04fe9b6b68abfbd1e1a95cb3823049b0a0e10825b273236187ea00da1d85f",
+        "415e78be818e9534df77671181206a5bd75deaafdc0b4497797e27371ace77fa",
+        "d2d62e2e1bae6c0cd0db902faf010f2d151d748f82a5caef30267d449eb350e0",
+        "d1fe2cc5dc1b49757c81c2978484f860d5073ebbcd79e3189c64b2b90be0d9d2",
+        "d042f6e7ff253f070ff09d9d0a908a8a1c4c662f2323deb28e981a1348ff8d22",
+        "221bd80cadbf33bb0009d27184456e6721077e001a9775a03cf4a693a18950db"
+      ],
+      "scope": "Exact original IDs retained by the Stage 1 maintenance, no deletion or credential change"
+    },
+    {
+      "phase": "all original identities/images/bindings/volumes retained",
+      "status": "PASS",
+      "containers": 35
+    },
+    {
+      "phase": "recover active original services; leave retired copies stopped",
+      "status": "PASS",
+      "explicitly_started": [
+        "mediflow-stage1-sonar-recovery-volume",
+        "mediflow-stage1-sonar-recovery",
+        "mediflow-stage1-app-recovery-6f234b06",
+        "mediflow-stage1-app-recovery-166eb9fd",
+        "mediflow-stage1-native-restore-4e91fb37",
+        "mediflow-stage1-native-restore-868e7050",
+        "mediflow-test-pg",
+        "mediflow-postgres-app",
+        "mediflow-stage1-es-6fba548a",
+        "mediflow-stage1-qdrant-00c8d6e2",
+        "mediflow-stage1-qdrant-f30e688c",
+        "mediflow-stage1-restore-1e22d54c32",
+        "mediflow-stage4-scratch-20261118",
+        "mediflow-stage3-pytest-20261118",
+        "mediflow-stage2-pytest-20261117",
+        "mediflow-stage2-e2e-20261117",
+        "mediflow-acceptance-20261102",
+        "mediflow-mf04-faults-20261102",
+        "mediflow-damaged-inspection-20261102",
+        "mediflow-backup-validation-20261102",
+        "mediflow-phase12-test-pg",
+        "mediflow-postgres-test"
+      ]
+    }
+  ],
+  "engine_api": "PASS",
+  "identity_and_volume_preservation": "PASS",
+  "operational_blocker": "Legacy main mediflow-postgres has an invalid checkpoint record after pre-existing concurrent reactivation of retained original containers. Service stopped to preserve data; no pg_resetwal, data restore, schema mutation or volume deletion executed. Actual configured application database is separate service 5545."
+}

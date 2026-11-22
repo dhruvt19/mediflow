@@ -1,0 +1,166 @@
+{
+  "head_sha": "49b0399b3ab8072189dfac1666d73f5b7d79b2be",
+  "run_url": "https://github.com/dhruvt19/mediflow/actions/runs/44985356302",
+  "mandatory_workflow": "PASS",
+  "jobs": {
+    "backend static and provider-free tests": "success",
+    "frontend quality": "success",
+    "workflow and change policy": "success",
+    "bounded negative gate verification": "success",
+    "fresh isolated acceptance": "success",
+    "production builds and artifact security": "success",
+    "backend quality": "success"
+  },
+  "frontend": {
+    "cases": 209,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "passed": 209
+  },
+  "backend_offline": {
+    "cases": 1403,
+    "failures": 0,
+    "errors": 0,
+    "skips": 1,
+    "passed": 1402
+  },
+  "acceptance": {
+    "connected": {
+      "cases": 28,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 28
+    },
+    "rag-plumbing": {
+      "cases": 5,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 5
+    },
+    "lifecycle": {
+      "cases": 23,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 23
+    },
+    "security": {
+      "cases": 199,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 199
+    },
+    "transport": {
+      "cases": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 1
+    }
+  },
+  "pylint": {
+    "status": "PASS",
+    "diagnostics": 73,
+    "new_or_worsened": [],
+    "existing_debt_is_zero": false
+  },
+  "installed_dependency_graph": {
+    "status": "PASS",
+    "distributions": 150,
+    "known_advisories": 0
+  },
+  "negative_cases": 12,
+  "branch_protection": {
+    "strict": true,
+    "checks": [
+      {
+        "context": "frontend quality",
+        "app_id": 15368
+      },
+      {
+        "context": "backend quality",
+        "app_id": 15368
+      }
+    ],
+    "pull_request_required": true,
+    "external_approvals": 0,
+    "conversation_resolution": true,
+    "enforce_admins": true
+  },
+  "master_unchanged": true,
+  "image_ids": {
+    "backend": "sha256:006b33d23fff82ae3ed8bcb8b0d69d3321a01a54b009767bbd9372555187e5a3",
+    "frontend": "sha256:aed9e3a9692e74b6e91adad9347a866e8f5cc1f415a37981e45d3b8fb9dfd7f4"
+  },
+  "exact_source_provenance": "PASS",
+  "image_startup": "PASS",
+  "image_security": {
+    "backend": {
+      "status": "PASS",
+      "profile": "backend",
+      "scope": "engineering",
+      "reported_findings": 316,
+      "accepted_findings": 316,
+      "unapproved_findings": [],
+      "ignored_severities": [],
+      "production_security_certified": false
+    },
+    "frontend": {
+      "status": "PASS",
+      "profile": "frontend",
+      "scope": "engineering",
+      "reported_findings": 54,
+      "accepted_findings": 54,
+      "unapproved_findings": [],
+      "ignored_severities": [],
+      "production_security_certified": false
+    }
+  },
+  "sonarcloud": [
+    {
+      "name": "SonarCloud Code Analysis",
+      "conclusion": "failure",
+      "id": 137094844276,
+      "details_url": "https://sonarcloud.io/dashboard?id=dhruvt19_mediflow&pullRequest=1"
+    }
+  ],
+  "provider_calls": 0,
+  "merge_performed": false,
+  "deployment_performed": false,
+  "artifacts": [
+    {
+      "name": "backend-44985356302-1",
+      "digest": "sha256:037ec2124fb910235c99cbd7e9119b1e62e726a825bf2862a110fa23dc7d81f1",
+      "size_in_bytes": 460172
+    },
+    {
+      "name": "images-44985356302-1",
+      "digest": "sha256:edd37a0fbe7cd5791ae4a348c2e658556d0eae35be444f1c3d9cb7a9b5ad8f3f",
+      "size_in_bytes": 1054885
+    },
+    {
+      "name": "acceptance-44985356302-1",
+      "digest": "sha256:01fa36ee23988beb94059090862957cac2405fbad066f1f5e9544a4563eedbb3",
+      "size_in_bytes": 582703
+    },
+    {
+      "name": "policy-44985356302-1",
+      "digest": "sha256:1caaa6dd576eafc61a7d16a4271ed08ed960a080f8d3115f0fa590cd89127394",
+      "size_in_bytes": 533
+    },
+    {
+      "name": "frontend-44985356302-1",
+      "digest": "sha256:cdf8400848c0a1a7f0014e5b813790cca9111413cdede2edee95d9ec4830d9f7",
+      "size_in_bytes": 6834
+    },
+    {
+      "name": "negative-gates-44985356302-1",
+      "digest": "sha256:7e58c76c23bcbe0b5a094f62806167a2e00744b129f2749b3e30995e8deb3818",
+      "size_in_bytes": 439976
+    }
+  ]
+}

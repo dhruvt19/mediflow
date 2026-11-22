@@ -1,1 +1,13 @@
 * text=auto eol=lf
+
+# Curated execution evidence is checksum-bound; retain exact bytes on every OS.
+reports/stage-2-engineering-gates/evidence/** -text !eol
+
+# Stage 0 approvals bind original raw bytes, including their validator sources.
+docs/stage-0/** -text !eol
+RELEASE_SCOPE.md -text !eol
+REQUIREMENTS_TRACEABILITY.md -text !eol
+ARCHITECTURE_DECISIONS.md -text !eol
+STAGE_0_VERIFICATION_REPORT.md -text !eol
+scripts/verify_stage0_contract.py -text !eol
+scripts/test_stage0_contract.py -text !eol

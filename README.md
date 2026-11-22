@@ -2,6 +2,19 @@
 
 AI-Powered Healthcare Workflow Automation Platform — academic project.
 
+For the current Stage 2 engineering environment, use the
+[reproduction commands](docs/stage-2/ENVIRONMENT_COMMANDS.md) and
+[verification report](reports/stage-2-engineering-gates/STAGE_2_FINAL_VERIFICATION.md).
+Local checks, hosted CI and production approval are reported separately.
+
+For verified disposable-stack setup, generated secrets, CI checks and safe shutdown,
+use the [operator runbook](OPERATOR_RUNBOOK.md) and
+[Stage 4 execution report](STAGE4_TEST_EXECUTION_REPORT.md).
+**PostgreSQL port 5543 is protected:** never run test migrations, checkpoint
+initialization or disposable setup against it. The runbook uses a separate named
+Compose project and new loopback ports. Existing shared-service rollout remains
+subject to the maintenance boundary documented in the Stage 4 reports.
+
 This repository is built **phase by phase** following the MediFlow Project
 Requirement / Roadmap document. The current delivery scope is Phase 12.
 

@@ -6,6 +6,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  output: "standalone",
   allowedDevOrigins: ["127.0.0.1"],
   // Pin the Turbopack workspace root to this project so Next.js doesn't
   // try to infer it from an unrelated lockfile higher up the filesystem.

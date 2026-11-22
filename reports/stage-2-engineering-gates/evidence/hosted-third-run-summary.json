@@ -1,0 +1,51 @@
+{
+  "head_sha": "92eac9b03e26debcb734892773758e7e8a87b1c8",
+  "run_url": "https://github.com/dhruvt19/mediflow/actions/runs/44955251998",
+  "backend_offline": {
+    "passed": 1396,
+    "optional_not_run": 1
+  },
+  "pylint": {
+    "diagnostics": 73,
+    "new_or_worsened": 0
+  },
+  "installed_graph": {
+    "distributions": 150,
+    "known_advisories": 0
+  },
+  "acceptance": {
+    "connected": {
+      "testcases": 28,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "rag-plumbing": {
+      "testcases": 5,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "lifecycle": {
+      "testcases": 23,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "security": {
+      "testcases": 199,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "transport": {
+      "testcases": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  },
+  "image_build_provenance": "PASS",
+  "image_startup": "FAIL: pinned PostgreSQL image absent on this runner; explicit pull added",
+  "image_security_scan": "NOT_RUN"
+}

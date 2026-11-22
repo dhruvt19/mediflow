@@ -14,6 +14,9 @@ from datetime import UTC, datetime
 
 from app.core.observability import trace_context
 
+# Runtime-owned marker; third-party handler classes do not declare this field.
+_HANDLER_MARKER = "_mediflow"
+
 
 class StructuredFormatter(logging.Formatter):
     """Allow-list telemetry fields; never serialize messages or exception chains.
@@ -104,7 +107,7 @@ def configure_logging(log_level: str = "INFO") -> None:
 
     # Avoid duplicate handlers if configure_logging is called more than once
     # (e.g. once from app startup, once from a test fixture).
-    if any(getattr(handler, "_mediflow", False) for handler in root_logger.handlers):
+    if any(getattr(handler, _HANDLER_MARKER, False) for handler in root_logger.handlers):
         return
 
     handler = next(
@@ -115,7 +118,7 @@ def configure_logging(log_level: str = "INFO") -> None:
         handler = logging.StreamHandler(stream=sys.stdout)
         root_logger.addHandler(handler)
     handler.setFormatter(StructuredFormatter())
-    handler._mediflow = True
+    setattr(handler, _HANDLER_MARKER, True)
     handler.addFilter(_RedactSensitiveFilter())
 
     # Quiet noisy third-party loggers unless we're actively debugging.

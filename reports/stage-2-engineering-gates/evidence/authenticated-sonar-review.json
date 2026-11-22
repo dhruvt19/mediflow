@@ -1,0 +1,44 @@
+{
+  "reviewed_source_commit": "f1dde08d49b6bb537a5900b80d3348f0e32c03a7",
+  "review_basis_ci_run": 44995835434,
+  "original_security_findings": 22,
+  "observed_rating_before": "E",
+  "observed_rating_after": "C",
+  "remaining_installation_control_findings": 16,
+  "independent_human_review_claimed": false,
+  "quality_profile_changed": false,
+  "blanket_exclusions_added": false,
+  "vulnerability_risk_accepted": false,
+  "decisions": [
+    {
+      "issue": "AaIAAkHDPPyy7kuXI2hk",
+      "status": "False positive",
+      "basis": "Scope enum flows into report contents, not its separately bounded file path."
+    },
+    {
+      "issue": "AaIAAkFtPPyy7kuXI2gw",
+      "status": "False positive",
+      "basis": "Fixed container-name grammar, no shell, explicit option separator, and pre-invocation rejection regressions."
+    },
+    {
+      "issue": "AaIAMotkPBfIgpF_EN-y",
+      "status": "False positive",
+      "basis": "Unavailable offline loopback port 9 is not a passwordless provisioned PostgreSQL service."
+    },
+    {
+      "issue": "AaIAAkHLPPyy7kuXI2hv",
+      "status": "False positive",
+      "basis": "Exact pinned bootstrap requirements are consumed by the flagged CI command."
+    },
+    {
+      "issue": "AaIAAkGkPPyy7kuXI2g8",
+      "status": "False positive",
+      "basis": "Exact pinned bootstrap requirements are consumed by the flagged build command."
+    },
+    {
+      "issue": "AaIAAkGkPPyy7kuXI2hC",
+      "status": "False positive",
+      "basis": "Runtime uses the same exactly pinned bootstrap file copied into /tmp."
+    }
+  ]
+}

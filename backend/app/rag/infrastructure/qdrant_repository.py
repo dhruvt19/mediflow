@@ -20,6 +20,7 @@ from qdrant_client.models import (
 from app.core.exceptions import KnowledgeBackendUnavailableError, KnowledgeNotInitializedError
 from app.core.logging import get_logger
 from app.rag.ids import qdrant_point_id
+from app.rag.infrastructure.health import failure_detail
 from app.rag.models import BackendHealth, DocumentChunk, RetrievalFilters, RetrievedCandidate
 
 logger = get_logger(__name__)
@@ -207,18 +208,24 @@ class QdrantRepository:
         configured = bool(self._collection_name)
         try:
             self._client.get_collections()
-        except Exception:
+        except Exception as exc:
             return BackendHealth(
                 name="qdrant",
                 reachable=False,
                 configured=configured,
                 initialized=False,
-                detail="unreachable",
+                detail=failure_detail(exc),
             )
         try:
             exists = self._client.collection_exists(self._collection_name)
-        except Exception:
-            exists = False
+        except Exception as exc:
+            return BackendHealth(
+                name="qdrant",
+                reachable=True,
+                configured=configured,
+                initialized=False,
+                detail=failure_detail(exc),
+            )
         return BackendHealth(
             name="qdrant",
             reachable=True,

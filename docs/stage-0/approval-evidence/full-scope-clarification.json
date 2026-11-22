@@ -1,0 +1,10 @@
+{
+  "recorded_at_utc": "2026-11-19T08:42:12.566726+00:00",
+  "user_quote": "No no , not only the engineer only i said full access",
+  "effect": "Rejects assistant's inferred engineering-only amendment. Original S0-RC-2 full Stage 0 scope restored; RC3 engineering-only PASS does not satisfy the user's request.",
+  "technical_work_authorized": true,
+  "clinical_or_other_professional_approval_inferred": false,
+  "full_stage0_status": "CONDITIONAL",
+  "production_status": "BLOCKED",
+  "rejected_rc3_preservation": "C:\\Users\\USER\\.codex\\private-baselines\\mediflow-stage0-20261119-131518\\contract-revisions\\20261119T084211Z-rejected-rc3-preserved"
+}

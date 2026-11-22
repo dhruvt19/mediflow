@@ -1,0 +1,2 @@
+C:\Users\USER\AppData\Local\Temp\mediflow-negative-c76asl02\typing_failure.py:3: error: Argument 1 to "embed_query" of "EmbeddingClient" has incompatible type "int"; expected "str"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)

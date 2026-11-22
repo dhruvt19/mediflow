@@ -1,0 +1,30 @@
+{
+  "stage": 1,
+  "stage0_prerequisite": "PASS (S0-RC-4, checked before product changes)",
+  "stage1_exit": "BLOCKED",
+  "task_status": {
+    "S01.01": "CONDITIONAL",
+    "S01.02": "CONDITIONAL",
+    "S01.03": "PASS",
+    "S01.04": "PASS",
+    "S01.05": "BLOCKED",
+    "S01.06": "CONDITIONAL"
+  },
+  "production_status": "BLOCKED",
+  "provider_calls": 0,
+  "live_reconciliations": 0,
+  "unknown_original_leases_retained": 3,
+  "original_quota_bytes_unchanged": true,
+  "blockers": [
+    "Authoritative provider terminal evidence unavailable for three original operator leases; normal original operator AI admission/live-provider verification remains blocked.",
+    "Native Windows PostgreSQL 17 on host 5432 is authenticated but its wildcard network boundary was outside the approved Docker-only maintenance and remains unaltered.",
+    "SonarQube protected operator login/functional data-restore verification needs the owner's existing credential; authentication enforcement, retained volume, cold backup and restart are verified."
+  ],
+  "historical_project_scores": {
+    "implementation": 79.75,
+    "e2e": 66.5,
+    "production": 42.75
+  },
+  "new_project_scores_awarded": false,
+  "limits": "Local personal-project maintenance only; no production, clinical, complete AI or live-provider certification."
+}

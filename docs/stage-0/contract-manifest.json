@@ -1,0 +1,127 @@
+{
+  "contract_version": "S0-RC-4",
+  "created_at_utc": "2026-11-19T08:47:25.057235+00:00",
+  "scope": "Full Stage 0 sole-owner contract; metadata, not authenticated signature",
+  "files": [
+    {
+      "path": "ARCHITECTURE_DECISIONS.md",
+      "sha256": "00485f12704d8cd7a4421cec2c4506898e2622ec5dfce919e08e753c1a613ac2",
+      "bytes": 16747
+    },
+    {
+      "path": "RELEASE_SCOPE.md",
+      "sha256": "fda1b135f48aa541deb133f822d1db41cf8525d0a1887fead6927990ded487ff",
+      "bytes": 11115
+    },
+    {
+      "path": "REQUIREMENTS_TRACEABILITY.md",
+      "sha256": "15425e11e6c1c22a1a386632c6162746f1b7f52d31fd43622d2ea7eead3291e5",
+      "bytes": 54880
+    },
+    {
+      "path": "STAGE_0_VERIFICATION_REPORT.md",
+      "sha256": "a5179d1be5c4a2ddc61d978d2e50d9b0bc7e07f51a4d78ee9a4a1986d6266652",
+      "bytes": 6083
+    },
+    {
+      "path": "docs/stage-0/ACCEPTANCE_BUDGETS.md",
+      "sha256": "d971b676ac253b86a359a5e208acb2c8d9d676f41efb5b0ba47c817a93bbc24f",
+      "bytes": 13852
+    },
+    {
+      "path": "docs/stage-0/APPROVAL_PACKET.md",
+      "sha256": "0a21e15af6959c1c782153ed19d81aaf9b58b337c7f46a0a86a121bcb44d8049",
+      "bytes": 5542
+    },
+    {
+      "path": "docs/stage-0/OWNERSHIP_AND_BOUNDARIES.md",
+      "sha256": "6b6a365c356ea7e3fbe7c23e255ec8341ce9cede770d29ef11e1b94e51eaf84e",
+      "bytes": 14475
+    },
+    {
+      "path": "docs/stage-0/PRODUCTION_REFERENCE_ARCHITECTURE.md",
+      "sha256": "8eeff08b871091157dc72f3e252221725f11d8ca3522d99b0bfb954747e9fbc9",
+      "bytes": 8936
+    },
+    {
+      "path": "docs/stage-0/SCORING_CONTRACT.md",
+      "sha256": "4d93d997ad75ae14fbe941ac89bccb9f2043303f75f4093c125a009763682651",
+      "bytes": 2921
+    },
+    {
+      "path": "docs/stage-0/SOLE_OWNER_APPROVAL.md",
+      "sha256": "6f8d37ac83b4d39faed54f40291d1f6e3ce7e6fe9ef8c321894b5e6958c00abb",
+      "bytes": 2874
+    },
+    {
+      "path": "docs/stage-0/STAGE_0_CLOSEOUT.md",
+      "sha256": "ac08df189e8b2fb1ef83cf356c66f84c3d5b475a722d09ab973fa25c4b022b0a",
+      "bytes": 2001
+    },
+    {
+      "path": "docs/stage-0/STATE_MACHINES.md",
+      "sha256": "f71ac3569ad9c8639c066a6a575352a0fb8e99c3e8c6444c2a230a0425f8ba1d",
+      "bytes": 10241
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/engineering-plan-reviewed.md",
+      "sha256": "0c290d8b93514fdf2da0fe8d6ce12e7c09dd031fad4cda77c1a9ee4c787ce950",
+      "bytes": 8613
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/project-owner-plan-approval.json",
+      "sha256": "c55223f5fbb84713a2fd888e90ae8ce5b5f4a6520cf1248521ddc1d6ed8f724a",
+      "bytes": 1957
+    },
+    {
+      "path": "docs/stage-0/approval-evidence/sole-owner-final-approval.json",
+      "sha256": "4b20e606a00e8c0346d9c65b232db88d7cf87a214350bdbd4470a12c2484e05f",
+      "bytes": 1111
+    },
+    {
+      "path": "docs/stage-0/baseline-manifest.json",
+      "sha256": "162cdf861eb357369930a778b8e9a766ea1665e9024f2f400f101cae11c25c53",
+      "bytes": 152616
+    },
+    {
+      "path": "docs/stage-0/decision-register.json",
+      "sha256": "520508900ebd47a94e1265fee9913746b528f2b9ad17dc7693065174ffdd42be",
+      "bytes": 8289
+    },
+    {
+      "path": "docs/stage-0/environment-names.json",
+      "sha256": "791f256c4b763304fe4a3f933a1f8dfdbcef9837ac1943b501a42116e36f8c67",
+      "bytes": 1753
+    },
+    {
+      "path": "docs/stage-0/production-conditions.json",
+      "sha256": "a397a2897c53b6be00a877c08432d8da49b179ee98da23ddfdf8428cd0267d2e",
+      "bytes": 2202
+    },
+    {
+      "path": "docs/stage-0/requirements.json",
+      "sha256": "3867b6dba1f970aac31865ca8aaed642b60a206fb312e0aa8624e03c605557ec",
+      "bytes": 50117
+    },
+    {
+      "path": "docs/stage-0/route-inventory.json",
+      "sha256": "0e43ad7622b2cde84bc8dd34b446423aa45017a02052e2eeadb5633f038ab217",
+      "bytes": 17916
+    },
+    {
+      "path": "docs/stage-0/scoring-contract.json",
+      "sha256": "b665a41bd36bcbf777f00ebbc175ed4214d821fa16c9d5a95742d25f81e2a0c7",
+      "bytes": 1667
+    },
+    {
+      "path": "scripts/test_stage0_contract.py",
+      "sha256": "8bc603bf95b79c767248a027d4f564a716501f534ee5ffc893f75b160e26c88d",
+      "bytes": 7847
+    },
+    {
+      "path": "scripts/verify_stage0_contract.py",
+      "sha256": "005a06d2aa24e37995e5c1c4a4368a10e1e8e15344338c9a448f40c451829ebf",
+      "bytes": 16506
+    }
+  ]
+}

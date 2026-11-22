@@ -1,0 +1,17 @@
+{
+  "contract_version": "S0-RC-3",
+  "recorded_at_utc": "2026-11-19T08:37:06.139915+00:00",
+  "actor": "Requesting project owner in this chat; personal name not supplied",
+  "user_quote": "I give you full authorize just complete the stage 0",
+  "context": "Immediately follows the assistant's concrete option to revise Stage 0 to engineering-only, preserve original requirements and move outstanding stakeholder approvals to mandatory pre-production gates. Interpreted as authorization for that offered scope amendment, not as a literal user quotation of the amendment text.",
+  "engineering_only_scope_authorized": false,
+  "supersedes_stage_scheduling_of": "S0-RC-2",
+  "preserves_original_gate_status": "CONDITIONAL",
+  "clinical_approval": false,
+  "production_deployment_approval": false,
+  "patient_data_processing_approval": false,
+  "cloud_spend_authorization": false,
+  "signature_authenticated": false,
+  "status": "REJECTED_BY_OWNER_CLARIFICATION",
+  "superseded_by": "docs/stage-0/approval-evidence/full-scope-clarification.json"
+}

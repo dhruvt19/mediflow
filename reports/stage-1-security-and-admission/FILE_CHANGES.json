@@ -1,0 +1,160 @@
+{
+  "comparison": "858-file pre-Stage-1 snapshot, not clean HEAD; prior dirty work preserved",
+  "modified": [
+    {
+      "path": "OPERATOR_RUNBOOK.md",
+      "purpose": "Document actual DB/corpus, scoped credentials, unknown leases and old-profile migration",
+      "security_impact": "No unsafe store reset or live maintenance shortcut",
+      "test_coverage": "Link/artifact checks and runtime evidence",
+      "behavioral_impact": "Document actual DB/corpus, scoped credentials, unknown leases and old-profile migration"
+    },
+    {
+      "path": "backend/.env.example",
+      "purpose": "Document separate search identities and strict-mode configuration",
+      "security_impact": "No usable secrets added",
+      "test_coverage": "Configuration tests and known-secret scan",
+      "behavioral_impact": "Document separate search identities and strict-mode configuration"
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "purpose": "Hidden query/ingestion credentials and optional strict identity separation",
+      "security_impact": "Strict mode rejects missing/shared identities; real environment enables strict mode",
+      "test_coverage": "test_stage1_rag_credentials.py, actual SDK health/permission checks",
+      "behavioral_impact": "Hidden query/ingestion credentials and optional strict identity separation"
+    },
+    {
+      "path": "backend/app/core/traffic.py",
+      "purpose": "Evidence-bound atomic lease archive, idempotence and read-only status/readiness",
+      "security_impact": "No TTL release, counter refunds or status-time mutation",
+      "test_coverage": "test_traffic_controls.py + test_stage1_reconciliation.py; original-store hash/startup checks",
+      "behavioral_impact": "Evidence-bound atomic lease archive, idempotence and read-only status/readiness"
+    },
+    {
+      "path": "backend/app/rag/infrastructure/elasticsearch_repository.py",
+      "purpose": "Classify service/index authorization failure separately from unavailability",
+      "security_impact": "No vendor response or credentials exposed by health",
+      "test_coverage": "401/403/500 classification tests + actual source SDK health",
+      "behavioral_impact": "Classify service/index authorization failure separately from unavailability"
+    },
+    {
+      "path": "backend/app/rag/infrastructure/qdrant_repository.py",
+      "purpose": "Classify collection authorization failure separately from unavailability",
+      "security_impact": "403 is not silently reported as missing collection",
+      "test_coverage": "401/403/500 classification tests + actual source SDK health",
+      "behavioral_impact": "Classify collection authorization failure separately from unavailability"
+    },
+    {
+      "path": "backend/app/rag/runtime.py",
+      "purpose": "Authenticated Qdrant plus separate ingestion clients, lifecycle cleanup, private logs",
+      "security_impact": "Query cannot inherit ingestion/admin keys; service URLs omitted from startup event",
+      "test_coverage": "Stage 1 runtime mocks and real SDK/source write/denial checks",
+      "behavioral_impact": "Authenticated Qdrant plus separate ingestion clients, lifecycle cleanup, private logs"
+    },
+    {
+      "path": "backend/app/usage_controls.py",
+      "purpose": "Extend original operator CLI with exact store/evidence/backup/operator binding",
+      "security_impact": "No alternate HTTP repair endpoint; malformed/mismatched evidence fails closed",
+      "test_coverage": "Stage 1 CLI subprocess and SQLite backup tests; original status CLI",
+      "behavioral_impact": "Extend original operator CLI with exact store/evidence/backup/operator binding"
+    },
+    {
+      "path": "backend/offline-tests.json",
+      "purpose": "Include deterministic Stage 1 safety tests in canonical offline suite",
+      "security_impact": "New regressions remain guarded in CI selection",
+      "test_coverage": "Canonical offline run",
+      "behavioral_impact": "Include deterministic Stage 1 safety tests in canonical offline suite"
+    },
+    {
+      "path": "backend/run_offline_tests.py",
+      "purpose": "Clear newly introduced search credentials/strict mode/test signing key",
+      "security_impact": "Offline tests cannot inherit live credential configuration",
+      "test_coverage": "1,379 offline tests + 14 guards",
+      "behavioral_impact": "Clear newly introduced search credentials/strict mode/test signing key"
+    },
+    {
+      "path": "backend/tests/test_knowledge_agent_rag_integration.py",
+      "purpose": "Reuse separated vector test/operator lifecycle",
+      "security_impact": "No live LLM and no original corpus mutation",
+      "test_coverage": "Five guarded real-service RAG tests with FakeLlmClient",
+      "behavioral_impact": "Reuse separated vector test/operator lifecycle"
+    },
+    {
+      "path": "backend/tests/test_rag_integration.py",
+      "purpose": "Scoped authenticated test client; operator provisions/removes UUID collections",
+      "security_impact": "Test grants cannot globally create/manage or access actual corpus",
+      "test_coverage": "Five guarded real-service RAG tests; production ES denial and revoked test credentials",
+      "behavioral_impact": "Scoped authenticated test client; operator provisions/removes UUID collections"
+    },
+    {
+      "path": "backend/tests/test_traffic_controls.py",
+      "purpose": "Adapt original reconciliation case to explicit typed evidence",
+      "security_impact": "Test no longer accepts bare boolean as terminal evidence",
+      "test_coverage": "Canonical offline run",
+      "behavioral_impact": "Adapt original reconciliation case to explicit typed evidence"
+    },
+    {
+      "path": "compose.stage4.yml",
+      "purpose": "Require authenticated vector service and separated query/ingestion client keys",
+      "security_impact": "Old five-key file cannot silently start unauthenticated vector service",
+      "test_coverage": "Source config review/provisioning tests; old stack full reprovision NOT_RUN",
+      "behavioral_impact": "Require authenticated vector service and separated query/ingestion client keys"
+    },
+    {
+      "path": "docker-compose.yml",
+      "purpose": "Private main DB, required protected server env files, force Sonar authentication",
+      "security_impact": "Matches deployed approved local containment; native Windows 5432 not disturbed",
+      "test_coverage": "Actual runtime/Windows binding/auth/volume/restart checks",
+      "behavioral_impact": "Private main DB, required protected server env files, force Sonar authentication"
+    },
+    {
+      "path": "scripts/stage4_ops.py",
+      "purpose": "New scoped keys, separate roles and operator collection provisioning for owned disposable profile",
+      "security_impact": "Existing credential file not overwritten; missing new keys fail before insecure startup",
+      "test_coverage": "Three provisioning tests and actual server JWT interoperability; full old-profile reprovision NOT_RUN",
+      "behavioral_impact": "New scoped keys, separate roles and operator collection provisioning for owned disposable profile"
+    },
+    {
+      "path": "run-sonar-scan.ps1",
+      "purpose": "Authenticate protected quality-gate request and inherit Docker token without embedding its value in process arguments",
+      "behavioral_impact": "Authenticate protected quality-gate request and inherit Docker token without embedding its value in process arguments",
+      "security_impact": "Uses project-scoped token; no secrets in source or process command text",
+      "test_coverage": "PowerShell parser PASS; actual project token quality-gate 200 and user-admin denial"
+    }
+  ],
+  "created_code": [
+    {
+      "path": "backend/app/rag/infrastructure/health.py",
+      "purpose": "Shared status-only vendor health classification",
+      "security_impact": "Returns only unauthorized/unreachable, never vendor body",
+      "test_coverage": "test_stage1_rag_credentials.py parameterized cases"
+    },
+    {
+      "path": "backend/tests/test_stage1_rag_credentials.py",
+      "purpose": "Verify private credential routing, separate client cleanup and health categories",
+      "security_impact": "Synthetic credentials/vendor mocks only",
+      "test_coverage": "Canonical offline run"
+    },
+    {
+      "path": "backend/tests/test_stage1_reconciliation.py",
+      "purpose": "Exercise evidence, archive, concurrency, readonly probes and exact-store CLI backup",
+      "security_impact": "No actual store/provider/database touched by unit tests",
+      "test_coverage": "Canonical offline run"
+    },
+    {
+      "path": "scripts/test_stage1_operator_tools.py",
+      "purpose": "Verify operator provisioning preserves existing collections",
+      "security_impact": "Mismatched existing configuration refused, no replacement",
+      "test_coverage": "Three unittest cases"
+    }
+  ],
+  "created_documentation": "docs/stage-1 and this reports/stage-1-security-and-admission directory; see artifact manifest",
+  "ignored_private_changes": [
+    "backend/.env (only search identity fields and ACL)",
+    "secrets/stage1-elasticsearch.env",
+    "secrets/stage1-qdrant.env",
+    "restricted private backups/maintenance state; no values published",
+    "secrets/stage1-sonarqube.env"
+  ],
+  "removed": [],
+  "unexpected_preexisting_changes": []
+}

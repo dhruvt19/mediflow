@@ -10,6 +10,17 @@ from pydantic import ValidationError
 from app.core.config import Settings, get_settings
 
 
+def _secure_production_settings(**overrides: object) -> dict[str, object]:
+    values: dict[str, object] = {
+        "database_url": (
+            "postgresql+psycopg://mediflow:synthetic-db-credential@127.0.0.1:9/mediflow"
+        ),
+        "traffic_key_secret": "synthetic-traffic-key-0123456789abcdef",
+    }
+    values.update(overrides)
+    return values
+
+
 @pytest.mark.parametrize("environment", ["production", "staging"])
 @pytest.mark.parametrize(
     "kind",
@@ -47,7 +58,10 @@ def test_explicit_generated_signing_configuration_is_accepted(
 ) -> None:
     key = secrets.token_urlsafe(64)
     settings = Settings(
-        _env_file=None, app_env=environment, jwt_secret_key=key, jwt_algorithm=algorithm
+        _env_file=None,
+        app_env=environment,
+        jwt_algorithm=algorithm,
+        **_secure_production_settings(jwt_secret_key=key),
     )
     assert settings.jwt_algorithm == algorithm
     assert settings.jwt_secret_key == key
@@ -81,6 +95,28 @@ def test_unsupported_algorithm_is_rejected_without_exposing_key(algorithm: str) 
         for text in (str(raised.value), raised.value.json(), repr(raised.value.errors()))
     )
     assert redacted, "Signing material must not appear in configuration diagnostics"
+
+
+def test_production_rejects_placeholder_database_and_traffic_secrets() -> None:
+    key = secrets.token_urlsafe(64)
+    with pytest.raises(ValidationError) as database_error:
+        Settings(
+            _env_file=None,
+            app_env="production",
+            jwt_secret_key=key,
+            database_url="postgresql+psycopg://mediflow:change-me@127.0.0.1:9/mediflow",
+            traffic_key_secret="synthetic-traffic-key-0123456789abcdef",
+        )
+    assert "change-me" not in database_error.value.json()
+    with pytest.raises(ValidationError) as traffic_error:
+        Settings(
+            _env_file=None,
+            app_env="staging",
+            jwt_secret_key=key,
+            database_url="postgresql+psycopg://mediflow:synthetic-db-credential@127.0.0.1:9/mediflow",
+            traffic_key_secret="placeholder-traffic-secret-value",
+        )
+    assert "placeholder-traffic-secret-value" not in traffic_error.value.json()
 
 
 def test_invalid_configuration_is_deterministic(monkeypatch: pytest.MonkeyPatch) -> None:

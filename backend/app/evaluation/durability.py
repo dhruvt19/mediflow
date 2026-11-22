@@ -212,7 +212,10 @@ def write_atomic_artifact(path: Path, data: bytes) -> None:
 def _sync_directory(directory: Path) -> None:
     """Persist namespace operations on POSIX; Windows has no portable directory fsync."""
     if os.name != "nt":
-        descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+        directory_flag = getattr(os, "O_DIRECTORY", None)
+        if directory_flag is None:
+            raise StorageError("Directory durability is not supported on this platform")
+        descriptor = os.open(directory, os.O_RDONLY | directory_flag)
         try:
             os.fsync(descriptor)
         finally:
@@ -222,7 +225,7 @@ def _sync_directory(directory: Path) -> None:
 def _lock(stream: BinaryIO, *, release: bool = False) -> None:
     stream.seek(0)
     if os.name == "nt":
-        import msvcrt
+        msvcrt = import_module("msvcrt")
 
         mode = msvcrt.LK_UNLCK if release else msvcrt.LK_NBLCK
         msvcrt.locking(stream.fileno(), mode, 1)

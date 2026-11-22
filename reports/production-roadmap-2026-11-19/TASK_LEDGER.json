@@ -1,0 +1,2641 @@
+{
+  "version": "1.0",
+  "date": "2026-11-19",
+  "based_on_audit": "reports/independent-audit-2026-11-19",
+  "baseline_scores": {
+    "implementation": 79.75,
+    "e2e": 66.5,
+    "production": 42.75
+  },
+  "score_weights": [
+    {
+      "category": "Authentication and encounter-scoped RBAC",
+      "weight": 12,
+      "required_stages": [
+        0,
+        1,
+        2,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "category": "Patients, encounters and manual intake",
+      "weight": 12,
+      "required_stages": [
+        0,
+        3,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "category": "Progressive intake and encounter transfer",
+      "weight": 8,
+      "required_stages": [
+        0,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13
+      ]
+    },
+    {
+      "category": "Clinical documents, review and regeneration",
+      "weight": 15,
+      "required_stages": [
+        0,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "category": "Hybrid RAG and ingestion",
+      "weight": 15,
+      "required_stages": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "category": "LLM generation and grounding",
+      "weight": 13,
+      "required_stages": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "category": "Durable orchestration, actions and MCP",
+      "weight": 10,
+      "required_stages": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "category": "Audit trail and data integrity",
+      "weight": 5,
+      "required_stages": [
+        0,
+        1,
+        3,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "category": "Frontend workflows and usability",
+      "weight": 5,
+      "required_stages": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13
+      ]
+    },
+    {
+      "category": "Testing, packaging and operations",
+      "weight": 5,
+      "required_stages": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    }
+  ],
+  "stage_count": 14,
+  "task_count": 101,
+  "stages": [
+    {
+      "number": 0,
+      "title": "Freeze the release contract and protect the baseline",
+      "owner": "Technical lead + product owner + clinical reviewer",
+      "purpose": "Establish what the three 100% scores must prove before implementation changes begin.",
+      "depends": [],
+      "findings": [
+        "A11",
+        "A13",
+        "A14"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S00.01",
+          "title": "Preserve the current work and evidence",
+          "acceptance": "Record commit, complete dirty/untracked diff, audit reports, dependency versions and image digests; review and preserve existing changes before creating a codex/* working branch. No reset or silent overwrite.",
+          "status": "Pending",
+          "owner_role": "Technical lead + product owner + clinical reviewer",
+          "stage": 0,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": []
+        },
+        {
+          "id": "S00.02",
+          "title": "Approve the functional requirements traceability matrix",
+          "acceptance": "Map FR-001 through FR-008 and every shipped extension to routes, services, database effects, actor permissions, tests and evidence. Resolve two roles versus the draft four-role statement without inventing unsupported roles.",
+          "status": "Pending",
+          "owner_role": "Technical lead + product owner + clinical reviewer",
+          "stage": 0,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.01"
+          ]
+        },
+        {
+          "id": "S00.03",
+          "title": "Define the exact review and action state machines",
+          "acceptance": "Agree whether graph approval creates a draft followed by explicit submit/finalize, as implemented; update PRGD and UI wording consistently. Define permissions and regeneration/rejection limits. Graph completion never means a real action ran.",
+          "status": "Pending",
+          "owner_role": "Technical lead + product owner + clinical reviewer",
+          "stage": 0,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.02"
+          ]
+        },
+        {
+          "id": "S00.04",
+          "title": "Approve the production deployment and trust boundary",
+          "acceptance": "Choose hosting/region, data classification, operator access, identity provider, secrets source, provider data-use requirements, supported provider/model configurations and operational owners.",
+          "status": "Pending",
+          "owner_role": "Technical lead + product owner + clinical reviewer",
+          "stage": 0,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.03"
+          ]
+        },
+        {
+          "id": "S00.05",
+          "title": "Resolve the independent-agent deployment requirement",
+          "acceptance": "NFR-010 currently differs from the modular monolith. Either implement required independently deployable/versioned workers using tested contracts or explicitly approve an amended requirement; retain a clear comparison with the original baseline.",
+          "status": "Pending",
+          "owner_role": "Technical lead + product owner + clinical reviewer",
+          "stage": 0,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.04"
+          ]
+        },
+        {
+          "id": "S00.06",
+          "title": "Freeze measurable acceptance budgets",
+          "acceptance": "Record retrieval p95 <=2s, complete draft p95 <=8s, >=500 concurrent encounters with an explicit workload definition, 99.5% availability window, RPO <=15 minutes, RTO <=4 hours, WCAG 2.1 AA, browser matrix and tablet >=768px. Do not substitute idle encounters or first-token latency for the stated workload/response targets.",
+          "status": "Pending",
+          "owner_role": "Technical lead + product owner + clinical reviewer",
+          "stage": 0,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.05"
+          ]
+        },
+        {
+          "id": "S00.07",
+          "title": "Record ownership and safe environment boundaries",
+          "acceptance": "Assign one accountable person to every task and release gate. Protect PostgreSQL 5543 and existing shared services; define independently owned development, CI, staging and production resources with separate identities and data.",
+          "status": "Pending",
+          "owner_role": "Technical lead + product owner + clinical reviewer",
+          "stage": 0,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.06"
+          ]
+        }
+      ],
+      "exit_gate": "Requirements, deployment target, decision log and acceptance budgets are approved; the existing baseline is reproducible and preserved.",
+      "evidence": [
+        "RELEASE_SCOPE.md",
+        "REQUIREMENTS_TRACEABILITY.md",
+        "ARCHITECTURE_DECISIONS.md",
+        "baseline manifest and preserved diff"
+      ],
+      "existing_touchpoints": [
+        "README.md",
+        "MediFlow_PRGD (2).docx",
+        "OPERATOR_RUNBOOK.md",
+        "reports/independent-audit-2026-11-19"
+      ],
+      "gate_id": "S00.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S00.01",
+        "S00.02",
+        "S00.03",
+        "S00.04",
+        "S00.05",
+        "S00.06",
+        "S00.07"
+      ]
+    },
+    {
+      "number": 1,
+      "title": "Contain current exposure and restore controlled AI admission",
+      "owner": "Backend owner + infrastructure/security operator",
+      "purpose": "Reduce immediate operational risk before adding capability. Maintenance changes require ownership, recovery preparation and a controlled window.",
+      "depends": [
+        0
+      ],
+      "findings": [
+        "A01",
+        "A03"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S01.01",
+          "title": "Verify ownership and recovery prerequisites before maintenance",
+          "acceptance": "Inventory actual containers, bindings, clients and credentials without printing secrets. Obtain usable PostgreSQL/search/vector snapshots and a documented recovery/rollback procedure before changing existing services; test restoration of a copy when applicable.",
+          "status": "Pending",
+          "owner_role": "Backend owner + infrastructure/security operator",
+          "stage": 1,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.GATE"
+          ]
+        },
+        {
+          "id": "S01.02",
+          "title": "Restrict the actual running infrastructure",
+          "acceptance": "Apply private/loopback bindings and authenticated access to the running Elasticsearch and Qdrant services; protect PostgreSQL, SonarQube and other admin surfaces based on actual inventory. Recheck deployed resources, not only Compose text.",
+          "status": "Pending",
+          "owner_role": "Backend owner + infrastructure/security operator",
+          "stage": 1,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S01.01"
+          ]
+        },
+        {
+          "id": "S01.03",
+          "title": "Provision least-privilege search/vector clients",
+          "acceptance": "Create separate application, ingestion, operator and test identities with required scopes; migrate clients and validate denied unrelated indexes/collections, invalid credentials and anonymous access. Use encrypted transport across shared/remote boundaries.",
+          "status": "Pending",
+          "owner_role": "Backend owner + infrastructure/security operator",
+          "stage": 1,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S01.02"
+          ]
+        },
+        {
+          "id": "S01.04",
+          "title": "Investigate uncertain provider requests",
+          "acceptance": "For each uncertain lease, use provider logs/status or another reliable terminal-outcome record. Preserve unknown outcomes as blocked capacity; do not infer provider termination from TTL expiry or bypass the original store.",
+          "status": "Pending",
+          "owner_role": "Backend owner + infrastructure/security operator",
+          "stage": 1,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S01.03"
+          ]
+        },
+        {
+          "id": "S01.05",
+          "title": "Safely reconcile the original quota store",
+          "acceptance": "Use the trusted operator command only after terminal outcome is established; record who reconciled what and why. Verify the original operator and normal authenticated user context can admit a synthetic request within limits.",
+          "status": "Pending",
+          "owner_role": "Backend owner + infrastructure/security operator",
+          "stage": 1,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S01.04"
+          ]
+        },
+        {
+          "id": "S01.06",
+          "title": "Validate restart and credential-change behavior",
+          "acceptance": "Confirm existing data/indexes survive maintenance, authorized clients reconnect, disallowed users remain denied, readiness reflects uncertainty, and rollback works. Rotate any confirmed exposed credential through a coordinated client migration.",
+          "status": "Pending",
+          "owner_role": "Backend owner + infrastructure/security operator",
+          "stage": 1,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S01.05"
+          ]
+        }
+      ],
+      "exit_gate": "Anonymous infrastructure access is denied in the target boundary; existing data is preserved; original configured AI admission is verified or remains an explicitly blocking dependency.",
+      "evidence": [
+        "sanitized service/binding inventory",
+        "backup/rollback evidence",
+        "authentication/authorization probe results",
+        "provider reconciliation audit and original-store smoke result"
+      ],
+      "existing_touchpoints": [
+        "backend/app/core/traffic.py",
+        "backend/app/usage_controls.py",
+        "backend/app/core/config.py",
+        "docker-compose.yml",
+        "compose.stage4.yml",
+        "scripts/stage4_ops.py"
+      ],
+      "gate_id": "S01.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S01.01",
+        "S01.02",
+        "S01.03",
+        "S01.04",
+        "S01.05",
+        "S01.06"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Establish reproducible environments and enforced engineering gates",
+      "owner": "Maintainers + CI/DevOps owner",
+      "purpose": "Make every later change reviewable and reproducibly tested. Build the gate machinery early; expand it with later-stage tests.",
+      "depends": [
+        0
+      ],
+      "findings": [
+        "A08",
+        "A12",
+        "A14"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S02.01",
+          "title": "Reproduce a clean installation",
+          "acceptance": "Install from a clean checkout/container using supported Python/Node versions, npm lockfile and compatible Python constraints. Resolve the current Windows host versus pinned Linux runtime differences; retain exact versions and provenance.",
+          "status": "Pending",
+          "owner_role": "Maintainers + CI/DevOps owner",
+          "stage": 2,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.GATE"
+          ]
+        },
+        {
+          "id": "S02.02",
+          "title": "Resolve dependency advisories deliberately",
+          "acceptance": "Update the affected frontend dependency graph and host dnspython environment; scan the actual production images, not just a developer virtualenv. Test compatibility and document any independently assessed residual advisory without claiming a clean scan.",
+          "status": "Pending",
+          "owner_role": "Maintainers + CI/DevOps owner",
+          "stage": 2,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.01"
+          ]
+        },
+        {
+          "id": "S02.03",
+          "title": "Publish reviewed quality workflows",
+          "acceptance": "With repository publication authorized, commit reviewed workflow/source changes and run frontend/backend required checks on the exact PR head. Independently verify branch protection; its previous existence is not proof of a new successful run.",
+          "status": "Pending",
+          "owner_role": "Maintainers + CI/DevOps owner",
+          "stage": 2,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.02"
+          ]
+        },
+        {
+          "id": "S02.04",
+          "title": "Add the complete release-check structure",
+          "acceptance": "Require lint/format, strict frontend types, frontend production build, backend tests, image builds, artifact/secret/dependency checks and the appropriate guarded connected suites. Keep provider-free PR checks separate from bounded, credentialed release evaluations.",
+          "status": "Pending",
+          "owner_role": "Maintainers + CI/DevOps owner",
+          "stage": 2,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.03"
+          ]
+        },
+        {
+          "id": "S02.05",
+          "title": "Provision fresh guarded test resources",
+          "acceptance": "Create a reproducible CI/staging provisioner that owns its databases, search/vector namespaces and cleanup scope. Preserve identity checks and protected-DB guards; remove dependence on one engineer's private acceptance identity as an onboarding prerequisite.",
+          "status": "Pending",
+          "owner_role": "Maintainers + CI/DevOps owner",
+          "stage": 2,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.04"
+          ]
+        },
+        {
+          "id": "S02.06",
+          "title": "Make red gates visible",
+          "acceptance": "Unexpected skips, missing required services, absent evaluation evidence, broken imports or failed assertions fail the correct gate. Test gate behavior with isolated deliberate failures; retain the original failure output.",
+          "status": "Pending",
+          "owner_role": "Maintainers + CI/DevOps owner",
+          "stage": 2,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.05"
+          ]
+        },
+        {
+          "id": "S02.07",
+          "title": "Triage all deeper static-analysis findings",
+          "acceptance": "Review all 84 Pylint diagnostics: fix actual unused code/complexity/cyclic dependency debt, test implicated behavior, and document narrow justified platform/inference exceptions. Introduce agreed gradual backend typing checks at external boundaries; no blanket suppressions or invented zero-warning success.",
+          "status": "Pending",
+          "owner_role": "Maintainers + CI/DevOps owner",
+          "stage": 2,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.06"
+          ]
+        },
+        {
+          "id": "S02.08",
+          "title": "Apply the engineering change contract",
+          "acceptance": "Use small problem-focused changes with code review, meaningful regression tests, migration/rollback notes when needed, and updated docs. Do not conduct a wholesale rewrite while fixing the blockers.",
+          "status": "Pending",
+          "owner_role": "Maintainers + CI/DevOps owner",
+          "stage": 2,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.07"
+          ]
+        }
+      ],
+      "exit_gate": "A clean environment builds, hosted checks run on the current head, negative gates fail as intended, and a repeatable isolated acceptance environment exists.",
+      "evidence": [
+        "clean install/build logs and dependency manifests",
+        "hosted PR check URLs/head SHA",
+        "guarded test provisioner evidence",
+        "Pylint triage ledger and typing baseline"
+      ],
+      "existing_touchpoints": [
+        ".github/workflows/ci.yml",
+        "backend/pyproject.toml",
+        "backend/constraints-runtime-py312-linux.txt",
+        "backend/run_offline_tests.py",
+        "backend/phase12_e2e",
+        "frontend/package-lock.json",
+        "scripts"
+      ],
+      "gate_id": "S02.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S02.01",
+        "S02.02",
+        "S02.03",
+        "S02.04",
+        "S02.05",
+        "S02.06",
+        "S02.07",
+        "S02.08"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Repair data integrity before extending the pipeline",
+      "owner": "Backend + RAG/storage owner",
+      "purpose": "Close the two reproduced data-loss scenarios and verify transaction boundaries across all affected stores.",
+      "depends": [
+        2
+      ],
+      "findings": [
+        "A02",
+        "A10",
+        "A11"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S03.01",
+          "title": "Turn both reproduced failures into regression tests",
+          "acceptance": "Retain the safe ingestion-loss and attachment-loss reproductions as assertions of the desired invariant; demonstrate failure before fixing them. Add real disposable-store tests to complement in-memory fault injection.",
+          "status": "Pending",
+          "owner_role": "Backend + RAG/storage owner",
+          "stage": 3,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.GATE"
+          ]
+        },
+        {
+          "id": "S03.02",
+          "title": "Design a recoverable knowledge-generation lifecycle",
+          "acceptance": "Define staged/validated/active/retired generations and one authoritative publication record. Every retrieval request captures one active generation and queries that generation in both indexes. Do not claim a SQL transaction atomically commits Qdrant and Elasticsearch.",
+          "status": "Pending",
+          "owner_role": "Backend + RAG/storage owner",
+          "stage": 3,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.01"
+          ]
+        },
+        {
+          "id": "S03.03",
+          "title": "Implement safe ingestion publication",
+          "acceptance": "Parse/chunk/embed/validate before publishing; stage both indexes, verify counts/content/fingerprints, then atomically publish the generation record. Retain the previous generation until readers and rollback are safe. Serialize or compare-and-swap concurrent publishers.",
+          "status": "Pending",
+          "owner_role": "Backend + RAG/storage owner",
+          "stage": 3,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.02"
+          ]
+        },
+        {
+          "id": "S03.04",
+          "title": "Cover update, delete and partial failure",
+          "acceptance": "Embedding failure, delete/upsert failure, partial backend success, timeout, process crash, replay and concurrent ingestion preserve the last usable corpus. Removed documents and superseded versions disappear from the active generation without deleting a still-active reader's data.",
+          "status": "Pending",
+          "owner_role": "Backend + RAG/storage owner",
+          "stage": 3,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.03"
+          ]
+        },
+        {
+          "id": "S03.05",
+          "title": "Implement a durable attachment deletion protocol",
+          "acceptance": "Commit an authorized tombstone/outbox job with the catalog/audit change, then perform idempotent physical deletion after commit; or implement an equally recoverable documented design. Row/audit/commit failures cannot delete bytes required by a surviving row.",
+          "status": "Pending",
+          "owner_role": "Backend + RAG/storage owner",
+          "stage": 3,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.04"
+          ]
+        },
+        {
+          "id": "S03.06",
+          "title": "Make attachment upload/rollback recoverable",
+          "acceptance": "Use temporary objects, measured checksums/size and an explicit commit/compensation lifecycle. Failed row/audit/commit paths do not publish missing files; reconcile abandoned/orphan objects safely with owned retention rules.",
+          "status": "Pending",
+          "owner_role": "Backend + RAG/storage owner",
+          "stage": 3,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.05"
+          ]
+        },
+        {
+          "id": "S03.07",
+          "title": "Audit domain invariants and concurrency",
+          "acceptance": "Verify FK/check/unique constraints, appointment overlap, document/proposal version conflicts, invoice/payment invariants for shipped billing, idempotency replay authorization and transaction/audit atomicity. Add migrations only for demonstrated gaps and rehearse them on disposable databases.",
+          "status": "Pending",
+          "owner_role": "Backend + RAG/storage owner",
+          "stage": 3,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.06"
+          ]
+        },
+        {
+          "id": "S03.08",
+          "title": "Prove outbox and consistency recovery",
+          "acceptance": "Kill/restart at every publish/delete/commit boundary; retry and duplicate delivery must converge to one domain outcome and the required audit record. Operators can inspect/retry failed work without bypassing authorization or erasing evidence.",
+          "status": "Pending",
+          "owner_role": "Backend + RAG/storage owner",
+          "stage": 3,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.07"
+          ]
+        }
+      ],
+      "exit_gate": "Both original loss reproductions pass as preservation tests; real-store crash/rollback/replay tests prove the documented consistency protocol.",
+      "evidence": [
+        "failure-injection regression results",
+        "generation/state transition design",
+        "owned migration/rollback rehearsal",
+        "outbox recovery and storage reconciliation evidence"
+      ],
+      "existing_touchpoints": [
+        "backend/app/rag/ingestion.py",
+        "backend/app/services/patient_file_service.py",
+        "backend/app/services/file_storage.py",
+        "backend/app/repositories",
+        "backend/app/models",
+        "backend/alembic"
+      ],
+      "gate_id": "S03.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S03.01",
+        "S03.02",
+        "S03.03",
+        "S03.04",
+        "S03.05",
+        "S03.06",
+        "S03.07",
+        "S03.08"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Make the deployable artifact complete and accurately ready",
+      "owner": "DevOps + backend/AI owner",
+      "purpose": "Ensure a clean deployed image can actually serve the supported capabilities.",
+      "depends": [
+        2,
+        3
+      ],
+      "findings": [
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A09"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S04.01",
+          "title": "Package or explicitly mount required data assets",
+          "acceptance": "Supply approved versioned corpus/evaluation assets through the image or a documented ingestion job/mount. The built-image default ingestion path succeeds on owned indexes; no developer checkout is implicitly required.",
+          "status": "Pending",
+          "owner_role": "DevOps + backend/AI owner",
+          "stage": 4,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S02.GATE",
+            "S03.GATE"
+          ]
+        },
+        {
+          "id": "S04.02",
+          "title": "Fix version metadata inside the image",
+          "acceptance": "Use installed package metadata or a packaged version resource. Exercise the actual OpenCode header/dispatch branch in the image with controlled transport; verify every provider mode claimed as supported.",
+          "status": "Pending",
+          "owner_role": "DevOps + backend/AI owner",
+          "stage": 4,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.01"
+          ]
+        },
+        {
+          "id": "S04.03",
+          "title": "Provision pinned model artifacts",
+          "acceptance": "Record embedding/reranker model revisions, dimension, tokenizer/normalization, checksums and licensing/operational approval. Provide reproducible model cache acquisition and startup prewarming; do not depend on surprise production downloads.",
+          "status": "Pending",
+          "owner_role": "DevOps + backend/AI owner",
+          "stage": 4,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.02"
+          ]
+        },
+        {
+          "id": "S04.04",
+          "title": "Validate index/model compatibility",
+          "acceptance": "Persist model/corpus/parser/chunker generation fingerprints; reject same-dimension but different-model vectors. Check both search/vector schemas, indexes, required metadata filters, corpus generation and usable document counts.",
+          "status": "Pending",
+          "owner_role": "DevOps + backend/AI owner",
+          "stage": 4,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.03"
+          ]
+        },
+        {
+          "id": "S04.05",
+          "title": "Provision provider and application secrets securely",
+          "acceptance": "Use the approved secret mechanism with environment separation, restricted access and a tested rotation procedure. Validate real supported model access, timeout, output/context limits and admission-store initialization without logging credentials.",
+          "status": "Pending",
+          "owner_role": "DevOps + backend/AI owner",
+          "stage": 4,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.04"
+          ]
+        },
+        {
+          "id": "S04.06",
+          "title": "Separate liveness, core readiness and AI readiness",
+          "acceptance": "Liveness indicates a running process; core readiness covers required DB/admission dependencies; AI readiness adds required index initialization, active corpus/model compatibility and provider configuration. Return clear degraded/unready states without making paid model calls on every health probe.",
+          "status": "Pending",
+          "owner_role": "DevOps + backend/AI owner",
+          "stage": 4,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.05"
+          ]
+        },
+        {
+          "id": "S04.07",
+          "title": "Verify the entire built stack from clean state",
+          "acceptance": "Build immutable identifiable images, apply owned migrations explicitly, start with no source bind mounts, exercise BFF/API/DB and bounded real-AI smoke, then prove graceful shutdown and restart. Container UID, health checks and private bindings remain enforced.",
+          "status": "Pending",
+          "owner_role": "DevOps + backend/AI owner",
+          "stage": 4,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.06"
+          ]
+        }
+      ],
+      "exit_gate": "The production artifact can ingest/retrieve/generate in an isolated real-AI environment, and missing required dependencies produce truthful readiness states.",
+      "evidence": [
+        "image digests and asset/model manifests",
+        "built-image ingestion/provider tests",
+        "positive/negative readiness matrix",
+        "clean-stack startup/shutdown evidence"
+      ],
+      "existing_touchpoints": [
+        "backend/Dockerfile",
+        "frontend/Dockerfile",
+        "compose.stage4.yml",
+        "backend/app/api/v1/endpoints/health.py",
+        "backend/app/api/v1/endpoints/knowledge.py",
+        "backend/app/rag/runtime.py",
+        "backend/app/llm/client.py"
+      ],
+      "gate_id": "S04.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S04.01",
+        "S04.02",
+        "S04.03",
+        "S04.04",
+        "S04.05",
+        "S04.06",
+        "S04.07"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Make retrieval relevant, abstaining and measurably correct",
+      "owner": "RAG/AI evaluation owner",
+      "purpose": "Close the no-matching-guideline defect and establish trustworthy retrieval evaluation.",
+      "depends": [
+        3,
+        4
+      ],
+      "findings": [
+        "A09",
+        "A15",
+        "A16"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S05.01",
+          "title": "Version the retrieval metric contract",
+          "acceptance": "Define fixed-K precision, recall, MRR and duplicate/short-result/no-relevant-label handling. Test the metric mathematics and publish a new version/baseline; do not silently compare incompatible historical metrics.",
+          "status": "Pending",
+          "owner_role": "RAG/AI evaluation owner",
+          "stage": 5,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.GATE",
+            "S04.GATE"
+          ]
+        },
+        {
+          "id": "S05.02",
+          "title": "Build a representative labeled retrieval set",
+          "acceptance": "Retain the 15 positive goldens and add held-out paraphrases, ambiguous/no-match/out-of-domain queries, metadata exclusions, conflicting/outdated sources, near-duplicates and document update/delete cases. Record label owners and corpus version; avoid evaluation-set tuning leakage.",
+          "status": "Pending",
+          "owner_role": "RAG/AI evaluation owner",
+          "stage": 5,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S05.01"
+          ]
+        },
+        {
+          "id": "S05.03",
+          "title": "Calibrate a relevance and abstention decision",
+          "acceptance": "Distinguish retrieved candidates from relevant approved evidence. Choose thresholds or another validated relevance decision using labeled data, with per-model/version provenance; do not derive a universal cutoff from the single rover query or assume raw reranker scores are probabilities.",
+          "status": "Pending",
+          "owner_role": "RAG/AI evaluation owner",
+          "stage": 5,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S05.02"
+          ]
+        },
+        {
+          "id": "S05.04",
+          "title": "Propagate the no-evidence contract end to end",
+          "acceptance": "An unrelated query, excluded/retired source or insufficient relevant evidence produces evidence_found=false/no-guideline state and an honest UI/draft response. The model cannot turn the presence of top-K neighbors into an institutional recommendation.",
+          "status": "Pending",
+          "owner_role": "RAG/AI evaluation owner",
+          "stage": 5,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S05.03"
+          ]
+        },
+        {
+          "id": "S05.05",
+          "title": "Validate provenance and source authority",
+          "acceptance": "Citations resolve only to the passages actually retrieved from the approved active generation. Check document version/effective date/department filters, source access policy, unknown/duplicate citation IDs, contradictory passages and outdated policy handling.",
+          "status": "Pending",
+          "owner_role": "RAG/AI evaluation owner",
+          "stage": 5,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S05.04"
+          ]
+        },
+        {
+          "id": "S05.06",
+          "title": "Compare and tune retrieval strategies",
+          "acceptance": "Measure lexical/semantic/hybrid/rerank behavior on the same held-out contract. Tune chunking/query instructions/fusion/candidate counts/reranking only with evidence. Evaluate bounded parallel backend requests if needed for latency, preserving shared filters, deadlines and generation consistency.",
+          "status": "Pending",
+          "owner_role": "RAG/AI evaluation owner",
+          "stage": 5,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S05.05"
+          ]
+        },
+        {
+          "id": "S05.07",
+          "title": "Create release-blocking quality budgets",
+          "acceptance": "Agree numeric retrieval/relevance/abstention thresholds with domain reviewers before release; require no regression beyond the approved tolerance. Re-run positive/negative lifecycle cases against real models/backends and publish failures, sample sizes and confidence limitations.",
+          "status": "Pending",
+          "owner_role": "RAG/AI evaluation owner",
+          "stage": 5,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S05.06"
+          ]
+        }
+      ],
+      "exit_gate": "The rover negative case abstains, positive evidence remains retrievable, model/generation compatibility is enforced, and the held-out release evaluation meets approved thresholds.",
+      "evidence": [
+        "versioned metric tests/baselines",
+        "labeled held-out dataset and reviewer provenance",
+        "real-model positive/negative evaluation",
+        "document lifecycle/citation/filter evidence"
+      ],
+      "existing_touchpoints": [
+        "backend/app/rag/hybrid.py",
+        "backend/app/rag/retrievers.py",
+        "backend/app/rag/reranker.py",
+        "backend/app/rag/filters.py",
+        "backend/app/rag/evaluation.py",
+        "backend/app/evaluation",
+        "backend/data/knowledge"
+      ],
+      "gate_id": "S05.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S05.01",
+        "S05.02",
+        "S05.03",
+        "S05.04",
+        "S05.05",
+        "S05.06",
+        "S05.07"
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Complete every supported LLM capability and its safety boundary",
+      "owner": "AI/backend owner + domain reviewer",
+      "purpose": "Prove real-model behavior for the actual product features, including failure and degraded modes.",
+      "depends": [
+        1,
+        4,
+        5
+      ],
+      "findings": [
+        "A01",
+        "A04",
+        "A06",
+        "A16"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S06.01",
+          "title": "Validate the supported provider contracts",
+          "acceptance": "Test authentication/model entitlement, schema/refusal/truncation handling, malformed JSON, 429/5xx/timeout, Retry-After behavior, bounded retries and cancellation uncertainty for every advertised provider configuration. Retire unsupported modes explicitly rather than leaving broken runtime branches.",
+          "status": "Pending",
+          "owner_role": "AI/backend owner + domain reviewer",
+          "stage": 6,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S01.GATE",
+            "S04.GATE",
+            "S05.GATE"
+          ]
+        },
+        {
+          "id": "S06.02",
+          "title": "Enforce request, context and cost budgets",
+          "acceptance": "Bound total attempts, prompt/context size, retrieved passages, output tokens, duration and per-user/global spend/call budgets. Record actual usage where available; estimate cost with dated approved pricing rather than invented numbers. Do not switch providers/regions silently.",
+          "status": "Pending",
+          "owner_role": "AI/backend owner + domain reviewer",
+          "stage": 6,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S06.01"
+          ]
+        },
+        {
+          "id": "S06.03",
+          "title": "Verify progressive intake with a real LLM",
+          "acceptance": "Question selection/completion stays deterministic; LLM wording/extraction is schema-validated and restricted to explicitly stated permitted fields. Test missing/ambiguous/declined answers, contradictions, unsafe instructions, state persistence and encounter transfer with the actual API actor.",
+          "status": "Pending",
+          "owner_role": "AI/backend owner + domain reviewer",
+          "stage": 6,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S06.02"
+          ]
+        },
+        {
+          "id": "S06.04",
+          "title": "Verify real query and documentation agents",
+          "acceptance": "Trace authorized records -> query -> relevant retrieval/abstention -> schema-validated draft -> patient/citation grounding. Missing assessment/plan evidence remains clinician-required; labels distinguish draft and human-authored content. Unsupported claims fail safely.",
+          "status": "Pending",
+          "owner_role": "AI/backend owner + domain reviewer",
+          "stage": 6,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S06.03"
+          ]
+        },
+        {
+          "id": "S06.05",
+          "title": "Verify pre-visit narrative and proposal generation",
+          "acceptance": "Exercise real supported generators and document-fact extraction, evidence references, conflicting/gap information and proposal decisions. Missing provider or evidence yields the documented degraded/empty/failed result, not fabricated clinical facts or a hidden mock.",
+          "status": "Pending",
+          "owner_role": "AI/backend owner + domain reviewer",
+          "stage": 6,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S06.04"
+          ]
+        },
+        {
+          "id": "S06.06",
+          "title": "Test untrusted input and output comprehensively",
+          "acceptance": "Test prompt injection from intake, records, reviewer feedback and retrieved documents; forged citations, numeric/negation/temporal changes, cross-patient facts, diagnosis/prescribing and unauthorized tool instructions. Preserve independent backend policy checks.",
+          "status": "Pending",
+          "owner_role": "AI/backend owner + domain reviewer",
+          "stage": 6,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S06.05"
+          ]
+        },
+        {
+          "id": "S06.07",
+          "title": "Version and evaluate the AI contract",
+          "acceptance": "Bind provider/model/prompt/schema/grounding lexicon/dataset/index versions to evidence. Use held-out synthetic cases plus qualified domain review for answer support and abstention; calibrate any automated judge and do not treat its scores as clinical truth.",
+          "status": "Pending",
+          "owner_role": "AI/backend owner + domain reviewer",
+          "stage": 6,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S06.06"
+          ]
+        },
+        {
+          "id": "S06.08",
+          "title": "Demonstrate original production-path admission",
+          "acceptance": "Run bounded synthetic calls through the real authenticated application/actor quota path and after restart. A successful temporary audit-store adapter call alone cannot satisfy this task; neither live release checks nor retries may bypass quotas.",
+          "status": "Pending",
+          "owner_role": "AI/backend owner + domain reviewer",
+          "stage": 6,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S06.07"
+          ]
+        }
+      ],
+      "exit_gate": "Every shipped AI feature has real-provider success, honest no-evidence/degraded behavior and bounded negative-case evidence through the application contracts.",
+      "evidence": [
+        "provider contract tests and usage/cost records",
+        "real intake/draft/summary/proposal evaluations",
+        "versioned grounding/injection evidence",
+        "original actor/admission-path results"
+      ],
+      "existing_touchpoints": [
+        "backend/app/llm",
+        "backend/app/services/intake_questioning.py",
+        "backend/app/services/documentation_agent.py",
+        "backend/app/services/knowledge_retrieval_agent.py",
+        "backend/app/services/pre_visit_summary_service.py",
+        "backend/app/services/clinical_proposal_service.py"
+      ],
+      "gate_id": "S06.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S06.01",
+        "S06.02",
+        "S06.03",
+        "S06.04",
+        "S06.05",
+        "S06.06",
+        "S06.07",
+        "S06.08"
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Close domain workflows, durable orchestration, action and audit requirements",
+      "owner": "Backend/orchestration owner",
+      "purpose": "Make the product state machines and real side effects complete, authorized, recoverable and traceable.",
+      "depends": [
+        3,
+        5,
+        6
+      ],
+      "findings": [
+        "A10",
+        "A11",
+        "A13"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S07.01",
+          "title": "Prove the document state machine",
+          "acceptance": "Exercise draft/edit/submit/reject/reopen/regenerate/approve/finalize according to the approved contract, including empty rejection reason, attempt bounds, stale revision, conflicting doctor edits and attempts against a closed encounter.",
+          "status": "Pending",
+          "owner_role": "Backend/orchestration owner",
+          "stage": 7,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.GATE",
+            "S05.GATE",
+            "S06.GATE"
+          ]
+        },
+        {
+          "id": "S07.02",
+          "title": "Complete explicit action proposal and execution",
+          "acceptance": "Implement any required follow-up/slot proposal gaps, deterministic validation, conflicts and required alternative-slot behavior. Real tasks/appointments/communication drafts execute only after human authorization; graph mock completion is never shown as actual action success.",
+          "status": "Pending",
+          "owner_role": "Backend/orchestration owner",
+          "stage": 7,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S07.01"
+          ]
+        },
+        {
+          "id": "S07.03",
+          "title": "Prove exactly-once logical effects under retries",
+          "acceptance": "Test duplicate requests, different user replay, changed assignment, response loss, concurrent submission and process crash. One logical action creates at most one domain side effect and the required authoritative execution/audit result.",
+          "status": "Pending",
+          "owner_role": "Backend/orchestration owner",
+          "stage": 7,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S07.02"
+          ]
+        },
+        {
+          "id": "S07.04",
+          "title": "Verify checkpoint/domain consistency and resumption",
+          "acceptance": "Restart before/after checkpoints, review interrupts and domain commits; reconstruct runtime from durable state; reconcile partial outcomes without replaying unauthorized work. Preserve immutable revision history and explicit failure/recovery state.",
+          "status": "Pending",
+          "owner_role": "Backend/orchestration owner",
+          "stage": 7,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S07.03"
+          ]
+        },
+        {
+          "id": "S07.05",
+          "title": "Complete the mandatory audit event inventory",
+          "acceptance": "Capture agreed agent/retrieval/read/denial/generation/review/action events with actor, timestamp, outcome and references. Distinguish operational telemetry from authoritative audit; mutation events share the domain transaction and read/denial auditing has an explicit durable failure policy.",
+          "status": "Pending",
+          "owner_role": "Backend/orchestration owner",
+          "stage": 7,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S07.04"
+          ]
+        },
+        {
+          "id": "S07.06",
+          "title": "Deliver secure audit query/export and retention",
+          "acceptance": "Provide the agreed admin filters/export behavior, authorization, pagination, safe metadata and tamper-resistant storage. Test export content/privacy and CSV formula handling if CSV is chosen; document retention/access and immutable-store recovery.",
+          "status": "Pending",
+          "owner_role": "Backend/orchestration owner",
+          "stage": 7,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S07.05"
+          ]
+        },
+        {
+          "id": "S07.07",
+          "title": "Keep MCP capabilities explicit and trustworthy",
+          "acceptance": "Retain the closed read registry and service authorization. Test unknown/forbidden tools, forged identity metadata, bounded resources and real SDK dispatch. If remote access or LLM-selected tools are required, implement a real authenticated trust boundary before exposure; no arbitrary SQL or implicit mutation tools.",
+          "status": "Pending",
+          "owner_role": "Backend/orchestration owner",
+          "stage": 7,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S07.06"
+          ]
+        },
+        {
+          "id": "S07.08",
+          "title": "Verify shipped record extensions",
+          "acceptance": "Complete patient files/download/delete, medications, counselling and shipped billing/invoices/payments with scoped authorization, validation, consistency and audit. Optional PRGD status does not exempt a feature that remains enabled in the release from security/correctness checks.",
+          "status": "Pending",
+          "owner_role": "Backend/orchestration owner",
+          "stage": 7,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S07.07"
+          ]
+        }
+      ],
+      "exit_gate": "Every required domain workflow reaches the correct persisted/audited result after normal, concurrent, denied and interrupted execution; no mock is counted as a real action.",
+      "evidence": [
+        "approved state diagrams and workflow tests",
+        "concurrency/idempotency/response-loss evidence",
+        "checkpoint recovery matrix",
+        "audit completeness/export and MCP boundary evidence"
+      ],
+      "existing_touchpoints": [
+        "backend/app/orchestration",
+        "backend/app/workflow_actions",
+        "backend/app/mcp",
+        "backend/app/services/workflow_orchestration_service.py",
+        "backend/app/services/workflow_action_service.py",
+        "backend/app/services/audit_service.py",
+        "backend/app/api/v1/endpoints"
+      ],
+      "gate_id": "S07.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S07.01",
+        "S07.02",
+        "S07.03",
+        "S07.04",
+        "S07.05",
+        "S07.06",
+        "S07.07",
+        "S07.08"
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Finish frontend integration, usability and accessibility",
+      "owner": "Frontend + accessibility/QA owner",
+      "purpose": "Expose the real backend state accurately and make all supported user journeys usable.",
+      "depends": [
+        4,
+        6,
+        7
+      ],
+      "findings": [
+        "A04",
+        "A07",
+        "A11",
+        "A13",
+        "A14"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S08.01",
+          "title": "Map every route and control to real behavior",
+          "acceptance": "Inventory pages/BFF routes/components and verify each button, search/filter, form, review action, file flow and navigation target. Remove or explicitly label any placeholder; do not show completed work based on a mock or a successful HTTP wrapper alone.",
+          "status": "Pending",
+          "owner_role": "Frontend + accessibility/QA owner",
+          "stage": 8,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.GATE",
+            "S06.GATE",
+            "S07.GATE"
+          ]
+        },
+        {
+          "id": "S08.02",
+          "title": "Verify complete role-scoped views",
+          "acceptance": "Admin/assigned doctor/other doctor/inactive/expired sessions see and can act on only their authorized resources. Server/API checks enforce policy independently of hidden controls; a changed assignment or stale session does not leak cached/replayed records.",
+          "status": "Pending",
+          "owner_role": "Frontend + accessibility/QA owner",
+          "stage": 8,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S08.01"
+          ]
+        },
+        {
+          "id": "S08.03",
+          "title": "Complete resilient mutation and session UX",
+          "acceptance": "Validate date/numeric fields, loading/empty/error/degraded/no-evidence states, 401/403/404/409/413/429/5xx, retry guidance and idempotent uncertain outcomes. Distinguish unknown from absent clinical information; no duplicate mutation on retry or refresh.",
+          "status": "Pending",
+          "owner_role": "Frontend + accessibility/QA owner",
+          "stage": 8,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S08.02"
+          ]
+        },
+        {
+          "id": "S08.04",
+          "title": "Deliver usable evidence and review surfaces",
+          "acceptance": "Show draft status, source passage/version references, patient facts, unsupported/insufficient sections, conflicts, review history and explicit finalize/action status. Clearly distinguish AI suggestion from a clinician decision and actual recorded side effect.",
+          "status": "Pending",
+          "owner_role": "Frontend + accessibility/QA owner",
+          "stage": 8,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S08.03"
+          ]
+        },
+        {
+          "id": "S08.05",
+          "title": "Verify keyboard and assistive-technology access",
+          "acceptance": "Test labels, focus order/restoration, modal traps, error association, screen-reader names, contrast and accessible dynamic feedback against the agreed WCAG 2.1 AA core-workflow criteria; automated scanning alone does not close the manual criteria.",
+          "status": "Pending",
+          "owner_role": "Frontend + accessibility/QA owner",
+          "stage": 8,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S08.04"
+          ]
+        },
+        {
+          "id": "S08.06",
+          "title": "Verify responsive and browser support",
+          "acceptance": "Exercise intake/review at >=768px tablet and defined desktop sizes, plus supported smaller layouts if advertised; test the latest two supported major versions of Chrome/Edge/Safari/Firefox. Record any platform limitation explicitly rather than claiming all-browser proof from one browser.",
+          "status": "Pending",
+          "owner_role": "Frontend + accessibility/QA owner",
+          "stage": 8,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S08.05"
+          ]
+        },
+        {
+          "id": "S08.07",
+          "title": "Externalize strings and profile UI behavior",
+          "acceptance": "Externalize UI strings for future localization as required by NFR-015 without promising uncommitted translations. Check pagination, bounded fetching/name lookup, bundle behavior, render/accessibility regressions and cancellation/cleanup under navigation.",
+          "status": "Pending",
+          "owner_role": "Frontend + accessibility/QA owner",
+          "stage": 8,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S08.06"
+          ]
+        }
+      ],
+      "exit_gate": "All shipped journeys use real backend contracts, pass the supported browser/device/assistive criteria, and communicate failures/clinical provenance honestly.",
+      "evidence": [
+        "route/control traceability checklist",
+        "role and state screenshots/network outcomes",
+        "accessibility manual/automated results",
+        "browser/device matrix and frontend performance evidence"
+      ],
+      "existing_touchpoints": [
+        "frontend/app",
+        "frontend/components",
+        "frontend/lib",
+        "frontend/tests",
+        "frontend/proxy.ts"
+      ],
+      "gate_id": "S08.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S08.01",
+        "S08.02",
+        "S08.03",
+        "S08.04",
+        "S08.05",
+        "S08.06",
+        "S08.07"
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Complete production identity, security and privacy verification",
+      "owner": "Security + identity/infrastructure owner",
+      "purpose": "Close the agreed production security boundary. Early containment remains mandatory from Stage 1; this stage completes and independently verifies the full control set.",
+      "depends": [
+        1,
+        2,
+        4,
+        7,
+        8
+      ],
+      "findings": [
+        "A03",
+        "A08",
+        "A11",
+        "A13"
+      ],
+      "score_areas": [
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S09.01",
+          "title": "Approve and test the threat model",
+          "acceptance": "Cover browser/BFF/API, actors and tenants if applicable, database/checkpoints, upload storage, model provider, corpus ingestion, MCP trust, outbox workers, backups, operators and CI supply chain. Select an applicable OWASP ASVS control set and record evidence per control.",
+          "status": "Pending",
+          "owner_role": "Security + identity/infrastructure owner",
+          "stage": 9,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S01.GATE",
+            "S02.GATE",
+            "S04.GATE",
+            "S07.GATE",
+            "S08.GATE"
+          ]
+        },
+        {
+          "id": "S09.02",
+          "title": "Implement hospital identity requirements",
+          "acceptance": "Integrate approved OIDC/SSO and MFA with current role/assignment enforcement. Test provisioning, deprovisioning, role changes, logout/revocation expectations, session expiry, inactivity and break-glass policy if required; no admin self-registration privilege escalation.",
+          "status": "Pending",
+          "owner_role": "Security + identity/infrastructure owner",
+          "stage": 9,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S09.01"
+          ]
+        },
+        {
+          "id": "S09.03",
+          "title": "Verify sessions and all request boundaries",
+          "acceptance": "Test JWT/cookie/CSRF-or-equivalent origin controls, CORS/trusted proxy configuration, login abuse/user enumeration, injection/XSS, pagination/resource limits and authorization-before-read/replay. Apply transport/body limits at edge/BFF/API where buffering can occur.",
+          "status": "Pending",
+          "owner_role": "Security + identity/infrastructure owner",
+          "stage": 9,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S09.02"
+          ]
+        },
+        {
+          "id": "S09.04",
+          "title": "Enforce encryption and secret lifecycle",
+          "acceptance": "Meet the approved TLS 1.2+ and encryption-at-rest requirements for DB, search/vector data, attachments, checkpoints and backups. Test certificate verification/renewal and credential rotation; use scoped runtime identities and restricted operator/CI secret access.",
+          "status": "Pending",
+          "owner_role": "Security + identity/infrastructure owner",
+          "stage": 9,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S09.03"
+          ]
+        },
+        {
+          "id": "S09.05",
+          "title": "Harden uploaded-file handling",
+          "acceptance": "Enforce bounded streaming/allocation, storage quotas, safe opaque names, permitted formats/content checks and safe download headers; define scanning/quarantine policy from the threat model. Do not execute or automatically ingest arbitrary patient attachments into the policy corpus.",
+          "status": "Pending",
+          "owner_role": "Security + identity/infrastructure owner",
+          "stage": 9,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S09.04"
+          ]
+        },
+        {
+          "id": "S09.06",
+          "title": "Verify privacy and provider data boundaries",
+          "acceptance": "Minimize patient identifiers/context sent externally, approve provider retention/region/data-use settings or agreements, restrict sensitive traces/exports, and establish retention/deletion/legal-hold handling consistent with the actual deployment requirements. Never infer compliance certification from code tests.",
+          "status": "Pending",
+          "owner_role": "Security + identity/infrastructure owner",
+          "stage": 9,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S09.05"
+          ]
+        },
+        {
+          "id": "S09.07",
+          "title": "Run application and supply-chain security verification",
+          "acceptance": "Scan current source, dependencies, images and relevant Git history for secrets/vulnerabilities; review exposed endpoints and infrastructure policies. Triage exploitability and remediate all release-blocking findings; document reviewed exceptions with owners and expiry.",
+          "status": "Pending",
+          "owner_role": "Security + identity/infrastructure owner",
+          "stage": 9,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S09.06"
+          ]
+        }
+      ],
+      "exit_gate": "The defined security controls are independently evidenced; no unresolved release-blocking exposure, privilege or sensitive-data flaw remains.",
+      "evidence": [
+        "threat model and selected ASVS verification",
+        "SSO/MFA/session lifecycle tests",
+        "encryption/secret rotation and privacy evidence",
+        "source/image/DAST/secret scan and remediation results"
+      ],
+      "existing_touchpoints": [
+        "backend/app/security",
+        "backend/app/dependencies/auth.py",
+        "backend/app/dependencies/rbac.py",
+        "backend/app/core",
+        "frontend/app/api/auth",
+        "frontend/lib/session.ts",
+        "scripts"
+      ],
+      "gate_id": "S09.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S09.01",
+        "S09.02",
+        "S09.03",
+        "S09.04",
+        "S09.05",
+        "S09.06",
+        "S09.07"
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Prove complete end-to-end workflows on the release candidate",
+      "owner": "QA owner + AI/backend/frontend owners",
+      "purpose": "Close the 33.5% unverified E2E criterion gap using real running components and persisted outcomes.",
+      "depends": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "findings": [
+        "A04",
+        "A11",
+        "A12",
+        "A16"
+      ],
+      "score_areas": [
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S10.01",
+          "title": "Build a true deployment E2E harness",
+          "acceptance": "Start immutable frontend/API images, owned PostgreSQL/checkpointer, authenticated search/vector services, real pinned local models and a bounded real provider configuration. Keep deterministic fake suites for PR speed, but clearly separate them from these real-provider release runs.",
+          "status": "Pending",
+          "owner_role": "QA owner + AI/backend/frontend owners",
+          "stage": 10,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.GATE",
+            "S05.GATE",
+            "S06.GATE",
+            "S07.GATE",
+            "S08.GATE",
+            "S09.GATE"
+          ]
+        },
+        {
+          "id": "S10.02",
+          "title": "Run the complete clinician happy path",
+          "acceptance": "Browser admin intake -> identify/register -> progressive interview -> encounter transfer/assignment -> doctor authorized records -> relevant retrieval -> real draft -> review/edit -> explicit finalize -> authorized real action. Verify each UI request, API result, DB mutation, source reference and audit event.",
+          "status": "Pending",
+          "owner_role": "QA owner + AI/backend/frontend owners",
+          "stage": 10,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S10.01"
+          ]
+        },
+        {
+          "id": "S10.03",
+          "title": "Run alternate product outcomes",
+          "acceptance": "Cover reject, bounded regeneration, no relevant protocol, missing/contradictory data, unavailable provider, unavailable retrieval backend and deterministic degraded summaries. No unknown or failed outcome may be presented as clinical completion.",
+          "status": "Pending",
+          "owner_role": "QA owner + AI/backend/frontend owners",
+          "stage": 10,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S10.02"
+          ]
+        },
+        {
+          "id": "S10.04",
+          "title": "Run adversarial authorization and concurrency cases",
+          "acceptance": "Cover cross-patient/doctor reads, writes and replay; forged tokens/role fields; deactivated/expired users; stale version conflicts; duplicate action submissions; scheduling collisions and idempotency after a lost response.",
+          "status": "Pending",
+          "owner_role": "QA owner + AI/backend/frontend owners",
+          "stage": 10,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S10.03"
+          ]
+        },
+        {
+          "id": "S10.05",
+          "title": "Run deployment fault/recovery journeys",
+          "acceptance": "Interrupt API/model/database/search/vector/file storage at defined boundaries and restart. Validate no lost approved records, duplicate side effects, exposed cross-scope data, incorrect active generation or silent reversion to fake output.",
+          "status": "Pending",
+          "owner_role": "QA owner + AI/backend/frontend owners",
+          "stage": 10,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S10.04"
+          ]
+        },
+        {
+          "id": "S10.06",
+          "title": "Run every enabled extension and UI transport path",
+          "acceptance": "Verify uploads/downloads/deletions, medication/counselling records, summaries/proposals, appointments, audit export and enabled billing. Capture actual BFF-to-API network outcomes with safe correlation IDs; do not substitute direct service calls for browser coverage.",
+          "status": "Pending",
+          "owner_role": "QA owner + AI/backend/frontend owners",
+          "stage": 10,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S10.05"
+          ]
+        },
+        {
+          "id": "S10.07",
+          "title": "Make results repeatable and independently reviewable",
+          "acceptance": "Record release SHA/image digests, versions, scenario IDs, actors, expected/actual states, timings, provider usage, screenshots and sanitized logs. Repeat nondeterministic AI cases under a predeclared sampling/acceptance policy; no pass-by-rerunning or discarded failures.",
+          "status": "Pending",
+          "owner_role": "QA owner + AI/backend/frontend owners",
+          "stage": 10,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S10.06"
+          ]
+        }
+      ],
+      "exit_gate": "Every required functional E2E scenario passes on the same candidate with real providers and persisted outcomes; required skips/blocked/mocked functional paths remain incomplete. Load, disaster-recovery and final rollout evidence are completed in Stages 11-13.",
+      "evidence": [
+        "release E2E scenario inventory and results",
+        "sanitized browser/network/API/DB/audit evidence",
+        "fault/recovery and repeat-run evidence",
+        "real-provider budget/usage manifest"
+      ],
+      "existing_touchpoints": [
+        "backend/phase12_e2e",
+        "backend/tests",
+        "frontend/tests",
+        ".github/workflows/ci.yml",
+        "scripts"
+      ],
+      "gate_id": "S10.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S10.01",
+        "S10.02",
+        "S10.03",
+        "S10.04",
+        "S10.05",
+        "S10.06",
+        "S10.07"
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Meet performance, concurrency and reliability budgets",
+      "owner": "Performance/backend/AI + infrastructure owner",
+      "purpose": "Prove the agreed workload rather than scaling the architecture by assumption.",
+      "depends": [
+        4,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "findings": [
+        "A01",
+        "A13"
+      ],
+      "score_areas": [
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S11.01",
+          "title": "Define and instrument the representative workload",
+          "acceptance": "Use realistic synthetic clinical workflows, corpus sizes, data volumes, provider quotas and concurrency mix. Record sample sizes, warm/cold state, queue time, resource saturation, p50/p95/p99, error rates and provider latency separately.",
+          "status": "Pending",
+          "owner_role": "Performance/backend/AI + infrastructure owner",
+          "stage": 11,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S04.GATE",
+            "S05.GATE",
+            "S06.GATE",
+            "S07.GATE",
+            "S09.GATE",
+            "S10.GATE"
+          ]
+        },
+        {
+          "id": "S11.02",
+          "title": "Profile before optimizing",
+          "acceptance": "Measure SQL/query plans/indexes and N+1 lookups, connection/checkpoint pools, ingestion/embedding batches, sequential retrieval/reranking, frontend transport/rendering and worker saturation. Tie each optimization to a measured bottleneck and regression benchmark.",
+          "status": "Pending",
+          "owner_role": "Performance/backend/AI + infrastructure owner",
+          "stage": 11,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S11.01"
+          ]
+        },
+        {
+          "id": "S11.03",
+          "title": "Satisfy retrieval and drafting latency contracts",
+          "acceptance": "Demonstrate p95 retrieval <=2s and complete document draft <=8s under the approved workload, or resolve the requirement before claiming completion. Prewarm/cache/version models safely; isolate CPU-heavy inference or add suitable capacity only when measurement justifies it.",
+          "status": "Pending",
+          "owner_role": "Performance/backend/AI + infrastructure owner",
+          "stage": 11,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S11.02"
+          ]
+        },
+        {
+          "id": "S11.04",
+          "title": "Verify >=500 concurrent encounters as defined",
+          "acceptance": "Run the agreed active workload with correct authorization, data invariants and resource bounds. Measure queue delay/backpressure and failure behavior; 500 stored or idle records do not prove 500 concurrent active workflows.",
+          "status": "Pending",
+          "owner_role": "Performance/backend/AI + infrastructure owner",
+          "stage": 11,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S11.03"
+          ]
+        },
+        {
+          "id": "S11.05",
+          "title": "Make admission safe across the chosen topology",
+          "acceptance": "A multi-host deployment requires one authoritative transactional/distributed admission store with atomic quotas/leases and preserved uncertainty semantics. An approved single-host boundary must be enforced and cannot be advertised as multi-host support. Test worker crashes, duplicate requests and shared budgets.",
+          "status": "Pending",
+          "owner_role": "Performance/backend/AI + infrastructure owner",
+          "stage": 11,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S11.04"
+          ]
+        },
+        {
+          "id": "S11.06",
+          "title": "Complete bounded jobs, retries and workflow recovery",
+          "acceptance": "For outbox/ingestion/agent workers, define retries/backoff/deadlines, concurrency, poison-job handling, reconciliation and operator visibility. Validate model/provider outages, request cancellation, graceful draining, restart and pool/resource cleanup without unbounded loops.",
+          "status": "Pending",
+          "owner_role": "Performance/backend/AI + infrastructure owner",
+          "stage": 11,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S11.05"
+          ]
+        },
+        {
+          "id": "S11.07",
+          "title": "Exercise the availability architecture",
+          "acceptance": "Validate rolling restart/node loss/backpressure and dependency failures against the availability design. Instrument the approved SLI and define the representative observation window to collect with Stage 12 monitoring and accept in Stage 13; a short load test alone does not prove 99.5% ongoing availability.",
+          "status": "Pending",
+          "owner_role": "Performance/backend/AI + infrastructure owner",
+          "stage": 11,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S11.06"
+          ]
+        }
+      ],
+      "exit_gate": "Latency, active concurrency, bounded resource use and designed fault recovery meet approved budgets with correct data/authorization; topology matches admission/persistence guarantees. Final operational availability observation remains a Stage 13 requirement.",
+      "evidence": [
+        "workload definition and load/soak reports",
+        "before/after profiling and query evidence",
+        "topology/quota/worker fault tests",
+        "availability/failure budget evidence"
+      ],
+      "existing_touchpoints": [
+        "backend/app/db/session.py",
+        "backend/app/core/traffic.py",
+        "backend/app/rag",
+        "backend/app/orchestration",
+        "backend/app/evaluation",
+        "frontend/lib"
+      ],
+      "gate_id": "S11.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S11.01",
+        "S11.02",
+        "S11.03",
+        "S11.04",
+        "S11.05",
+        "S11.06",
+        "S11.07"
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Prove monitoring, backup and disaster recovery operations",
+      "owner": "Operations/SRE + data owner",
+      "purpose": "Make the system supportable after release, with tested restoration rather than backup files alone.",
+      "depends": [
+        3,
+        4,
+        7,
+        9,
+        11
+      ],
+      "findings": [
+        "A13"
+      ],
+      "score_areas": [
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S12.01",
+          "title": "Aggregate privacy-safe telemetry",
+          "acceptance": "Export correlated request/workflow/agent traces, bounded-cardinality metrics and structured logs across workers/containers. Include provider errors/usage/latency, retrieval abstention, DB/pool performance, outbox/queue depth and generation/version context without patient text or secret labels.",
+          "status": "Pending",
+          "owner_role": "Operations/SRE + data owner",
+          "stage": 12,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S03.GATE",
+            "S04.GATE",
+            "S07.GATE",
+            "S09.GATE",
+            "S11.GATE"
+          ]
+        },
+        {
+          "id": "S12.02",
+          "title": "Deliver dashboards and tested alerts",
+          "acceptance": "Define SLIs/SLOs and dashboards for readiness, clinical workflow failures, AI quality/latency, provider quota/cost, queue saturation, storage/index health and backup lag. Trigger a controlled fault and prove alert delivery, ownership, escalation and recovery notification.",
+          "status": "Pending",
+          "owner_role": "Operations/SRE + data owner",
+          "stage": 12,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S12.01"
+          ]
+        },
+        {
+          "id": "S12.03",
+          "title": "Automate and monitor PostgreSQL recovery assets",
+          "acceptance": "Implement daily full/base backups plus continuous WAL archiving under the approved policy; encrypt, restrict and retain off-host copies with integrity/lag checks. Cover domain and LangGraph checkpoint storage and the encryption keys/configuration needed to restore.",
+          "status": "Pending",
+          "owner_role": "Operations/SRE + data owner",
+          "stage": 12,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S12.02"
+          ]
+        },
+        {
+          "id": "S12.04",
+          "title": "Back up all non-PostgreSQL state consistently",
+          "acceptance": "Define recoverable snapshots/rebuild manifests for Qdrant/Elasticsearch, active generation/model assets, attachments, outbox/admission state and required configuration. Restoring DB records without corresponding attachment/index state is not successful recovery.",
+          "status": "Pending",
+          "owner_role": "Operations/SRE + data owner",
+          "stage": 12,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S12.03"
+          ]
+        },
+        {
+          "id": "S12.05",
+          "title": "Run an isolated full restoration and PITR drill",
+          "acceptance": "Restore into independent resources to a selected point and verify data/checkpoint/file/index consistency, human-review resumability, authorization and action deduplication. Measure actual RPO <=15 minutes and RTO <=4 hours, including detection, keys, restore and application validation.",
+          "status": "Pending",
+          "owner_role": "Operations/SRE + data owner",
+          "stage": 12,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S12.04"
+          ]
+        },
+        {
+          "id": "S12.06",
+          "title": "Verify application and schema rollback",
+          "acceptance": "Rehearse compatible expand/contract migrations, backup safety, image/config rollback and a safe roll-forward path when a destructive downgrade is inappropriate. Preserve new clinical/audit data; rollback is not a database reset.",
+          "status": "Pending",
+          "owner_role": "Operations/SRE + data owner",
+          "stage": 12,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S12.05"
+          ]
+        },
+        {
+          "id": "S12.07",
+          "title": "Publish and rehearse operating runbooks",
+          "acceptance": "Cover startup/migrations, provider uncertainty, failed ingestion, outbox/file reconciliation, key/cert rotation, scaling limits, incident response, quality regression, restore and on-call handoff. A second engineer performs clean setup and a recovery exercise without private undocumented machine state.",
+          "status": "Pending",
+          "owner_role": "Operations/SRE + data owner",
+          "stage": 12,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S12.06"
+          ]
+        }
+      ],
+      "exit_gate": "Alerts reach an accountable operator, and a measured isolated restore/PITR plus rollback rehearsal meets the approved objectives for the complete application state.",
+      "evidence": [
+        "telemetry dashboards and alert-delivery evidence",
+        "backup/WAL schedules, integrity and lag records",
+        "timed full restore/PITR consistency results",
+        "rollback and independent operator rehearsal"
+      ],
+      "existing_touchpoints": [
+        "backend/app/core/observability.py",
+        "backend/app/core/logging.py",
+        "scripts",
+        "OPERATOR_RUNBOOK.md",
+        "compose.stage4.yml"
+      ],
+      "gate_id": "S12.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S12.01",
+        "S12.02",
+        "S12.03",
+        "S12.04",
+        "S12.05",
+        "S12.06",
+        "S12.07"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "Independently accept, release and close all three scores",
+      "owner": "Release owner + QA/security/operations + clinical/product reviewer",
+      "purpose": "Close the evidence ledger on an immutable release candidate and establish ongoing ownership.",
+      "depends": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "findings": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16"
+      ],
+      "score_areas": [
+        "I",
+        "E",
+        "P"
+      ],
+      "tasks": [
+        {
+          "id": "S13.01",
+          "title": "Complete the independent final review",
+          "acceptance": "Review the changed and previously insufficiently reviewed critical code/configuration, requirement-to-test map, dependency/security results and all audit finding reproductions. Confirm every finding has a verified fix or an approved requirement interpretation that does not hide a remaining mandatory defect.",
+          "status": "Pending",
+          "owner_role": "Release owner + QA/security/operations + clinical/product reviewer",
+          "stage": 13,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S00.GATE",
+            "S01.GATE",
+            "S02.GATE",
+            "S03.GATE",
+            "S04.GATE",
+            "S05.GATE",
+            "S06.GATE",
+            "S07.GATE",
+            "S08.GATE",
+            "S09.GATE",
+            "S10.GATE",
+            "S11.GATE",
+            "S12.GATE"
+          ]
+        },
+        {
+          "id": "S13.02",
+          "title": "Run the complete candidate acceptance set",
+          "acceptance": "Use one identified release SHA/image/model/corpus/prompt manifest for clean installs, lint/types/static checks, unit/component/API/DB tests, all guarded suites, real-provider E2E/evaluation, security, browser/accessibility, load and restore evidence. No mandatory failed/skipped/blocked case is counted complete.",
+          "status": "Pending",
+          "owner_role": "Release owner + QA/security/operations + clinical/product reviewer",
+          "stage": 13,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S13.01"
+          ]
+        },
+        {
+          "id": "S13.03",
+          "title": "Obtain domain and operational UAT acceptance",
+          "acceptance": "Qualified clinical reviewers inspect representative synthetic/de-identified drafts, citations, insufficiency, review decisions and workflows; product/security/operations accept their criteria and residual non-blocking risks. Formal certification is not implied or silently added.",
+          "status": "Pending",
+          "owner_role": "Release owner + QA/security/operations + clinical/product reviewer",
+          "stage": 13,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S13.02"
+          ]
+        },
+        {
+          "id": "S13.04",
+          "title": "Rehearse deployment, rollback and bounded rollout",
+          "acceptance": "Deploy the immutable candidate to staging, verify migration/restore/rollback, then perform the approved limited production rollout with monitoring, stop/rollback conditions and named ownership. Validate critical functions in the actual target deployment under approved data/credential boundaries.",
+          "status": "Pending",
+          "owner_role": "Release owner + QA/security/operations + clinical/product reviewer",
+          "stage": 13,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S13.03"
+          ]
+        },
+        {
+          "id": "S13.05",
+          "title": "Observe the agreed release stability window",
+          "acceptance": "Review real operational signals, quality/abstention failures, workload and incident evidence over the defined window. Close or roll back release blockers; do not declare readiness solely because the deployment command succeeded.",
+          "status": "Pending",
+          "owner_role": "Release owner + QA/security/operations + clinical/product reviewer",
+          "stage": 13,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S13.04"
+          ]
+        },
+        {
+          "id": "S13.06",
+          "title": "Recalculate each score from accepted evidence",
+          "acceptance": "Keep the original ten category weights for comparison. For every category independently verify implementation, E2E and production exit criteria. Set each to 100 only when all mandatory relevant tasks pass; overall weighted totals then equal 100/100/100. No automatic percentage increments for code written, test counts, deferred mandatory scope or calendar time.",
+          "status": "Pending",
+          "owner_role": "Release owner + QA/security/operations + clinical/product reviewer",
+          "stage": 13,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S13.05"
+          ]
+        },
+        {
+          "id": "S13.07",
+          "title": "Hand over the released system and maintenance plan",
+          "acceptance": "Deliver architecture/API/state diagrams, environment and asset manifests, setup/deployment/rollback/restore runbooks, traceability and tests, quality/security reports, known non-blocking limitations, ownership, patch/model-change evaluation cadence and next review date.",
+          "status": "Pending",
+          "owner_role": "Release owner + QA/security/operations + clinical/product reviewer",
+          "stage": 13,
+          "assignee": null,
+          "reviewer": null,
+          "evidence": [],
+          "commit_sha": null,
+          "accepted_at": null,
+          "verification_status": "Not run",
+          "depends_on": [
+            "S13.06"
+          ]
+        }
+      ],
+      "exit_gate": "Every applicable gate is accepted with candidate-specific proof, the target deployment passes UAT/operational acceptance, and all original weighted criteria independently score 100.",
+      "evidence": [
+        "signed/recorded release acceptance and evidence index",
+        "final finding-to-fix verification ledger",
+        "release/rollout/rollback manifest",
+        "final three-score calculation and handover"
+      ],
+      "existing_touchpoints": [
+        "docs",
+        "reports",
+        ".github/workflows/ci.yml",
+        "README.md",
+        "OPERATOR_RUNBOOK.md"
+      ],
+      "gate_id": "S13.GATE",
+      "gate_status": "Pending",
+      "gate_depends_on": [
+        "S13.01",
+        "S13.02",
+        "S13.03",
+        "S13.04",
+        "S13.05",
+        "S13.06",
+        "S13.07"
+      ]
+    }
+  ]
+}

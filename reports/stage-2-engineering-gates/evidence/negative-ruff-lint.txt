@@ -1,0 +1,9 @@
+failure.py:1:8: F401 [*] `nonexistent_unused_module` imported but unused
+  |
+1 | import nonexistent_unused_module
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^ F401
+  |
+  = help: Remove unused import: `nonexistent_unused_module`
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

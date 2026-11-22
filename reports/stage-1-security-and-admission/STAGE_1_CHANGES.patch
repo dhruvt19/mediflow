@@ -1,0 +1,1422 @@
+--- a/OPERATOR_RUNBOOK.md
++++ b/OPERATOR_RUNBOOK.md
+@@ -1,4 +1,19 @@
+ # Disposable stack operator runbook
++
++## Stage 1 verified operational update - 19 November 2026
++
++Current local security/admission state and commands are in [Stage 1 handoff](reports/stage-1-security-and-admission/STAGE_1_RELEASE_GATE.md). The configured application DB is the existing loopback recovery service on 5545, not the named legacy postgres-app service on 5434. Protected 5543 remains untouched. Main Compose DB is now Docker-network-only because separate native Windows PostgreSQL owns host 5432; do not stop or repoint that native service as a workaround.
++
++Original Elasticsearch/Qdrant now require authentication, use retained volumes and separate query/ingestion grants for the actual mediflow_demo_knowledge corpus; backend ignored settings were migrated under owner maintenance approval. Server admin keys live only in restricted ignored stage1 server env files. Qdrant application grants expire seven days after issue and require controlled renewal/reload/reverification. Remote/shared deployments require TLS; local synthetic HTTP is not production transport approval.
++
++The stopped disposable profile below is separate. New `init` generates ingestion credentials plus server/scoped Qdrant keys; `infra` operator-preprovisions the vector collection and query identity cannot globally manage collections. Existing five-key stage4 files are deliberately not overwritten: migrate them under their original ownership/identity guards before using the updated profile. Never delete the only credential file or populated volumes to rerun init. Full re-provisioning of that old profile was not run by Stage 1.
++
++Run the original `python -m app.usage_controls status` from backend for the configured store; status/readiness are read-only. `reconcile` additionally requires actual provider proof, evidence file/checksum, expected original store, new private backup and operator identity; see [procedure](docs/stage-1/MAINTENANCE_PLAN.md). Three original uncertain operator leases remain reserved. TTL/maintenance approval is not terminal evidence; current /ready 503 is intentional. One genuine existing application account completed a real synthetic provider request within unchanged limits; normal provider credits increased, only its new successful reservation ended, and no original reservation was released. No original provider quota state was reset.
++
++Stage 1 full local gate is PASS. Native Windows PostgreSQL already rejects non-loopback access via its existing HBA rules, verified without configuration changes. Sonar operator credentials and a seven-day mediflow project-analysis token are in restricted ignored secrets/stage1-sonarqube.env; restore and login/restart checks passed. Renew bounded tokens before expiry. run-sonar-scan.ps1 requires SONAR_TOKEN in its environment, passes its name to Docker without embedding its value in command arguments, and authenticates the quality-gate API. Production and clinical release remain blocked.
++
++Earlier sections describe the historical disposable workflow; where credential/public-binding statements conflict, this update and current Stage 1 artifacts govern.
++
+ 
+ **PostgreSQL port 5543 is protected. Do not run test migrations, checkpoint initialization, or disposable-stack setup against this service.** Do not use plain `pytest` with the repository's existing `.env.test`: it targets protected storage and the guard will refuse it. Never run an unqualified `docker compose up`, `down -v`, database reset, index reset, or volume prune as part of this runbook.
+ 
+--- a/backend/.env.example
++++ b/backend/.env.example
+@@ -85,3 +85,9 @@
+ PROVIDER_MAX_INPUT_BYTES=64000
+ PROVIDER_MAX_OUTPUT_TOKENS=4096
+ PROVIDER_LEASE_SECONDS=300
++# Stage 1: use separately scoped query and ingestion identities after provisioning.
++QDRANT_API_KEY=
++QDRANT_INGESTION_API_KEY=
++ELASTICSEARCH_INGESTION_USERNAME=
++ELASTICSEARCH_INGESTION_PASSWORD=
++RAG_SEPARATE_INGESTION_CREDENTIALS=false
+--- a/backend/app/core/config.py
++++ b/backend/app/core/config.py
+@@ -138,10 +138,15 @@
+ 
+     # --- Phase 5: Hybrid RAG (knowledge indexes only; never patient data) ---
+     qdrant_url: str = Field(default="http://localhost:6333")
++    qdrant_api_key: str = Field(default="", repr=False)
++    qdrant_ingestion_api_key: str = Field(default="", repr=False)
+     qdrant_collection: str = Field(default="mediflow_knowledge")
+     elasticsearch_url: str = Field(default="http://localhost:9200")
+     elasticsearch_username: str = Field(default="")
+     elasticsearch_password: str = Field(default="", repr=False)
++    elasticsearch_ingestion_username: str = Field(default="")
++    elasticsearch_ingestion_password: str = Field(default="", repr=False)
++    rag_separate_ingestion_credentials: bool = False
+     elasticsearch_index: str = Field(default="mediflow_knowledge")
+     embedding_model: str = Field(default="BAAI/bge-small-en-v1.5")
+     embedding_dimension: int = Field(default=384, gt=0)
+@@ -256,6 +261,29 @@
+                 "elasticsearch_configuration",
+                 "Elasticsearch username and password must be supplied together.",
+             )
++        if bool(self.elasticsearch_ingestion_username) != bool(
++            self.elasticsearch_ingestion_password
++        ):
++            _reject_setting(
++                type(self),
++                "elasticsearch_ingestion_password",
++                "elasticsearch_configuration",
++                "Elasticsearch ingestion username and password must be supplied together.",
++            )
++        if self.rag_separate_ingestion_credentials and (
++            not self.qdrant_api_key
++            or not self.qdrant_ingestion_api_key
++            or self.qdrant_api_key == self.qdrant_ingestion_api_key
++            or not self.elasticsearch_username
++            or not self.elasticsearch_ingestion_username
++            or self.elasticsearch_username == self.elasticsearch_ingestion_username
++        ):
++            _reject_setting(
++                type(self),
++                "rag_separate_ingestion_credentials",
++                "search_identity_configuration",
++                "Separate configured query and ingestion identities are required.",
++            )
+         if self.app_env not in (Environment.PRODUCTION, Environment.STAGING):
+             return self
+ 
+--- a/backend/app/core/traffic.py
++++ b/backend/app/core/traffic.py
+@@ -11,13 +11,13 @@
+ 
+ import hashlib
+ import hmac
+-import math
+ import sqlite3
+ import time
+ import uuid
+ from collections.abc import Callable, Iterator
+ from contextlib import contextmanager
+ from contextvars import ContextVar
++from dataclasses import dataclass
+ from functools import lru_cache
+ from pathlib import Path
+ 
+@@ -51,6 +51,37 @@
+ 
+     def __init__(self) -> None:
+         super().__init__("The AI input exceeds the configured capacity.")
++
++
++@dataclass(frozen=True)
++class TerminalEvidence:
++    """Trusted operator's independent terminal evidence, never a TTL inference."""
++
++    reference_sha256: str
++    provider_request_reference: str
++    outcome: str
++    operator: str
++
++    def __post_init__(self) -> None:
++        if (
++            not all(
++                isinstance(value, str)
++                for value in (
++                    self.reference_sha256,
++                    self.provider_request_reference,
++                    self.outcome,
++                    self.operator,
++                )
++            )
++            or len(self.reference_sha256) != 64
++            or any(char not in "0123456789abcdef" for char in self.reference_sha256)
++            or self.outcome not in {"completed", "failed", "cancelled", "not_executed"}
++            or not self.provider_request_reference.strip()
++            or not self.operator.strip()
++            or len(self.provider_request_reference) > 256
++            or len(self.operator) > 128
++        ):
++            raise ValueError("Independent terminal evidence metadata is required.")
+ 
+ 
+ class TrafficControls:
+@@ -114,7 +145,7 @@
+         ).hexdigest()
+ 
+     @contextmanager
+-    def transaction(self) -> Iterator[sqlite3.Connection]:
++    def transaction(self, *, prune_expired: bool = True) -> Iterator[sqlite3.Connection]:
+         db = None
+         try:
+             # Never silently recreate a deleted store while a worker is alive.
+@@ -124,7 +155,8 @@
+             db.execute("PRAGMA synchronous=EXTRA")
+             db.execute("BEGIN IMMEDIATE")
+             now = int(self.clock())
+-            db.execute("DELETE FROM counters WHERE end <= ?", (now,))
++            if prune_expired:
++                db.execute("DELETE FROM counters WHERE end <= ?", (now,))
+             yield db
+             db.commit()
+         except (OSError, sqlite3.Error):
+@@ -198,25 +230,78 @@
+             else:
+                 db.execute("UPDATE leases SET uncertain=1 WHERE id=?", (lease,))
+ 
+-    def reconcile(self, lease: str, *, provider_confirmed_terminal: bool) -> None:
+-        """Operator-only release; never infer termination from elapsed time."""
+-        if not provider_confirmed_terminal:
++    def reconcile(
++        self,
++        lease: str,
++        *,
++        provider_confirmed_terminal: bool,
++        evidence: TerminalEvidence | None = None,
++    ) -> bool:
++        """Archive a terminal uncertain lease atomically; never refund call credits.
++
++        Only the explicitly authorized operator command calls this method. The
++        audit table is created on that operation, not on application startup.
++        Repeated matching evidence returns False; conflicting evidence fails.
++        """
++        if provider_confirmed_terminal is not True or not isinstance(evidence, TerminalEvidence):
+             raise ValueError("Provider termination must be independently confirmed.")
+-        with self.transaction() as db:
++        with self.transaction(prune_expired=False) as db:
+             db.execute(
+-                "DELETE FROM leases WHERE id=? AND (uncertain=1 OR expires<=?)",
+-                (lease, int(self.clock())),
+-            )
++                "CREATE TABLE IF NOT EXISTS reconciliation_audit ("
++                "lease_id TEXT PRIMARY KEY, subject TEXT NOT NULL, expires INTEGER NOT NULL, "
++                "uncertain INTEGER NOT NULL, reconciled_at INTEGER NOT NULL, "
++                "outcome TEXT NOT NULL, evidence_sha256 TEXT NOT NULL, "
++                "provider_reference_tag TEXT NOT NULL, operator_tag TEXT NOT NULL)"
++            )
++            previous = db.execute(
++                "SELECT outcome,evidence_sha256 FROM reconciliation_audit WHERE lease_id=?",
++                (lease,),
++            ).fetchone()
++            if previous:
++                if previous != (evidence.outcome, evidence.reference_sha256):
++                    raise ValueError("Conflicting reconciliation evidence.")
++                return False
++            row = db.execute(
++                "SELECT subject,expires,uncertain FROM leases WHERE id=?", (lease,)
++            ).fetchone()
++            if row is None:
++                raise ValueError("Unknown lease; no accounting change made.")
++            if not row[2] and row[1] > int(self.clock()):
++                raise ValueError("Active lease is not eligible for operator reconciliation.")
++            db.execute(
++                "INSERT INTO reconciliation_audit VALUES (?,?,?,?,?,?,?,?,?)",
++                (
++                    lease,
++                    *row,
++                    int(self.clock()),
++                    evidence.outcome,
++                    evidence.reference_sha256,
++                    self.identity("provider_reference", evidence.provider_request_reference),
++                    self.identity("operator", evidence.operator),
++                ),
++            )
++            db.execute("DELETE FROM leases WHERE id=?", (lease,))
++            return True
++
++    def status(self) -> list[dict[str, object]]:
++        """Inspect reservations without pruning counters or changing any lease."""
++        try:
++            with sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=2) as db:
++                return [
++                    {
++                        "lease_id": row[0],
++                        "expires_utc_epoch": row[1],
++                        "uncertain": bool(row[2]),
++                        "expired": row[1] <= int(self.clock()),
++                    }
++                    for row in db.execute("SELECT id,expires,uncertain FROM leases ORDER BY id")
++                ]
++        except (OSError, sqlite3.Error):
++            raise TrafficUnavailable() from None
+ 
+     def readiness(self) -> bool:
+-        with self.transaction() as db:
+-            return (
+-                db.execute(
+-                    "SELECT count(*) FROM leases WHERE uncertain=1 OR expires<=?",
+-                    (math.floor(self.clock()),),
+-                ).fetchone()[0]
+-                == 0
+-            )
++        """Report uncertain capacity without mutating historical quota counters."""
++        return not any(lease["uncertain"] or lease["expired"] for lease in self.status())
+ 
+ 
+ def enabled(settings: Settings) -> bool:
+--- a/backend/app/rag/infrastructure/elasticsearch_repository.py
++++ b/backend/app/rag/infrastructure/elasticsearch_repository.py
+@@ -10,6 +10,7 @@
+ 
+ from app.core.exceptions import KnowledgeBackendUnavailableError
+ from app.core.logging import get_logger
++from app.rag.infrastructure.health import failure_detail
+ from app.rag.models import BackendHealth, DocumentChunk, RetrievalFilters, RetrievedCandidate
+ 
+ logger = get_logger(__name__)
+@@ -207,22 +208,36 @@
+ 
+     def health(self) -> BackendHealth:
+         configured = bool(self._index_name)
++        detail = "unreachable"
+         try:
+             reachable = bool(self._client.ping())
+         except Exception:
+             reachable = False
++        if not reachable:
++            try:
++                # ping() deliberately collapses 401/403 into False in the SDK.
++                self._client.info()
++                reachable = True
++            except Exception as exc:
++                detail = failure_detail(exc)
+         if not reachable:
+             return BackendHealth(
+                 name="elasticsearch",
+                 reachable=False,
+                 configured=configured,
+                 initialized=False,
+-                detail="unreachable",
++                detail=detail,
+             )
+         try:
+             exists = bool(self._client.indices.exists(index=self._index_name))
+-        except Exception:
+-            exists = False
++        except Exception as exc:
++            return BackendHealth(
++                name="elasticsearch",
++                reachable=True,
++                configured=configured,
++                initialized=False,
++                detail=failure_detail(exc),
++            )
+         return BackendHealth(
+             name="elasticsearch",
+             reachable=True,
+--- a/backend/app/rag/infrastructure/health.py
++++ b/backend/app/rag/infrastructure/health.py
+@@ -0,0 +1,11 @@
++"""Privacy-safe classification of vendor health failures."""
++
++from __future__ import annotations
++
++
++def failure_detail(error: Exception) -> str:
++    """Expose only authorization versus availability, never vendor response bodies."""
++    status = getattr(error, "status_code", None)
++    if status is None:
++        status = getattr(getattr(error, "meta", None), "status", None)
++    return "unauthorized" if status in (401, 403) else "unreachable"
+--- a/backend/app/rag/infrastructure/qdrant_repository.py
++++ b/backend/app/rag/infrastructure/qdrant_repository.py
+@@ -20,6 +20,7 @@
+ from app.core.exceptions import KnowledgeBackendUnavailableError, KnowledgeNotInitializedError
+ from app.core.logging import get_logger
+ from app.rag.ids import qdrant_point_id
++from app.rag.infrastructure.health import failure_detail
+ from app.rag.models import BackendHealth, DocumentChunk, RetrievalFilters, RetrievedCandidate
+ 
+ logger = get_logger(__name__)
+@@ -207,18 +208,24 @@
+         configured = bool(self._collection_name)
+         try:
+             self._client.get_collections()
+-        except Exception:
++        except Exception as exc:
+             return BackendHealth(
+                 name="qdrant",
+                 reachable=False,
+                 configured=configured,
+                 initialized=False,
+-                detail="unreachable",
++                detail=failure_detail(exc),
+             )
+         try:
+             exists = self._client.collection_exists(self._collection_name)
+-        except Exception:
+-            exists = False
++        except Exception as exc:
++            return BackendHealth(
++                name="qdrant",
++                reachable=True,
++                configured=configured,
++                initialized=False,
++                detail=failure_detail(exc),
++            )
+         return BackendHealth(
+             name="qdrant",
+             reachable=True,
+--- a/backend/app/rag/runtime.py
++++ b/backend/app/rag/runtime.py
+@@ -39,6 +39,8 @@
+         reranker: CrossEncoderReranker,
+         retriever: HybridRetriever,
+         ingestion: IngestionService,
++        ingestion_qdrant_client: QdrantClient | None = None,
++        ingestion_elasticsearch_client: Elasticsearch | None = None,
+     ) -> None:
+         self._qdrant_client = qdrant_client
+         self._elasticsearch_client = elasticsearch_client
+@@ -48,12 +50,15 @@
+         self.reranker = reranker
+         self.retriever = retriever
+         self.ingestion = ingestion
++        self._ingestion_qdrant_client = ingestion_qdrant_client
++        self._ingestion_elasticsearch_client = ingestion_elasticsearch_client
+ 
+     @classmethod
+     def create(cls, settings: Settings) -> RagRuntime:
+         timeout = settings.rag_request_timeout_seconds
+         qdrant_client = QdrantClient(
+             url=settings.qdrant_url,
++            api_key=settings.qdrant_api_key or None,
+             timeout=timeout,
+             check_compatibility=True,
+         )
+@@ -91,13 +96,37 @@
+             rerank_candidates=settings.rag_rerank_candidates,
+             reranker_model=settings.reranker_model,
+         )
+-        ingestion = IngestionService(qdrant, elasticsearch, embeddings)
+-        logger.info(
+-            "RagRuntime initialized (qdrant=%s, elasticsearch=%s, embedding_model=%s)",
+-            settings.qdrant_url,
+-            settings.elasticsearch_url,
+-            settings.embedding_model,
+-        )
++        ingestion_qdrant_client = None
++        ingestion_elasticsearch_client = None
++        ingestion_qdrant = qdrant
++        ingestion_elasticsearch = elasticsearch
++        if settings.qdrant_ingestion_api_key:
++            ingestion_qdrant_client = QdrantClient(
++                url=settings.qdrant_url,
++                api_key=settings.qdrant_ingestion_api_key,
++                timeout=timeout,
++                check_compatibility=True,
++            )
++            ingestion_qdrant = QdrantRepository(
++                ingestion_qdrant_client,
++                collection_name=settings.qdrant_collection,
++                vector_size=settings.embedding_dimension,
++            )
++        if settings.elasticsearch_ingestion_username:
++            ingestion_elasticsearch_client = Elasticsearch(
++                settings.elasticsearch_url,
++                basic_auth=(
++                    settings.elasticsearch_ingestion_username,
++                    settings.elasticsearch_ingestion_password,
++                ),
++                request_timeout=timeout,
++            )
++            ingestion_elasticsearch = ElasticsearchRepository(
++                ingestion_elasticsearch_client,
++                index_name=settings.elasticsearch_index,
++            )
++        ingestion = IngestionService(ingestion_qdrant, ingestion_elasticsearch, embeddings)
++        logger.info("RagRuntime initialized", extra={"event": "rag.initialized"})
+         return cls(
+             qdrant_client=qdrant_client,
+             elasticsearch_client=elasticsearch_client,
+@@ -107,9 +136,20 @@
+             reranker=reranker,
+             retriever=retriever,
+             ingestion=ingestion,
++            ingestion_qdrant_client=ingestion_qdrant_client,
++            ingestion_elasticsearch_client=ingestion_elasticsearch_client,
+         )
+ 
+     def close(self) -> None:
++        for client in (self._ingestion_qdrant_client, self._ingestion_elasticsearch_client):
++            if client is not None:
++                try:
++                    client.close()
++                except Exception:
++                    logger.warning(
++                        "Ingestion client close failed",
++                        extra={"event": "rag.ingestion.close_failed"},
++                    )
+         try:
+             self._qdrant_client.close()
+         except Exception:
+--- a/backend/app/usage_controls.py
++++ b/backend/app/usage_controls.py
+@@ -3,10 +3,19 @@
+ from __future__ import annotations
+ 
+ import argparse
++import hashlib
+ import json
++import os
++import sqlite3
++from pathlib import Path
+ 
+ from app.core.config import get_settings
+-from app.core.traffic import TrafficControls, TrafficUnavailable, get_traffic_controls
++from app.core.traffic import (
++    TerminalEvidence,
++    TrafficControls,
++    TrafficUnavailable,
++    get_traffic_controls,
++)
+ 
+ 
+ def main() -> int:
+@@ -14,10 +23,22 @@
+     parser.add_argument("action", choices=("initialize", "status", "reconcile"))
+     parser.add_argument("--lease-id")
+     parser.add_argument("--confirm-provider-terminal", action="store_true")
++    parser.add_argument("--evidence-file", type=Path)
++    parser.add_argument("--expected-store", type=Path)
++    parser.add_argument("--backup-file", type=Path)
++    parser.add_argument("--operator")
+     args = parser.parse_args()
+-    if args.action == "reconcile" and not (args.lease_id and args.confirm_provider_terminal):
++    if args.action == "reconcile" and not (
++        args.lease_id
++        and args.confirm_provider_terminal
++        and args.evidence_file
++        and args.expected_store
++        and args.backup_file
++        and args.operator
++    ):
+         parser.error(
+-            "Reconciliation requires a lease ID and independent provider termination confirmation."
++            "Reconciliation requires lease ID, confirmation, evidence file, expected store, "
++            "new private backup file and operator identity."
+         )
+     try:
+         controls = (
+@@ -29,18 +50,40 @@
+             print(json.dumps({"enabled": False}))
+             return 1
+         if args.action == "reconcile":
+-            controls.reconcile(args.lease_id, provider_confirmed_terminal=True)
+-        with controls.transaction() as db:
+-            # Random lease IDs are operational handles, not user or patient IDs.
+-            leases = db.execute("SELECT id,expires,uncertain FROM leases").fetchall()
++            if args.expected_store.resolve() != controls.path:
++                raise ValueError("The configured store does not match the approved target.")
++            raw = args.evidence_file.read_bytes()
++            proof = json.loads(raw)
++            if not isinstance(proof, dict):
++                raise ValueError("Provider evidence must be a structured terminal record.")
++            if (
++                proof.get("lease_id") != args.lease_id
++                or proof.get("provider_confirmed_terminal") is not True
++            ):
++                raise ValueError("Provider evidence is not for the selected terminal lease.")
++            evidence = TerminalEvidence(
++                reference_sha256=hashlib.sha256(raw).hexdigest(),
++                provider_request_reference=proof["provider_request_reference"],
++                outcome=proof["outcome"],
++                operator=args.operator,
++            )
++            # Refuse replacement; put this file in an access-controlled private directory.
++            descriptor = os.open(args.backup_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
++            os.close(descriptor)
++            with (
++                sqlite3.connect(controls.path.as_uri() + "?mode=ro", uri=True) as source,
++                sqlite3.connect(args.backup_file) as backup,
++            ):
++                source.backup(backup)
++                if backup.execute("PRAGMA quick_check").fetchone()[0] != "ok":
++                    raise ValueError("Pre-reconciliation backup validation failed.")
++            controls.reconcile(args.lease_id, provider_confirmed_terminal=True, evidence=evidence)
++        leases = controls.status()
+         print(
+             json.dumps(
+                 {
+                     "enabled": True,
+-                    "leases": [
+-                        {"lease_id": row[0], "expires_utc_epoch": row[1], "uncertain": bool(row[2])}
+-                        for row in leases
+-                    ],
++                    "leases": leases,
+                 }
+             )
+         )
+@@ -48,6 +91,9 @@
+     except TrafficUnavailable:
+         print(json.dumps({"error_code": "usage_controls_unavailable"}))
+         return 1
++    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
++        print(json.dumps({"error_code": "reconciliation_refused"}))
++        return 1
+ 
+ 
+ if __name__ == "__main__":
+--- a/backend/offline-tests.json
++++ b/backend/offline-tests.json
+@@ -36,7 +36,9 @@
+     "tests/test_auth_dummy_hash.py",
+     "tests/test_stage4_configuration.py",
+     "tests/test_stage4_observability.py",
+-    "tests/test_startup_cleanup.py"
++    "tests/test_startup_cleanup.py",
++    "tests/test_stage1_reconciliation.py",
++    "tests/test_stage1_rag_credentials.py"
+   ],
+   "deselect": [
+     "tests/security_adversarial/test_documentation_trust_boundary.py::test_L_authorization_rejects_other_encounter_before_grounding"
+--- a/backend/run_offline_tests.py
++++ b/backend/run_offline_tests.py
+@@ -38,6 +38,12 @@
+                 "TRANSFORMERS_OFFLINE": "1",
+                 "ELASTICSEARCH_USERNAME": "",
+                 "ELASTICSEARCH_PASSWORD": "",
++                "ELASTICSEARCH_INGESTION_USERNAME": "",
++                "ELASTICSEARCH_INGESTION_PASSWORD": "",
++                "QDRANT_API_KEY": "",
++                "QDRANT_INGESTION_API_KEY": "",
++                "QDRANT_TEST_SIGNING_KEY": "",
++                "RAG_SEPARATE_INGESTION_CREDENTIALS": "false",
+             }
+         )
+         command = [
+--- a/backend/tests/test_knowledge_agent_rag_integration.py
++++ b/backend/tests/test_knowledge_agent_rag_integration.py
+@@ -33,10 +33,11 @@
+ from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
+ from tests.test_knowledge_retrieval_agent import _state
+ from tests.test_rag_integration import (
+-    QDRANT_URL,
+     _backends_available,
+     _test_document,
+     elasticsearch_client,
++    qdrant_client,
++    vector_test_operator,
+ )
+ 
+ pytestmark = pytest.mark.skipif(
+@@ -47,26 +48,25 @@
+ 
+ @pytest.fixture
+ def isolated_indexes():
+-    from qdrant_client import QdrantClient
+-
+     from app.rag.infrastructure.elasticsearch_repository import ElasticsearchRepository
+     from app.rag.infrastructure.qdrant_repository import QdrantRepository
+ 
+     suffix = uuid.uuid4().hex
+     collection = f"mediflow_test_{suffix}"
+     index = f"mediflow_test_{suffix}"
+-    qdrant_client = QdrantClient(url=QDRANT_URL, timeout=10, check_compatibility=False)
++    vector_client = qdrant_client(timeout=10, collection=collection)
+     es_client = elasticsearch_client(timeout=10)
+-    qdrant = QdrantRepository(qdrant_client, collection_name=collection, vector_size=384)
++    qdrant = QdrantRepository(vector_client, collection_name=collection, vector_size=384)
+     elasticsearch = ElasticsearchRepository(es_client, index_name=index)
+-    qdrant.ensure_ready()
+-    elasticsearch.ensure_ready()
++    operator = vector_test_operator(collection)
+     try:
+-        yield qdrant, elasticsearch, qdrant_client, es_client
++        qdrant.ensure_ready()
++        elasticsearch.ensure_ready()
++        yield qdrant, elasticsearch, vector_client, es_client
+     finally:
+         try:
+-            if qdrant_client.collection_exists(collection):
+-                qdrant_client.delete_collection(collection)
++            if vector_client.collection_exists(collection):
++                (operator or vector_client).delete_collection(collection)
+         except Exception:
+             pass
+         try:
+@@ -74,8 +74,10 @@
+                 es_client.indices.delete(index=index)
+         except Exception:
+             pass
+-        qdrant_client.close()
++        vector_client.close()
+         es_client.close()
++        if operator is not None:
++            operator.close()
+ 
+ 
+ class _IsolatedRagRuntime:
+--- a/backend/tests/test_rag_integration.py
++++ b/backend/tests/test_rag_integration.py
+@@ -7,10 +7,13 @@
+ from __future__ import annotations
+ 
+ import os
++import re
++import time
+ import uuid
+ from concurrent.futures import ThreadPoolExecutor
+ from dataclasses import replace
+ 
++import jwt
+ import pytest
+ 
+ from app.core.exceptions import KnowledgeBackendUnavailableError
+@@ -24,6 +27,50 @@
+ ES_URL = os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200")
+ 
+ 
++def qdrant_client(*, timeout: float, collection: str | None = None):
++    """Use operator-issued query credentials or an exact temporary test grant."""
++    from qdrant_client import QdrantClient
++
++    key = os.environ.get("QDRANT_API_KEY", "")
++    signing_key = os.environ.get("QDRANT_TEST_SIGNING_KEY", "")
++    if collection is not None and signing_key:
++        if not re.fullmatch(r"mediflow_test_[a-f0-9]{32}", collection):
++            raise ValueError("Refusing a test credential for a non-disposable collection")
++        key = jwt.encode(
++            {
++                "exp": int(time.time()) + 3600,
++                "access": [{"collection": collection, "access": "rw"}],
++            },
++            signing_key,
++            algorithm="HS256",
++        )
++    return QdrantClient(
++        url=QDRANT_URL, api_key=key or None, timeout=timeout, check_compatibility=False
++    )
++
++
++def vector_test_operator(collection: str):
++    """Provision a fresh disposable collection with the separate operator key."""
++    signing_key = os.environ.get("QDRANT_TEST_SIGNING_KEY", "")
++    if not signing_key:
++        return None
++    if not re.fullmatch(r"mediflow_test_[a-f0-9]{32}", collection):
++        raise ValueError("Refusing operator provisioning outside disposable collections")
++    from qdrant_client import QdrantClient
++    from qdrant_client.models import Distance, VectorParams
++
++    operator = QdrantClient(
++        url=QDRANT_URL, api_key=signing_key, timeout=10, check_compatibility=False
++    )
++    if operator.collection_exists(collection):
++        operator.close()
++        raise ValueError("Refusing to reuse a pre-existing disposable collection")
++    operator.create_collection(
++        collection, vectors_config=VectorParams(size=384, distance=Distance.COSINE)
++    )
++    return operator
++
++
+ def elasticsearch_client(*, timeout: float):
+     from elasticsearch import Elasticsearch
+ 
+@@ -35,11 +82,7 @@
+ 
+ def _backends_available() -> bool:
+     try:
+-        from qdrant_client import QdrantClient
+-    except ImportError:
+-        return False
+-    try:
+-        qdrant = QdrantClient(url=QDRANT_URL, timeout=2, check_compatibility=False)
++        qdrant = qdrant_client(timeout=2)
+         collections = qdrant.get_collections()
+         qdrant.close()
+         _ = collections
+@@ -84,26 +127,25 @@
+ 
+ @pytest.fixture
+ def isolated_indexes():
+-    from qdrant_client import QdrantClient
+-
+     from app.rag.infrastructure.elasticsearch_repository import ElasticsearchRepository
+     from app.rag.infrastructure.qdrant_repository import QdrantRepository
+ 
+     suffix = uuid.uuid4().hex
+     collection = f"mediflow_test_{suffix}"
+     index = f"mediflow_test_{suffix}"
+-    qdrant_client = QdrantClient(url=QDRANT_URL, timeout=10, check_compatibility=False)
++    vector_client = qdrant_client(timeout=10, collection=collection)
+     es_client = elasticsearch_client(timeout=10)
+-    qdrant = QdrantRepository(qdrant_client, collection_name=collection, vector_size=384)
++    qdrant = QdrantRepository(vector_client, collection_name=collection, vector_size=384)
+     elasticsearch = ElasticsearchRepository(es_client, index_name=index)
+-    qdrant.ensure_ready()
+-    elasticsearch.ensure_ready()
++    operator = vector_test_operator(collection)
+     try:
+-        yield qdrant, elasticsearch, qdrant_client, es_client
++        qdrant.ensure_ready()
++        elasticsearch.ensure_ready()
++        yield qdrant, elasticsearch, vector_client, es_client
+     finally:
+         try:
+-            if qdrant_client.collection_exists(collection):
+-                qdrant_client.delete_collection(collection)
++            if vector_client.collection_exists(collection):
++                (operator or vector_client).delete_collection(collection)
+         except Exception:
+             pass
+         try:
+@@ -111,8 +153,10 @@
+                 es_client.indices.delete(index=index)
+         except Exception:
+             pass
+-        qdrant_client.close()
++        vector_client.close()
+         es_client.close()
++        if operator is not None:
++            operator.close()
+ 
+ 
+ def test_real_ingest_idempotent_and_retrieve(isolated_indexes) -> None:
+--- a/backend/tests/test_stage1_rag_credentials.py
++++ b/backend/tests/test_stage1_rag_credentials.py
+@@ -0,0 +1,95 @@
++"""RAG credentials reach only the vendor client, without exposing URLs in startup logs."""
++
++from unittest.mock import Mock
++
++import pytest
++from pydantic import ValidationError
++
++from app.core.config import Settings
++from app.rag import runtime
++
++
++def test_qdrant_key_is_private_and_passed_to_client(monkeypatch, caplog) -> None:
++    secret = "synthetic-vector-credential"
++    settings = Settings(_env_file=None, app_env="test", qdrant_api_key=secret)
++    assert secret not in repr(settings)
++    for name in (
++        "QdrantClient",
++        "Elasticsearch",
++        "QdrantRepository",
++        "ElasticsearchRepository",
++        "SentenceTransformerEmbeddingService",
++        "CrossEncoderReranker",
++        "HybridRetriever",
++        "SemanticRetriever",
++        "LexicalRetriever",
++        "IngestionService",
++    ):
++        monkeypatch.setattr(runtime, name, Mock())
++    instance = runtime.RagRuntime.create(settings)
++    assert runtime.QdrantClient.call_args.kwargs["api_key"] == secret
++    instance.close()
++    assert secret not in caplog.text
++
++
++def test_separate_ingestion_clients_are_used_and_closed(monkeypatch) -> None:
++    settings = Settings(
++        _env_file=None,
++        app_env="test",
++        rag_separate_ingestion_credentials=True,
++        qdrant_api_key="query-synthetic",
++        qdrant_ingestion_api_key="ingest-synthetic",
++        elasticsearch_username="query",
++        elasticsearch_password="query-synthetic",
++        elasticsearch_ingestion_username="ingestion",
++        elasticsearch_ingestion_password="ingest-synthetic",
++    )
++    query_q, ingest_q, query_es, ingest_es = Mock(), Mock(), Mock(), Mock()
++    monkeypatch.setattr(runtime, "QdrantClient", Mock(side_effect=[query_q, ingest_q]))
++    monkeypatch.setattr(runtime, "Elasticsearch", Mock(side_effect=[query_es, ingest_es]))
++    for name in (
++        "QdrantRepository",
++        "ElasticsearchRepository",
++        "SentenceTransformerEmbeddingService",
++        "CrossEncoderReranker",
++        "HybridRetriever",
++        "SemanticRetriever",
++        "LexicalRetriever",
++        "IngestionService",
++    ):
++        monkeypatch.setattr(runtime, name, Mock())
++    instance = runtime.RagRuntime.create(settings)
++    assert runtime.QdrantRepository.call_args_list[0].args[0] is query_q
++    assert runtime.QdrantRepository.call_args_list[1].args[0] is ingest_q
++    assert runtime.ElasticsearchRepository.call_args_list[0].args[0] is query_es
++    assert runtime.ElasticsearchRepository.call_args_list[1].args[0] is ingest_es
++    instance.close()
++    for client in (query_q, ingest_q, query_es, ingest_es):
++        client.close.assert_called_once()
++
++
++def test_strict_identity_mode_refuses_missing_or_shared_secrets() -> None:
++    with pytest.raises(ValidationError):
++        Settings(_env_file=None, app_env="test", rag_separate_ingestion_credentials=True)
++    with pytest.raises(ValidationError):
++        Settings(_env_file=None, app_env="test", elasticsearch_ingestion_username="ingestion")
++
++
++@pytest.mark.parametrize(
++    "status,expected", [(401, "unauthorized"), (403, "unauthorized"), (500, "unreachable")]
++)
++def test_vendor_health_does_not_misclassify_authentication(status, expected) -> None:
++    from app.rag.infrastructure.elasticsearch_repository import ElasticsearchRepository
++    from app.rag.infrastructure.qdrant_repository import QdrantRepository
++
++    error = RuntimeError("Private vendor response must not be returned")
++    error.status_code = status
++    query_client = Mock()
++    query_client.get_collections.side_effect = error
++    vector = QdrantRepository(query_client, collection_name="synthetic", vector_size=384)
++    assert vector.health().detail == expected
++    lexical_client = Mock()
++    lexical_client.ping.return_value = False
++    lexical_client.info.side_effect = error
++    lexical = ElasticsearchRepository(lexical_client, index_name="synthetic")
++    assert lexical.health().detail == expected
+--- a/backend/tests/test_stage1_reconciliation.py
++++ b/backend/tests/test_stage1_reconciliation.py
+@@ -0,0 +1,169 @@
++"""Stage 1 accounting invariants on independently owned temporary SQLite stores."""
++
++from __future__ import annotations
++
++import json
++import os
++import sqlite3
++import subprocess
++import sys
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++
++import pytest
++
++from app.core.traffic import TerminalEvidence, TrafficControls, TrafficRejected
++from tests.test_traffic_controls import counts, fresh_controls, settings
++
++
++def proof(character: str = "a") -> TerminalEvidence:
++    return TerminalEvidence(
++        character * 64, "synthetic-provider-request", "completed", "test-operator"
++    )
++
++
++def test_ttl_alone_and_missing_evidence_never_release(tmp_path: Path) -> None:
++    control = fresh_controls(settings(tmp_path / "quota", provider_concurrency=1))
++    lease = control.reserve_provider("actor")
++    control.clock = lambda: 90000
++    before = counts(control)
++    with pytest.raises(ValueError):
++        control.reconcile(lease, provider_confirmed_terminal=True)
++    assert counts(control) == before
++    assert not control.readiness()
++    with pytest.raises(TrafficRejected):
++        control.reserve_provider("another")
++
++
++def test_reconciliation_archives_original_and_preserves_all_counters(tmp_path: Path) -> None:
++    control = fresh_controls(settings(tmp_path / "quota"))
++    lease = control.reserve_provider("actor")
++    other = control.reserve_provider("another")
++    control.finish_provider(lease, terminal=False)
++    with sqlite3.connect(control.path) as db:
++        original = db.execute(
++            "SELECT subject,expires,uncertain FROM leases WHERE id=?", (lease,)
++        ).fetchone()
++        counters = db.execute("SELECT * FROM counters ORDER BY key,end").fetchall()
++    assert control.reconcile(lease, provider_confirmed_terminal=True, evidence=proof())
++    assert not control.reconcile(lease, provider_confirmed_terminal=True, evidence=proof())
++    with sqlite3.connect(control.path) as db:
++        assert (
++            db.execute(
++                "SELECT subject,expires,uncertain FROM reconciliation_audit WHERE lease_id=?",
++                (lease,),
++            ).fetchone()
++            == original
++        )
++        assert db.execute("SELECT * FROM counters ORDER BY key,end").fetchall() == counters
++        assert db.execute("SELECT id FROM leases").fetchall() == [(other,)]
++        assert db.execute("SELECT count(*) FROM reconciliation_audit").fetchone()[0] == 1
++    with pytest.raises(ValueError, match="Conflicting"):
++        control.reconcile(lease, provider_confirmed_terminal=True, evidence=proof("b"))
++
++
++def test_status_is_read_only_and_never_prunes_expired_counters(tmp_path: Path) -> None:
++    control = fresh_controls(settings(tmp_path / "quota"))
++    control.reserve_provider("actor")
++    before = control.path.read_bytes()
++    control.clock = lambda: 90000
++    assert control.status()[0]["expired"]
++    assert not control.readiness()
++    assert control.path.read_bytes() == before
++
++
++def test_active_and_unknown_lease_are_refused(tmp_path: Path) -> None:
++    control = fresh_controls(settings(tmp_path / "quota"))
++    lease = control.reserve_provider("actor")
++    before = counts(control)
++    for candidate in (lease, "unknown"):
++        with pytest.raises(ValueError):
++            control.reconcile(candidate, provider_confirmed_terminal=True, evidence=proof())
++    assert counts(control) == before
++
++
++def test_concurrent_reconciliation_has_exactly_one_effect(tmp_path: Path) -> None:
++    control = fresh_controls(settings(tmp_path / "quota"))
++    lease = control.reserve_provider("actor")
++    control.finish_provider(lease, terminal=False)
++    before = counts(control)[0]
++    with ThreadPoolExecutor(max_workers=4) as workers:
++        results = list(
++            workers.map(
++                lambda _: control.reconcile(
++                    lease, provider_confirmed_terminal=True, evidence=proof()
++                ),
++                range(8),
++            )
++        )
++    assert sum(results) == 1
++    assert counts(control) == (before, 0)
++    reopened = TrafficControls(control.settings, clock=lambda: 100)
++    assert not reopened.reconcile(lease, provider_confirmed_terminal=True, evidence=proof())
++
++
++@pytest.mark.parametrize("outcome", ["expired", "unknown", "timeout", "", None, 123])
++def test_nonterminal_outcomes_are_not_evidence(outcome: str) -> None:
++    with pytest.raises(ValueError):
++        TerminalEvidence("a" * 64, "request", outcome, "operator")
++
++
++def test_original_operator_cli_requires_store_binding_and_preserves_status(tmp_path: Path) -> None:
++    control = fresh_controls(settings(tmp_path / "quota"))
++    lease = control.reserve_provider("actor")
++    control.finish_provider(lease, terminal=False)
++    env = dict(os.environ)
++    env.update(
++        {
++            "APP_ENV": "test",
++            "TRAFFIC_CONTROLS_ENABLED": "true",
++            "TRAFFIC_STORE_PATH": str(control.path),
++            "TRAFFIC_KEY_SECRET": control.secret,
++            "DATABASE_URL": "postgresql+psycopg://offline:offline@127.0.0.1:9/offline",
++            "LLM_API_KEY": "",
++            "LLM_LIVE_TESTS": "false",
++        }
++    )
++    cwd = Path(__file__).resolve().parents[1]
++    command = [sys.executable, "-m", "app.usage_controls"]
++    before = control.path.read_bytes()
++    result = subprocess.run(command + ["status"], cwd=cwd, env=env, capture_output=True, text=True)
++    assert result.returncode == 0
++    assert json.loads(result.stdout)["leases"][0]["lease_id"] == lease
++    assert control.path.read_bytes() == before
++    evidence = tmp_path / "proof.json"
++    evidence.write_text(
++        json.dumps(
++            {
++                "lease_id": lease,
++                "provider_confirmed_terminal": True,
++                "provider_request_reference": "synthetic-confirmed-request",
++                "outcome": "completed",
++            }
++        )
++    )
++    backup = tmp_path / "original-backup.sqlite3"
++    arguments = [
++        "reconcile",
++        "--lease-id",
++        lease,
++        "--confirm-provider-terminal",
++        "--evidence-file",
++        str(evidence),
++        "--expected-store",
++        str(tmp_path / "wrong"),
++        "--backup-file",
++        str(backup),
++        "--operator",
++        "synthetic-operator",
++    ]
++    denied = subprocess.run(command + arguments, cwd=cwd, env=env, capture_output=True, text=True)
++    assert denied.returncode == 1
++    assert control.path.read_bytes() == before
++    assert not backup.exists()
++    arguments[arguments.index(str(tmp_path / "wrong"))] = str(control.path)
++    admitted = subprocess.run(command + arguments, cwd=cwd, env=env, capture_output=True, text=True)
++    assert admitted.returncode == 0
++    assert json.loads(admitted.stdout)["leases"] == []
++    with sqlite3.connect(backup) as db:
++        assert db.execute("SELECT id FROM leases").fetchall() == [(lease,)]
+--- a/backend/tests/test_traffic_controls.py
++++ b/backend/tests/test_traffic_controls.py
+@@ -25,6 +25,7 @@
+ )
+ from app.core.traffic import (
+     ProviderInputTooLarge,
++    TerminalEvidence,
+     TrafficControls,
+     TrafficRejected,
+     TrafficUnavailable,
+@@ -144,7 +145,16 @@
+         controls.reserve_provider("d")
+     with pytest.raises(ValueError):
+         controls.reconcile(a, provider_confirmed_terminal=False)
+-    controls.reconcile(a, provider_confirmed_terminal=True)
++    controls.reconcile(
++        a,
++        provider_confirmed_terminal=True,
++        evidence=TerminalEvidence(
++            reference_sha256="a" * 64,
++            provider_request_reference="synthetic-confirmed-request",
++            outcome="completed",
++            operator="synthetic-test-operator",
++        ),
++    )
+     controls.finish_provider(b, terminal=True)
+     assert controls.reserve_provider("d")
+ 
+--- a/compose.stage4.yml
++++ b/compose.stage4.yml
+@@ -50,6 +50,9 @@
+   qdrant:
+     image: qdrant/qdrant:v1.19.1
+     labels: {com.mediflow.purpose: stage4-verified-disposable}
++    environment:
++      QDRANT__SERVICE__API_KEY: ${QDRANT_ADMIN_KEY:?Provision original owned credentials before maintenance}
++      QDRANT__SERVICE__JWT_RBAC: "true"
+     ports: ["127.0.0.1:6366:6333"]
+     volumes: ["vectors:/qdrant/storage"]
+   api:
+@@ -70,7 +73,12 @@
+       ELASTICSEARCH_URL: http://elasticsearch:9200
+       ELASTICSEARCH_USERNAME: stage4_app
+       ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD:?required}
++      ELASTICSEARCH_INGESTION_USERNAME: stage4_ingestion
++      ELASTICSEARCH_INGESTION_PASSWORD: ${ELASTICSEARCH_INGESTION_PASSWORD:?required}
++      RAG_SEPARATE_INGESTION_CREDENTIALS: "true"
+       QDRANT_URL: http://qdrant:6333
++      QDRANT_API_KEY: ${QDRANT_QUERY_KEY:?required}
++      QDRANT_INGESTION_API_KEY: ${QDRANT_INGESTION_KEY:?required}
+     ports: ["127.0.0.1:8086:8000"]
+     volumes: ["application:/var/lib/mediflow"]
+     depends_on:
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -7,8 +7,8 @@
+       POSTGRES_USER: ${POSTGRES_USER:-mediflow}
+       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+       POSTGRES_DB: ${POSTGRES_DB:-mediflow}
+-    ports:
+-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
++    # Internal Docker clients use db:5432. A separate native Windows service
++    # owns host port 5432; do not compete with or alter that protected process.
+     volumes:
+       - mediflow_postgres_data:/var/lib/postgresql/data
+     healthcheck:
+@@ -21,6 +21,8 @@
+     image: qdrant/qdrant:v1.19.1
+     container_name: mediflow-qdrant
+     restart: unless-stopped
++    env_file:
++      - secrets/stage1-qdrant.env
+     ports:
+       - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+       - "127.0.0.1:${QDRANT_GRPC_PORT:-6334}:6334"
+@@ -37,7 +39,7 @@
+     container_name: mediflow-elasticsearch
+     restart: unless-stopped
+     env_file:
+-      - secrets/elasticsearch.env
++      - secrets/stage1-elasticsearch.env
+     environment:
+       discovery.type: single-node
+       xpack.security.enabled: "true"
+@@ -61,16 +63,13 @@
+ 
+   # SonarQube Community — local static-analysis dashboard used to produce the
+   # project's Sonar report (Quality Gate, A-E ratings, technical debt).
+-  # Local evaluation only: authentication is disabled so `sonar-scanner` can
+-  # run without a token. Do not expose this port beyond your own machine.
++  # Local evaluation only. Scanner access requires its own restricted token.
+   sonarqube:
+     image: sonarqube:community
+     container_name: mediflow-sonarqube
+     restart: unless-stopped
+     environment:
+-      # Anonymous analysis, local evaluation only. Note SonarQube's env-var
+-      # mapping: `sonar.forceAuthentication` -> SONAR_FORCEAUTHENTICATION.
+-      SONAR_FORCEAUTHENTICATION: "false"
++      SONAR_FORCEAUTHENTICATION: "true"
+     ports:
+       - "127.0.0.1:${SONARQUBE_PORT:-9000}:9000"
+     volumes:
+--- a/run-sonar-scan.ps1
++++ b/run-sonar-scan.ps1
+@@ -7,7 +7,7 @@
+ #   $env:SONAR_TOKEN = "sqa_..."          # analysis token (My Account -> Security)
+ #   .\run-sonar-scan.ps1                  # scans, then prints the verdict
+ #
+-# Dashboard: http://localhost:9000 (default local login: admin).
++# Dashboard: http://localhost:9000 (use the protected operator credential).
+ # The token is a credential - keep it out of git (it lives in your shell
+ # env only), and never commit it to the repository.
+ 
+@@ -26,7 +26,7 @@
+ docker run --rm --network mediflow_default `
+     -v "${root}:/usr/src" `
+     -e SONAR_HOST_URL=$hostUrl `
+-    -e SONAR_TOKEN=$env:SONAR_TOKEN `
++    -e SONAR_TOKEN `
+     sonarsource/sonar-scanner-cli
+ 
+ if ($LASTEXITCODE -ne 0) {
+@@ -36,7 +36,8 @@
+ 
+ # Fetch the Quality Gate verdict from the web API.
+ Start-Sleep -Seconds 5
+-$status = Invoke-RestMethod -Uri "http://localhost:9000/api/qualitygates/project_status?projectKey=$projectKey"
++$headers = @{ Authorization = "Bearer $env:SONAR_TOKEN" }
++$status = Invoke-RestMethod -Uri "http://localhost:9000/api/qualitygates/project_status?projectKey=$projectKey" -Headers $headers
+ Write-Host ""
+ Write-Host ("Quality Gate: " + $status.projectStatus.status)
+ foreach ($c in $status.projectStatus.conditions) {
+--- a/scripts/stage4_ops.py
++++ b/scripts/stage4_ops.py
+@@ -8,12 +8,15 @@
+ 
+ import argparse
+ import base64
++import hashlib
++import hmac
+ import json
+ import os
+ import secrets
+ import socket
+ import subprocess
+ import sys
++import time
+ import urllib.error
+ import urllib.request
+ from pathlib import Path
+@@ -22,6 +25,29 @@
+ SECRET_FILE = ROOT / "secrets/stage4-verified.env"
+ PROJECT = "mediflow-stage4-verified"
+ PORTS = (5565, 5566, 8086, 9266, 6366, 3006)
++
++
++def qdrant_token(secret: str, collection: str, access: str) -> str:
++    """Issue a local collection-scoped grant; operator refresh is required weekly."""
++
++    def encode(value: dict) -> bytes:
++        return base64.urlsafe_b64encode(json.dumps(value, separators=(",", ":")).encode()).rstrip(
++            b"="
++        )
++
++    message = b".".join(
++        (
++            encode({"alg": "HS256", "typ": "JWT"}),
++            encode(
++                {
++                    "exp": int(time.time()) + 7 * 86400,
++                    "access": [{"collection": collection, "access": access}],
++                }
++            ),
++        )
++    )
++    signature = hmac.new(secret.encode(), message, hashlib.sha256).digest()
++    return (message + b"." + base64.urlsafe_b64encode(signature).rstrip(b"=")).decode()
+ 
+ 
+ def values() -> dict[str, str]:
+@@ -144,10 +170,17 @@
+             "POSTGRES_PASSWORD",
+             "ELASTIC_PASSWORD",
+             "ELASTICSEARCH_PASSWORD",
++            "ELASTICSEARCH_INGESTION_PASSWORD",
+             "JWT_SECRET_KEY",
+             "TRAFFIC_KEY_SECRET",
+         ):
+             output.write(f"{name}={secrets.token_hex(32)}\n")
++        qdrant_admin = secrets.token_hex(32)
++        output.write(f"QDRANT_ADMIN_KEY={qdrant_admin}\n")
++        output.write(f"QDRANT_QUERY_KEY={qdrant_token(qdrant_admin, 'mediflow_knowledge', 'r')}\n")
++        output.write(
++            f"QDRANT_INGESTION_KEY={qdrant_token(qdrant_admin, 'mediflow_knowledge', 'rw')}\n"
++        )
+     os.chmod(SECRET_FILE, 0o600)
+     print("PASS: private synthetic credentials generated; all disposable ports were free")
+ 
+@@ -155,13 +188,13 @@
+ def provision_search() -> None:
+     config = values()
+     admin = {"user": "elastic", "password": config["ELASTIC_PASSWORD"]}
+-    # Application can manage only its exact knowledge index, never security or other indexes.
++    # Query identity can read only; ingestion separately manages its exact index.
+     role = {
+         "cluster": ["monitor"],
+         "indices": [
+             {
+                 "names": ["mediflow_knowledge"],
+-                "privileges": ["read", "write", "create_index", "manage"],
++                "privileges": ["read", "view_index_metadata"],
+             }
+         ],
+     }
+@@ -177,6 +210,33 @@
+         **admin,
+     )
+     assert code == 200, "Application identity provisioning failed"
++    ingestion_role = {
++        "cluster": ["monitor"],
++        "indices": [
++            {
++                "names": ["mediflow_knowledge"],
++                "privileges": ["read", "write", "create_index", "manage"],
++            }
++        ],
++    }
++    assert (
++        request("/_security/role/stage4_ingestion", payload=ingestion_role, method="PUT", **admin)[
++            0
++        ]
++        == 200
++    )
++    assert (
++        request(
++            "/_security/user/stage4_ingestion",
++            method="PUT",
++            payload={
++                "password": config["ELASTICSEARCH_INGESTION_PASSWORD"],
++                "roles": ["stage4_ingestion"],
++            },
++            **admin,
++        )[0]
++        == 200
++    )
+     print("PASS: index-scoped application identity provisioned")
+ 
+ 
+@@ -189,6 +249,50 @@
+     assert request("/_security/user", **auth)[0] == 403
+     assert request("/unrelated_index", method="PUT", payload={}, **auth)[0] == 403
+     print("PASS: anonymous=401 invalid=401 authenticated=200 security=403 unrelated-index=403")
++
++
++def vector_request(path: str, *, key: str = "", payload: dict | None = None) -> tuple[int, dict]:
++    """Call only the owned local vector service; never print credentials or bodies."""
++    headers = {"Content-Type": "application/json"}
++    if key:
++        headers["api-key"] = key
++    request = urllib.request.Request(
++        "http://127.0.0.1:6366" + path,
++        headers=headers,
++        data=json.dumps(payload).encode() if payload is not None else None,
++        method="PUT" if payload is not None else "GET",
++    )
++    try:
++        with urllib.request.urlopen(request, timeout=10) as response:
++            return response.status, json.loads(response.read())
++    except urllib.error.HTTPError as exc:
++        return exc.code, {}
++
++
++def provision_vector() -> None:
++    """Operator pre-provisions a missing collection; query/ingestion stay scoped."""
++    config = values()
++    path = "/collections/mediflow_knowledge"
++    status, body = vector_request(path, key=config["QDRANT_ADMIN_KEY"])
++    if status == 404:
++        status, _ = vector_request(
++            path,
++            key=config["QDRANT_ADMIN_KEY"],
++            payload={
++                "vectors": {"size": 384, "distance": "Cosine"},
++            },
++        )
++        if status != 200:
++            raise RuntimeError("Owned vector collection provisioning failed")
++    elif status != 200 or body["result"]["config"]["params"]["vectors"]["size"] != 384:
++        raise RuntimeError("Existing vector identity/configuration mismatch; collection retained")
++    if vector_request("/collections")[0] not in (401, 403):
++        raise RuntimeError("Anonymous vector access was not rejected")
++    if vector_request(path, key=config["QDRANT_QUERY_KEY"])[0] != 200:
++        raise RuntimeError("Scoped query identity cannot read its vector collection")
++    print(
++        "PASS: operator provisioned collection; anonymous denied and scoped query access verified"
++    )
+ 
+ 
+ def probe() -> None:
+@@ -246,6 +350,8 @@
+                 "TRANSFORMERS_OFFLINE": "1",
+                 "DATABASE_URL": "postgresql+psycopg://offline:offline@127.0.0.1:9/offline",
+                 "QDRANT_URL": "http://127.0.0.1:6366",
++                "QDRANT_API_KEY": config["QDRANT_QUERY_KEY"],
++                "QDRANT_TEST_SIGNING_KEY": config["QDRANT_ADMIN_KEY"],
+                 "ELASTICSEARCH_URL": "http://127.0.0.1:9266",
+                 "ELASTICSEARCH_USERNAME": identity,
+                 "ELASTICSEARCH_PASSWORD": password,
+@@ -299,6 +405,7 @@
+         compose("up", "-d", "--wait", "db", "test-db", "elasticsearch", "qdrant")
+         verify_database_identity()
+         provision_search()
++        provision_vector()
+         search_probe()
+     elif args.action == "migrate":
+         verify_database_identity()
+--- a/scripts/test_stage1_operator_tools.py
++++ b/scripts/test_stage1_operator_tools.py
+@@ -0,0 +1,62 @@
++"""Nondestructive vector provisioning must preserve pre-existing collections."""
++
++from __future__ import annotations
++
++import unittest
++from unittest.mock import Mock, patch
++
++import stage4_ops
++
++
++class VectorProvisioningTests(unittest.TestCase):
++    """Exercise operator and application separation without contacting services."""
++
++    def test_existing_collection_requires_no_mutation(self) -> None:
++        requests = Mock(
++            side_effect=[
++                (200, {"result": {"config": {"params": {"vectors": {"size": 384}}}}}),
++                (401, {}),
++                (200, {}),
++            ]
++        )
++        with (
++            patch.object(
++                stage4_ops,
++                "values",
++                return_value={"QDRANT_ADMIN_KEY": "operator", "QDRANT_QUERY_KEY": "query"},
++            ),
++            patch.object(stage4_ops, "vector_request", requests),
++        ):
++            stage4_ops.provision_vector()
++        self.assertTrue(all("payload" not in call.kwargs for call in requests.call_args_list))
++
++    def test_missing_collection_is_created_only_by_operator(self) -> None:
++        requests = Mock(side_effect=[(404, {}), (200, {}), (401, {}), (200, {})])
++        with (
++            patch.object(
++                stage4_ops,
++                "values",
++                return_value={"QDRANT_ADMIN_KEY": "operator", "QDRANT_QUERY_KEY": "query"},
++            ),
++            patch.object(stage4_ops, "vector_request", requests),
++        ):
++            stage4_ops.provision_vector()
++        creation = requests.call_args_list[1]
++        self.assertEqual(creation.kwargs["key"], "operator")
++        self.assertEqual(creation.kwargs["payload"]["vectors"]["size"], 384)
++
++    def test_mismatched_existing_collection_is_never_replaced(self) -> None:
++        requests = Mock(
++            return_value=(200, {"result": {"config": {"params": {"vectors": {"size": 768}}}}})
++        )
++        with (
++            patch.object(stage4_ops, "values", return_value={"QDRANT_ADMIN_KEY": "operator"}),
++            patch.object(stage4_ops, "vector_request", requests),
++            self.assertRaises(RuntimeError),
++        ):
++            stage4_ops.provision_vector()
++        requests.assert_called_once()
++
++
++if __name__ == "__main__":
++    unittest.main()

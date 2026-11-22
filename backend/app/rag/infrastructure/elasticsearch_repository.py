@@ -10,6 +10,7 @@ from elasticsearch.exceptions import ConnectionError as ESConnectionError
 
 from app.core.exceptions import KnowledgeBackendUnavailableError
 from app.core.logging import get_logger
+from app.rag.infrastructure.health import failure_detail
 from app.rag.models import BackendHealth, DocumentChunk, RetrievalFilters, RetrievedCandidate
 
 logger = get_logger(__name__)
@@ -207,22 +208,36 @@ class ElasticsearchRepository:
 
     def health(self) -> BackendHealth:
         configured = bool(self._index_name)
+        detail = "unreachable"
         try:
             reachable = bool(self._client.ping())
         except Exception:
             reachable = False
+        if not reachable:
+            try:
+                # ping() deliberately collapses 401/403 into False in the SDK.
+                self._client.info()
+                reachable = True
+            except Exception as exc:
+                detail = failure_detail(exc)
         if not reachable:
             return BackendHealth(
                 name="elasticsearch",
                 reachable=False,
                 configured=configured,
                 initialized=False,
-                detail="unreachable",
+                detail=detail,
             )
         try:
             exists = bool(self._client.indices.exists(index=self._index_name))
-        except Exception:
-            exists = False
+        except Exception as exc:
+            return BackendHealth(
+                name="elasticsearch",
+                reachable=True,
+                configured=configured,
+                initialized=False,
+                detail=failure_detail(exc),
+            )
         return BackendHealth(
             name="elasticsearch",
             reachable=True,

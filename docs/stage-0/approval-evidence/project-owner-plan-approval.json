@@ -1,0 +1,26 @@
+{
+  "contract_version": "S0-RC-2",
+  "recorded_at_utc": "2026-11-19T08:18:01.475917+00:00",
+  "actor": "Requesting user in this chat",
+  "personal_name_supplied": false,
+  "source": "Actual asynchronous user response in current Codex chat",
+  "approval_question": "Do you approve the S0-RC-2 engineering plan in docs/stage-0/APPROVAL_PACKET.md: retain two current roles, separate draft acceptance from finalization, require version-bound human confirmation for actions, retain production worker requirements and original score weights, and preserve shipped features? This approves planning for synthetic testing only; it does not approve clinical use or production deployment.",
+  "answer": "Approve this engineering plan",
+  "technical_selection_delegation": "do whaever is the best",
+  "reviewed_packet": "docs/stage-0/approval-evidence/engineering-plan-reviewed.md",
+  "reviewed_packet_sha256": "0c290d8b93514fdf2da0fe8d6ce12e7c09dd031fad4cda77c1a9ee4c787ce950",
+  "approved_decision_scope": [
+    "D01 planning",
+    "D02 planning",
+    "D05 engineering target",
+    "D06 original progress weights",
+    "D07 planning"
+  ],
+  "clinical_approval": false,
+  "production_deployment_approval": false,
+  "patient_data_processing_approval": false,
+  "cloud_spend_authorization": false,
+  "qualified_clinical_reviewer_identified": false,
+  "note": "This is a faithful transcript-derived approval record, not a digital signature or an assertion of professional qualification. The original full Stage 0 gate still requires its genuine domain/operational approvals.",
+  "technical_selection_question": "What production hosting/region and identity provider should be recorded, and who are the clinical reviewer and production security/operations approvers? Supply names and roles where available, or say \u201cnot selected yet.\u201d The original full Stage 0 gate must remain conditional for genuinely missing decisions or approvals."
+}
