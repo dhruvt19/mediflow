@@ -306,7 +306,7 @@
     {
       "path": "backend/phase12_e2e/release_collection.py",
       "status": "created",
-      "sha256": "12570488bb3d1990d508283b8f0c9f6c1d8e4d0dc9df3a8d431febb74ee65e73",
+      "sha256": "321a42eb187c1cadad00c9cdb92641e3f02264d52ac80d8d7e4eeb35f2015d03",
       "reason": "Retain the reviewed release collection engineering evidence or verification contract."
     },
     {
@@ -408,7 +408,7 @@
     {
       "path": "backend/tests/test_release_collection_guards.py",
       "status": "created",
-      "sha256": "8a386719cfedc758a2712ead2cdd574bb86e0cf00b94388e2657511581c2dace",
+      "sha256": "4d05399a3d7e2024edc1e8babc43a7073f927c89f84eabc0f9b5ecb63a3ef52d",
       "reason": "Retain the reviewed test release collection guards engineering evidence or verification contract."
     },
     {

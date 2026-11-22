@@ -50,6 +50,7 @@ from phase12_e2e.release_ledger import ReleaseBudgetLedger
 
 ROOT = Path(__file__).resolve().parents[2]
 GATES = ("provider", "rag", "database", "model_regression", "performance_smoke")
+AUTHORIZATION = ROOT / "reports/ci/release-authorization.json"
 
 
 def owned_directory(candidate: Path) -> Path:
@@ -104,8 +105,9 @@ class ReleaseCollection:
     def __init__(self, output: Path, state: Path, authorization: Path) -> None:
         self.output = owned_directory(output)
         self.state = owned_directory(state)
-        self.authorization_path = owned_directory(authorization.parent) / authorization.name
-        if authorization.is_symlink() or authorization.stat().st_size > 65_536:
+        if authorization.is_symlink() or authorization.resolve(strict=True) != AUTHORIZATION:
+            raise ValueError("Use only the fixed workflow-admitted release authorization")
+        if AUTHORIZATION.stat().st_size > 65_536:
             raise ValueError("Release authorization must be bounded regular JSON")
         self.head = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
@@ -116,7 +118,7 @@ class ReleaseCollection:
         account = account_fingerprint(
             os.environ.get("STAGE2_GROQ_ACCOUNT_ID", ""), self.settings.llm_api_key
         )
-        envelope = json.loads(authorization.read_text(encoding="utf-8"))
+        envelope = json.loads(AUTHORIZATION.read_text(encoding="utf-8"))
         self.approval = verify_authorization(
             envelope,
             (ROOT / "docs/stage-2/release-approval-public.pem").read_bytes(),

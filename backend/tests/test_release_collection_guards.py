@@ -5,6 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from phase12_e2e import release_collection as collection
 from phase12_e2e import release_run_admission as admission
 from phase12_e2e.release_collection import p95
 from phase12_e2e.release_runner import signed_payload
@@ -18,6 +19,19 @@ def test_incomplete_or_invalid_latency_samples_cannot_pass(samples: list[float])
 
 def test_latency_uses_complete_sample_distribution() -> None:
     assert p95([float(value) for value in range(1, 21)]) == pytest.approx(19.05)
+
+
+def test_worker_rejects_unrelated_authorization_before_loading_settings(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    unrelated = tmp_path / "unrelated.json"
+    unrelated.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(collection, "owned_directory", lambda value: value)
+    load_settings = Mock()
+    monkeypatch.setattr(collection, "get_settings", load_settings)
+    with pytest.raises(ValueError, match="fixed workflow"):
+        collection.ReleaseCollection(tmp_path, tmp_path, unrelated)
+    load_settings.assert_not_called()
 
 
 def test_untrusted_dispatch_rejected_before_reading_credentials(
