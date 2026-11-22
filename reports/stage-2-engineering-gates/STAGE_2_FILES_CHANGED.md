@@ -96,6 +96,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **modified** `docs/stage-0/route-inventory.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
 - **modified** `docs/stage-0/scoring-contract.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
 - **modified** `docs/stage-0/validation-results.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **created** `docs/stage-2/COMPLETION_AUTHORIZATION.json` — Retain the reviewed COMPLETION AUTHORIZATION engineering evidence or verification contract.
 - **created** `docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json` — Record the concrete Stage 2 dependency risk acceptance scope, decision or procedure.
 - **created** `docs/stage-2/DEPENDENCY_RISK_APPROVAL.json` — Record the concrete Stage 2 dependency risk approval scope, decision or procedure.
 - **created** `docs/stage-2/DEPENDENCY_RISK_REVIEW.md` — Record the concrete Stage 2 dependency risk review scope, decision or procedure.
@@ -159,6 +160,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `reports/stage-2-engineering-gates/evidence/json-safe-sanitizer-tests.txt` — Retain the reviewed json safe sanitizer tests engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/legacy-forensic-preservation.json` — Retain sanitized reviewable proof for legacy forensic preservation.
 - **created** `reports/stage-2-engineering-gates/evidence/legacy-recovery-candidate.json` — Retain sanitized reviewable proof for legacy recovery candidate.
+- **created** `reports/stage-2-engineering-gates/evidence/legacy-salvage-validation.json` — Retain the reviewed legacy salvage validation engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/lifecycle-cleanup.json` — Retain sanitized reviewable proof for lifecycle cleanup.
 - **created** `reports/stage-2-engineering-gates/evidence/lifecycle-database-invariants.json` — Retain sanitized reviewable proof for lifecycle database invariants.
 - **created** `reports/stage-2-engineering-gates/evidence/lifecycle-rag-cleanup.json` — Retain sanitized reviewable proof for lifecycle rag cleanup.

@@ -568,6 +568,12 @@
       "reason": "Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval."
     },
     {
+      "path": "docs/stage-2/COMPLETION_AUTHORIZATION.json",
+      "status": "created",
+      "sha256": "8db0a14052be2138aa0de17b37bc8d81c45721e798c7df04ba4774c386db9ce9",
+      "reason": "Retain the reviewed COMPLETION AUTHORIZATION engineering evidence or verification contract."
+    },
+    {
       "path": "docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json",
       "status": "created",
       "sha256": "cfabeef0971459373297da15c105cda11badd4d9a6e5210fff1addf35d6aa86a",
@@ -606,13 +612,13 @@
     {
       "path": "docs/stage-2/HOSTED_SECURITY_REVIEW.md",
       "status": "created",
-      "sha256": "c3741eec3aa7f69f65886e90b5d26b43179c79305526696d552d2847cc369dad",
+      "sha256": "2a7d80f3ccc48a4cdfd831d4ee3d3c137834bedd97694bb5329cd2a545cae9f3",
       "reason": "Retain the failed SonarCloud result and contextual review requirements without dismissing findings."
     },
     {
       "path": "docs/stage-2/LEGACY_DATABASE_RECOVERY_PLAN.md",
       "status": "created",
-      "sha256": "58095005b9381b647e7a655b43f88d278cc5833a232c605747d9d2c9c9a2b4f5",
+      "sha256": "8f5dc770a9c7a1446279cbbc3050a826d16608c4694b80cf97620e6b14aab086",
       "reason": "Record the concrete Stage 2 legacy database recovery plan scope, decision or procedure."
     },
     {
@@ -636,7 +642,7 @@
     {
       "path": "docs/stage-2/REMAINING_GATE_EXECUTION_PLAN.md",
       "status": "created",
-      "sha256": "88c10fe4eb0cf7b8ae6ff17e40ff7e00013d9563da7de62bbdba9c3f7ba2904c",
+      "sha256": "cea27e0313f84ff2f99f8216921ce4b36e4c36480cab8a1fc8ded7de9f1ee15f",
       "reason": "Retain the reviewed REMAINING GATE EXECUTION PLAN engineering evidence or verification contract."
     },
     {
@@ -684,7 +690,7 @@
     {
       "path": "reports/stage-2-engineering-gates/REMAINING_GATE_PROGRESS.md",
       "status": "created",
-      "sha256": "92110b0d929ad4e47114487f1e8fd50ab68617a9d2d9b1bef4fa68862b7b94dd",
+      "sha256": "e6fe3780ee0ec166839c7e476ee2b4a0ad1c75b00f7706cb98855f84e94c7a95",
       "reason": "Retain the reviewed REMAINING GATE PROGRESS engineering evidence or verification contract."
     },
     {
@@ -714,7 +720,7 @@
     {
       "path": "reports/stage-2-engineering-gates/STAGE_2_FINAL_VERIFICATION.md",
       "status": "created",
-      "sha256": "d7b366028278164df7d622ac161cafd87bda106e14562267dee4f71579d033fc",
+      "sha256": "11eb387d224526fee7aff04fac0468fbcd7d6af6b8dbd444ec205d60e2fd8f70",
       "reason": "Document actual Stage 2 stage 2 final verification results, limitations and traceable evidence."
     },
     {
@@ -944,6 +950,12 @@
       "status": "created",
       "sha256": "7b1bd720073c9f8fd89a4029ed6e84020a12f46101e5b650c4f4fc604f15f401",
       "reason": "Retain sanitized reviewable proof for legacy recovery candidate."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/legacy-salvage-validation.json",
+      "status": "created",
+      "sha256": "fa581f0306227f8d5ed5087d2a26afb5f4fe48e9bdf9936bafbdf93ffb8178d2",
+      "reason": "Retain the reviewed legacy salvage validation engineering evidence or verification contract."
     },
     {
       "path": "reports/stage-2-engineering-gates/evidence/lifecycle-cleanup.json",

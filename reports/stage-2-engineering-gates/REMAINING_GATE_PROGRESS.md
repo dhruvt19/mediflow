@@ -20,9 +20,11 @@ Local retained-image probes passed with their original labels and `source_revisi
 
 ## Outstanding evidence
 
-1. The proposed bounded live execution plan in `docs/stage-2/REMAINING_GATE_EXECUTION_PLAN.md` awaits the owner's specific budget/account decision. Read-only admission preflight still rejects the existing account with three uncertain reservations; all three remain intact. No outbound provider generation was performed.
+1. The owner has reauthorized completion following the bounded live execution proposal. Execution remains limited to 72 attempts, two million reserved tokens and USD 1. A usable designated test-account credential is still missing. Read-only admission preflight still rejects the existing account with three uncertain reservations; all three remain intact. No outbound provider generation was performed.
 2. The actual trusted collector, protected environment and five exact-head passing provider/RAG/database/model/performance artifacts must still be established and executed. The existing release workflow is a validator.
 3. Source repairs require hosted analysis and contextual review of any remaining SonarCloud issue flows. No source issue was dismissed or excluded.
-4. Read-only isolated forensic inspection identified a control/WAL checkpoint mismatch. The second experiment remained unstarted and produced no recovery certificate. The original stopped legacy source, verified archive and older-backup candidate remain retained. Neither source recovery nor possible-loss acceptance nor cutover is claimed.
+4. Further isolated forensic work exported all three databases from a paused read-only reconstruction of the archived source. A fresh candidate restored all 21 user tables with matching row counts and data digests, original roles/permissions/database ownership/locales, successful heap/index checks and zero unvalidated constraints. All copies and the original remain retained. This establishes structural recovery of that reconstructed snapshot; pre-incident completeness and source cutover remain unproven. See the updated legacy recovery plan for exact provenance and limits.
+
+The subsequent browser access attempt stopped at the computer-use tool's Windows URL-verification guard. No alternate automation bypassed that guard. Unauthenticated SonarCloud calls returned no accessible project or issue details; the locally configured Sonar token belongs to the separate local service and was not sent to SonarCloud. Provide credential configuration locations privately; do not paste secrets into chat.
 
 No merge, deployment, clinical use, database cutover or reservation release is included in this follow-up.

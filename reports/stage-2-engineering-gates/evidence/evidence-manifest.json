@@ -206,6 +206,12 @@
       "original_private_sha256": "7b1bd720073c9f8fd89a4029ed6e84020a12f46101e5b650c4f4fc604f15f401"
     },
     {
+      "path": "legacy-salvage-validation.json",
+      "sha256": "fa581f0306227f8d5ed5087d2a26afb5f4fe48e9bdf9936bafbdf93ffb8178d2",
+      "bytes": 2142,
+      "original_private_sha256": null
+    },
+    {
       "path": "lifecycle-cleanup.json",
       "sha256": "31525bd163f5b18bc30540c9b798fe2d56b73ccb2859b04d0173d053bb4329b3",
       "bytes": 176,
@@ -381,8 +387,8 @@
     },
     {
       "path": "scoped-file-changes.json",
-      "sha256": "a40456b14ffe7917303669aaf1b483418de0d91eee7c0e43fed7a539f8deb70f",
-      "bytes": 66519,
+      "sha256": "665f1078b18b8c09e477945974c88dc8d9bc0995379724f37b544cebd6762868",
+      "bytes": 67139,
       "original_private_sha256": null
     },
     {

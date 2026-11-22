@@ -1,6 +1,6 @@
 # Stage 2 remaining-gate execution plan
 
-Status: execution requested by the sole owner; the specific provider budget below awaits explicit acceptance. This plan preserves the original Stage 2 requirements and acceptance thresholds.
+Status: the sole owner reauthorized completion after the outstanding blockers and this bounded execution proposal were presented. Continue within the ceilings below; no unbounded spend is inferred. A usable designated provider-test account and authenticated SonarCloud access are still unavailable. Authorization does not create credentials or prove a passing result. This plan preserves the original Stage 2 requirements and acceptance thresholds.
 
 ## Guarded provider collection
 
