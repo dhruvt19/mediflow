@@ -118,7 +118,7 @@ def main() -> int:
             raise ValueError("Only the reviewed repository decision ledger is accepted")
         result = evaluate(
             json.loads(args.report.read_text(encoding="utf-8")),
-            json.loads(args.decisions.read_text(encoding="utf-8")),
+            json.loads(reviewed.read_text(encoding="utf-8")),
             args.profile,
             args.scope,
         )

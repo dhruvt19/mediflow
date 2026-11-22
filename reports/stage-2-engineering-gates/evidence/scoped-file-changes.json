@@ -1308,7 +1308,7 @@
     {
       "path": "scripts/security_gates.py",
       "status": "created",
-      "sha256": "62a788eec888030ce5f0c95cba5b2420e26eb1e2f65aef894756a7d113acafe0",
+      "sha256": "00f9527bbc849c9b3d9f009a092d5246df24662db6daa561bc674fc2b9e41d9b",
       "reason": "Implement or validate the security gates engineering boundary; preserve real failure propagation."
     },
     {
