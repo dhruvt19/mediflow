@@ -45,7 +45,7 @@ jobs:
           mkdir -p reports/ci
           test "$(git rev-parse HEAD)" = "$SOURCE_REVISION"
           git rev-parse HEAD > reports/ci/source-commit.txt
-          python -m pip install PyYAML==6.0.3 markdown-it-py==4.3.0 mdurl==0.1.2
+          python -m pip install --only-binary=:all: PyYAML==6.0.3 markdown-it-py==4.3.0 mdurl==0.1.2
           python scripts/engineering_gates.py workflow .github/workflows/ci.yml
           python scripts/engineering_gates.py workflow .github/workflows/release-checks.yml
           python scripts/check_change_contract.py --event "$GITHUB_EVENT_PATH"
@@ -81,7 +81,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: mkdir -p ../reports/ci
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=low
       - run: npx --no-install next typegen
       - run: npm run type-check
@@ -154,7 +154,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
         working-directory: frontend
       - run: python scripts/verify_engineering_failures.py --evidence-dir reports/ci/negative-gates
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -181,7 +181,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
         working-directory: frontend
       - name: Fetch pinned disposable service images
         run: |

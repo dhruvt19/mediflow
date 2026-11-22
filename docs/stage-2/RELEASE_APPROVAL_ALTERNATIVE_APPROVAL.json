@@ -1,0 +1,11 @@
+{
+  "actual_response": "Approve the private-repository alternative",
+  "owner": "Sole project owner (GitHub dhruvt19)",
+  "recorded_utc": "2026-11-22T11:43:18.047896+00:00",
+  "plan_sha256": "7dc9f689e348c6cf0748d6140f0d262023281c9287c7c93620ea50d90581b588",
+  "original_native_reviewers_unavailable": true,
+  "repository_visibility_change_authorized": false,
+  "billing_upgrade_authorized": false,
+  "provider_test_cost_ceiling_usd": 1,
+  "production_or_clinical_approval": false
+}

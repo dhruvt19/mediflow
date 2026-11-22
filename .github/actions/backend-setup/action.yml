@@ -24,19 +24,22 @@ runs:
     - name: Bootstrap supported packaging tools
       shell: bash
       working-directory: backend
-      run: python -m pip install -r constraints-bootstrap.txt --report ../reports/ci/bootstrap-install.json
+      run: >-
+        python -m pip install --only-binary=:all: -r constraints-bootstrap.txt --report ../reports/ci/bootstrap-install.json
     - name: Install CPU inference runtime
       shell: bash
       working-directory: backend
-      run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu --report ../reports/ci/torch-install.json
+      run: >-
+        python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu --report ../reports/ci/torch-install.json
     - name: Install declared backend and test dependencies
       shell: bash
       working-directory: backend
       run: |
-        python -m pip install --no-build-isolation -c constraints-runtime-py312-linux.txt -c constraints-ci.txt -c constraints-bootstrap.txt -e ".[dev]" --report ../reports/ci/backend-install.json
+        python -m pip install --only-binary=:all: --no-build-isolation -c constraints-runtime-py312-linux.txt -c constraints-ci.txt -c constraints-bootstrap.txt -e ".[dev]" --report ../reports/ci/backend-install.json
         python -m pip check
     - name: Install advisory tools
       if: inputs.audit-tools == 'true'
       shell: bash
       working-directory: ${{ github.workspace }}
-      run: python -m pip install -r scripts/requirements-audit.txt -c backend/constraints-runtime-py312-linux.txt -c backend/constraints-ci.txt -c backend/constraints-bootstrap.txt
+      run: >-
+        python -m pip install --only-binary=:all: -r scripts/requirements-audit.txt -c backend/constraints-runtime-py312-linux.txt -c backend/constraints-ci.txt -c backend/constraints-bootstrap.txt

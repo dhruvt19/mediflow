@@ -107,6 +107,8 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `docs/stage-2/LEGACY_DATABASE_RECOVERY_PLAN.md` — Record the concrete Stage 2 legacy database recovery plan scope, decision or procedure.
 - **created** `docs/stage-2/PUBLICATION_APPROVAL.json` — Retain the actual owner approval and its exact reviewed source/plan scope.
 - **created** `docs/stage-2/PUBLICATION_PLAN.md` — Record the concrete Stage 2 publication plan scope, decision or procedure.
+- **created** `docs/stage-2/RELEASE_APPROVAL_ALTERNATIVE_APPROVAL.json` — Retain the reviewed RELEASE APPROVAL ALTERNATIVE APPROVAL engineering evidence or verification contract.
+- **created** `docs/stage-2/RELEASE_APPROVAL_ALTERNATIVE_PLAN.md` — Retain the reviewed RELEASE APPROVAL ALTERNATIVE PLAN engineering evidence or verification contract.
 - **created** `docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md` — Record the concrete Stage 2 release verification contract scope, decision or procedure.
 - **created** `docs/stage-2/REMAINING_GATE_EXECUTION_PLAN.md` — Retain the reviewed REMAINING GATE EXECUTION PLAN engineering evidence or verification contract.
 - **modified** `frontend/Dockerfile` — Keep canonical Node/build output in a smaller pinned nonroot runtime with real checksum-verified OS fixes.
@@ -129,6 +131,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `reports/stage-2-engineering-gates/evidence/actual-image-provenance.json` — Retain sanitized reviewable proof for actual image provenance.
 - **created** `reports/stage-2-engineering-gates/evidence/actual-image-startup-cleanup.json` — Retain sanitized reviewable proof for actual image startup cleanup.
 - **created** `reports/stage-2-engineering-gates/evidence/actual-image-startup.json` — Retain sanitized reviewable proof for actual image startup.
+- **created** `reports/stage-2-engineering-gates/evidence/authenticated-sonar-review.json` — Retain the reviewed authenticated sonar review engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/backend-engineering-security.json` — Retain sanitized reviewable proof for backend engineering security.
 - **created** `reports/stage-2-engineering-gates/evidence/baseline-manifest.json` — Retain sanitized reviewable proof for baseline manifest.
 - **created** `reports/stage-2-engineering-gates/evidence/connected-cleanup.json` — Retain sanitized reviewable proof for connected cleanup.

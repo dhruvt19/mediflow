@@ -18,7 +18,7 @@
     {
       "path": ".github/actions/backend-setup/action.yml",
       "status": "created",
-      "sha256": "3077c0b214e1b4872fec995b0675ad6da8719e81d6c97922c45e587b37f2126a",
+      "sha256": "470b534d8ed2746c51f174cb9e134ccc7406d6c39fef3e0ad36d88633dbffde2",
       "reason": "Install the pinned canonical CPU backend and declared audit/quality tooling."
     },
     {
@@ -30,7 +30,7 @@
     {
       "path": ".github/workflows/ci.yml",
       "status": "modified",
-      "sha256": "c98477c535f16c75593a2ecd4a8aa6ae69f807a4726538505aacc1beaa556195",
+      "sha256": "74bffce2d6612d3ff643e9edd916a67b496f9362401505033f1c1261be7269c8",
       "reason": "Run all mandatory provider-free PR gates on the exact head with failure-sensitive aggregation."
     },
     {
@@ -102,13 +102,13 @@
     {
       "path": "backend/Dockerfile",
       "status": "modified",
-      "sha256": "c35f0bffd462ac1b259f8ed3d824f4e57ea1a4692bf6ffb9f0540912301a3062",
+      "sha256": "361d5667772c3782eff9d6b64c18f9cabe0aad473a3d14a4f83e8c80fd4b1e95",
       "reason": "Constrain/install real CPU dependencies, retain provenance, fix packaging metadata and apply reviewed OS updates."
     },
     {
       "path": "backend/Dockerfile.quality",
       "status": "created",
-      "sha256": "1bc906df7303d64300a22cc834428a09a785aec468221b6eb0d1546a59981843",
+      "sha256": "fb785ed01199314de81bd6dce84492332cf941eb92ba7515deae5b57330c28b8",
       "reason": "Create a fresh nonroot canonical dev/audit environment with actual test resources and no API healthcheck."
     },
     {
@@ -612,7 +612,7 @@
     {
       "path": "docs/stage-2/HOSTED_SECURITY_REVIEW.md",
       "status": "created",
-      "sha256": "2a7d80f3ccc48a4cdfd831d4ee3d3c137834bedd97694bb5329cd2a545cae9f3",
+      "sha256": "13bd6ab617d57ebde3d00ed90fc614336c7e24b965388c8a1afcadf9202eb814",
       "reason": "Retain the failed SonarCloud result and contextual review requirements without dismissing findings."
     },
     {
@@ -634,6 +634,18 @@
       "reason": "Record the concrete Stage 2 publication plan scope, decision or procedure."
     },
     {
+      "path": "docs/stage-2/RELEASE_APPROVAL_ALTERNATIVE_APPROVAL.json",
+      "status": "created",
+      "sha256": "63e6a323b584f697181a416cb1c8ec46f10651c6d2f33f168cd26e959072f2ee",
+      "reason": "Retain the reviewed RELEASE APPROVAL ALTERNATIVE APPROVAL engineering evidence or verification contract."
+    },
+    {
+      "path": "docs/stage-2/RELEASE_APPROVAL_ALTERNATIVE_PLAN.md",
+      "status": "created",
+      "sha256": "7dc9f689e348c6cf0748d6140f0d262023281c9287c7c93620ea50d90581b588",
+      "reason": "Retain the reviewed RELEASE APPROVAL ALTERNATIVE PLAN engineering evidence or verification contract."
+    },
+    {
       "path": "docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md",
       "status": "created",
       "sha256": "8ad0da84a6cca35c783efde6839524c86bec6c20c68bbadfef850e919a6f5fa5",
@@ -648,7 +660,7 @@
     {
       "path": "frontend/Dockerfile",
       "status": "modified",
-      "sha256": "985c93572171bdb2d35bed589dd6fec3090ed654a045dc22b8d9c807e53d422d",
+      "sha256": "ca939d5477dd74cc21630ec62d075e69f33fefc47f9d5dd7990ce1598842a9b4",
       "reason": "Keep canonical Node/build output in a smaller pinned nonroot runtime with real checksum-verified OS fixes."
     },
     {
@@ -764,6 +776,12 @@
       "status": "created",
       "sha256": "465600be7c2922856ab5196ba7593e69b56c1d9d27c91970d24f4327e7d8bc62",
       "reason": "Retain sanitized reviewable proof for actual image startup."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/authenticated-sonar-review.json",
+      "status": "created",
+      "sha256": "87da9d104e6047481d7aa255f8a778cf3456ef184bee60c19cd3b76a989a725e",
+      "reason": "Retain the reviewed authenticated sonar review engineering evidence or verification contract."
     },
     {
       "path": "reports/stage-2-engineering-gates/evidence/backend-engineering-security.json",

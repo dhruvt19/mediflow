@@ -26,6 +26,12 @@
       "original_private_sha256": "465600be7c2922856ab5196ba7593e69b56c1d9d27c91970d24f4327e7d8bc62"
     },
     {
+      "path": "authenticated-sonar-review.json",
+      "sha256": "87da9d104e6047481d7aa255f8a778cf3456ef184bee60c19cd3b76a989a725e",
+      "bytes": 1561,
+      "original_private_sha256": null
+    },
+    {
       "path": "backend-engineering-security.json",
       "sha256": "7c0f4208f896972f2bb2320e9e6676237d795329dd81d87825d1a2040cf02fe4",
       "bytes": 236,
@@ -387,8 +393,8 @@
     },
     {
       "path": "scoped-file-changes.json",
-      "sha256": "665f1078b18b8c09e477945974c88dc8d9bc0995379724f37b544cebd6762868",
-      "bytes": 67139,
+      "sha256": "dabbcaccfd34fae366a56b7de74006cd3f5378c8137006aa5147efa5ef48509e",
+      "bytes": 68097,
       "original_private_sha256": null
     },
     {

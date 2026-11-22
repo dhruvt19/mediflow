@@ -1,6 +1,6 @@
 # Hosted security review
 
-Status: OPEN. SonarCloud Code Analysis reports an E security rating on draft PR 1. It is not one of the two protected GitHub Actions contexts, but its failure remains visible and prevents a claim that all project security checks are green. No exclusion, quality-profile weakening or issue dismissal was performed.
+Status: OPEN. The authenticated review reduced the observed SonarCloud security rating from E to C on draft PR 1; remaining installation-control findings still prevent A. It is not one of the two protected GitHub Actions contexts, but its failure remains visible and prevents a claim that all project security checks are green. No exclusions, quality-profile weakening or acceptance of unresolved vulnerability risk occurred. Six findings now have individual, evidence-backed false-positive decisions, described below. Earlier paragraphs retain historical observations.
 
 ## Implemented repairs
 
@@ -33,3 +33,16 @@ The read-only Windows browser fallback ended at its URL-verification guard; no a
 Verified engineering head 49b0399b3ab8072189dfac1666d73f5b7d79b2be has a separate failed SonarCloud check 137094844276. Its failure is retained in the hosted completion summary; the seven passing mandatory GitHub Actions jobs do not override it.
 
 Latest reviewed engineering head `494ff4b0e123e5d38814fe685604462cee96e535` passed all seven mandatory jobs in run `44992425668`. Its separate SonarCloud check `137116357006` remains failed with an E security rating. Current annotations include the bounded dependency-ledger read, receipt-validated Docker inspection and intentionally unavailable passwordless offline database URI; these require contextual issue-flow review. No analyzer failure was dismissed. The subsequent Windows browser attempt again stopped at its URL-verification guard. Direct unauthenticated project and quality-gate APIs returned 404 and issue search returned no accessible results, which is not evidence that issues are absent. The only configured Sonar credential found belongs to local SonarQube; it was not sent to SonarCloud.
+
+## Authenticated issue-flow review
+
+The owner subsequently authenticated SonarCloud. Its actual source/flow view at `f1dde08d49b6bb537a5900b80d3348f0e32c03a7` exposed 22 security findings, beyond the limited GitHub annotations. Six specific false-positive decisions were saved with their rationales; optional sharing of those review comments for analyzer improvement was disabled. This was an owner-authorized engineering review, not an invented independent human sign-off.
+
+- `AaIAAkHDPPyy7kuXI2hk`: the displayed path flow follows the fixed `--scope` enum into JSON contents, not into the filename. Output separately requires canonical owned-root/suffix/no-overwrite checks. Traversal and preservation regressions pass.
+- `AaIAAkFtPPyy7kuXI2gw`: immediately before Docker, the target must equal a fixed prefix/suffix around exactly 16 lowercase hexadecimal characters. Argument-list execution has no shell and uses `--`; tampered receipts are rejected before invocation. Immutable ownership checks remain afterward.
+- `AaIAMotkPBfIgpF_EN-y`: the flagged passwordless URI is an unavailable loopback-port-9 offline target, not a provisioned PostgreSQL service. Actual acceptance databases use generated credentials and owned receipts. No fictitious hardcoded password was added to silence this finding.
+- `AaIAAkHLPPyy7kuXI2hv`, `AaIAAkGkPPyy7kuXI2g8`, `AaIAAkGkPPyy7kuXI2hC`: these three bootstrap commands consume the checked-in bootstrap requirements, where all four distributions have exact `==` pins. The runtime copy uses the same file at `/tmp/constraints-bootstrap.txt`. The actual installed graph and image provenance also enforce the complete constrained versions. No floating-version exception was granted.
+
+The remaining 16 installation-control findings are addressed by wheel-only Python dependency installation and disabled npm lifecycle scripts in the five reviewed CI/build definitions. Actual clean installs, frontend tests/builds and production-image checks must pass before these changes are certified. Local editable/first-party packaging still executes only the reviewed repository build backend with frozen bootstrap tools; `--only-binary=:all:` restricts third-party dependency resolution and is not represented as disabling first-party builds.
+
+Evidence: `evidence/authenticated-sonar-review.json`, private rendered issue-flow/decision snapshots under `audit/stage-2/sonar-*-review.txt` and `sonar-*-decision.txt`, plus `sonar-reviewed-security-C.jpg`. A new hosted analysis is required to establish A; this review alone does not claim a green quality gate.

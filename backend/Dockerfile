@@ -6,16 +6,16 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml alembic.ini ./
 COPY constraints-runtime-py312-linux.txt constraints-bootstrap.txt ./
-RUN pip install --no-cache-dir --report provenance-bootstrap.json -r constraints-bootstrap.txt \
-    && pip install --no-cache-dir --report provenance-torch.json \
+RUN pip install --only-binary=:all: --no-cache-dir --report provenance-bootstrap.json -r constraints-bootstrap.txt \
+    && pip install --only-binary=:all: --no-cache-dir --report provenance-torch.json \
         --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu \
     && python -c "import tomllib; from pathlib import Path; p=tomllib.loads(Path('pyproject.toml').read_text()); Path('runtime-requirements.txt').write_text(chr(10).join(p['project']['dependencies']))" \
-    && pip install --no-cache-dir --report provenance-runtime.json \
+    && pip install --only-binary=:all: --no-cache-dir --report provenance-runtime.json \
         -c constraints-runtime-py312-linux.txt -c constraints-bootstrap.txt -r runtime-requirements.txt
 COPY README.md ./README.md
 COPY app ./app
 COPY alembic ./alembic
-RUN pip install --no-cache-dir --no-build-isolation --report provenance-application.json \
+RUN pip install --only-binary=:all: --no-cache-dir --no-build-isolation --report provenance-application.json \
         -c constraints-runtime-py312-linux.txt -c constraints-bootstrap.txt . \
     && pip check
 
@@ -23,7 +23,7 @@ FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb
 
 # Uninstall the base pip metadata before merging the verified build installation.
 COPY constraints-bootstrap.txt /tmp/constraints-bootstrap.txt
-RUN pip install --no-cache-dir -r /tmp/constraints-bootstrap.txt \
+RUN pip install --only-binary=:all: --no-cache-dir -r /tmp/constraints-bootstrap.txt \
     && rm /tmp/constraints-bootstrap.txt
 
 RUN apt-get update \
