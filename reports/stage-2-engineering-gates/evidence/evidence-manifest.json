@@ -381,8 +381,8 @@
     },
     {
       "path": "scoped-file-changes.json",
-      "sha256": "ab84057b43588b76a839f2a9a41187fc28aa8a7ccd5ca2be08fac35d72243c74",
-      "bytes": 65536,
+      "sha256": "603abdd62f650a5872ba4398d1be2ecacbadb47bdbc51a8bcfac3cb5523f4532",
+      "bytes": 66519,
       "original_private_sha256": null
     },
     {

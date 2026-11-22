@@ -26,6 +26,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **modified** `backend/app/core/exceptions.py` — Type exception/request boundaries without broad typing suppression.
 - **modified** `backend/app/core/logging.py` — Use an explicit dynamic handler marker while preserving handler behavior.
 - **modified** `backend/app/core/observability.py` — Type nullable identifiers/outcomes and explicit telemetry markers.
+- **created** `backend/app/core/operator_evidence.py` — Retain the reviewed operator evidence engineering evidence or verification contract.
 - **modified** `backend/app/evaluation/cli.py` — Remove redundant late imports/shadowing.
 - **modified** `backend/app/evaluation/configuration.py` — Use explicit NaN validation.
 - **modified** `backend/app/evaluation/datasets/validation.py` — Remove accidental implicit concatenation diagnostic without changing validation output.
@@ -34,6 +35,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **modified** `backend/app/mcp/client.py` — Use explicit SDK import and remove redundant catch/rethrow.
 - **modified** `backend/app/mcp/server.py` — Use explicit SDK types import.
 - **modified** `backend/app/services/patient_intake_service.py` — Remove an unused result binding without removing its underlying call.
+- **modified** `backend/app/usage_controls.py` — Retain the reviewed usage controls engineering evidence or verification contract.
 - **created** `backend/constraints-bootstrap.txt` — Pin reviewed packaging/bootstrap versions.
 - **modified** `backend/constraints-ci.txt` — Pin strict typing tool and required transitive versions.
 - **modified** `backend/offline-tests.json` — Add ownership guards and expose the exact existing optional historical replay policy.
@@ -45,6 +47,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `backend/phase12_e2e/model-lock.json` — Record exact public model revisions, selected file sizes and upstream checksums.
 - **created** `backend/phase12_e2e/prepare_models.py` — Download anonymously and verify all locked public model files.
 - **created** `backend/phase12_e2e/prepare_rag.py` — Ingest the committed synthetic corpus through actual local embedding and authenticated repositories.
+- **created** `backend/phase12_e2e/release_budget.py` — Retain the reviewed release budget engineering evidence or verification contract.
 - **modified** `backend/phase12_e2e/storage.py` — Expose a guarded missing-namespace probe without changing protected default targets.
 - **modified** `backend/phase12_e2e/test_lifecycle.py` — Exercise the same missing-namespace invariant through the storage contract.
 - **created** `backend/pylint-baseline.json` — Bind every current diagnostic/count/complexity to its owner and rationale; allow no new errors.
@@ -53,6 +56,8 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **modified** `backend/tests/conftest.py` — Require owned receipt, effective target and live cluster verification before schema setup/teardown; use an unavailable fallback endpoint.
 - **modified** `backend/tests/test_database_safety.py` — Prove missing configuration and shared targets are refused before any connection while preserving existing protected-port guards.
 - **modified** `backend/tests/test_mf25_transport_integration.py` — Execute the required separate real frontend/PostgreSQL transport configuration.
+- **created** `backend/tests/test_operator_evidence.py` — Retain the reviewed test operator evidence engineering evidence or verification contract.
+- **created** `backend/tests/test_release_budget.py` — Retain the reviewed test release budget engineering evidence or verification contract.
 - **created** `backend/tests/test_stage2_cli_boundaries.py` — Reject unowned model outputs and tampered Docker inspection receipts before side effects.
 - **created** `backend/tests/test_stage2_cors.py` — Verify cross-origin payload rejection and traced preflight behavior.
 - **created** `backend/tests/test_stage2_ephemeral_guards.py` — Reject protected ports and ownership/resource substitution before database contact.
@@ -102,6 +107,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `docs/stage-2/PUBLICATION_APPROVAL.json` — Retain the actual owner approval and its exact reviewed source/plan scope.
 - **created** `docs/stage-2/PUBLICATION_PLAN.md` — Record the concrete Stage 2 publication plan scope, decision or procedure.
 - **created** `docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md` — Record the concrete Stage 2 release verification contract scope, decision or procedure.
+- **created** `docs/stage-2/REMAINING_GATE_EXECUTION_PLAN.md` — Retain the reviewed REMAINING GATE EXECUTION PLAN engineering evidence or verification contract.
 - **modified** `frontend/Dockerfile` — Keep canonical Node/build output in a smaller pinned nonroot runtime with real checksum-verified OS fixes.
 - **modified** `frontend/package-lock.json` — Patch seven moderate transitive application dependency findings without force/major framework replacement.
 - **created** `frontend/runtime-os-lock.json` — Pin reviewed Debian libc package architecture/version/payload SHA256.
@@ -109,6 +115,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **modified** `frontend/tests/transport-postgres.integration.test.ts` — Fail outside guarded connected execution instead of silently skipping.
 - **modified** `frontend/vitest.config.ts` — Require real ordinary unit selections and separate the mandatory connected transport suite.
 - **created** `frontend/vitest.connected.config.ts` — Select only the guarded connected transport test with the required environment.
+- **created** `reports/stage-2-engineering-gates/REMAINING_GATE_PROGRESS.md` — Retain the reviewed REMAINING GATE PROGRESS engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/STAGE_2_CI_CD_GATES.md` — Document actual Stage 2 stage 2 ci cd gates results, limitations and traceable evidence.
 - **created** `reports/stage-2-engineering-gates/STAGE_2_DEPENDENCY_SECURITY.md` — Document actual Stage 2 stage 2 dependency security results, limitations and traceable evidence.
 - **created** `reports/stage-2-engineering-gates/STAGE_2_ENVIRONMENT_REPRODUCIBILITY.md` — Document actual Stage 2 stage 2 environment reproducibility results, limitations and traceable evidence.
@@ -219,6 +226,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `scripts/test_engineering_workspace.py` — Verify file, executable, image-argument and fresh-install boundaries.
 - **created** `scripts/test_pylint_baseline.py` — Verify stable directed-cycle identity without allowing changed edges or added diagnostics.
 - **created** `scripts/test_security_gates.py` — Verify exact advisory decisions, trusted CPU-wheel provenance, private-value removal and JSON/header redaction without metric corruption.
+- **modified** `scripts/test_stage1_operator_tools.py` — Retain the reviewed test stage1 operator tools engineering evidence or verification contract.
 - **created** `scripts/tool-lock.json` — Implement or validate the tool-lock engineering boundary; preserve real failure propagation.
 - **created** `scripts/verify_engineering_failures.py` — Implement or validate the verify engineering failures engineering boundary; preserve real failure propagation.
 - **created** `scripts/verify_engineering_images.py` — Implement or validate the verify engineering images engineering boundary; preserve real failure propagation.

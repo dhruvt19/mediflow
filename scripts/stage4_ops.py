@@ -306,8 +306,10 @@ def probe() -> None:
 
 
 def offline_tests() -> None:
+    if sys.argv[2:]:
+        raise ValueError("This operator action accepts no forwarded Python or pytest options")
     subprocess.run(
-        [sys.executable, str(ROOT / "backend/run_offline_tests.py"), *sys.argv[2:]],
+        [sys.executable, str(ROOT / "backend/run_offline_tests.py")],
         cwd=ROOT / "backend",
         check=True,
     )

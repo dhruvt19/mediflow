@@ -22,7 +22,12 @@ def name(value: str) -> str:
 
 
 def audit_locked_local_build(
-    key: str, version: str, provenance: Path, output: Path
+    key: str,
+    version: str,
+    provenance: Path,
+    output: Path,
+    *,
+    workspace: EngineeringWorkspace | None = None,
 ) -> tuple[dict, dict]:
     """Audit a public release only after proving the exact official CPU wheel identity."""
     root = Path(__file__).resolve().parents[1]
@@ -31,6 +36,9 @@ def audit_locked_local_build(
     ]
     if version != lock["installed_version"]:
         raise ValueError("Unreviewed local-build dependency version")
+    boundary = workspace or EngineeringWorkspace()
+    provenance = boundary.existing_report(provenance)
+    output = boundary.new_report(output)
     installs = json.loads(provenance.read_text(encoding="utf-8"))["install"]
     matching = [entry for entry in installs if name(entry["metadata"]["name"]) == key]
     if len(matching) != 1:

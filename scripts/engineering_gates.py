@@ -43,10 +43,13 @@ def validate_junit(path: Path, optional_archives: frozenset[str] = frozenset()) 
     return totals
 
 
-def validate_release(path: Path, expected_head: str) -> dict[str, Any]:
+def validate_release(
+    path: Path, expected_head: str, *, workspace: EngineeringWorkspace | None = None
+) -> dict[str, Any]:
     """A missing, failed, skipped or wrong-revision evaluation cannot release."""
     if not re.fullmatch(r"[0-9a-f]{40}", expected_head):
         raise ValueError("An exact source commit is required")
+    path = (workspace or EngineeringWorkspace()).existing_report(path)
     evidence = json.loads(path.read_text(encoding="utf-8"))
     required = {"provider", "rag", "database", "model_regression", "performance_smoke"}
     gates = evidence.get("gates", {})

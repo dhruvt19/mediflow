@@ -11,6 +11,18 @@ import stage4_ops
 class VectorProvisioningTests(unittest.TestCase):
     """Exercise operator and application separation without contacting services."""
 
+    def test_offline_operator_action_refuses_forwarded_plugins_before_execution(self) -> None:
+        with (
+            patch.object(
+                stage4_ops.sys, "argv", ["stage4_ops", "offline-tests", "-p", "untrusted"]
+            ),
+            patch.object(
+                stage4_ops.subprocess, "run", side_effect=AssertionError("Execution forbidden")
+            ),
+            self.assertRaises(ValueError),
+        ):
+            stage4_ops.offline_tests()
+
     def test_existing_collection_requires_no_mutation(self) -> None:
         requests = Mock(
             side_effect=[

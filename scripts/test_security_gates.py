@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from audit_installed_dependencies import audit_locked_local_build
+from engineering_workspace import EngineeringWorkspace
 from sanitize_ci_evidence import sanitize
 from security_gates import decision_digest, evaluate, findings, identity
 
@@ -19,7 +20,9 @@ class SecurityGateTests(unittest.TestCase):
     def test_unverified_cpu_wheel_cannot_use_public_release_audit(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            provenance = root / "installation.json"
+            folder = root / "reports/ci"
+            folder.mkdir(parents=True)
+            provenance = folder / "installation.json"
             provenance.write_text(
                 json.dumps(
                     {
@@ -41,11 +44,19 @@ class SecurityGateTests(unittest.TestCase):
             ):
                 with self.assertRaises(ValueError):
                     audit_locked_local_build(
-                        "torch", "2.15.0+cpu", provenance, root / "output.json"
+                        "torch",
+                        "2.15.0+cpu",
+                        provenance,
+                        folder / "output.json",
+                        workspace=EngineeringWorkspace(root),
                     )
                 with self.assertRaises(ValueError):
                     audit_locked_local_build(
-                        "torch", "2.15.0+gpu", provenance, root / "output.json"
+                        "torch",
+                        "2.15.0+gpu",
+                        provenance,
+                        folder / "output.json",
+                        workspace=EngineeringWorkspace(root),
                     )
 
     def test_advisory_decision_is_exact_expiring_and_scope_bound(self) -> None:

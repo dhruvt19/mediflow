@@ -148,6 +148,12 @@
       "reason": "Type nullable identifiers/outcomes and explicit telemetry markers."
     },
     {
+      "path": "backend/app/core/operator_evidence.py",
+      "status": "created",
+      "sha256": "c0a5ddfab70738b09dd1e572baf159da6252e313096392470c5e095b650559b1",
+      "reason": "Retain the reviewed operator evidence engineering evidence or verification contract."
+    },
+    {
       "path": "backend/app/evaluation/cli.py",
       "status": "modified",
       "sha256": "fa645e45be62082095f48cf0b93fce782d54a7fc15553068e6644d9d2a0c4896",
@@ -196,6 +202,12 @@
       "reason": "Remove an unused result binding without removing its underlying call."
     },
     {
+      "path": "backend/app/usage_controls.py",
+      "status": "modified",
+      "sha256": "5e8a699284b4948f7bd4edb78750b352ed6f0595814ebfef04afece3a6fdeba0",
+      "reason": "Retain the reviewed usage controls engineering evidence or verification contract."
+    },
+    {
       "path": "backend/constraints-bootstrap.txt",
       "status": "created",
       "sha256": "6bda3ae47e1c93ef13115cc75709f0144afa5553666feaf92ae57537f3d5b32e",
@@ -210,7 +222,7 @@
     {
       "path": "backend/offline-tests.json",
       "status": "modified",
-      "sha256": "6d925b2799c8bc0cdaade556e8740a4c1faef5773ced3dea6a0e9405af5fdcff",
+      "sha256": "0a748cc5b9c8f129975276d7c7e28fe32d1b19460376c47a865eea962a13239d",
       "reason": "Add ownership guards and expose the exact existing optional historical replay policy."
     },
     {
@@ -262,6 +274,12 @@
       "reason": "Ingest the committed synthetic corpus through actual local embedding and authenticated repositories."
     },
     {
+      "path": "backend/phase12_e2e/release_budget.py",
+      "status": "created",
+      "sha256": "b5694ba0d9031b4d2336f4d2409a7af9036a1ce35992961bc6b9a405c4bea414",
+      "reason": "Retain the reviewed release budget engineering evidence or verification contract."
+    },
+    {
       "path": "backend/phase12_e2e/storage.py",
       "status": "modified",
       "sha256": "d11e5dedb2d62dbcffc5b1ffa06ef1c6d9e3179dc60031dc6cca3d190e7a1b74",
@@ -308,6 +326,18 @@
       "status": "modified",
       "sha256": "b87b29b0706ee0a2b291064ad44cc3dd1557fff403714989aaf757000815fc28",
       "reason": "Execute the required separate real frontend/PostgreSQL transport configuration."
+    },
+    {
+      "path": "backend/tests/test_operator_evidence.py",
+      "status": "created",
+      "sha256": "946ac2a32269c4f2ed8a01c9e819706c6cbbc47fdd3b80d8fd32f8ff9138edf9",
+      "reason": "Retain the reviewed test operator evidence engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/tests/test_release_budget.py",
+      "status": "created",
+      "sha256": "beaaa8f9740ba8e7670e4c7d2baff00699c73a858e7d57603a3db424b17dbbc3",
+      "reason": "Retain the reviewed test release budget engineering evidence or verification contract."
     },
     {
       "path": "backend/tests/test_stage2_cli_boundaries.py",
@@ -576,13 +606,13 @@
     {
       "path": "docs/stage-2/HOSTED_SECURITY_REVIEW.md",
       "status": "created",
-      "sha256": "10adbfd0f33c26a9d844771982369e8fc9831bb464faf183d08658b130521b33",
+      "sha256": "c3741eec3aa7f69f65886e90b5d26b43179c79305526696d552d2847cc369dad",
       "reason": "Retain the failed SonarCloud result and contextual review requirements without dismissing findings."
     },
     {
       "path": "docs/stage-2/LEGACY_DATABASE_RECOVERY_PLAN.md",
       "status": "created",
-      "sha256": "182c1a240a557b242b99b017ee52ccd7f3278d5ae814775ddd37e4f091fc0e7d",
+      "sha256": "58095005b9381b647e7a655b43f88d278cc5833a232c605747d9d2c9c9a2b4f5",
       "reason": "Record the concrete Stage 2 legacy database recovery plan scope, decision or procedure."
     },
     {
@@ -602,6 +632,12 @@
       "status": "created",
       "sha256": "8ad0da84a6cca35c783efde6839524c86bec6c20c68bbadfef850e919a6f5fa5",
       "reason": "Record the concrete Stage 2 release verification contract scope, decision or procedure."
+    },
+    {
+      "path": "docs/stage-2/REMAINING_GATE_EXECUTION_PLAN.md",
+      "status": "created",
+      "sha256": "88c10fe4eb0cf7b8ae6ff17e40ff7e00013d9563da7de62bbdba9c3f7ba2904c",
+      "reason": "Retain the reviewed REMAINING GATE EXECUTION PLAN engineering evidence or verification contract."
     },
     {
       "path": "frontend/Dockerfile",
@@ -644,6 +680,12 @@
       "status": "created",
       "sha256": "717b3d5b97aebb1835c093cf939140c842cd30501ddac176d9eae9a2a9e4e577",
       "reason": "Select only the guarded connected transport test with the required environment."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/REMAINING_GATE_PROGRESS.md",
+      "status": "created",
+      "sha256": "92110b0d929ad4e47114487f1e8fd50ab68617a9d2d9b1bef4fa68862b7b94dd",
+      "reason": "Retain the reviewed REMAINING GATE PROGRESS engineering evidence or verification contract."
     },
     {
       "path": "reports/stage-2-engineering-gates/STAGE_2_CI_CD_GATES.md",
@@ -1206,7 +1248,7 @@
     {
       "path": "scripts/audit_installed_dependencies.py",
       "status": "created",
-      "sha256": "860949d8344b19654243196eac12a2b25b7111605020ebeb454504e974527906",
+      "sha256": "9df272f0eb7eb5d1a62f42b93e79bbb75ed5d267201869128bd0381320f75269",
       "reason": "Implement or validate the audit installed dependencies engineering boundary; preserve real failure propagation."
     },
     {
@@ -1230,13 +1272,13 @@
     {
       "path": "scripts/engineering_gates.py",
       "status": "created",
-      "sha256": "edaae3ec87c428eba3ed199eb911883288d0e66d0e792f74f52133fb73b51de8",
+      "sha256": "5e71d4d18e832ef991d8afbf710a1f33b286e7a9785b0bc132dd3a4f9fad37dc",
       "reason": "Implement or validate the engineering gates engineering boundary; preserve real failure propagation."
     },
     {
       "path": "scripts/engineering_workspace.py",
       "status": "created",
-      "sha256": "e7ab43307b0cd8a11448123c984de6c6457fe50e993427fdefa28970bc89a86a",
+      "sha256": "630a8174fb133cec6ae09c5bb32e72d3790cb7171936668d357e27de60f2af86",
       "reason": "Constrain engineering file outputs and verify the reviewed scanner executable hash."
     },
     {
@@ -1266,13 +1308,13 @@
     {
       "path": "scripts/security_gates.py",
       "status": "created",
-      "sha256": "655c53a543fee99f505ea445f7b783671f1b615c249138d33a5298ad7eba4bf4",
+      "sha256": "62a788eec888030ce5f0c95cba5b2420e26eb1e2f65aef894756a7d113acafe0",
       "reason": "Implement or validate the security gates engineering boundary; preserve real failure propagation."
     },
     {
       "path": "scripts/stage4_ops.py",
       "status": "modified",
-      "sha256": "897e36b4af452cef0029354c3211a4a92139efcd487f634ce90c610c73a96f36",
+      "sha256": "a7d1c07b6be425c519bcb9a75a73e40c254d684f597689eb490daf97179e01b7",
       "reason": "Use a generated negative-test credential and a passwordless unavailable offline database target."
     },
     {
@@ -1284,13 +1326,13 @@
     {
       "path": "scripts/test_engineering_gates.py",
       "status": "created",
-      "sha256": "cf1ff82a911fbdcb79d39ee56068814a1335e605c905355b5fab84e35cc841fa",
+      "sha256": "54d591a5931d6f23f403484ffa7acd5231f39e8fb4236591d90fa1fe55497cc4",
       "reason": "Implement or validate the test engineering gates engineering boundary; preserve real failure propagation."
     },
     {
       "path": "scripts/test_engineering_workspace.py",
       "status": "created",
-      "sha256": "564a346b166bcd9bebf62fe278e8b6cfdbb78d40a6f21f339a8060171c68063a",
+      "sha256": "6420651d24d31310aafbf24e15319ef6f24787414bab2a757219e1343b0482af",
       "reason": "Verify file, executable, image-argument and fresh-install boundaries."
     },
     {
@@ -1302,8 +1344,14 @@
     {
       "path": "scripts/test_security_gates.py",
       "status": "created",
-      "sha256": "369763454605109aa980723ab539f33ba336ceab681247c884d6b39180d3b21a",
+      "sha256": "ff8394c87a74c7c82caec8e07137bdd949cc9bc214a7b169559db9b4c23fb77f",
       "reason": "Verify exact advisory decisions, trusted CPU-wheel provenance, private-value removal and JSON/header redaction without metric corruption."
+    },
+    {
+      "path": "scripts/test_stage1_operator_tools.py",
+      "status": "modified",
+      "sha256": "7d0a08848d0a24c9fe311f0b59fb70bac0d2c5429424a7e43868dce7f2b1d7bc",
+      "reason": "Retain the reviewed test stage1 operator tools engineering evidence or verification contract."
     },
     {
       "path": "scripts/tool-lock.json",
@@ -1320,7 +1368,7 @@
     {
       "path": "scripts/verify_engineering_images.py",
       "status": "created",
-      "sha256": "990ba1e23a5b01eedf9982d0b21b86bf13a284947ca2f92bca4b6a2b6c688631",
+      "sha256": "61b713bbb8882868d8e8b4bf50e3b8843263e4db5b122a72139d5403a553e61c",
       "reason": "Implement or validate the verify engineering images engineering boundary; preserve real failure propagation."
     }
   ]

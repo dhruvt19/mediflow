@@ -29,7 +29,9 @@ def verify(backend: str, frontend: str, head: str) -> dict:
             )
     images = {}
     for role, tag in (("backend", backend), ("frontend", frontend)):
-        data = json.loads(docker("image", "inspect", tag))[0]
+        data = json.loads(docker("image", "inspect", "--", tag))[0]
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", data["Id"]):
+            raise ValueError("Runtime probes require an immutable local image identity")
         if data["Config"].get("User") in (None, "", "root", "0", "0:0"):
             raise ValueError("Application runtime must be nonroot")
         if (data["Config"].get("Labels") or {}).get("org.opencontainers.image.revision") != head:
@@ -49,8 +51,20 @@ def verify(backend: str, frontend: str, head: str) -> dict:
         "for d in m.distributions()), 'install_reports':{p.name:json.loads(p.read_text()) "
         "for p in Path('/app/provenance').glob('*.json')}}))"
     )
+    backend_id = images["backend"]["id"]
+    frontend_id = images["frontend"]["id"]
     runtime = json.loads(
-        docker("run", "--rm", "--network=none", "--entrypoint=python", backend, "-c", code)
+        docker(
+            "run",
+            "--rm",
+            "--pull=never",
+            "--network=none",
+            "--entrypoint=python",
+            "--",
+            backend_id,
+            "-c",
+            code,
+        )
     )
     if (
         runtime["python"] != "3.12.16"
@@ -63,7 +77,18 @@ def verify(backend: str, frontend: str, head: str) -> dict:
     names = [re.sub(r"[-_.]+", "-", package[0]).lower() for package in runtime["packages"]]
     if len(names) != len(set(names)):
         raise ValueError("Duplicate installed distribution metadata invalidates provenance")
-    docker("run", "--rm", "--network=none", "--entrypoint=python", backend, "-m", "pip", "check")
+    docker(
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--entrypoint=python",
+        "--",
+        backend_id,
+        "-m",
+        "pip",
+        "check",
+    )
     images["backend"]["runtime"] = runtime
     frontend_code = (
         "const fs=require('fs'),crypto=require('crypto'); console.log(JSON.stringify({"
@@ -72,7 +97,17 @@ def verify(backend: str, frontend: str, head: str) -> dict:
         "os_patch:JSON.parse(fs.readFileSync('/app/provenance/runtime-os.json','utf8'))}));"
     )
     frontend_runtime = json.loads(
-        docker("run", "--rm", "--network=none", "--entrypoint=node", frontend, "-e", frontend_code)
+        docker(
+            "run",
+            "--rm",
+            "--pull=never",
+            "--network=none",
+            "--entrypoint=node",
+            "--",
+            frontend_id,
+            "-e",
+            frontend_code,
+        )
     )
     if frontend_runtime["node"] != "v22.23.5":
         raise ValueError("Frontend canonical runtime does not match")
@@ -87,9 +122,11 @@ def verify(backend: str, frontend: str, head: str) -> dict:
     backend_libc = docker(
         "run",
         "--rm",
+        "--pull=never",
         "--network=none",
         "--entrypoint=dpkg-query",
-        backend,
+        "--",
+        backend_id,
         "-W",
         "-f=${Version}",
         "libc6",

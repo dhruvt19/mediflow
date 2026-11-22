@@ -43,6 +43,22 @@ class EngineeringWorkspace:
             raise ValueError("Choose a new JSON evidence filename; existing files are retained")
         return resolved
 
+    def existing_report(self, candidate: Path) -> Path:
+        """Read only bounded JSON evidence, never arbitrary caller-selected files."""
+        if candidate.is_symlink():
+            raise ValueError("Evidence input must not be a symbolic link")
+        resolved = candidate.resolve(strict=True)
+        roots = [self.root / "reports/ci", self.root / "audit/stage-2"]
+        if os.name != "nt" and self.root == Path("/workspace"):
+            roots.append(Path("/evidence"))
+        if not any(resolved.is_relative_to(root) for root in roots):
+            raise ValueError("Input must remain inside an owned engineering evidence directory")
+        if resolved.suffix != ".json" or not resolved.is_file():
+            raise ValueError("Evidence input must be a JSON file")
+        if resolved.stat().st_size > 20 * 1024**2:
+            raise ValueError("Evidence input exceeds the 20 MiB read budget")
+        return resolved
+
     def verified_scanner(self, candidate: str) -> str:
         """An LLM-supplied executable path cannot select an arbitrary program."""
         found = shutil.which(candidate)

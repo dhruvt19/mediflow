@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from ci_results import REQUIRED, validate
 from engineering_gates import validate_junit, validate_release
+from engineering_workspace import EngineeringWorkspace
 
 
 class EngineeringEvidenceTests(unittest.TestCase):
@@ -42,11 +44,14 @@ class EngineeringEvidenceTests(unittest.TestCase):
 
     def test_release_rejects_missing_or_other_commit_evaluation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "evaluation.json"
+            root = Path(directory)
+            folder = root / "reports/ci"
+            folder.mkdir(parents=True)
+            path = folder / "evaluation.json"
             for evidence in ({}, {"head_sha": "b" * 40, "gates": {}}):
                 path.write_text(json.dumps(evidence), encoding="utf-8")
                 with self.assertRaises(ValueError):
-                    validate_release(path, "a" * 40)
+                    validate_release(path, "a" * 40, workspace=EngineeringWorkspace(root))
 
     def test_successful_test_report_preserves_actual_count(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -57,6 +62,46 @@ class EngineeringEvidenceTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(validate_junit(path)["tests"], 7)
+
+    def test_release_bundle_requires_unchanged_in_bundle_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "reports/ci/release"
+            folder.mkdir(parents=True)
+            artifact = folder / "actual.json"
+            artifact.write_text('{"status":"PASS"}', encoding="utf-8")
+            entry = {
+                "status": "PASS",
+                "artifact": "actual.json",
+                "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+            }
+            evidence = {
+                "head_sha": "a" * 40,
+                "gates": {
+                    name: dict(entry)
+                    for name in (
+                        "provider",
+                        "rag",
+                        "database",
+                        "model_regression",
+                        "performance_smoke",
+                    )
+                },
+            }
+            path = folder / "release.json"
+            path.write_text(json.dumps(evidence), encoding="utf-8")
+            workspace = EngineeringWorkspace(root)
+            self.assertEqual(validate_release(path, "a" * 40, workspace=workspace), evidence)
+            artifact.write_text('{"status":"FAIL"}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                validate_release(path, "a" * 40, workspace=workspace)
+            artifact.write_text('{"status":"PASS"}', encoding="utf-8")
+            outside = folder.parent / "outside.json"
+            outside.write_text('{"status":"PASS"}', encoding="utf-8")
+            evidence["gates"]["provider"]["artifact"] = "../outside.json"
+            path.write_text(json.dumps(evidence), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "inside"):
+                validate_release(path, "a" * 40, workspace=workspace)
 
     def test_archival_not_run_requires_an_exact_explicit_policy(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -55,6 +55,21 @@ class EngineeringWorkspaceTests(unittest.TestCase):
                     workspace.new_report(rejected)
             self.assertEqual(existing.read_text(), "original evidence")
 
+    def test_evidence_reader_rejects_unowned_inputs_without_reading_them(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "reports/ci"
+            folder.mkdir(parents=True)
+            owned = folder / "report.json"
+            owned.write_text("{}", encoding="utf-8")
+            unrelated = root / "private.json"
+            unrelated.write_text("private input", encoding="utf-8")
+            workspace = EngineeringWorkspace(root)
+            self.assertEqual(workspace.existing_report(owned), owned)
+            with self.assertRaises(ValueError):
+                workspace.existing_report(unrelated)
+            self.assertEqual(unrelated.read_text(encoding="utf-8"), "private input")
+
     def test_workflow_reader_refuses_other_repository_files(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

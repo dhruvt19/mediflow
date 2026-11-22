@@ -110,6 +110,12 @@ def main() -> int:
     args = parser.parse_args()
     args.output = EngineeringWorkspace().new_report(args.output)
     try:
+        args.report = EngineeringWorkspace().existing_report(args.report)
+        reviewed = (
+            Path(__file__).resolve().parents[1] / "docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json"
+        )
+        if args.decisions.resolve(strict=True) != reviewed.resolve(strict=True):
+            raise ValueError("Only the reviewed repository decision ledger is accepted")
         result = evaluate(
             json.loads(args.report.read_text(encoding="utf-8")),
             json.loads(args.decisions.read_text(encoding="utf-8")),
