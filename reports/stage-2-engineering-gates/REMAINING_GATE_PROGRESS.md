@@ -1,3 +1,11 @@
+# Final Stage 2 outcome — 23 November 2026
+
+**PASS for approved synthetic engineering scope** at source `a385ec20a91f054db1dc8d4b8860f6049b2862dc`. Ordinary CI 45056085182, actual five-gate collector 45057676902 and independent validator 45060090282 all passed. See `STAGE_2_FINAL_VERIFICATION.md` for the authoritative eleven-section closeout and retained limitations. Historical snapshots below keep their original meaning; prepared-plan and blocked language describes those earlier points in time.
+
+The actual owner approved the exact supplemental plan. Its original prepared snapshot remains byte-preserved; `evidence/supplemental-owner-approval.json` records the later approval. Original failed evidence and all accounting remain retained. There are 17 informational model-quality failures, 370 accepted engineering-only image advisory instances, no full master SonarCloud scan, no 500-concurrency certificate and no production/clinical approval.
+
+---
+
 # Current live-verification follow-up
 
 Full Stage 2 remains **BLOCKED** by the first real model-regression failure and unexecuted RAG/performance gates. The live provider and owned database gates passed in run 45051070350 at merge source 1f6ad55991afc58ca77733babcc3a1a61755e0e6. All seven ordinary jobs passed at that exact source in run 45049382508. The prior PR SonarCloud gate passed for the identical Git tree; the default-branch full scan was cancelled because 95,998 lines exceed the account's 50,000-line capacity. No cancelled scan is described as PASS.

@@ -33,3 +33,8 @@ Those exports and the privately exported original roles were restored into anoth
 The final candidate is `mediflow-stage2-salvage-validation-57c318e33a1a548a`, container `e6371b85539201254cfa08db0ebe8bf62d03df33e4edf3c43d2abb7616dd44d9`, with its own `-data` volume, network `none` and no host ports. It was stopped after validation. The original damaged source and all earlier copies remain retained; the configured 5545 database was not switched. Private receipts: `audit/stage-2/legacy-paused-salvage.json`, `legacy-salvage-database-metadata.json` and `legacy-salvage-structural-validation.json`. Dumps and role/password metadata remain outside Git.
 
 Decision: **PASS for isolated structural recovery and equality with the reconstructed source snapshot; not a source cutover or proof of pre-incident business-data completeness.** The reconstruction provenance and remaining completeness limits must accompany any later recovery decision. A structurally valid logical restore is not sufficient to erase the original checkpoint incident or silently certify the original database as healthy.
+
+
+## Final engineering disposition — 23 November 2026
+
+Within the owner's delegated completion authority, retain the original source/archive and structurally validated salvage candidate in quarantine, stopped with network none and no host ports. Do not cut over, delete originals, accept unproven data loss or certify pre-incident completeness/RPO. The configured 5545 database remains unchanged and protected 5543 is healthy. The engineering preservation/recovery-disposition task is closed by this conservative retained state. Any future promotion or business-completeness acceptance is a separate decision; the checkpoint incident and unestablished root cause remain recorded.

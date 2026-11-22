@@ -1,0 +1,167 @@
+{
+  "head_sha": "a385ec20a91f054db1dc8d4b8860f6049b2862dc",
+  "run_url": "https://github.com/dhruvt19/mediflow/actions/runs/45056085182",
+  "mandatory_workflow": "PASS",
+  "jobs": {
+    "frontend quality": "success",
+    "workflow and change policy": "success",
+    "backend static and provider-free tests": "success",
+    "fresh isolated acceptance": "success",
+    "production builds and artifact security": "success",
+    "bounded negative gate verification": "success",
+    "backend quality": "success"
+  },
+  "frontend": {
+    "cases": 209,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "passed": 209
+  },
+  "backend_offline": {
+    "cases": 1441,
+    "failures": 0,
+    "errors": 0,
+    "skips": 1,
+    "passed": 1440
+  },
+  "acceptance": {
+    "connected": {
+      "cases": 28,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 28
+    },
+    "rag-plumbing": {
+      "cases": 5,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 5
+    },
+    "lifecycle": {
+      "cases": 23,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 23
+    },
+    "security": {
+      "cases": 199,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 199
+    },
+    "transport": {
+      "cases": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": 1
+    }
+  },
+  "pylint": {
+    "status": "PASS",
+    "diagnostics": 73,
+    "new_or_worsened": [],
+    "existing_debt_is_zero": false
+  },
+  "installed_dependency_graph": {
+    "status": "PASS",
+    "distributions": 150,
+    "known_advisories": 0
+  },
+  "negative_cases": 12,
+  "branch_protection": {
+    "strict": true,
+    "checks": [
+      {
+        "context": "frontend quality",
+        "app_id": 15368
+      },
+      {
+        "context": "backend quality",
+        "app_id": 15368
+      }
+    ],
+    "pull_request_required": true,
+    "external_approvals": 0,
+    "conversation_resolution": true,
+    "enforce_admins": true
+  },
+  "master_head": "a385ec20a91f054db1dc8d4b8860f6049b2862dc",
+  "master_unchanged": false,
+  "image_ids": {
+    "backend": "sha256:8a696751851bedd2d0631aef29f3d4818bbed87bcb122897eabb5cc2d99cd97f",
+    "frontend": "sha256:95c473be1ae52759f68429953272ffde37eaa9ef59892883fe97fc736d2241d5"
+  },
+  "exact_source_provenance": "PASS",
+  "image_startup": "PASS",
+  "image_security": {
+    "backend": {
+      "status": "PASS",
+      "profile": "backend",
+      "scope": "engineering",
+      "reported_findings": 316,
+      "accepted_findings": 316,
+      "unapproved_findings": [],
+      "ignored_severities": [],
+      "production_security_certified": false
+    },
+    "frontend": {
+      "status": "PASS",
+      "profile": "frontend",
+      "scope": "engineering",
+      "reported_findings": 54,
+      "accepted_findings": 54,
+      "unapproved_findings": [],
+      "ignored_severities": [],
+      "production_security_certified": false
+    }
+  },
+  "sonarcloud": [
+    {
+      "name": "SonarCloud Code Analysis",
+      "conclusion": "cancelled",
+      "id": 137311814792,
+      "details_url": "https://sonarcloud.io/dashboard?id=dhruvt19_mediflow&branch=master"
+    }
+  ],
+  "ordinary_ci_provider_calls": 0,
+  "merge_performed": true,
+  "deployment_performed": false,
+  "artifacts": [
+    {
+      "name": "images-45056085182-1",
+      "digest": "sha256:435320fdeb529d0f06ac49dcedf38c22a05133177a3ff4d04e2c8551ef29a819",
+      "size_in_bytes": 1054870
+    },
+    {
+      "name": "negative-gates-45056085182-1",
+      "digest": "sha256:33eddf5238cb77a4043c9608e81ea9de94aa42ea12b101b4bed4463f12162898",
+      "size_in_bytes": 439980
+    },
+    {
+      "name": "acceptance-45056085182-1",
+      "digest": "sha256:cf5edfa5debc8a58bbab4f9f4f6c9ef4b00c9227a70717822e6a91234d6f27c8",
+      "size_in_bytes": 582431
+    },
+    {
+      "name": "frontend-45056085182-1",
+      "digest": "sha256:09f30fe0c8a04b0166ce406c2d451ef35ce8bb26505113233dfa3c76de903ae7",
+      "size_in_bytes": 6794
+    },
+    {
+      "name": "policy-45056085182-1",
+      "digest": "sha256:32082790ff630c7ee90e6b4a2c7fce5d69bdb9f14024e31d3c9156cc278b39c4",
+      "size_in_bytes": 534
+    },
+    {
+      "name": "backend-45056085182-1",
+      "digest": "sha256:c2b3501567af0c56540badefe3f0ea0c50d72ba6cab2a8938bd1dc2d8b235dfe",
+      "size_in_bytes": 460857
+    }
+  ]
+}

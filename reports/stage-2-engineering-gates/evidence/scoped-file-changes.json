@@ -726,13 +726,13 @@
     {
       "path": "docs/stage-2/HOSTED_SECURITY_REVIEW.md",
       "status": "created",
-      "sha256": "68cdcae722d597ab13cd55066d390006f250183bfb4c09281f309f98138b0eb6",
+      "sha256": "604a0f071282e142741bba81b33a713ae4621e8fbd4598157abcd30e60298896",
       "reason": "Retain the failed SonarCloud result and contextual review requirements without dismissing findings."
     },
     {
       "path": "docs/stage-2/LEGACY_DATABASE_RECOVERY_PLAN.md",
       "status": "created",
-      "sha256": "8f5dc770a9c7a1446279cbbc3050a826d16608c4694b80cf97620e6b14aab086",
+      "sha256": "2237812800ad94d39e5d0dda78e1850f30f93f73edd62c02b19cb3575743dffc",
       "reason": "Record the concrete Stage 2 legacy database recovery plan scope, decision or procedure."
     },
     {
@@ -768,7 +768,7 @@
     {
       "path": "docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md",
       "status": "created",
-      "sha256": "13cf05782369e346461ab91efd2a38b9b57f43fd7deb50675f13627ce0a9db63",
+      "sha256": "05a6f184bae464dc14c20a70babc3a2f2ff222e65e29579d46080bf4d834bf21",
       "reason": "Record the concrete Stage 2 release verification contract scope, decision or procedure."
     },
     {
@@ -834,7 +834,7 @@
     {
       "path": "reports/stage-2-engineering-gates/REMAINING_GATE_PROGRESS.md",
       "status": "created",
-      "sha256": "7d640e03d33d3b3fbc178b8b7ffa438452c1d7c1dd548d1d0430f13014d3eede",
+      "sha256": "a3a8517140c024a99caab5d91f9b11a2128c50027313cec15fb0caadcb576bb8",
       "reason": "Retain the reviewed REMAINING GATE PROGRESS engineering evidence or verification contract."
     },
     {
@@ -864,7 +864,7 @@
     {
       "path": "reports/stage-2-engineering-gates/STAGE_2_FINAL_VERIFICATION.md",
       "status": "created",
-      "sha256": "11eb387d224526fee7aff04fac0468fbcd7d6af6b8dbd444ec205d60e2fd8f70",
+      "sha256": "aeca077dd6eda6ef5329af4dcc079e01e40d8409ada7f2c96bf8da9caba9faf4",
       "reason": "Document actual Stage 2 stage 2 final verification results, limitations and traceable evidence."
     },
     {
@@ -890,6 +890,12 @@
       "status": "created",
       "sha256": "eb744cbd485f17e8b1ce80909fdea7bc3ba9eb8f42d825055957ce711d69b741",
       "reason": "Document actual Stage 2 stage 2 typing baseline results, limitations and traceable evidence."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/STAGE_2_VERIFICATION_2026-11-22_PRE_CLOSEOUT.md",
+      "status": "created",
+      "sha256": "11eb387d224526fee7aff04fac0468fbcd7d6af6b8dbd444ec205d60e2fd8f70",
+      "reason": "Retain the reviewed STAGE 2 VERIFICATION 2026 11 22 PRE CLOSEOUT engineering evidence or verification contract."
     },
     {
       "path": "reports/stage-2-engineering-gates/evidence/actual-image-provenance.json",
@@ -962,6 +968,78 @@
       "status": "created",
       "sha256": null,
       "reason": "Retain sanitized reviewable proof for evidence manifest."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-live-database.json",
+      "status": "created",
+      "sha256": "de510fe7c5487b9dadc2d97eed6bd5a5d19b74aece3c6e979c9c131525197d84",
+      "reason": "Retain the reviewed final live database engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-live-immutable-bundle.zip",
+      "status": "created",
+      "sha256": "f59efa3dfe2def0a25c107fc02ca41902166e430fca7c6065c6d0823fe7da434",
+      "reason": "Retain the reviewed final live immutable bundle engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-live-independent-verification.json",
+      "status": "created",
+      "sha256": "ab5438b4f7036bb2559717b60726f18c6f89e5f8ca19bfeaaac4c473f7c779d6",
+      "reason": "Retain the reviewed final live independent verification engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-live-model_regression.json",
+      "status": "created",
+      "sha256": "3e84d9d1c4ce4bd568f8f854b0d17828cc73f8d3778ff7ab84b46bfa36d9a081",
+      "reason": "Retain the reviewed final live model regression engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-live-performance_smoke.json",
+      "status": "created",
+      "sha256": "724491cc463b0c084a987318d968879e503a31b932027002e4bc4e6572b502a7",
+      "reason": "Retain the reviewed final live performance smoke engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-live-provider.json",
+      "status": "created",
+      "sha256": "9383102f4656748f10ea07001de1fa39b5c414ca82695058c79773b1fbebd0a5",
+      "reason": "Retain the reviewed final live provider engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-live-rag.json",
+      "status": "created",
+      "sha256": "387c582ccb374a2548013db8b86e62573bd3eda2e56d63ec7819df9b3190cc65",
+      "reason": "Retain the reviewed final live rag engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-live-release-evidence.json",
+      "status": "created",
+      "sha256": "1d0f59f9411e2298f45e29d525dcc547b4ceb97f66ec1cf9c2cbf080e051339b",
+      "reason": "Retain the reviewed final live release evidence engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-local-service-preservation.json",
+      "status": "created",
+      "sha256": "8e3aa6d59ee94584cf9b5d0426e81364b2e4590789c011055c8a464d3a0b315b",
+      "reason": "Retain the reviewed final local service preservation engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-source-hosted-verification.json",
+      "status": "created",
+      "sha256": "9a565489765d08a75491be22dad6e69c5960bfb743b8ddc664502df1413da66c",
+      "reason": "Retain the reviewed final source hosted verification engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-source-preservation.json",
+      "status": "created",
+      "sha256": "025ce26d86370416015f15433801c113ed580c601b0ffae847b69ba521bafadd",
+      "reason": "Retain the reviewed final source preservation engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/final-source-secret-scan.json",
+      "status": "created",
+      "sha256": "1ec15c46c46f7467371b73ae26fa2122b2c20a41d3d8daea40bfa05703f4d9de",
+      "reason": "Retain the reviewed final source secret scan engineering evidence or verification contract."
     },
     {
       "path": "reports/stage-2-engineering-gates/evidence/first-live-collection-summary.json",
@@ -1394,6 +1472,18 @@
       "status": "created",
       "sha256": "1812aa601c3d1d74d3a6ca7d1e3a64ff7be7ca0f513b88edaab1859c6561302f",
       "reason": "Retain sanitized reviewable proof for source workflow policy release."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/supplemental-owner-approval.json",
+      "status": "created",
+      "sha256": "0658130f3cc48768f0cdf896ab218ca32ccc5e37fe65d4264cf34be5670c4012",
+      "reason": "Retain the reviewed supplemental owner approval engineering evidence or verification contract."
+    },
+    {
+      "path": "reports/stage-2-engineering-gates/evidence/supplemental-source-owner-delegation.json",
+      "status": "created",
+      "sha256": "1b497a8d2eeb16467cb0eac1227da992ec2c2fdca5f2f3aab9f0ea4a4f2b9bb3",
+      "reason": "Retain the reviewed supplemental source owner delegation engineering evidence or verification contract."
     },
     {
       "path": "reports/stage-2-engineering-gates/evidence/torch-public-advisories.json",

@@ -150,6 +150,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `reports/stage-2-engineering-gates/STAGE_2_PYLINT_TRIAGE.md` — Document actual Stage 2 stage 2 pylint triage results, limitations and traceable evidence.
 - **created** `reports/stage-2-engineering-gates/STAGE_2_TEST_ENVIRONMENT.md` — Document actual Stage 2 stage 2 test environment results, limitations and traceable evidence.
 - **created** `reports/stage-2-engineering-gates/STAGE_2_TYPING_BASELINE.md` — Document actual Stage 2 stage 2 typing baseline results, limitations and traceable evidence.
+- **created** `reports/stage-2-engineering-gates/STAGE_2_VERIFICATION_2026-11-22_PRE_CLOSEOUT.md` — Retain the reviewed STAGE 2 VERIFICATION 2026 11 22 PRE CLOSEOUT engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/actual-image-provenance.json` — Retain sanitized reviewable proof for actual image provenance.
 - **created** `reports/stage-2-engineering-gates/evidence/actual-image-startup-cleanup.json` — Retain sanitized reviewable proof for actual image startup cleanup.
 - **created** `reports/stage-2-engineering-gates/evidence/actual-image-startup.json` — Retain sanitized reviewable proof for actual image startup.
@@ -162,6 +163,18 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `reports/stage-2-engineering-gates/evidence/connected.xml` — Retain sanitized reviewable proof for connected.
 - **created** `reports/stage-2-engineering-gates/evidence/docker-recovery-result.json` — Retain sanitized reviewable proof for docker recovery result.
 - **created** `reports/stage-2-engineering-gates/evidence/evidence-manifest.json` — Retain sanitized reviewable proof for evidence manifest.
+- **created** `reports/stage-2-engineering-gates/evidence/final-live-database.json` — Retain the reviewed final live database engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-live-immutable-bundle.zip` — Retain the reviewed final live immutable bundle engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-live-independent-verification.json` — Retain the reviewed final live independent verification engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-live-model_regression.json` — Retain the reviewed final live model regression engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-live-performance_smoke.json` — Retain the reviewed final live performance smoke engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-live-provider.json` — Retain the reviewed final live provider engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-live-rag.json` — Retain the reviewed final live rag engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-live-release-evidence.json` — Retain the reviewed final live release evidence engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-local-service-preservation.json` — Retain the reviewed final local service preservation engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-source-hosted-verification.json` — Retain the reviewed final source hosted verification engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-source-preservation.json` — Retain the reviewed final source preservation engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/final-source-secret-scan.json` — Retain the reviewed final source secret scan engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/first-live-collection-summary.json` — Retain the reviewed first live collection summary engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/first-live-database.json` — Retain the reviewed first live database engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/first-live-model-regression.json` — Retain the reviewed first live model regression engineering evidence or verification contract.
@@ -234,6 +247,8 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `reports/stage-2-engineering-gates/evidence/source-ruff-lint.txt` — Retain sanitized reviewable proof for source ruff lint.
 - **created** `reports/stage-2-engineering-gates/evidence/source-workflow-policy-ci.txt` — Retain sanitized reviewable proof for source workflow policy ci.
 - **created** `reports/stage-2-engineering-gates/evidence/source-workflow-policy-release.txt` — Retain sanitized reviewable proof for source workflow policy release.
+- **created** `reports/stage-2-engineering-gates/evidence/supplemental-owner-approval.json` — Retain the reviewed supplemental owner approval engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/supplemental-source-owner-delegation.json` — Retain the reviewed supplemental source owner delegation engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/torch-public-advisories.json` — Retain sanitized reviewable proof for torch public advisories.
 - **created** `reports/stage-2-engineering-gates/evidence/transport-cleanup.json` — Retain sanitized reviewable proof for transport cleanup.
 - **created** `reports/stage-2-engineering-gates/evidence/transport-database-invariants.json` — Retain sanitized reviewable proof for transport database invariants.

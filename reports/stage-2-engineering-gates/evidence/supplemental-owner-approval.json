@@ -1,0 +1,21 @@
+{
+  "decision": "approve-supplemental-verification-plan",
+  "actual_owner_response": "Approve supplemental verification plan",
+  "recorded_utc": "2026-11-22T18:53:48.557374+00:00",
+  "owner_local_date": "2026-11-23",
+  "timezone": "Asia/Calcutta",
+  "plan_sha256": "6d89b39583f3d5ad8c5fa439f877ddc0df5b8f1bf535cd6a3d7b606ad7f3e40b",
+  "carry_forward": {
+    "attempts": 18,
+    "reserved_tokens": 226912,
+    "reserved_microusd": 67223
+  },
+  "cumulative_attempts": 90,
+  "new_window_seconds": 1800,
+  "cumulative_tokens": 2000000,
+  "cumulative_microusd": 1000000,
+  "dataset_version": "1.5.0",
+  "candidate_sha256": "8ab1d9357d3c64a35fe1e4d2c0d54dbd69c936816ce78e73e3520905d76b3664",
+  "clinical_or_default_dataset_promotion": false,
+  "deployment_approved": false
+}
