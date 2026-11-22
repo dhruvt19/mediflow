@@ -240,7 +240,7 @@
     {
       "path": "backend/offline-tests.json",
       "status": "modified",
-      "sha256": "e5489f29900f3dcfae131ffe3efd4de8171b2b89f91c0e2aa4d5c274473397eb",
+      "sha256": "b184656e6c4d4a7f6d5d48ba4a75dca920d8070f4c73c7457fe1f9fb13f1f812",
       "reason": "Add ownership guards and expose the exact existing optional historical replay policy."
     },
     {
@@ -306,7 +306,7 @@
     {
       "path": "backend/phase12_e2e/release_collection.py",
       "status": "created",
-      "sha256": "321a42eb187c1cadad00c9cdb92641e3f02264d52ac80d8d7e4eeb35f2015d03",
+      "sha256": "c3fd779ea626e779345575c540a018faae1aed7499cdeaa7f43a134f39809086",
       "reason": "Retain the reviewed release collection engineering evidence or verification contract."
     },
     {
@@ -326,6 +326,12 @@
       "status": "created",
       "sha256": "6bbbdada9a824d848553e649ca099039c2d2bf4b91cdf194b8adc51a1f2a6441",
       "reason": "Retain the reviewed release operator engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/phase12_e2e/release_pacing.py",
+      "status": "created",
+      "sha256": "ce3f7c581a245376c441ec2c420a92d8ed60f1c860538d08969f60cd273e812b",
+      "reason": "Retain the reviewed release pacing engineering evidence or verification contract."
     },
     {
       "path": "backend/phase12_e2e/release_run_admission.py",
@@ -416,6 +422,12 @@
       "status": "created",
       "sha256": "8baf4d5a1762680f590bd38ea57302fc4cbcec38a0a9800a0ec5a14698690f15",
       "reason": "Retain the reviewed test release ledger engineering evidence or verification contract."
+    },
+    {
+      "path": "backend/tests/test_release_pacing.py",
+      "status": "created",
+      "sha256": "7a0375122da119b5cf30224d05381923bfa361aecfd0c3b2f11838b25261c61f",
+      "reason": "Retain the reviewed test release pacing engineering evidence or verification contract."
     },
     {
       "path": "backend/tests/test_stage2_cli_boundaries.py",
@@ -726,7 +738,7 @@
     {
       "path": "docs/stage-2/RELEASE_COLLECTION_EXECUTION.md",
       "status": "created",
-      "sha256": "3228104187404d48c37aedc5bb82315fa6aece19c817cb2e562d1fc7c5172eb5",
+      "sha256": "8f2bbeffe86d1607011eb5b514b5c7b1e1a761060888e5dc29957f3af905cefd",
       "reason": "Retain the reviewed RELEASE COLLECTION EXECUTION engineering evidence or verification contract."
     },
     {

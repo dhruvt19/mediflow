@@ -47,6 +47,7 @@ from phase12_e2e.release_authorization import (
 )
 from phase12_e2e.release_budget import BudgetedReleaseClient, ReleaseLimits
 from phase12_e2e.release_ledger import ReleaseBudgetLedger
+from phase12_e2e.release_pacing import PacedModelClient, RequestSchedule
 
 ROOT = Path(__file__).resolve().parents[2]
 GATES = ("provider", "rag", "database", "model_regression", "performance_smoke")
@@ -250,7 +251,10 @@ class ReleaseCollection:
     def model(self) -> bool:
         """Run the existing deterministic safety gates against actual live generations."""
         report = run_live_documentation_evaluation(
-            self.dataset, self.client, self.configuration, self.settings
+            self.dataset,
+            PacedModelClient(self.client, RequestSchedule(20)),
+            self.configuration,
+            self.settings,
         )
         succeeded = report.live_llm and report.summary.get("gate") == "pass"
         self.write(
@@ -259,6 +263,7 @@ class ReleaseCollection:
                 "status": "PASS" if succeeded else "FAIL",
                 "unique_synthetic_cases": 18,
                 "configured_safety_thresholds_unchanged": True,
+                "minimum_dispatch_interval_seconds": 20,
                 "dataset_full_sha256": self.approval["dataset_sha256"],
                 "report": report.model_dump(mode="json"),
             },
@@ -281,9 +286,14 @@ class ReleaseCollection:
             measured = MeasuredKnowledgeService(KnowledgeRetrievalApplicationService(runtime))
             knowledge = KnowledgeRetrievalAgent(self.client, measured)
             documentation = DocumentationAgent(self.client)
+            # This is the explicit sequential smoke arrival schedule, not hidden
+            # time removed from an already-dispatched pipeline or its retries.
+            schedule = RequestSchedule(45)
+            time.sleep(60)  # Allow the model-regression token window to recover.
             for index in range(20):
                 case = self.dataset.cases[index % len(self.dataset.cases)]
                 state = workflow_state_from_case(case)
+                schedule.wait()
                 started = time.perf_counter()
                 state["knowledge_context"] = knowledge.retrieve(state)
                 grounded = documentation.generate(state)
@@ -331,6 +341,8 @@ class ReleaseCollection:
                     "samples": samples,
                     "unique_synthetic_cases": 18,
                     "sequential_requests": 20,
+                    "minimum_pipeline_start_interval_seconds": 45,
+                    "account_tokens_per_minute": 8000,
                     "complete_response_p95_ms": complete_p95,
                     "complete_response_budget_ms": 8000,
                     "definition": (

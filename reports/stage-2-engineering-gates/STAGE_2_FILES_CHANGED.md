@@ -56,6 +56,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `backend/phase12_e2e/release_ledger.py` — Retain the reviewed release ledger engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_limits.py` — Retain the reviewed release limits engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_operator.py` — Retain the reviewed release operator engineering evidence or verification contract.
+- **created** `backend/phase12_e2e/release_pacing.py` — Retain the reviewed release pacing engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_run_admission.py` — Retain the reviewed release run admission engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_runner.py` — Retain the reviewed release runner engineering evidence or verification contract.
 - **modified** `backend/phase12_e2e/storage.py` — Expose a guarded missing-namespace probe without changing protected default targets.
@@ -71,6 +72,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `backend/tests/test_release_budget.py` — Retain the reviewed test release budget engineering evidence or verification contract.
 - **created** `backend/tests/test_release_collection_guards.py` — Retain the reviewed test release collection guards engineering evidence or verification contract.
 - **created** `backend/tests/test_release_ledger.py` — Retain the reviewed test release ledger engineering evidence or verification contract.
+- **created** `backend/tests/test_release_pacing.py` — Retain the reviewed test release pacing engineering evidence or verification contract.
 - **created** `backend/tests/test_stage2_cli_boundaries.py` — Reject unowned model outputs and tampered Docker inspection receipts before side effects.
 - **created** `backend/tests/test_stage2_cors.py` — Verify cross-origin payload rejection and traced preflight behavior.
 - **created** `backend/tests/test_stage2_ephemeral_guards.py` — Reject protected ports and ownership/resource substitution before database contact.
