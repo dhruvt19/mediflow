@@ -15,3 +15,5 @@ The collector must retain actual execution records, counts, configuration/model/
 The validator checks source/run identity, the fixed collector workflow path, an actual configured environment reviewer, required gate status and artifact integrity. Those checks cannot independently establish that a gate's contents are truthful or clinically valid. Restrict collector branches, protect workflow ownership and review the actual reports before production release enforcement can be accepted.
 
 No paid release evaluation, production environment approval, clinical validation, availability test or release deployment is claimed by Stage 2 local testing. Historical provider artifacts remain historical and cannot satisfy an exact-head gate.
+
+Sanitize and structurally validate all publication files before computing the final release artifact hashes. Hash-bound evidence must not be rewritten afterward. A failed sanitizer must prevent artifact publication; a green pre-sanitization job is insufficient when the downloaded evidence is unreadable or fails integrity verification.

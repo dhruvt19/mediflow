@@ -128,6 +128,12 @@
       "original_private_sha256": null
     },
     {
+      "path": "hosted-green-workflow-invalid-evidence.json",
+      "sha256": "7eec3b16ce30f1b9bae9ab08db8ccbef992c59f345928a0e1191c4825102ec16",
+      "bytes": 842,
+      "original_private_sha256": null
+    },
+    {
       "path": "hosted-runner-capacity-failure.json",
       "sha256": "2d99393062bfdb17c94cbf29e2095e1a0b8f87794a13b3ec7a6c65bd822513c9",
       "bytes": 790,
@@ -143,6 +149,18 @@
       "path": "hosted-tooling-regression-tests.txt",
       "sha256": "bbf24ba9490ec7f1223e7b744a7d7ed30c1213582fe92a34346e7c7aba45eb0b",
       "bytes": 5268,
+      "original_private_sha256": null
+    },
+    {
+      "path": "json-safe-artifact-reproduction.json",
+      "sha256": "a687722fbda5feff803f53f6bbe84a04423f6ced01c9ef14ad211194051addee",
+      "bytes": 649,
+      "original_private_sha256": null
+    },
+    {
+      "path": "json-safe-sanitizer-tests.txt",
+      "sha256": "a03cf96b46855b590c7882a32ff6884473278cb2d83140eaca42f7ecee1935f6",
+      "bytes": 5756,
       "original_private_sha256": null
     },
     {

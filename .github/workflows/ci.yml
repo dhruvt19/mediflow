@@ -208,10 +208,11 @@ jobs:
           python scripts/engineering_gates.py junit reports/ci/security/security.xml
           python scripts/engineering_gates.py junit reports/ci/transport/transport.xml
       - name: Sanitize test diagnostics before publication
+        id: sanitize
         if: always()
         run: python scripts/sanitize_ci_evidence.py reports/ci
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: always() && steps.sanitize.outcome == 'success'
         with:
           name: acceptance-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/ci/
@@ -264,10 +265,11 @@ jobs:
           python scripts/security_gates.py --report reports/ci/backend-image.json --decisions docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json --profile backend --scope engineering --output reports/ci/backend-security.json
           python scripts/security_gates.py --report reports/ci/frontend-image.json --decisions docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json --profile frontend --scope engineering --output reports/ci/frontend-security.json
       - name: Sanitize startup diagnostics before publication
+        id: sanitize
         if: always()
         run: python scripts/sanitize_ci_evidence.py reports/ci
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: always() && steps.sanitize.outcome == 'success'
         with:
           name: images-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/ci/

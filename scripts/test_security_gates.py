@@ -118,6 +118,46 @@ class SecurityGateTests(unittest.TestCase):
             self.assertNotIn("synthetic-private-value", log.read_text())
             self.assertNotIn("user:private", log.read_text())
 
+    def test_nested_json_redaction_preserves_escaping_and_metrics(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            artifact = root / "provenance.json"
+            artifact.write_text(
+                json.dumps(
+                    {
+                        "description": 'DB_URI = \\"postgres://user:private@localhost/db\\"',
+                        "nested": [{"LLM_API_KEY": "synthetic-private-api-value"}],
+                        "token_count": 42,
+                        "provider_key_supplied": False,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            sanitize(root)
+            value = json.loads(artifact.read_text(encoding="utf-8"))
+            self.assertEqual(value["token_count"], 42)
+            self.assertIs(value["provider_key_supplied"], False)
+            self.assertEqual(value["nested"][0]["LLM_API_KEY"], "[REDACTED]")
+            self.assertNotIn("user:private", value["description"])
+
+    def test_invalid_json_refuses_artifact_sanitization(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "invalid.json").write_text('{"broken":', encoding="utf-8")
+            with self.assertRaises(json.JSONDecodeError):
+                sanitize(root)
+
+    def test_private_environment_credentials_are_removed_from_diagnostics(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            private = root / "generated.env"
+            private.write_text("QDRANT_QUERY_KEY=synthetic-private-query-key\n", encoding="utf-8")
+            log = root / "failure.log"
+            log.write_text("value=synthetic-private-query-key", encoding="utf-8")
+            sanitize(root)
+            self.assertFalse(private.exists())
+            self.assertNotIn("synthetic-private-query-key", log.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

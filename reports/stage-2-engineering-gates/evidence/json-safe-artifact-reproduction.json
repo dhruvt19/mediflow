@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "source_artifact_sha256": "49fa5ed6d89b77d75df07b7f09d5ef56447ca5155728e188c1db483590b4d035",
+  "results": {
+    "original": {
+      "json_valid_after_redaction": false,
+      "sha256": "6a6701ddb1f20c9ec0eca83ba86bd72c5858c60f0bff1f48e9fb54f3520314cf"
+    },
+    "repaired": {
+      "json_valid_after_redaction": true,
+      "sha256": "5358ccbe26747649f33572d6364ea0cda70b7ba36dc50b6dfcfdd0a2cf5e7ff8"
+    }
+  },
+  "original_artifact_unchanged": true,
+  "critical_provenance_fields_preserved": true,
+  "note": "Read-only original retained; both sanitizer versions ran only against separately owned copies."
+}
