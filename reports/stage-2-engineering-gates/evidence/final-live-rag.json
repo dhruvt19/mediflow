@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "samples": 20,
+  "real_local_embedding_and_reranking": true,
+  "authenticated_fresh_services": true,
+  "retrieval_p95_ms": 1747.5427972000946,
+  "retrieval_p95_budget_ms": 2000,
+  "model_integrity_artifact": "services/model-integrity.json",
+  "cold_model_warmup_ms": 6349.838328000033,
+  "head_sha": "a385ec20a91f054db1dc8d4b8860f6049b2862dc",
+  "approval_nonce": "e943d41efbe908d03a5112e4b5a4298e"
+}

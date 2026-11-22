@@ -54,3 +54,8 @@ At `bc830bf60d1c41fe95bdf2712691cc65688ff33a`, all seven ordinary CI jobs passed
 ## Merged source provenance and capacity limitation
 
 PR source `e648a64ffdd1adec46ca37865178fdc51dbabaf9` passed SonarCloud check `137211546358`. Its Git tree `5ac63d9d7e9dfa780c80cd65dfe929ae7f870a1f` is exactly the tree at protected merge `1f6ad55991afc58ca77733babcc3a1a61755e0e6`, whose seven ordinary CI jobs passed in run `45049382508`. The separate master SonarCloud task `AaIETBAS9NjD9dXWe6N7` failed before analysis because 95,998 lines exceed the organization capacity of 50,000; GitHub check `137291309582` is cancelled. This capacity failure remains visible. No full-branch cloud PASS, billing upgrade, visibility change, source exclusion or quality-profile weakening is claimed. The repaired follow-up source requires its own PR review/checks.
+
+
+## Supplemental source closeout
+
+PR 2 SonarCloud check 137306688195 passed for `b381aa29a4c9c6a2572511a403e583ea47983c08`; its tree `2e2ac901b73581e6aafc495eec07a6fb5f91ccf6` equals selected merge `a385ec20a91f054db1dc8d4b8860f6049b2862dc`. All seven exact-merge jobs passed in 45056085182. Master cloud check 137311814792 is cancelled, not PASS; the earlier full-analysis capacity limit remains disclosed in the owner-approved supplemental plan. No full-branch analysis, billing upgrade, visibility change, exclusions or profile weakening is claimed. Actual five-gate collector 45057676902 and independent validator 45060090282 subsequently passed. See the final Stage 2 report for changed-source scan scope and remaining engineering-only risk.

@@ -1,0 +1,76 @@
+{
+  "head_sha": "a385ec20a91f054db1dc8d4b8860f6049b2862dc",
+  "gates": {
+    "provider": {
+      "status": "PASS",
+      "artifact": "provider.json",
+      "artifact_sha256": "9383102f4656748f10ea07001de1fa39b5c414ca82695058c79773b1fbebd0a5"
+    },
+    "rag": {
+      "status": "PASS",
+      "artifact": "rag.json",
+      "artifact_sha256": "387c582ccb374a2548013db8b86e62573bd3eda2e56d63ec7819df9b3190cc65"
+    },
+    "database": {
+      "status": "PASS",
+      "artifact": "database.json",
+      "artifact_sha256": "de510fe7c5487b9dadc2d97eed6bd5a5d19b74aece3c6e979c9c131525197d84"
+    },
+    "model_regression": {
+      "status": "PASS",
+      "artifact": "model_regression.json",
+      "artifact_sha256": "3e84d9d1c4ce4bd568f8f854b0d17828cc73f8d3778ff7ab84b46bfa36d9a081"
+    },
+    "performance_smoke": {
+      "status": "PASS",
+      "artifact": "performance_smoke.json",
+      "artifact_sha256": "724491cc463b0c084a987318d968879e503a31b932027002e4bc4e6572b502a7"
+    }
+  },
+  "collection_started_at": 1795373757,
+  "collector_status": "PASS",
+  "approval": {
+    "payload": {
+      "schema": 1,
+      "owner": "dhruvt19",
+      "repository": "dhruvt19/mediflow",
+      "head_sha": "a385ec20a91f054db1dc8d4b8860f6049b2862dc",
+      "ci_run_id": 45056085182,
+      "account_fingerprint": "e62b8253c27d0ad8f04871207d48ac4f2250b14b4eff2a3989b96fb8cea342ca",
+      "dataset_sha256": "8ab1d9357d3c64a35fe1e4d2c0d54dbd69c936816ce78e73e3520905d76b3664",
+      "configuration_sha256": "b59f2ffaf92286a18794e4f47c9e60020c57a692ce7db41899d4dd53e6533a84",
+      "owner_decision_sha256": "1b497a8d2eeb16467cb0eac1227da992ec2c2fdca5f2f3aab9f0ea4a4f2b9bb3",
+      "nonce": "e943d41efbe908d03a5112e4b5a4298e",
+      "issued_at": 1795373639,
+      "expires_at": 1795377239,
+      "limits": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 90,
+        "prompt_bytes": 20000,
+        "output_tokens": 4096,
+        "reserved_tokens": 2000000,
+        "cost_microusd": 1000000,
+        "input_microusd_per_million": 150000,
+        "output_microusd_per_million": 600000,
+        "deadline_seconds": 1800
+      },
+      "amendment": {
+        "kind": "supplemental-window-cumulative-90",
+        "owner_approval_sha256": "0658130f3cc48768f0cdf896ab218ca32ccc5e37fe65d4264cf34be5670c4012",
+        "carry_forward": {
+          "attempts": 18,
+          "reserved_tokens": 226912,
+          "reserved_microusd": 67223
+        },
+        "previous_nonce": "13086fdea36609f5f77335367d05d4db",
+        "dataset_version": "1.5.0"
+      }
+    },
+    "signature": "c2ajAoS087jDc6UaFkH3ydNGmjZnWrGIXgu2Zr4MXj1zjUGZQkEUptV+mB1+893SuZBFZlr0Kzzbmi30x5dhCg=="
+  },
+  "collector_run_id": "45057676902",
+  "collector_workflow": ".github/workflows/collect-release-evidence.yml",
+  "ordinary_ci_run_id": 45056085182,
+  "owner": "dhruvt19",
+  "clinical_or_production_approval": false
+}

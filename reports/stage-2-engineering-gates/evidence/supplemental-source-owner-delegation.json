@@ -1,0 +1,15 @@
+{
+  "head_sha": "a385ec20a91f054db1dc8d4b8860f6049b2862dc",
+  "ci_run_id": 45056085182,
+  "decision_type": "owner-delegated-engineering-release",
+  "actual_owner_response": "Approve supplemental verification plan",
+  "recorded_utc": "2026-11-22T18:53:48.558381+00:00",
+  "independent_human_diff_review_claimed": false,
+  "technical_reviewer": "Codex agent acting under the recorded owner delegation",
+  "ordinary_ci_evidence_sha256": "9a565489765d08a75491be22dad6e69c5960bfb743b8ddc664502df1413da66c",
+  "supplemental_owner_approval_sha256": "0658130f3cc48768f0cdf896ab218ca32ccc5e37fe65d4264cf34be5670c4012",
+  "passing_pr_security_check": 137306688195,
+  "source_git_tree": "2e2ac901b73581e6aafc495eec07a6fb5f91ccf6",
+  "master_cloud_pass_claimed": false,
+  "clinical_or_production_approval": false
+}
