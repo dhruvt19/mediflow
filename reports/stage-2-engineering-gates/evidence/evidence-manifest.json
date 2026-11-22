@@ -158,6 +158,12 @@
       "original_private_sha256": null
     },
     {
+      "path": "json-safe-header-tests.txt",
+      "sha256": "a309dc3432cb4b3e1013154bb6fdf179d74d0dd94e7eaf9a3e9cfa1174a2ab19",
+      "bytes": 5756,
+      "original_private_sha256": null
+    },
+    {
       "path": "json-safe-sanitizer-tests.txt",
       "sha256": "a03cf96b46855b590c7882a32ff6884473278cb2d83140eaca42f7ecee1935f6",
       "bytes": 5756,

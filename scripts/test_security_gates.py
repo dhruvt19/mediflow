@@ -127,6 +127,11 @@ class SecurityGateTests(unittest.TestCase):
                     {
                         "description": 'DB_URI = \\"postgres://user:private@localhost/db\\"',
                         "nested": [{"LLM_API_KEY": "synthetic-private-api-value"}],
+                        "headers": {
+                            "Authorization": "Bearer synthetic-private-header",
+                            "X-API-Key": "synthetic-private-query-header",
+                            "Set-Cookie": "session=synthetic-private-cookie",
+                        },
                         "token_count": 42,
                         "provider_key_supplied": False,
                     }
@@ -138,6 +143,7 @@ class SecurityGateTests(unittest.TestCase):
             self.assertEqual(value["token_count"], 42)
             self.assertIs(value["provider_key_supplied"], False)
             self.assertEqual(value["nested"][0]["LLM_API_KEY"], "[REDACTED]")
+            self.assertEqual(set(value["headers"].values()), {"[REDACTED]"})
             self.assertNotIn("user:private", value["description"])
 
     def test_invalid_json_refuses_artifact_sanitization(self) -> None:

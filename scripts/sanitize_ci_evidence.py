@@ -10,7 +10,7 @@ from pathlib import Path
 
 def _sensitive_key(key: str) -> bool:
     """Recognize generated credentials without erasing token counts or record IDs."""
-    lowered = key.lower()
+    lowered = key.lower().replace("-", "_")
     return lowered in {
         "password",
         "secret",
@@ -18,6 +18,11 @@ def _sensitive_key(key: str) -> bool:
         "api_key",
         "access_token",
         "refresh_token",
+        "authorization",
+        "proxy_authorization",
+        "cookie",
+        "set_cookie",
+        "x_api_key",
     } or lowered.endswith(
         (
             "_password",
