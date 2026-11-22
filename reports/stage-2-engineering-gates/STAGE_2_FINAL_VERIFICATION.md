@@ -1,72 +1,95 @@
 # Stage 2 final verification
 
-Current decision: **BLOCKED for full Stage 2 exit.** Local engineering work has substantial passing evidence. Authorized hosted CI is now running on draft PR #1 with real failures retained and scoped repairs underway; a final complete pass and deliberate probe/revert have not yet been observed. The credentialed release collector/environment remain unavailable. This report does not claim 100% completion, a clean runtime security scan, clinical approval or production readiness.
+Decision: **BLOCKED for full Stage 2 exit.** The seven mandatory provider-free engineering jobs passed at `49b0399b3ab8072189dfac1666d73f5b7d79b2be`. Full completion still requires guarded live-provider/model/performance collection, the open SonarCloud security review and an explicit legacy database recovery decision. No production or clinical readiness is certified.
 
-Updated for the continuation on 22 November 2026, Asia/Calcutta. Earlier execution records retain their actual 19–20 November dates. Current image scans and dependency decisions use the refreshed feed on 22 November.
+This is the 22 November 2026 closeout, Asia/Calcutta. Recorded hosted proof: https://github.com/dhruvt19/mediflow/actions/runs/44985356302. Subsequent evidence-only commits are subject to the same complete CI; the current PR head and GitHub results are authoritative for those revisions. The final local exact-head receipt is retained under `audit/stage-2/final-hosted-verification.json` after execution. Earlier failures remain failures.
 
-## Executive result
+## 1. Executive summary
 
-Implemented constrained Linux environments, repaired real static/type defects, patched application/tool/OS dependencies, reduced frontend runtime attack surface, added owned disposable acceptance resources with real local retrieval models, removed hidden connected-test skipping, implemented failure-sensitive PR jobs and exact advisory decisions, and created the engineering change/review contract. Existing work and data were preserved before changes. The owner authorized private publication and branch-policy changes; draft PR #1 is open. No hosted-provider calls, quota releases, protected-schema migrations, merges or production deployments have been performed by Stage 2.
+Implemented reproducible constrained Linux environments; failure-sensitive PR enforcement; fresh receipt-bound PostgreSQL/search/vector testing; dependency and actual-image inspection; strict incremental typing; no-new-Pylint-debt checks; meaningful negative probes; and the engineering review contract. Private draft PR: https://github.com/dhruvt19/mediflow/pull/1.
 
-The initial Docker engine failure was recovered under the user's specific maintenance approval. Legacy mediflow-postgres then reported a checkpoint failure; its initial baseline had been healthy, so a pre-existing fault is not asserted. The original source remains stopped and retained, with a read-only forensic archive and a separately tested recovery candidate. The configured 5545 database and authenticated search/vector services passed read-only checks again after resumption. This unresolved legacy incident is explicitly retained.
+All seven mandatory jobs passed on the recorded source, including actual nonroot image startup and complete runtime scans. The deliberate hosted TS2322 revision failed both required contexts; its normal revert is retained. SonarCloud remains separately failed and visible. No merge, deployment, hosted-provider call, quota release or protected-schema migration occurred.
 
-## Repository baseline and review scope
+## 2. Prerequisites and baseline preservation
 
-Original branch: `codex/stage-1-security-and-admission`. Original commit: `e9726a6b337feb24e740ef3539d5ceb8163c0637`. Working branch: `codex/stage-2-engineering-gates`. All 917 Git-visible input files, raw hashes, staged/unstaged binary diffs, a Git bundle and 35 container definitions were privately preserved. The verified input is also captured by local checkpoint `30a0458c29289245c57258d7bdec27e62ef643c6` on `codex/stage-2-preserved-input`; that checkpoint is retained in the authorized PR history. Original raw bytes remain privately preserved. Approved Stage 0 bytes and curated evidence bytes are explicitly preserved across Git checkouts.
+The original branch was `codex/stage-1-security-and-admission`, commit `e9726a6b337feb24e740ef3539d5ceb8163c0637`. All 917 Git-visible input files, raw hashes, dirty diffs, a Git bundle and 35 original container definitions were preserved privately. Checkpoint `30a0458c29289245c57258d7bdec27e62ef643c6` retains that input in the authorized history. Eight frozen Stage 0 contract tests run in CI. Its approved original raw bytes and manifests were preserved across Git checkouts; approval files were not regenerated to conceal line-ending failures.
 
-Separate project-report work appeared after that baseline. All 81 files were copied and hash-verified privately; they remain untouched and outside the Stage 2 publication scope. Stage 2 commits must be assembled from the reviewed scope, not a blind add of all current user files. See the file-change manifest for every scoped source/document/evidence change.
+Separate project-report work is excluded from the branch and retained locally. Workspace integration is conditional on unchanged current file hashes, a clean index and preservation of every unrelated file. Private environments, access-bearing receipts, dumps, model caches and forensic archives are excluded from publication.
 
-Current local image labels name the old baseline and explicitly declare an uncommitted Stage 2 working tree. The verifier records `source_revision_certified: false` for those builds. They prove runtime/build behavior for the recorded content, not a final commit. Exact source commitment and hosted run URLs must be recorded after authorized publication.
+## 3. Task completion matrix
 
-## Task completion
+| Task | Decision | Evidence and limits |
+|---|---|---|
+| S02.01 | PASS for engineering reproduction | Canonical clean Linux installs, actual builds, runtime versions/provenance and image startup passed on the recorded exact head. This is not a hermetic or byte-identical build claim across mutable security feeds. |
+| S02.02 | PASS for approved engineering scope | Full installed-graph audit and actual image scans passed their engineering decision gates. Residual vulnerabilities remain; production security is blocked. |
+| S02.03 | PASS for mandatory PR enforcement | Both strict GitHub Actions contexts, PR requirement with zero external approvals, conversation resolution and administrator enforcement are configured; actual failure/revert and complete hosted pass are retained. |
+| S02.04 | BLOCKED | Ordinary seven-job structure executes. The guarded workflow is an evidence validator; the credentialed collector, account/model/budget, environment and real release reports are not established. |
+| S02.05 | PASS | Actual fresh connected/lifecycle/security/transport suites, model integrity, storage invariants and cleanup passed. Plain pytest schema lifecycle additionally requires receipt/container/effective-target/live-cluster verification. |
+| S02.06 | PASS | Twelve real negative checks, evidence-boundary regressions, deliberate hosted failure and normal recovery prove mandatory failure propagation. |
+| S02.07 | PASS for agreed triage/typing boundary | Original 84 diagnostics are reconciled; 73 current findings remain tracked, with zero error/fatal and no new/worsened debt. Four strict mypy files pass. Separate SonarCloud source-security review remains open. |
+| S02.08 | PASS | Change contract, sole-owner CODEOWNERS, required PR sections, CommonMark validation and hosted policy enforcement exist and execute. No independent approval is invented. |
 
-| Task | Status | Evidence | Remaining condition |
-|---|---|---|---|
-| S02.01 | CONDITIONAL | Environment report; clean installs/builds; Linux/Windows offline results; actual image startup/provenance | Final exact-head hosted reproduction |
-| S02.02 | PASS for approved engineering scope | Dependency report; complete installed graph audit; actual image scans; owner approval and exact ledger | Residual findings remain; production scope is blocked |
-| S02.03 | BLOCKED | CI report; existing branch-policy snapshot; reviewed workflow draft | Approval is recorded; final complete hosted pass and deliberate aggregate-failure proof remain pending |
-| S02.04 | CONDITIONAL | Seven-job PR structure; actionlint; real failure probes; release evidence validator | Hosted execution and reviewed credentialed collector/environment with account/budget controls |
-| S02.05 | PASS locally and hosted | Fresh connected/lifecycle/security/transport receipts, invariants and cleanup | Fresh acceptance passed in run 44955251998; final head must pass again |
-| S02.06 | PASS locally | Twelve real negative cases; empty/skip/error/hash/source gates; all mandatory job outcomes tested | Deliberate hosted failing revision and final recovery on the exact head |
-| S02.07 | PASS for triage/strict boundary | All 84 originals reconciled; 73 current diagnostics; zero errors; four-file strict mypy | Existing justified/tracked debt remains visible, with no-new-debt enforcement |
-| S02.08 | PASS locally | Engineering change contract, PR template, ownership and policy checker | Hosted PR enforcement is linked to S02.03 |
+These task decisions describe the stated engineering scope and recorded source; they do not override the blocked full-stage exit.
 
-## Actual local verification
+## 4. Files modified
 
-- Windows final offline: 1,395 passed, one deselected, 18 warnings; separate 14 safety guards passed.
-- Canonical Linux current offline: 1,394 passed, one explicit historical replay NOT_RUN, one connected-only deselection, 18 warnings; separate 14 safety guards passed. The exact optional archive case is policy-visible; it is not an executed pass.
-- Frontend canonical Linux Node 22.23.5/npm 10.9.9: strict types, lint and 209 tests passed, zero skips. Production build passed. Native Windows checks/build also passed and are labelled separately.
-- Fresh connected workflow: 28 passes with actual local embedding/reranking and authenticated services. Separate SDK plumbing: five passes with explicitly labelled hash embedding/fake LLM fixtures.
-- Fresh lifecycle: 23 passes. Fresh security: 199 passes. Fresh actual frontend/PostgreSQL transport: one wrapper pass, proving same-key retry creates one patient record and one creation audit. No required connected skips.
-- Final OS-patched nonroot API and frontend images started against a new synthetic database, with no provider key or published app ports; database/usage readiness and login-page response passed. Owned service/network cleanup passed. This readiness probe does not establish live-provider readiness.
-- Host installed dependency graph: 136 distributions covered, zero known advisories. Canonical Linux graph: 150 distributions covered, zero unscannable/mismatched entries or known advisories. CPU Torch mapping verifies its exact official wheel hash/provenance and audits public release 2.15.0; the original unsupported-wheel audit failure remains retained.
-- Ruff lint/format and strict mypy passed. Pylint current source has 73 diagnostics, zero error/fatal; the exact comparison rejects new/worsened findings. Script checks currently execute 30 tests, including owner-decision digest integrity and rejection of unverified CPU-wheel mapping.
-- All 12 real negative scenarios passed. Actual actionlint 1.7.12 and workflow policy validation passed. Current exact-source secret scan must be retained before publication; the earlier source scan passed without findings.
+`STAGE_2_FILES_CHANGED.md` lists every created, modified or removed scoped path relative to the preserved input, including hosted repairs. `evidence/scoped-file-changes.json` hashes canonical Git blobs, with circular inventory hashes omitted. `evidence/evidence-manifest.json` binds curated artifact bytes. Original raw-byte preservation is a separate retained proof.
 
-Commands, environments, retained failures, raw local logs and artifact hashes are linked by the accompanying reports and curated evidence manifest. Failed/cancelled builds, missing-fixture failures, a protected-target refusal and the model download timeout remain preserved as failed attempts.
+## 5. Actual build and test evidence
 
-## Dependency decision and limits
+- Canonical environment: Linux amd64, Python 3.12.16, CPU Torch 2.15.0+cpu, Node 22.23.5 and build npm 10.9.9; immutable base digests and constrained install provenance are retained.
+- Hosted backend offline: **1402 executed passes**, one explicitly permitted historical raw-provider replay NOT_RUN; no failure/error. Separate safety guards also execute. The optional replay is not an executed pass.
+- Hosted frontend: **209 passes**, zero skips; strict TypeScript, lint and production build passed.
+- Fresh connected retrieval: **28 passes** with actual locked public embedding/reranking and authenticated synthetic stores. Separate SDK plumbing: **5 passes**, explicitly using hash embedding/fake LLM fixtures.
+- Fresh lifecycle: **23 passes**; security: **199 passes**; actual frontend/PostgreSQL transport: **1 pass**, confirming one patient and one creation audit for a same-key retry. No connected skips.
+- Thirty-three repository script tests and twelve real negative checks pass. The final database/CLI guard change also has **34 focused passes**, including independent subprocess connection blockers.
+- Ruff lint/format, strict mypy, actual Pylint comparison, import checks and actual installed-graph audit passed. Linux graph coverage is 150 distributions with no uncovered/mismatched entry or known package advisory; CPU wheel identity is verified before its public-release advisory mapping.
+- Both actual production images built and passed exact-source/nonroot/runtime provenance, synthetic-database startup and full layer scans. Startup uses no provider key, no published application ports and no persistent application mounts. Image provenance and startup are separate proofs.
+- Earlier local Windows/Linux results retain their original source/environment labels. They are not substituted for hosted exact-head verification.
 
-The refreshed actual-image scans retain **316 backend** and **54 frontend** package/advisory instances, including **108 high-severity instances and no critical instances**. There are no available OS fixes left in these reported rows. Three backend findings concern setuptools 70.3.0 in pip's embedded build inventory; actual installed setuptools is 84.2.1. The embedded inventory was retained, not deleted to reduce counts. Vendor-unfixed findings are not called unexploitable.
+Commands are in `docs/stage-2/ENVIRONMENT_COMMANDS.md`; the actual job commands, heads and artifact digests are in the recorded GitHub run and `evidence/hosted-complete-summary.json`.
 
-The sole owner explicitly answered **“Approve engineering testing only.”** The exact 370 entries and rationales are digest-bound through **22 December 2026**, for local synthetic development/provider-free CI only. Both engineering decision gates pass. The production gate still fails. New advisories, fixes, severity/version changes, altered exception lists, changed exposure or expiry require review. This is accepted risk, not remediation or a zero-vulnerability claim.
+## 6. Security and dependency findings
 
-## CI/CD enforcement evidence
+Hosted runtime scans report **316 backend** and **54 frontend** advisory instances, including **108 HIGH** and **zero CRITICAL** instances. The exact 370-entry owner decision remains valid for synthetic development/provider-free CI only through **22 December 2026**. Accepted risk is not remediation. New fixes, changed severity/version/identity/rationale, expiry or production scope fail the decision gate. No SBOM or vendor-unfixed severity was hidden.
 
-Private repository: `https://github.com/dhruvt19/mediflow`. Default master was verified at the original baseline. Existing policy requires strict `frontend quality` and `backend quality`, enforces administrators and prevents force push/deletion, and now requires a PR with zero external approvals plus conversation resolution. The implemented backend required context depends on every mandatory job and rejects failure, cancellation, skipping, missing jobs and unknown outcomes.
+Real libc updates were applied, frontend runtime tooling reduced, unsupported CPU-wheel auditing replaced with verified provenance mapping, and source scanning uses the exact committed tree and reviewed scanner binary. Build and pip download caches are reclaimed only on a disposable GitHub-hosted runner, preserving installed dependencies and all actual runtime layers. The eight-GiB scan preflight remains enforced.
 
-Stage 2 PR: **https://github.com/dhruvt19/mediflow/pull/1** (draft). The owner explicitly authorized publication, scoped follow-ups and branch-policy changes. Strict required GitHub Actions checks, PR presence with zero external approvals, conversation resolution and administrator enforcement are now verified; force pushes/deletion remain disabled. Initial failing heads/runs and their repairs are recorded in the CI report. Final successful exact-head hosted evidence remains pending; no local result substitutes for it. Environment/provider/recovery decisions remain separate.
+The separate SonarCloud check reports a failed security rating. `docs/stage-2/HOSTED_SECURITY_REVIEW.md` records repaired issues and the remaining CLI/evidence trust-boundary review. No exclusion, blanket suppression or remote issue dismissal was performed. Browser fallback stopped at its Windows URL-verification guard; it did not provide authenticated private issue details. The image advisory approval does not accept these separate source findings.
 
-The manual release workflow validates exact-head trusted collector artifacts, real environment reviewer configuration and five hashed PASS reports. The allowlisted collector itself and provider budget/account/environment are not yet established. Missing or fabricated evidence must not advance release. The original three uncertain provider reservations remain retained; Stage 2 made zero paid-provider calls and no reconciliation.
+## 7. Static analysis and typing
 
-## I/E/P assessment
+Original Pylint baseline: **84** findings, individually reconciled. Current: **73**, **zero error/fatal**, no new or worsened finding. Existing import-cycle identity follows its directed edges/count rather than an arbitrary reporting module; new edges, extra occurrences and errors still fail. The triage report preserves resolved findings, retained rationales and intervening findings rather than describing 73 as zero debt.
 
-Implementation: the listed engineering changes exist; guarded release collection and hosted enforcement remain incomplete. End-to-end verification: provider-free fresh-resource suites and actual image startup have direct evidence; exact-head hosted and current live-provider/model/performance release results are not established. Production readiness: blocked by the retained security findings/limited approval, unavailable credentialed release evidence, unresolved legacy recovery decision, the open SonarCloud security review and broader later-stage operational/clinical requirements.
+Strict mypy covers four agreed LLM/RAG type/contract/health files with normal import following. Shared logging, exception and observability defects were corrected with explicit types. This is not whole-backend strict typing. Ruff/format and workflow rules remain active; immutable Stage 0 validators were not rewritten for style.
 
-Historical whole-project figures 79.75% implementation, 66.5% E2E verification and 42.75% production readiness have **not been recomputed**. Their original weights remain intact. Local passing checks do not make those figures 100%, and no new percentage is invented.
+## 8. Hosted CI/CD enforcement
 
-## Exit and next stage
+Recorded complete pass: **https://github.com/dhruvt19/mediflow/actions/runs/44985356302**, exact source **`49b0399b3ab8072189dfac1666d73f5b7d79b2be`**. Both `frontend quality` and `backend quality` are strict required GitHub Actions checks. The backend context depends on all six prerequisite jobs and rejects failure, cancellation, skipping, missing or unknown outcomes. Administrators are enforced; PRs and conversation resolution are required; force pushes/deletion are disabled; sole-owner external approval count is zero.
 
-Full Stage 2 exit remains BLOCKED until the mandatory hosted/enforcement and guarded-release conditions are resolved or an explicit requirements decision is made with the original baseline retained. Stage 3 planning/source review can proceed independently, but do not mark the Stage 2 release gate complete or use these results as clinical/production authorization. Preserve the legacy source; do not silently cut over to the older backup candidate or delete retired originals. A separate recovery/loss decision is required.
+Deliberate probe: https://github.com/dhruvt19/mediflow/actions/runs/44956169909 at `260e0c60d26439ba98bf77d90cfbdbe72f52a0bd`. Frontend failed with TS2322; backend static tests passed; the required aggregate failed and heavy jobs were skipped. Draft status also blocks merging, so BLOCKED alone was not treated as exclusive evidence of failed-check enforcement. Normal revert: `f4fa7c271e9bcc8e3cb05ab358e7645ef27f6468`.
 
-Hosted run 44955251998 passed 28 connected retrieval tests, five separately labelled SDK plumbing tests, 23 lifecycle tests, 199 security tests and one actual frontend/PostgreSQL transport test, all with zero skips/failures/errors. Offline execution had 1,396 passes plus one explicit optional historical NOT_RUN. Both application images built with certified exact-source labels; startup failed at a missing pinned PostgreSQL prerequisite before scans. The explicit pull is repaired. Probe run 44956169909 produced the expected TS2322 failure; aggregate completion and normal recovery are being followed. See `docs/stage-2/HOSTED_SECURITY_REVIEW.md` for the separate source-analysis result.
+Initial failed heads retain approved-byte normalization, diagnostic identity, missing image prerequisite and real disk-capacity failures. Their scoped fixes preserve original approvals, actual scanner execution and the required contexts. No force push, merge or deployment occurred. Artifacts remain private with seven-day hosted retention; curated proof is committed separately.
+
+## 9. I/E/P assessment
+
+Implementation: reproducible provider-free engineering gates exist and run; guarded release collection remains incomplete. E2E verification: recorded fresh-resource RAG/database/workflow/transport and image behavior passed; current live-provider/model-regression/performance release results remain unproven. Production readiness: blocked by limited security approval, open source-security review, missing guarded release proof, unresolved legacy recovery decision and later-stage clinical/operational requirements.
+
+Historical whole-project **79.75% implementation**, **66.5% E2E verification** and **42.75% production readiness** have **not been recomputed**. Original weights remain intact. No new completion percentage or 100% claim is invented.
+
+## 10. Full stage exit decision
+
+**BLOCKED.** To close the remaining gate:
+
+1. Approve the actual test-only provider account, supported model/configuration, synthetic data/data-use boundary and hard request/token/cost/time limits; implement and review the guarded collector and environment. The present workflow only validates evidence.
+2. Execute and retain exact-head provider, real RAG, database, model-regression/safety and complete-response performance reports with their actual thresholds, counts, hashes and outcomes. Missing/failed/skipped evidence must continue to block release.
+3. Complete contextual SonarCloud issue review and remediation or justified issue-level decisions through an authorized SonarCloud identity. No source-security acceptance is inferred from the image ledger.
+4. Resolve the disclosed legacy recovery/loss decision without overwriting its retained source or silently cutting over to an older backup.
+
+The original three uncertain provider reservations remain retained. No new quota namespace around the existing key, reservation release or paid call was used to obtain a passing engineering run. The user explicitly excluded paid-provider calls, database cutover, merge and deployment from the publication authorization.
+
+## 11. Next-stage readiness
+
+Stage 3 planning and source review may proceed using the enforced provider-free engineering baseline. Full Stage 2 release-gate completion remains conditional on the explicit outstanding items; later work must not relabel it PASS. Configured database 5545 and authenticated search/vector services have separate retained read-only checks; they are not the legacy failed checkpoint source.
+
+The legacy source remains stopped and retained. A read-only forensic archive and separately tested unexposed older-backup candidate exist, with unknown possible post-backup loss; see `docs/stage-2/LEGACY_DATABASE_RECOVERY_PLAN.md`. No reset, source repair, volume deletion or cutover is implied by this closeout.

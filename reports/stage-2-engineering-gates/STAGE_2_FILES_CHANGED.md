@@ -1,6 +1,6 @@
 # Stage 2 file changes
 
-All entries below are relative to the preserved 917-file input, not a claim of authorship for earlier Stage 0/1 changes. Separate docs/project-report work is preserved and excluded. No source file was silently reset.
+Every path is compared with the preserved Stage 2 input, including authorized hosted repairs. SHA-256 values in the scope JSON use canonical Git blob bytes; circular inventory hashes are omitted. Separate project-report work is preserved and excluded. Earlier source/evidence snapshots retain their original meaning.
 
 - **modified** `.gitattributes` — Preserve exact curated evidence bytes and checksums across Windows/Linux checkouts.
 - **created** `.github/CODEOWNERS` — Assign repository paths to the actual sole owner without inventing independent approval.
@@ -11,9 +11,13 @@ All entries below are relative to the preserved 917-file input, not a claim of a
 - **modified** `.gitignore` — Ignore root audit/ and generated reports/ci without hiding the shipped frontend audit route.
 - **created** `.nvmrc` — Pin canonical Node 22.23.5.
 - **created** `.python-version` — Pin canonical Python 3.12.16.
+- **modified** `ARCHITECTURE_DECISIONS.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
 - **created** `ENGINEERING_CHANGE_CONTRACT.md` — Define OOP/typing, review, test, migration, AI evidence and rollback obligations.
 - **modified** `OPERATOR_RUNBOOK.md` — Explain the separate Stage 2 path and minimal frontend runtime operation.
 - **modified** `README.md` — Link the current Stage 2 reproduction and verification documents.
+- **modified** `RELEASE_SCOPE.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `REQUIREMENTS_TRACEABILITY.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `STAGE_0_VERIFICATION_REPORT.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
 - **modified** `backend/Dockerfile` — Constrain/install real CPU dependencies, retain provenance, fix packaging metadata and apply reviewed OS updates.
 - **created** `backend/Dockerfile.quality` — Create a fresh nonroot canonical dev/audit environment with actual test resources and no API healthcheck.
 - **created** `backend/Dockerfile.quality.dockerignore` — Exclude real environments, caches, local runtime data and private/generated evidence from quality context.
@@ -26,7 +30,7 @@ All entries below are relative to the preserved 917-file input, not a claim of a
 - **modified** `backend/app/evaluation/configuration.py` — Use explicit NaN validation.
 - **modified** `backend/app/evaluation/datasets/validation.py` — Remove accidental implicit concatenation diagnostic without changing validation output.
 - **modified** `backend/app/evaluation/durability.py` — Guard platform-specific imports/directory fsync capabilities and fail closed on unsupported POSIX behavior.
-- **modified** `backend/app/main.py` — Remove misleading application-variable shadowing while preserving the global entry point.
+- **modified** `backend/app/main.py` — Wrap payload-limit responses with CORS while preserving preflight correlation headers.
 - **modified** `backend/app/mcp/client.py` — Use explicit SDK import and remove redundant catch/rethrow.
 - **modified** `backend/app/mcp/server.py` — Use explicit SDK types import.
 - **modified** `backend/app/services/patient_intake_service.py` — Remove an unused result binding without removing its underlying call.
@@ -36,7 +40,7 @@ All entries below are relative to the preserved 917-file input, not a claim of a
 - **modified** `backend/phase12_e2e/acceptance_storage.py` — Select explicitly receipt-bound storage only when the new runner supplies its capability.
 - **created** `backend/phase12_e2e/ephemeral_environment.py` — Provision, seed, run and retire only new synthetic databases and required owned services.
 - **created** `backend/phase12_e2e/ephemeral_rag.py` — Provision authenticated tmpfs search/vector services with separate scoped identities.
-- **created** `backend/phase12_e2e/ephemeral_storage.py` — Verify exact run/container/image/cluster/binding/mount identity before any fixture write or cleanup.
+- **created** `backend/phase12_e2e/ephemeral_storage.py` — Validate owned Docker targets and expose reusable read-only cluster-identity verification before schema writes.
 - **created** `backend/phase12_e2e/image_startup.py` — Start real production images with only an owned synthetic database/internal network and verify cleanup.
 - **created** `backend/phase12_e2e/model-lock.json` — Record exact public model revisions, selected file sizes and upstream checksums.
 - **created** `backend/phase12_e2e/prepare_models.py` — Download anonymously and verify all locked public model files.
@@ -46,16 +50,56 @@ All entries below are relative to the preserved 917-file input, not a claim of a
 - **created** `backend/pylint-baseline.json` — Bind every current diagnostic/count/complexity to its owner and rationale; allow no new errors.
 - **modified** `backend/pyproject.toml` — Declare the incremental four-file strict mypy boundary and development tool dependency.
 - **modified** `backend/run_offline_tests.py` — Clear inherited ephemeral capability before ordinary provider-free verification.
+- **modified** `backend/tests/conftest.py` — Require owned receipt, effective target and live cluster verification before schema setup/teardown; use an unavailable fallback endpoint.
+- **modified** `backend/tests/test_database_safety.py` — Prove missing configuration and shared targets are refused before any connection while preserving existing protected-port guards.
 - **modified** `backend/tests/test_mf25_transport_integration.py` — Execute the required separate real frontend/PostgreSQL transport configuration.
+- **created** `backend/tests/test_stage2_cli_boundaries.py` — Reject unowned model outputs and tampered Docker inspection receipts before side effects.
+- **created** `backend/tests/test_stage2_cors.py` — Verify cross-origin payload rejection and traced preflight behavior.
 - **created** `backend/tests/test_stage2_ephemeral_guards.py` — Reject protected ports and ownership/resource substitution before database contact.
 - **created** `backend/third-party-artifacts.json` — Pin the official CPU wheel identity and explicit public-release advisory mapping.
+- **modified** `docs/stage-0/ACCEPTANCE_BUDGETS.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/APPROVAL_PACKET.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/BASELINE_AND_REPRODUCTION.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/OWNERSHIP_AND_BOUNDARIES.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/PRGD_EXTRACT.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/PRODUCTION_REFERENCE_ARCHITECTURE.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/SCOPE_CLARIFICATION.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/SCORING_CONTRACT.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/SOLE_OWNER_APPROVAL.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/STAGE_0_AMENDMENT.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/STAGE_0_CLOSEOUT.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/STATE_MACHINES.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/approval-evidence/engineering-plan-reviewed.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/approval-evidence/engineering-scope-authorization.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/approval-evidence/full-scope-clarification.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/approval-evidence/project-owner-plan-approval.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/approval-evidence/sole-owner-final-approval.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/baseline-manifest.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/change-inventory.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/contract-manifest.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/decision-register.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/environment-names.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/history/S0-RC-2/RELEASE_SCOPE.md` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/history/S0-RC-2/contract-manifest.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/history/S0-RC-2/decision-register.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/history/S0-RC-2/release-gates.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/history/S0-RC-2/validation-results.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/preproduction-gates.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/production-conditions.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/release-gates.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/requirements.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/route-inventory.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/scoring-contract.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
+- **modified** `docs/stage-0/validation-results.json` — Preserve original approved Stage 0 raw bytes across Git checkouts; no semantic change or reapproval.
 - **created** `docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json` — Record the concrete Stage 2 dependency risk acceptance scope, decision or procedure.
 - **created** `docs/stage-2/DEPENDENCY_RISK_APPROVAL.json` — Record the concrete Stage 2 dependency risk approval scope, decision or procedure.
 - **created** `docs/stage-2/DEPENDENCY_RISK_REVIEW.md` — Record the concrete Stage 2 dependency risk review scope, decision or procedure.
 - **created** `docs/stage-2/DOCKER_RECOVERY_APPROVAL.json` — Record the concrete Stage 2 docker recovery approval scope, decision or procedure.
 - **created** `docs/stage-2/DOCKER_RECOVERY_PLAN.md` — Record the concrete Stage 2 docker recovery plan scope, decision or procedure.
 - **created** `docs/stage-2/ENVIRONMENT_COMMANDS.md` — Record the concrete Stage 2 environment commands scope, decision or procedure.
+- **created** `docs/stage-2/HOSTED_SECURITY_REVIEW.md` — Retain the failed SonarCloud result and contextual review requirements without dismissing findings.
 - **created** `docs/stage-2/LEGACY_DATABASE_RECOVERY_PLAN.md` — Record the concrete Stage 2 legacy database recovery plan scope, decision or procedure.
+- **created** `docs/stage-2/PUBLICATION_APPROVAL.json` — Retain the actual owner approval and its exact reviewed source/plan scope.
 - **created** `docs/stage-2/PUBLICATION_PLAN.md` — Record the concrete Stage 2 publication plan scope, decision or procedure.
 - **created** `docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md` — Record the concrete Stage 2 release verification contract scope, decision or procedure.
 - **modified** `frontend/Dockerfile` — Keep canonical Node/build output in a smaller pinned nonroot runtime with real checksum-verified OS fixes.
@@ -91,6 +135,21 @@ All entries below are relative to the preserved 917-file input, not a claim of a
 - **created** `reports/stage-2-engineering-gates/evidence/frontend-production-security-blocked.json` — Retain sanitized reviewable proof for frontend production security blocked.
 - **created** `reports/stage-2-engineering-gates/evidence/frontend-transport-result.json` — Retain sanitized reviewable proof for frontend transport result.
 - **created** `reports/stage-2-engineering-gates/evidence/host-dns-remediation.json` — Retain sanitized reviewable proof for host dns remediation.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-baseline-byte-repair.json` — Retain the reviewed hosted baseline byte repair engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-cli-followup-validation.json` — Retain the reviewed hosted cli followup validation engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-complete-summary.json` — Retain the reviewed hosted complete summary engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-cycle-identity.json` — Retain the reviewed hosted cycle identity engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-deliberate-probe.json` — Retain the reviewed hosted deliberate probe engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-disk-before-scan.txt` — Retain the reviewed hosted disk before scan engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-green-workflow-invalid-evidence.json` — Retain the reviewed hosted green workflow invalid evidence engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-image-startup.json` — Retain the reviewed hosted image startup engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-model-integrity.json` — Retain the reviewed hosted model integrity engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-runner-capacity-failure.json` — Retain the reviewed hosted runner capacity failure engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-third-run-summary.json` — Retain the reviewed hosted third run summary engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/hosted-tooling-regression-tests.txt` — Retain the reviewed hosted tooling regression tests engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/json-safe-artifact-reproduction.json` — Retain the reviewed json safe artifact reproduction engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/json-safe-header-tests.txt` — Retain the reviewed json safe header tests engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/json-safe-sanitizer-tests.txt` — Retain the reviewed json safe sanitizer tests engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/legacy-forensic-preservation.json` — Retain sanitized reviewable proof for legacy forensic preservation.
 - **created** `reports/stage-2-engineering-gates/evidence/legacy-recovery-candidate.json` — Retain sanitized reviewable proof for legacy recovery candidate.
 - **created** `reports/stage-2-engineering-gates/evidence/lifecycle-cleanup.json` — Retain sanitized reviewable proof for lifecycle cleanup.
@@ -119,6 +178,7 @@ All entries below are relative to the preserved 917-file input, not a claim of a
 - **created** `reports/stage-2-engineering-gates/evidence/public-model-integrity.json` — Retain sanitized reviewable proof for public model integrity.
 - **created** `reports/stage-2-engineering-gates/evidence/pylint-current-diagnostics.json` — Retain sanitized reviewable proof for pylint current diagnostics.
 - **created** `reports/stage-2-engineering-gates/evidence/pylint-regression-gate.json` — Retain sanitized reviewable proof for pylint regression gate.
+- **created** `reports/stage-2-engineering-gates/evidence/pytest-fixture-ownership-validation.json` — Retain the reviewed pytest fixture ownership validation engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/rag-plumbing.xml` — Retain sanitized reviewable proof for rag plumbing.
 - **created** `reports/stage-2-engineering-gates/evidence/real-model-corpus-ingestion.json` — Retain sanitized reviewable proof for real model corpus ingestion.
 - **created** `reports/stage-2-engineering-gates/evidence/scoped-file-changes.json` — Retain sanitized reviewable proof for scoped file changes.
@@ -138,6 +198,7 @@ All entries below are relative to the preserved 917-file input, not a claim of a
 - **created** `reports/stage-2-engineering-gates/evidence/transport-cleanup.json` — Retain sanitized reviewable proof for transport cleanup.
 - **created** `reports/stage-2-engineering-gates/evidence/transport-database-invariants.json` — Retain sanitized reviewable proof for transport database invariants.
 - **created** `reports/stage-2-engineering-gates/evidence/transport.xml` — Retain sanitized reviewable proof for transport.
+- **created** `reports/stage-2-engineering-gates/evidence/verified-scanner-executables.json` — Retain the reviewed verified scanner executables engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/windows-installed-dependency-gate.json` — Retain sanitized reviewable proof for windows installed dependency gate.
 - **created** `reports/stage-2-engineering-gates/evidence/windows-offline.xml` — Retain sanitized reviewable proof for windows offline.
 - **created** `reports/stage-2-engineering-gates/evidence/workflow-actionlint.txt` — Retain sanitized reviewable proof for workflow actionlint.
@@ -146,15 +207,18 @@ All entries below are relative to the preserved 917-file input, not a claim of a
 - **created** `scripts/check_pylint_baseline.py` — Implement or validate the check pylint baseline engineering boundary; preserve real failure propagation.
 - **created** `scripts/ci_results.py` — Implement or validate the ci results engineering boundary; preserve real failure propagation.
 - **created** `scripts/engineering_gates.py` — Implement or validate the engineering gates engineering boundary; preserve real failure propagation.
+- **created** `scripts/engineering_workspace.py` — Constrain engineering file outputs and verify the reviewed scanner executable hash.
 - **created** `scripts/install_locked_tools.py` — Implement or validate the install locked tools engineering boundary; preserve real failure propagation.
 - **created** `scripts/requirements-audit.txt` — Implement or validate the requirements-audit engineering boundary; preserve real failure propagation.
-- **created** `scripts/sanitize_ci_evidence.py` — Implement or validate the sanitize ci evidence engineering boundary; preserve real failure propagation.
+- **created** `scripts/sanitize_ci_evidence.py` — Preserve parseable JSON and metric structure while redacting generated secrets and rejecting malformed evidence.
 - **created** `scripts/scan_source_secrets.py` — Implement or validate the scan source secrets engineering boundary; preserve real failure propagation.
 - **created** `scripts/security_gates.py` — Implement or validate the security gates engineering boundary; preserve real failure propagation.
+- **modified** `scripts/stage4_ops.py` — Use a generated negative-test credential and a passwordless unavailable offline database target.
+- **created** `scripts/test_change_contract.py` — Verify CommonMark review sections reject empty, duplicated and commented templates.
 - **created** `scripts/test_engineering_gates.py` — Implement or validate the test engineering gates engineering boundary; preserve real failure propagation.
-- **created** `scripts/test_security_gates.py` — Implement or validate the test security gates engineering boundary; preserve real failure propagation.
+- **created** `scripts/test_engineering_workspace.py` — Verify file, executable, image-argument and fresh-install boundaries.
+- **created** `scripts/test_pylint_baseline.py` — Verify stable directed-cycle identity without allowing changed edges or added diagnostics.
+- **created** `scripts/test_security_gates.py` — Verify exact advisory decisions, trusted CPU-wheel provenance, private-value removal and JSON/header redaction without metric corruption.
 - **created** `scripts/tool-lock.json` — Implement or validate the tool-lock engineering boundary; preserve real failure propagation.
 - **created** `scripts/verify_engineering_failures.py` — Implement or validate the verify engineering failures engineering boundary; preserve real failure propagation.
 - **created** `scripts/verify_engineering_images.py` — Implement or validate the verify engineering images engineering boundary; preserve real failure propagation.
-
-The JSON manifest records raw current hashes where available. Git may normalize text; the exact candidate commit tree is the publication identity. The evidence manifest separately binds curated proof files. Manifest/self hashes are omitted to avoid circular integrity claims.

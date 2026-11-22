@@ -1,6 +1,6 @@
 # Stage 2 isolated test environment
 
-Status: PASS for locally executed fresh provisioning and scoped cleanup; exact-head hosted execution remains pending.
+Status: PASS for recorded local and exact-head hosted fresh-resource testing and cleanup.
 
 Run from backend: `python -m phase12_e2e.ephemeral_environment --suite connected --evidence-dir ../reports/ci/connected`. Repeat with lifecycle, security and transport. This is a new explicit path; it does not redirect the fixed protected lifecycle runner or weaken its original target checks.
 
@@ -19,3 +19,5 @@ The 5543 direct-pytest refusal was also retained; no protected DDL ran. Use `run
 Hosted run 44955251998 independently passed connected (28), SDK plumbing (5), lifecycle (23), security (199) and transport (1), all without skips/failures/errors. Actual local-model integrity, database invariants, same-key transport behavior and cleanup receipts remain in its acceptance artifact. This does not execute a hosted LLM provider.
 
 A direct pytest invocation exposed the old localhost fallback: authentication failed before a session was established. That fallback is now unavailable port 9, and the legacy DDL lifecycle requires exact receipt/container/effective-target/cluster validation before setup and teardown. Thirty-four focused guard/boundary cases pass, including three subprocess cases that independently prohibit all database connections. This preserves the original 5543 refusal and the explicit fixture imports used by fresh acceptance.
+
+Verified hosted closeout: https://github.com/dhruvt19/mediflow/actions/runs/44985356302, source `49b0399b3ab8072189dfac1666d73f5b7d79b2be`. All seven mandatory workflow jobs passed, including actual image scans and startup. Backend offline: 1402 executed passes plus one explicit optional historical NOT_RUN; frontend: 209 passes. Connected 28, separately labelled SDK plumbing 5, lifecycle 23, security 199 and transport 1 passed without skips. SonarCloud remains a separate failed source-security check; full Stage 2 exit is BLOCKED as explained in the final report. Historical failures above retain their actual outcomes.

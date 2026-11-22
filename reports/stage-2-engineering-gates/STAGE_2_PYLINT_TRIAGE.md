@@ -176,3 +176,5 @@ Original finding reconciliation: 15 resolved; 69 retained. Current findings with
 ## Regression gate verification
 
 The real 73-finding result passes its exact baseline. An injected new fingerprint and an injected error both fail the same comparison. The CI entry point executes installed Pylint against all app source; it does not substitute a saved report. Original tool exit 28 denotes existing warning/refactor/convention diagnostics, not an analyzer crash.
+
+Exact-head hosted confirmation: https://github.com/dhruvt19/mediflow/actions/runs/44985356302 at `49b0399b3ab8072189dfac1666d73f5b7d79b2be`. Mandatory workflow passed. Current source-security and guarded-release limitations remain in the final verification report; no production approval is implied.

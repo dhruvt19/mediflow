@@ -8,7 +8,7 @@ The hosted review led to real changes: CORS now wraps payload-limit responses; u
 
 ## Findings requiring contextual review
 
-The latest inspected analysis is check 137004946161 for source `260e0c60d26439ba98bf77d90cfbdbe72f52a0bd`. The deliberately failing TypeScript probe on that head must be reverted. This analysis still reports CLI path/connection findings in `app/usage_controls.py`, a Docker argument finding in `ephemeral_storage.py`, evidence/provenance read-path findings in engineering scripts, and password protection for an intentionally unavailable offline URI.
+An earlier detailed annotation review covered check 137004946161 for source `260e0c60d26439ba98bf77d90cfbdbe72f52a0bd`. The deliberately failing TypeScript probe on that head must be reverted. This analysis still reports CLI path/connection findings in `app/usage_controls.py`, a Docker argument finding in `ephemeral_storage.py`, evidence/provenance read-path findings in engineering scripts, and password protection for an intentionally unavailable offline URI.
 
 - `usage_controls` is an explicit trusted local operator command, with no HTTP reconciliation endpoint. It requires an exact configured-store match and structured terminal-provider evidence, creates its backup with exclusive creation, validates that backup, then reconciles. The configured source URI comes from `Path.as_uri()`; the backup uses SQLite's default non-URI mode. These facts require review against the analyzer's assumed untrusted CLI boundary. Stage 2 did not execute reconciliation or release the three uncertain leases. Do not change that boundary or make backup/reconciliation automatic to silence analysis.
 - Ephemeral Docker inspection now checks the exact run-bound container-name grammar immediately before invoking Docker and separates options from the target with `--`. A tampered-receipt regression verifies that Docker is never invoked for an option-like target. The hosted analyzer has not accepted this validation; no remote dismissal is claimed.
@@ -28,3 +28,5 @@ The GitHub check and annotations are readable through the existing GitHub identi
 Full Stage 2 exit and production security approval remain blocked while required release evidence and this source-security review are unresolved. Provider-free testing may continue within its existing authorization; no merge or deployment is authorized.
 
 The read-only Windows browser fallback ended at its URL-verification guard; no authenticated SonarCloud issue flow or issue-state modification was available through that attempt. CLI/GitHub verification continued independently.
+
+Verified engineering head 49b0399b3ab8072189dfac1666d73f5b7d79b2be has a separate failed SonarCloud check 137094844276. Its failure is retained in the hosted completion summary; the seven passing mandatory GitHub Actions jobs do not override it.

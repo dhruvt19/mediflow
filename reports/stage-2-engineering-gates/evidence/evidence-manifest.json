@@ -116,6 +116,12 @@
       "original_private_sha256": null
     },
     {
+      "path": "hosted-complete-summary.json",
+      "sha256": "b80440d88c6d184c317dd84b5f510f88ae179de0ddc79eb00450ea2c5a625fe7",
+      "bytes": 4412,
+      "original_private_sha256": null
+    },
+    {
       "path": "hosted-cycle-identity.json",
       "sha256": "6fd20fc363fdaba13f62de91e77f457bebee8de0d71f5caf38afa3ca041359bc",
       "bytes": 673,
@@ -128,9 +134,27 @@
       "original_private_sha256": null
     },
     {
+      "path": "hosted-disk-before-scan.txt",
+      "sha256": "6aa2f7fa2c743deb1546b53db8b31745ece190121b9f657be9fd9cf0138db46c",
+      "bytes": 445,
+      "original_private_sha256": null
+    },
+    {
       "path": "hosted-green-workflow-invalid-evidence.json",
       "sha256": "7eec3b16ce30f1b9bae9ab08db8ccbef992c59f345928a0e1191c4825102ec16",
       "bytes": 842,
+      "original_private_sha256": null
+    },
+    {
+      "path": "hosted-image-startup.json",
+      "sha256": "f9522c52803604d422d88eb6a1c31a9c19d5f49c227ddabc072a15c57b1f6696",
+      "bytes": 451,
+      "original_private_sha256": null
+    },
+    {
+      "path": "hosted-model-integrity.json",
+      "sha256": "ca0c1899f4993b4a9e891226c178efb92b861b00446580c9a8f659e2a06675e1",
+      "bytes": 532,
       "original_private_sha256": null
     },
     {
@@ -357,8 +381,8 @@
     },
     {
       "path": "scoped-file-changes.json",
-      "sha256": "18d6f9e233f3023cbc63f42cceeaeb3ba7a366db7dd1fb237222bd4d5b910ae5",
-      "bytes": 44680,
+      "sha256": "ab84057b43588b76a839f2a9a41187fc28aa8a7ccd5ca2be08fac35d72243c74",
+      "bytes": 65536,
       "original_private_sha256": null
     },
     {
@@ -482,5 +506,5 @@
       "original_private_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
-  "followup_note": "Host failures and scoped repairs are retained separately; no old approval or source evidence was rewritten."
+  "followup_note": "Includes authorized hosted failure/probe/recovery evidence; original approval artifacts remain unchanged."
 }
