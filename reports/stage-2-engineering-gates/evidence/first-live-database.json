@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "executed_tests": 23,
+  "skips": 0,
+  "owned_live_cluster_verified": true,
+  "migrations_and_transactions": true,
+  "checkpoint_recovered_across_connections": true,
+  "transaction_rollback_rows": 0,
+  "committed_rows_across_connections": 1,
+  "source_artifacts": [
+    "services/lifecycle.xml",
+    "services/checkpoint-probe.json"
+  ],
+  "head_sha": "1f6ad55991afc58ca77733babcc3a1a61755e0e6",
+  "approval_nonce": "13086fdea36609f5f77335367d05d4db"
+}

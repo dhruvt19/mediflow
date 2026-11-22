@@ -41,6 +41,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **modified** `backend/app/usage_controls.py` — Retain the reviewed usage controls engineering evidence or verification contract.
 - **created** `backend/constraints-bootstrap.txt` — Pin reviewed packaging/bootstrap versions.
 - **modified** `backend/constraints-ci.txt` — Pin strict typing tool and required transitive versions.
+- **created** `backend/data/evaluation/datasets/mediflow_ai_eval/1.5.0/dataset.json` — Retain the reviewed dataset engineering evidence or verification contract.
 - **modified** `backend/offline-tests.json` — Add ownership guards and expose the exact existing optional historical replay policy.
 - **modified** `backend/phase12_e2e/acceptance_storage.py` — Select explicitly receipt-bound storage only when the new runner supplies its capability.
 - **created** `backend/phase12_e2e/ephemeral_environment.py` — Provision, seed, run and retire only new synthetic databases and required owned services.
@@ -53,6 +54,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `backend/phase12_e2e/release_authorization.py` — Retain the reviewed release authorization engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_budget.py` — Retain the reviewed release budget engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_collection.py` — Retain the reviewed release collection engineering evidence or verification contract.
+- **created** `backend/phase12_e2e/release_inputs.py` — Retain the reviewed release inputs engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_ledger.py` — Retain the reviewed release ledger engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_limits.py` — Retain the reviewed release limits engineering evidence or verification contract.
 - **created** `backend/phase12_e2e/release_operator.py` — Retain the reviewed release operator engineering evidence or verification contract.
@@ -70,6 +72,8 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `backend/tests/test_operator_evidence.py` — Retain the reviewed test operator evidence engineering evidence or verification contract.
 - **created** `backend/tests/test_release_authorization.py` — Retain the reviewed test release authorization engineering evidence or verification contract.
 - **created** `backend/tests/test_release_budget.py` — Retain the reviewed test release budget engineering evidence or verification contract.
+- **created** `backend/tests/test_release_budget_amendment.py` — Retain the reviewed test release budget amendment engineering evidence or verification contract.
+- **created** `backend/tests/test_release_candidate_inputs.py` — Retain the reviewed test release candidate inputs engineering evidence or verification contract.
 - **created** `backend/tests/test_release_collection_guards.py` — Retain the reviewed test release collection guards engineering evidence or verification contract.
 - **created** `backend/tests/test_release_ledger.py` — Retain the reviewed test release ledger engineering evidence or verification contract.
 - **created** `backend/tests/test_release_pacing.py` — Retain the reviewed test release pacing engineering evidence or verification contract.
@@ -127,6 +131,7 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `docs/stage-2/RELEASE_COLLECTION_EXECUTION.md` — Retain the reviewed RELEASE COLLECTION EXECUTION engineering evidence or verification contract.
 - **created** `docs/stage-2/RELEASE_VERIFICATION_CONTRACT.md` — Record the concrete Stage 2 release verification contract scope, decision or procedure.
 - **created** `docs/stage-2/REMAINING_GATE_EXECUTION_PLAN.md` — Retain the reviewed REMAINING GATE EXECUTION PLAN engineering evidence or verification contract.
+- **created** `docs/stage-2/SUPPLEMENTAL_VERIFICATION_PLAN.md` — Retain the reviewed SUPPLEMENTAL VERIFICATION PLAN engineering evidence or verification contract.
 - **created** `docs/stage-2/release-approval-public.pem` — Retain the reviewed release approval public engineering evidence or verification contract.
 - **modified** `frontend/Dockerfile` — Keep canonical Node/build output in a smaller pinned nonroot runtime with real checksum-verified OS fixes.
 - **modified** `frontend/package-lock.json` — Patch seven moderate transitive application dependency findings without force/major framework replacement.
@@ -157,6 +162,12 @@ Every path is compared with the preserved Stage 2 input, including authorized ho
 - **created** `reports/stage-2-engineering-gates/evidence/connected.xml` — Retain sanitized reviewable proof for connected.
 - **created** `reports/stage-2-engineering-gates/evidence/docker-recovery-result.json` — Retain sanitized reviewable proof for docker recovery result.
 - **created** `reports/stage-2-engineering-gates/evidence/evidence-manifest.json` — Retain sanitized reviewable proof for evidence manifest.
+- **created** `reports/stage-2-engineering-gates/evidence/first-live-collection-summary.json` — Retain the reviewed first live collection summary engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/first-live-database.json` — Retain the reviewed first live database engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/first-live-model-regression.json` — Retain the reviewed first live model regression engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/first-live-performance-smoke.json` — Retain the reviewed first live performance smoke engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/first-live-provider.json` — Retain the reviewed first live provider engineering evidence or verification contract.
+- **created** `reports/stage-2-engineering-gates/evidence/first-live-rag.json` — Retain the reviewed first live rag engineering evidence or verification contract.
 - **created** `reports/stage-2-engineering-gates/evidence/frontend-engineering-security.json` — Retain sanitized reviewable proof for frontend engineering security.
 - **created** `reports/stage-2-engineering-gates/evidence/frontend-linux-checks.txt` — Retain sanitized reviewable proof for frontend linux checks.
 - **created** `reports/stage-2-engineering-gates/evidence/frontend-linux.xml` — Retain sanitized reviewable proof for frontend linux.

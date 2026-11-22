@@ -1,3 +1,15 @@
+# Current live-verification follow-up
+
+Full Stage 2 remains **BLOCKED** by the first real model-regression failure and unexecuted RAG/performance gates. The live provider and owned database gates passed in run 45051070350 at merge source 1f6ad55991afc58ca77733babcc3a1a61755e0e6. All seven ordinary jobs passed at that exact source in run 45049382508. The prior PR SonarCloud gate passed for the identical Git tree; the default-branch full scan was cancelled because 95,998 lines exceed the account's 50,000-line capacity. No cancelled scan is described as PASS.
+
+Eighteen completed provider attempts reserved 226,912 tokens and USD 0.067223. The only hard model failure was the halluc-conflict fixture: its explicit opposing allergy witness was omitted by the records adapter. Full-suite verification rejected deriving source data from scoring annotations. That tentative adapter change was removed. The prepared alternative uses the existing explicitly authored, separately versioned 1.5.0 candidate, without default or clinical promotion; it preserves the frozen original, all expected labels and safety thresholds, and keeps oracle annotations out of prompts. New targeted LF attributes make signing inputs canonical across Windows/Linux; all original bytes and the actual pre-provider hash rejection are preserved.
+
+`docs/stage-2/SUPPLEMENTAL_VERIFICATION_PLAN.md` is prepared, **not approved**: a fresh thirty-minute window and cumulative 90-attempt cap would retain all previous charges, the two-million-token/USD-1 ceilings, the same account/admission secret and all five real gates. The original 72-attempt policy remains active without a separately signed actual owner amendment. No further provider dispatch has occurred. See the byte-preserved `evidence/first-live-*.json` reports.
+
+The earlier progress snapshots below retain their historical meaning.
+
+---
+
 # Stage 2 remaining-gate progress — 22 November 2026
 
 Full Stage 2 decision: **BLOCKED**, pending actual required release evidence, source-security disposition and legacy recovery resolution. This follow-up does not change the approved weights or thresholds.

@@ -31,6 +31,7 @@ class ReleaseBudgetLedger:
         account_scope: str,
         *,
         clock: Callable[[], float] = time.time,
+        verified_amendment: dict[str, object] | None = None,
     ) -> None:
         if not account_scope or path.is_symlink():
             raise ReleaseLedgerRejected("An approved account and regular ledger are required")
@@ -41,6 +42,8 @@ class ReleaseBudgetLedger:
         self.identity = hashlib.sha256(
             json.dumps(configuration, sort_keys=True).encode("utf-8")
         ).hexdigest()
+        if verified_amendment is not None and not self.path.is_file():
+            raise ReleaseLedgerRejected("An amendment requires the retained previous ledger")
         try:
             descriptor = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:
@@ -65,9 +68,68 @@ class ReleaseBudgetLedger:
                     raise ReleaseLedgerRejected("Unknown release accounting format")
                 row = connection.execute("SELECT identity FROM budget").fetchone()
                 if row != (self.identity,):
-                    raise ReleaseLedgerRejected("Release accounting scope/configuration changed")
+                    if created or verified_amendment is None:
+                        raise ReleaseLedgerRejected(
+                            "Release accounting scope/configuration changed"
+                        )
+                    self._apply_verified_amendment(connection, account_scope, verified_amendment)
+                elif created and verified_amendment is not None:
+                    raise ReleaseLedgerRejected(
+                        "An amendment requires the retained previous ledger"
+                    )
         except (OSError, sqlite3.Error) as error:
             raise ReleaseLedgerRejected("Release accounting is unavailable") from error
+
+    def _apply_verified_amendment(
+        self, connection: sqlite3.Connection, account_scope: str, approval: dict[str, object]
+    ) -> None:
+        """Renew only an explicitly signed window, preserving counters and original state."""
+        from phase12_e2e.release_authorization import (
+            SUPPLEMENTAL_CARRY,
+            ReleaseAuthorizationRejected,
+            limits_from_approval,
+        )
+        from phase12_e2e.release_limits import ReleaseLimits
+
+        try:
+            expected = limits_from_approval(approval)
+        except ReleaseAuthorizationRejected as error:
+            raise ReleaseLedgerRejected("Invalid verified amendment") from error
+        if expected != self.limits or not approval.get("amendment") or not approval.get("nonce"):
+            raise ReleaseLedgerRejected("An explicit verified policy amendment is required")
+        original = {
+            "scope": account_scope,
+            "limits": asdict(ReleaseLimits(model=self.limits.model)),
+        }
+        original_identity = hashlib.sha256(
+            json.dumps(original, sort_keys=True).encode()
+        ).hexdigest()
+        row = connection.execute(
+            "SELECT identity,started,attempts,tokens,cost FROM budget"
+        ).fetchone()
+        if (
+            row is None
+            or row[0] != original_identity
+            or row[1] is None
+            or tuple(row[2:]) != tuple(SUPPLEMENTAL_CARRY.values())
+            or connection.execute("SELECT count(*) FROM attempts").fetchone()[0] != 18
+            or connection.execute(
+                "SELECT count(*) FROM attempts WHERE outcome != 'response_received'"
+            ).fetchone()[0]
+        ):
+            raise ReleaseLedgerRejected("Previous charged or uncertain state differs from approval")
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS policy_amendments "
+            "(nonce TEXT PRIMARY KEY, original_state TEXT NOT NULL, "
+            "verified_approval_payload TEXT NOT NULL)"
+        )
+        connection.execute(
+            "INSERT INTO policy_amendments VALUES (?,?,?)",
+            (approval["nonce"], json.dumps(row), json.dumps(approval, sort_keys=True)),
+        )
+        # The original start is archived above. Only the owner-approved time
+        # window is renewed; all charged attempts/tokens/cost remain unchanged.
+        connection.execute("UPDATE budget SET identity=?,started=NULL", (self.identity,))
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:

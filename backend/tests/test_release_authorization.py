@@ -8,7 +8,9 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from phase12_e2e.release_authorization import (
+    PREVIOUS_APPROVAL_NONCE,
     RELEASE_MODEL,
+    SUPPLEMENTAL_CARRY,
     ReleaseAuthorizationRejected,
     canonical_payload,
     verify_authorization,
@@ -82,3 +84,26 @@ def test_different_signing_key_cannot_approve_the_release() -> None:
     _, wrong_public = approval()
     with pytest.raises(ReleaseAuthorizationRejected):
         verify_authorization(envelope, wrong_public, expected_head="a" * 40, now=150)
+
+
+def test_larger_limit_requires_a_separately_signed_explicit_amendment() -> None:
+    envelope, _ = approval()
+    payload = envelope["payload"]
+    payload["limits"] = asdict(ReleaseLimits(model=RELEASE_MODEL, attempts=90))
+    private = Ed25519PrivateKey.generate()
+    public = private.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    envelope["signature"] = base64.b64encode(private.sign(canonical_payload(payload))).decode()
+    with pytest.raises(ReleaseAuthorizationRejected):
+        verify_authorization(envelope, public, expected_head="a" * 40, now=150)
+    payload["amendment"] = {
+        "kind": "supplemental-window-cumulative-90",
+        "owner_approval_sha256": "a" * 64,
+        "carry_forward": dict(SUPPLEMENTAL_CARRY),
+        "previous_nonce": PREVIOUS_APPROVAL_NONCE,
+        "dataset_version": "1.5.0",
+    }
+    envelope["signature"] = base64.b64encode(private.sign(canonical_payload(payload))).decode()
+    result = verify_authorization(envelope, public, expected_head="a" * 40, now=150)
+    assert result["limits"]["attempts"] == 90

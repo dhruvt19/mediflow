@@ -18,6 +18,27 @@ from phase12_e2e.release_limits import ReleaseLimits
 RELEASE_MODEL = "openai/gpt-oss-120b"
 RELEASE_OWNER = "dhruvt19"
 RELEASE_REPOSITORY = "dhruvt19/mediflow"
+SUPPLEMENTAL_CARRY = {"attempts": 18, "reserved_tokens": 226912, "reserved_microusd": 67223}
+PREVIOUS_APPROVAL_NONCE = "13086fdea36609f5f77335367d05d4db"
+
+
+def limits_from_approval(payload: dict[str, object]) -> ReleaseLimits:
+    """The larger cap is available only with the separately signed explicit amendment."""
+    amendment = payload.get("amendment")
+    if amendment is None:
+        return ReleaseLimits(model=RELEASE_MODEL)
+    if (
+        not isinstance(amendment, dict)
+        or set(amendment)
+        != {"kind", "owner_approval_sha256", "carry_forward", "previous_nonce", "dataset_version"}
+        or amendment["kind"] != "supplemental-window-cumulative-90"
+        or amendment["carry_forward"] != SUPPLEMENTAL_CARRY
+        or amendment["previous_nonce"] != PREVIOUS_APPROVAL_NONCE
+        or amendment["dataset_version"] != "1.5.0"
+        or not re.fullmatch("[0-9a-f]{64}", str(amendment["owner_approval_sha256"]))
+    ):
+        raise ReleaseAuthorizationRejected("An exact separately approved amendment is required")
+    return ReleaseLimits(model=RELEASE_MODEL, attempts=90)
 
 
 class ReleaseAuthorizationRejected(ValueError):
@@ -71,7 +92,7 @@ def verify_authorization(
         "expires_at",
         "limits",
     }
-    if set(payload) != required:
+    if set(payload) not in (required, required | {"amendment"}):
         raise ReleaseAuthorizationRejected("Release approval fields are incomplete or unknown")
     hashes = (
         "account_fingerprint",
@@ -90,7 +111,7 @@ def verify_authorization(
         or not re.fullmatch("[0-9a-f]{32}", str(payload["nonce"]))
         or type(payload["ci_run_id"]) is not int
         or payload["ci_run_id"] <= 0
-        or payload["limits"] != asdict(ReleaseLimits(model=RELEASE_MODEL))
+        or payload["limits"] != asdict(limits_from_approval(payload))
     ):
         raise ReleaseAuthorizationRejected("Release identity or fixed limits do not match")
     for expected, field in (

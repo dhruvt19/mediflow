@@ -11,16 +11,18 @@ import sys
 import time
 from pathlib import Path
 
-from app.evaluation.paths import configuration_path, dataset_path
+from app.evaluation.paths import configuration_path
 from phase12_e2e.ephemeral_environment import EphemeralEnvironment
 from phase12_e2e.release_authorization import (
     RELEASE_MODEL,
     RELEASE_OWNER,
     RELEASE_REPOSITORY,
     account_fingerprint,
+    limits_from_approval,
     verify_authorization,
 )
 from phase12_e2e.release_collection import GATES, ROOT, owned_directory
+from phase12_e2e.release_inputs import release_dataset_path
 
 
 def signed_payload(authorization: Path) -> tuple[dict[str, object], dict[str, str]]:
@@ -58,7 +60,9 @@ def signed_payload(authorization: Path) -> tuple[dict[str, object], dict[str, st
         (ROOT / "docs/stage-2/release-approval-public.pem").read_bytes(),
         expected_head=head,
         expected_account=account_fingerprint(credentials["account"], credentials["key"]),
-        dataset_sha256=hashlib.sha256(dataset_path().read_bytes()).hexdigest(),
+        dataset_sha256=hashlib.sha256(
+            release_dataset_path(envelope["payload"]).read_bytes()
+        ).hexdigest(),
         configuration_sha256=hashlib.sha256(configuration_path().read_bytes()).hexdigest(),
     )
     return payload, credentials
@@ -99,6 +103,7 @@ class GuardedReleaseRunner:
         if environment.run("lifecycle") != 0:
             raise RuntimeError("Owned database lifecycle checks failed before provider dispatch")
         runtime = dict(environment.environment)
+        attempt_limit = limits_from_approval(self.payload).attempts
         runtime.update(
             LLM_PROVIDER="groq",
             LLM_BASE_URL="https://api.groq.com/openai/v1",
@@ -109,8 +114,8 @@ class GuardedReleaseRunner:
             TRAFFIC_CONTROLS_ENABLED="true",
             TRAFFIC_KEY_SECRET=self.credentials["admission_secret"],
             TRAFFIC_STORE_PATH=str(self.state / "traffic.sqlite3"),
-            PROVIDER_GLOBAL_CALLS_PER_DAY="72",
-            PROVIDER_USER_CALLS_PER_DAY="72",
+            PROVIDER_GLOBAL_CALLS_PER_DAY=str(attempt_limit),
+            PROVIDER_USER_CALLS_PER_DAY=str(attempt_limit),
             PROVIDER_CONCURRENCY="1",
             PROVIDER_USER_CONCURRENCY="1",
             PROVIDER_MAX_INPUT_BYTES="20000",

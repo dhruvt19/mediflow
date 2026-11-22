@@ -1,0 +1,49 @@
+{
+  "source_commit": "1f6ad55991afc58ca77733babcc3a1a61755e0e6",
+  "hosted_run": 45051070350,
+  "run_url": "https://github.com/dhruvt19/mediflow/actions/runs/45051070350",
+  "overall_status": "FAIL",
+  "gates": [
+    {
+      "gate": "provider",
+      "status": "PASS",
+      "curated_file": "first-live-provider.json",
+      "sha256": "506fcb2dc9e3d7e12ee815e52f1ad6e7f8031fae54ce9b6573d8969239f2c6b1"
+    },
+    {
+      "gate": "rag",
+      "status": "NOT_RUN",
+      "curated_file": "first-live-rag.json",
+      "sha256": "87b6508abe3fce066b64ad65e4cbfa6a8609efc956002bc1f8c809d8038334bb"
+    },
+    {
+      "gate": "database",
+      "status": "PASS",
+      "curated_file": "first-live-database.json",
+      "sha256": "39515fad191b7e4a24fd6ca674c617013f06505921166d4dd1400b89a5c6f07a"
+    },
+    {
+      "gate": "model_regression",
+      "status": "FAIL",
+      "curated_file": "first-live-model-regression.json",
+      "sha256": "9d3cf73ef02050e81bd5da4bc236c3e2f189ef4c7d5b36bad680d5e24b76c41e"
+    },
+    {
+      "gate": "performance_smoke",
+      "status": "NOT_RUN",
+      "curated_file": "first-live-performance-smoke.json",
+      "sha256": "87b6508abe3fce066b64ad65e4cbfa6a8609efc956002bc1f8c809d8038334bb"
+    }
+  ],
+  "actual_attempts": 18,
+  "reserved_tokens": 226912,
+  "reserved_microusd": 67223,
+  "all_provider_responses_completed": true,
+  "model_failure": "halluc-conflict: frozen 1.4.0 source omits the opposing witness declared by scoring annotations; annotations are intentionally excluded from agent inputs",
+  "safety_gate_waived": false,
+  "supplemental_budget_approved": false,
+  "original_developer_leases_released": false,
+  "master_cloud_analysis_pass_claimed": false,
+  "passing_pr_security_tree": "5ac63d9d7e9dfa780c80cd65dfe929ae7f870a1f",
+  "passing_pr_security_check": 137211546358
+}
