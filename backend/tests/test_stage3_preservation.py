@@ -113,8 +113,9 @@ def test_a02_embedding_failure_preserves_previous_corpus() -> None:
     stack, before = _established_stack()
     stack.embeddings.fail = True
 
+    # A real update: an identical replay need not embed anything at all.
     with pytest.raises(KnowledgeEmbeddingError):
-        stack.ingest([_document(ORIGINAL_TEXT)])
+        stack.ingest([_document(REPLACEMENT_TEXT)])
 
     assert stack.visible_texts() == before
 
