@@ -161,6 +161,48 @@ export interface KnowledgeEvidence {
   passages: KnowledgePassage[];
 }
 
+/** `POST /api/v1/knowledge/retrieve` — the full ranking signals for one search. */
+export type KnowledgeStrategy = "hybrid" | "semantic" | "lexical";
+
+export interface RankedKnowledgePassage {
+  chunk_id: string;
+  document_id: string;
+  title: string;
+  text: string;
+  section: string;
+  source_reference: string;
+  semantic_score: number | null;
+  lexical_score: number | null;
+  fusion_score: number;
+  rerank_score: number | null;
+  final_rank: number;
+}
+
+export interface KnowledgeRetrievalMetadata {
+  query: string;
+  strategy: string;
+  top_k: number;
+  semantic_candidate_count: number;
+  lexical_candidate_count: number;
+  fused_candidate_count: number;
+  reranked: boolean;
+  final_result_count: number;
+  evidence_found: boolean;
+  embedding_model: string;
+  embedding_dimension: number;
+  reranker_model: string | null;
+  rrf_k: number;
+  latency_ms: number;
+  min_rerank_score?: number | null;
+  below_threshold_count?: number;
+}
+
+export interface KnowledgeRetrieveResponse {
+  query: string;
+  results: RankedKnowledgePassage[];
+  retrieval_metadata: KnowledgeRetrievalMetadata;
+}
+
 export interface HumanReviewRequest {
   type: string;
   workflow_id: string;
@@ -500,6 +542,8 @@ export interface PreVisitSummaryPayload {
   facts: HistoricalFact[];
   has_history: boolean;
   history_bounds: HistoryBounds;
+  /** Generated sentences withheld because the record does not support them (absent on old rows). */
+  withheld_narrative_sentences?: number;
 }
 
 export interface PreVisitSummary {

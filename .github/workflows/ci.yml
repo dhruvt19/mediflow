@@ -170,7 +170,7 @@ jobs:
     name: fresh isolated acceptance
     needs: [frontend, backend-checks, policy]
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -201,6 +201,11 @@ jobs:
       - name: Actual frontend proxy and PostgreSQL transport
         working-directory: backend
         run: python -m phase12_e2e.ephemeral_environment --suite transport --evidence-dir ../reports/ci/transport
+      # AUD-011: the ~1,300 database-backed tests under backend/tests were never run in CI.
+      # Six legacy skips are expected, so this suite is gated on pytest's exit code only.
+      - name: Database-backed backend tests with a newly owned PostgreSQL
+        working-directory: backend
+        run: python -m phase12_e2e.ephemeral_environment --suite database --evidence-dir ../reports/ci/database
       - name: Reject empty, skipped or failing connected evidence
         run: |
           python scripts/engineering_gates.py junit reports/ci/connected/connected.xml

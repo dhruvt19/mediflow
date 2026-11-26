@@ -4,6 +4,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { PaginationControls } from "@/components/PaginationControls";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
+import { AUDIT_EXPORT_ROW_CAP, auditExportHref } from "@/lib/audit-export";
 import { getCurrentUser } from "@/lib/session";
 import type { AuditEvent, Page as ApiPage } from "@/lib/types";
 
@@ -32,8 +33,20 @@ export default async function AuditTrailPage({
       <div className="page-header">
         <div>
           <h1>Audit trail</h1>
-          <p className="muted">{result.data?.total ?? 0} events</p>
+          <p className="muted">
+            {result.data?.total ?? 0} events
+            {(result.data?.total ?? 0) > AUDIT_EXPORT_ROW_CAP &&
+              ` · export includes the ${AUDIT_EXPORT_ROW_CAP.toLocaleString("en-US")} most recent`}
+          </p>
         </div>
+        {/* A plain link: the BFF route streams the backend's file, which names itself. */}
+        <a
+          href={auditExportHref({ entity_type: entityType })}
+          className="button secondary"
+          download
+        >
+          Export CSV
+        </a>
       </div>
 
       <form className="filter-bar" method="GET">
@@ -44,6 +57,11 @@ export default async function AuditTrailPage({
           <option value="intake_record">Intake record</option>
           <option value="clinical_document">Clinical document</option>
           <option value="appointment">Appointment</option>
+          <option value="medication_record">Medication record</option>
+          <option value="counselling_session">Counselling session</option>
+          <option value="patient_file">Patient file</option>
+          <option value="api_route">Route (access denied)</option>
+          <option value="audit_log">Audit log export</option>
         </select>
         <button type="submit" className="secondary">
           Filter

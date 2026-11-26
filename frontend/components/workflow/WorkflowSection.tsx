@@ -252,7 +252,7 @@ function DraftView({ draft }: { draft: DocumentationDraft }) {
       {draft.sections.map((section) => (
         <div className="draft-section" key={section.name}>
           <h3>
-            {section.name}
+            {section.name.replace(/_/g, " ")}
             <span className="provenance provenance-ai">
               {section.provenance.replace(/_/g, " ")}
             </span>
@@ -280,7 +280,10 @@ function EvidenceBlock({ evidence }: { evidence: KnowledgeEvidence }) {
         </span>
       </div>
       {!evidence.evidence_found || evidence.passages.length === 0 ? (
-        <p className="field-hint">No knowledge-base evidence was retrieved for this draft.</p>
+        <p className="field-hint">
+          No relevant hospital protocol was found for this case. Passages below the relevance
+          threshold are not used or shown.
+        </p>
       ) : (
         <ol className="evidence-list">
           {evidence.passages.map((passage) => (

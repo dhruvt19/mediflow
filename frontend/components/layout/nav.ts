@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Calendar,
   ClipboardList,
   FileCheck,
@@ -71,6 +72,12 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Intake",
         icon: ClipboardList,
         roles: ["admin"],
+      },
+      {
+        href: "/dashboard/knowledge",
+        label: "Knowledge search",
+        icon: BookOpen,
+        roles: ["admin", "doctor"],
       },
     ],
   },

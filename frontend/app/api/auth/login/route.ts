@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { backendFetch, readBackendJson } from "@/lib/backend";
+import { backendFetch, forwardedForHeaders, readBackendJson } from "@/lib/backend";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 import { BackendTransportError } from "@/lib/transport-errors";
 import { transportFailureResponse, quotaResponseHeaders } from "@/lib/api-proxy";
@@ -30,7 +30,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const backendResponse = await backendFetch("/api/v1/auth/login", {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      // The browser's address lets the API throttle each client separately (AUD-009).
+      headers: { "Content-Type": "application/x-www-form-urlencoded", ...forwardedForHeaders(request.headers) },
       body: form.toString(),
       signal: request.signal,
       cache: "no-store",

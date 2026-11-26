@@ -20,6 +20,7 @@ interface SummaryNarrativeProps {
  */
 export function SummaryNarrative({ summary }: SummaryNarrativeProps) {
   const { narrative, sections, claims, dropped_claims, generation_status } = summary.payload;
+  const withheld = summary.payload.withheld_narrative_sentences ?? 0;
   const hasNarrative = narrative !== null && narrative.trim().length > 0;
 
   return (
@@ -44,6 +45,13 @@ export function SummaryNarrative({ summary }: SummaryNarrativeProps) {
           </p>
           <p>{narrative}</p>
         </>
+      )}
+
+      {withheld > 0 && (
+        <p className="field-hint">
+          {withheld} generated {withheld === 1 ? "sentence was" : "sentences were"} withheld because
+          the patient record does not support {withheld === 1 ? "it" : "them"}.
+        </p>
       )}
 
       {sections.length > 0 && (
