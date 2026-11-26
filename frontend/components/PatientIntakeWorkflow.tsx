@@ -39,7 +39,7 @@ type HistoryState =
  * could not be loaded" is rendered as *unavailable*, never as "the patient has
  * no history".
  */
-export function PatientIntakeWorkflow({ sessionId, initialView, canAttachVisit = false }: PatientIntakeWorkflowProps) {
+export function PatientIntakeWorkflow({ sessionId, initialView, canAttachVisit = false }: Readonly<PatientIntakeWorkflowProps>) {
   const [view, setView] = useState<IntakeStateView>(initialView);
   const [loadError, setLoadError] = useState<string | null>(null);
   const completeMutation = useJsonMutation<IntakeStateView>();
@@ -284,7 +284,7 @@ type TransferResult = {
   replayed: boolean;
 };
 
-function TransferToEncounterForm({ sessionId, patientId }: { sessionId: string; patientId: string }) {
+function TransferToEncounterForm({ sessionId, patientId }: Readonly<{ sessionId: string; patientId: string }>) {
   const [submitter] = useState(() => new IdempotentSubmitter());
   const [encounterId, setEncounterId] = useState("");
   const [pending, setPending] = useState(false);
@@ -362,8 +362,8 @@ function TransferToEncounterForm({ sessionId, patientId }: { sessionId: string; 
   }
 
   if (result) return (
-    <div role="status">
-      <p>Interview attached to the visit.</p>
+    <div>
+      <p><output>Interview attached to the visit.</output></p>
       <Link href={`/dashboard/encounters/${result.encounter_id}`}>Open visit</Link>
     </div>
   );
@@ -371,7 +371,7 @@ function TransferToEncounterForm({ sessionId, patientId }: { sessionId: string; 
   return (
     <form className="stack-form" onSubmit={onSubmit} aria-label="Attach interview to visit">
       <p className="field-hint">Choose the visit that should receive these answers.</p>
-      {loading && <p role="status">Loading visits…</p>}
+      {loading && <p><output>Loading visits…</output></p>}
       {loadError && <ErrorBanner message={loadError} />}
       {!loading && !loadError && visits.length === 0 && <p>No open visits for this patient yet. Create a visit, then return here.</p>}
       {!loading && !loadError && visits.length > 0 && <>

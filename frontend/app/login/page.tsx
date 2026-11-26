@@ -54,7 +54,7 @@ export default function LoginPage() {
       <section className={styles.story} aria-label="About MediFlow">
         <Link href="/" className={styles.brand} aria-label="MediFlow home">
           <span className={styles.brandMark}><Activity size={25} strokeWidth={2.4} aria-hidden="true" /></span>
-          MediFlow<span className={styles.brandDot}>.</span>
+          <span>MediFlow<span className={styles.brandDot}>.</span></span>
         </Link>
 
         <div className={styles.storyBody}>
