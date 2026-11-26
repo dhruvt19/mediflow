@@ -1,8 +1,12 @@
+import { CalendarDays, Plus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { PaginationControls } from "@/components/PaginationControls";
+import { buttonClasses } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
@@ -27,26 +31,34 @@ export default async function AppointmentsPage({
   });
 
   return (
-    <main className="page-wide">
-      <div className="page-header">
-        <div>
-          <h1>Appointments</h1>
-          <p className="muted">
+    <div className="page-content">
+      <PageHeader
+        icon={CalendarDays}
+        title="Appointments"
+        description={
+          <>
             {user.role === "doctor" ? "Your appointments" : "All appointments"} &middot;{" "}
             {result.data?.total ?? 0} total
-          </p>
-        </div>
-        {user.role === "admin" && (
-          <Link href="/dashboard/appointments/new" className="button">
-            New appointment
-          </Link>
-        )}
-      </div>
+          </>
+        }
+        actions={
+          user.role === "admin" && (
+            <Link href="/dashboard/appointments/new" className={buttonClasses({})}>
+              <Plus size={15} aria-hidden="true" />
+              New appointment
+            </Link>
+          )
+        }
+      />
 
       <ErrorBanner message={result.error?.message ?? null} />
 
       {result.data && result.data.items.length === 0 && (
-        <p className="empty-state">No appointments found.</p>
+        <EmptyState
+          icon={CalendarDays}
+          title="No appointments found"
+          body="Scheduled appointments will appear here."
+        />
       )}
 
       {result.data && result.data.items.length > 0 && (
@@ -86,6 +98,6 @@ export default async function AppointmentsPage({
           basePath="/dashboard/appointments"
         />
       )}
-    </main>
+    </div>
   );
 }

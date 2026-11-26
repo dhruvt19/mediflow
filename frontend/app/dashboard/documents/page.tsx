@@ -1,3 +1,4 @@
+import { FileCheck } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -76,6 +77,7 @@ export default async function DocumentsPage({
   return (
     <div className="page-content">
       <PageHeader
+        icon={FileCheck}
         title="Document review"
         description={
           result.data

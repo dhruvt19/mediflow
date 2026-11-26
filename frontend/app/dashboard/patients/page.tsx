@@ -1,9 +1,11 @@
+import { Plus, Search, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PaginationControls } from "@/components/PaginationControls";
+import { Avatar } from "@/components/ui/Avatar";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -29,7 +31,7 @@ export default async function PatientsPage({
   if (user.role !== "admin") {
     return (
       <div className="page-content">
-        <PageHeader title="Patients" />
+        <PageHeader icon={Users} title="Patients" />
         <EmptyState
           title="The patient directory is limited to administrators"
           body="Open one of your assigned encounters to view the patient record attached to it."
@@ -55,10 +57,12 @@ export default async function PatientsPage({
   return (
     <div className="page-content">
       <PageHeader
+        icon={Users}
         title="Patients"
         description={result.data ? `${result.data.total} on record` : undefined}
         actions={
           <Link href="/dashboard/patients/new" className={buttonClasses({})}>
+            <Plus size={15} aria-hidden="true" />
             New patient
           </Link>
         }
@@ -73,6 +77,7 @@ export default async function PatientsPage({
           aria-label="Search by name"
         />
         <Button type="submit" variant="secondary">
+          <Search size={14} aria-hidden="true" />
           Search
         </Button>
       </form>
@@ -108,11 +113,14 @@ export default async function PatientsPage({
           rows={patients}
           rowKey={(patient) => patient.id}
           renderRow={(patient) => [
-            <Link key="n" href={`/dashboard/patients/${patient.id}`}>
-              {patient.last_name}, {patient.first_name}
+            <Link key="n" href={`/dashboard/patients/${patient.id}`} className="person">
+              <Avatar name={`${patient.first_name} ${patient.last_name}`} />
+              <span>
+                {patient.last_name}, {patient.first_name}
+              </span>
             </Link>,
             patient.date_of_birth,
-            <span key="s" style={{ textTransform: "capitalize" }}>
+            <span key="s" className="capitalize">
               {patient.sex}
             </span>,
             patient.phone_number,

@@ -6,6 +6,7 @@ import { EncounterStatusActions } from "@/components/EncounterStatusActions";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PreVisitCopilot } from "@/components/pre-visit/PreVisitCopilot";
+import { Avatar } from "@/components/ui/Avatar";
 import { buttonClasses } from "@/components/ui/Button";
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -110,34 +111,40 @@ export default async function EncounterDetailPage({
 
       <div className="record-head" aria-label="Encounter context">
         <div className="record-head-top">
-          <div>
-            <div className="record-title">
-              {patient ? (
-                <Link href={`/dashboard/patients/${patient.id}`}>
-                  {patient.last_name}, {patient.first_name}
-                </Link>
-              ) : (
-                "Patient unavailable"
-              )}
-            </div>
-            <div className="record-meta">
-              {patient && <span>DOB {patient.date_of_birth}</span>}
-              <span>
-                Status <StatusBadge status={encounter.status} />
-              </span>
-              <span>
-                Assigned doctor{" "}
-                {user.id === encounter.assigned_doctor_id ? (
-                  "you"
+          <div className="record-identity">
+            <Avatar
+              name={patient ? `${patient.first_name} ${patient.last_name}` : "?"}
+              size="lg"
+            />
+            <div>
+              <div className="record-title">
+                {patient ? (
+                  <Link href={`/dashboard/patients/${patient.id}`}>
+                    {patient.last_name}, {patient.first_name}
+                  </Link>
                 ) : (
-                  <span className="mono" title={encounter.assigned_doctor_id}>
-                    {encounter.assigned_doctor_id.slice(0, 8)}
-                  </span>
+                  "Patient unavailable"
                 )}
-              </span>
-              <span className="mono" title={`Encounter ${encounter.id}`}>
-                ENC {encounter.id.slice(0, 8)}
-              </span>
+              </div>
+              <div className="record-meta">
+                {patient && <span>DOB {patient.date_of_birth}</span>}
+                <span>
+                  Status <StatusBadge status={encounter.status} />
+                </span>
+                <span>
+                  Assigned doctor{" "}
+                  {user.id === encounter.assigned_doctor_id ? (
+                    "you"
+                  ) : (
+                    <span className="mono" title={encounter.assigned_doctor_id}>
+                      {encounter.assigned_doctor_id.slice(0, 8)}
+                    </span>
+                  )}
+                </span>
+                <span className="mono" title={`Encounter ${encounter.id}`}>
+                  ENC {encounter.id.slice(0, 8)}
+                </span>
+              </div>
             </div>
           </div>
         </div>

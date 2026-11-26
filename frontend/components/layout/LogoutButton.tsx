@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -25,7 +26,8 @@ export function LogoutButton() {
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={handleLogout} disabled={loading}>
+    <Button variant="secondary" size="sm" onClick={handleLogout} disabled={loading}>
+      <LogOut size={14} aria-hidden="true" />
       {loading ? "Signing out…" : "Sign out"}
     </Button>
   );

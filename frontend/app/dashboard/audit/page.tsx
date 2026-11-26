@@ -1,7 +1,10 @@
+import { Download, ScrollText } from "lucide-react";
 import { redirect } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { PaginationControls } from "@/components/PaginationControls";
+import { buttonClasses } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { AUDIT_EXPORT_ROW_CAP, auditExportHref } from "@/lib/audit-export";
@@ -29,25 +32,29 @@ export default async function AuditTrailPage({
   });
 
   return (
-    <main className="page-wide">
-      <div className="page-header">
-        <div>
-          <h1>Audit trail</h1>
-          <p className="muted">
+    <div className="page-content">
+      <PageHeader
+        icon={ScrollText}
+        title="Audit trail"
+        description={
+          <>
             {result.data?.total ?? 0} events
             {(result.data?.total ?? 0) > AUDIT_EXPORT_ROW_CAP &&
               ` · export includes the ${AUDIT_EXPORT_ROW_CAP.toLocaleString("en-US")} most recent`}
-          </p>
-        </div>
-        {/* A plain link: the BFF route streams the backend's file, which names itself. */}
-        <a
-          href={auditExportHref({ entity_type: entityType })}
-          className="button secondary"
-          download
-        >
-          Export CSV
-        </a>
-      </div>
+          </>
+        }
+        actions={
+          // A plain link: the BFF route streams the backend's file, which names itself.
+          <a
+            href={auditExportHref({ entity_type: entityType })}
+            className={buttonClasses({ variant: "secondary" })}
+            download
+          >
+            <Download size={15} aria-hidden="true" />
+            Export CSV
+          </a>
+        }
+      />
 
       <form className="filter-bar" method="GET">
         <select name="entity_type" defaultValue={entityType ?? ""}>
@@ -112,6 +119,6 @@ export default async function AuditTrailPage({
           extraParams={{ entity_type: entityType }}
         />
       )}
-    </main>
+    </div>
   );
 }

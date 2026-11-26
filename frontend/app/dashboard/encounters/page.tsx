@@ -1,3 +1,4 @@
+import { Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -52,6 +53,7 @@ export default async function EncountersPage({
   return (
     <div className="page-content">
       <PageHeader
+        icon={Stethoscope}
         title="Encounters"
         description={
           result.data

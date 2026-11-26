@@ -67,10 +67,11 @@
 .inputWrap input { flex: 1; min-width: 0; width: 100%; height: 50px; padding: 0; border: 0; background: transparent; color: #19343b; font: inherit; outline: none; box-shadow: none; }
 .inputWrap input:focus-visible { outline: none; box-shadow: none; }
 .inputWrap input::placeholder { color: #88979a; font-size: 13px; }
-.inputWrap .reveal { display: grid; place-items: center; border: 0; padding: 8px; margin-right: -6px; background: transparent; color: #6c8183; border-radius: 5px; cursor: pointer; min-height: 36px; }
+.inputWrap .reveal { display: grid; place-items: center; border: 0; padding: 8px; margin-right: -6px; background: transparent; color: #6c8183; border-radius: 5px; cursor: pointer; min-height: 36px; box-shadow: none; }
 .inputWrap .reveal:hover { background: #edf3ef; color: #254f49; }
-.form .submit { display: flex; justify-content: center; align-items: center; gap: 14px; width: 100%; height: 51px; padding: 0 20px; margin-top: 3px; background: #173f3c; color: white; border: 1px solid #173f3c; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; transition: background 150ms, transform 150ms; }
+.form .submit { display: flex; justify-content: center; align-items: center; gap: 14px; width: 100%; height: 51px; padding: 0 20px; margin-top: 3px; background: #173f3c; color: white; border: 1px solid #173f3c; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; box-shadow: none; transition: background 150ms, transform 150ms; }
 .form .submit:hover:not(:disabled) { background: #23574f; transform: translateY(-1px); }
+.inputWrap .reveal:focus-visible, .form .submit:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #387a6d; }
 .form .submit:disabled { cursor: wait; opacity: .7; }
 .error { border: 1px solid #e8bdb7; border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.6; background: #fff3f0; color: #96362c; margin-bottom: 18px; overflow-wrap: anywhere; }
 .accountNote { display: flex; align-items: center; gap: 14px; color: #6a7e7e; font-size: 9px; letter-spacing: 1.4px; margin-top: 33px; }
