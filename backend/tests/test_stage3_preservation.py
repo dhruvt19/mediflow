@@ -197,6 +197,18 @@ class _Audit:
         self.events.append(event)
 
 
+class _Jobs:
+    """Deletion-job repository stand-in: jobs only exist if the caller commits."""
+
+    def __init__(self) -> None:
+        self.jobs: list[dict[str, object]] = []
+
+    def enqueue(self, **values: object) -> SimpleNamespace:
+        job = SimpleNamespace(id=uuid.uuid4(), **values)
+        self.jobs.append(values)
+        return job
+
+
 class _FileStack:
     """The only place that knows how the attachment service is wired."""
 
@@ -217,7 +229,9 @@ class _FileStack:
             self.storage.objects[self.record.stored_filename] = b"%PDF"
         self.rows = _Rows(self.record)
         self.audit = _Audit()
+        self.jobs = _Jobs()
         service = PatientFileService.__new__(PatientFileService)
+        service._deletions = self.jobs  # noqa: SLF001
         service._storage = self.storage  # noqa: SLF001
         service._files = self.rows  # noqa: SLF001
         service._audit = self.audit  # noqa: SLF001

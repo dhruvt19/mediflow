@@ -777,6 +777,16 @@ class PatientFileNotFoundError(AppError):
         super().__init__(message)
 
 
+class PatientFileDeletionNotFoundError(AppError):
+    """A physical-deletion job for an attachment does not exist."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "patient_file_deletion_not_found"
+
+    def __init__(self, message: str = "Patient file deletion job not found.") -> None:
+        super().__init__(message)
+
+
 class PatientFileTooLargeError(AppError):
     """The uploaded file exceeds the configured maximum size.
 

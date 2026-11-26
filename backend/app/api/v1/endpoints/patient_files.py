@@ -26,22 +26,29 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.v1.idempotency_helper import run_idempotent
-from app.core.exceptions import PatientFileTooLargeError
+from app.core.exceptions import AppError, PatientFileTooLargeError
+from app.core.logging import get_logger
 from app.dependencies.db import get_db
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.rbac import require_admin, require_any_role
 from app.dependencies.services import get_idempotency_service, get_patient_file_service
-from app.models.enums import PatientFileCategory
+from app.models.enums import PatientFileCategory, PatientFileDeletionState
 from app.models.user import User
 from app.schemas.pagination import Page, PaginationParams, pagination_params
-from app.schemas.patient_file import PatientFilePublic, PatientFileUploadMeta
+from app.schemas.patient_file import (
+    PatientFileDeletionPublic,
+    PatientFilePublic,
+    PatientFileUploadMeta,
+)
 from app.services.file_storage import iter_file_chunks
 from app.services.idempotency_service import IdempotencyService
 from app.services.patient_file_service import PatientFileService
@@ -51,6 +58,9 @@ _DOWNLOAD_SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff"}
 
 router = APIRouter(prefix="/patients/{patient_id}/files", tags=["patient files"])
 file_router = APIRouter(prefix="/patient-files", tags=["patient files"])
+deletion_router = APIRouter(prefix="/patient-file-deletions", tags=["patient files"])
+
+logger = get_logger(__name__)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -83,6 +93,8 @@ def upload_patient_file(
             content_type=content_type,
             stream=stream,
             current_user=current_user,
+            expected_sha256=digest,
+            expected_size_bytes=size_bytes,
         )
         body = PatientFilePublic.model_validate(patient_file).model_dump(mode="json")
         return status.HTTP_201_CREATED, body
@@ -186,20 +198,88 @@ def delete_patient_file(
     patient_file_service: PatientFileService = Depends(get_patient_file_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
+    db: Session = Depends(get_db),
 ):
+    created: dict[str, uuid.UUID] = {}
+
     def _operation() -> tuple[int, dict]:
         # Snapshot the metadata before the row goes: a deleted ORM instance is
         # expired, so the response must be built from what is still readable.
         patient_file = patient_file_service.get_file(file_id, current_user=current_user)
         body = PatientFilePublic.model_validate(patient_file).model_dump(mode="json")
-        patient_file_service.delete_file(file_id, current_user=current_user)
+        created["job_id"] = patient_file_service.delete_file(file_id, current_user=current_user)
         return status.HTTP_200_OK, body
 
-    return run_idempotent(
+    response = run_idempotent(
         idempotency_service,
         idempotency_key=idempotency_key,
         endpoint=f"DELETE /api/v1/patient-files/{file_id}",
         payload={"file_id": str(file_id)},
+        operation=_operation,
+        authorize=lambda: require_admin(current_user),
+    )
+    # The row deletion, job and audit event are committed. Removing the bytes
+    # is a separate, retryable step: its failure never changes this response.
+    job_id = created.get("job_id")
+    if job_id is not None:
+        _process_committed_deletion(patient_file_service, db, job_id)
+    return response
+
+
+def _process_committed_deletion(
+    service: PatientFileService, db: Session, job_id: uuid.UUID
+) -> None:
+    try:
+        service.process_deletion(job_id)
+        db.commit()
+    except (AppError, SQLAlchemyError):
+        db.rollback()
+        logger.warning(
+            "Post-commit attachment byte deletion deferred to the worker",
+            extra={"event": "patient_file.deletion_deferred", "job_id": str(job_id)},
+        )
+
+
+@deletion_router.get("", response_model=Page[PatientFileDeletionPublic])
+def list_patient_file_deletions(  # require_admin guard, unread  # pylint: disable=unused-argument
+    state: PatientFileDeletionState | None = None,
+    pagination: PaginationParams = Depends(pagination_params),
+    current_user: User = Depends(require_admin),
+    patient_file_service: PatientFileService = Depends(get_patient_file_service),
+) -> Page[PatientFileDeletionPublic]:
+    """Operator view of physical-deletion jobs. Jobs are never deleted."""
+    items, total = patient_file_service.list_deletions(
+        limit=pagination.limit, offset=pagination.offset, state=state
+    )
+    return Page(
+        items=[PatientFileDeletionPublic.model_validate(item) for item in items],
+        total=total,
+        limit=pagination.limit,
+        offset=pagination.offset,
+    )
+
+
+@deletion_router.post("/{job_id}/retry")
+def retry_patient_file_deletion(
+    job_id: uuid.UUID,
+    current_user: User = Depends(require_admin),
+    patient_file_service: PatientFileService = Depends(get_patient_file_service),
+    idempotency_service: IdempotencyService = Depends(get_idempotency_service),
+    idempotency_key: str | None = Depends(get_idempotency_key),
+) -> JSONResponse:
+    """Re-run byte deletion for a pending or blocked job, with the reference check."""
+
+    def _operation() -> tuple[int, dict[str, Any]]:
+        job = patient_file_service.retry_deletion(job_id, current_user=current_user)
+        return status.HTTP_200_OK, PatientFileDeletionPublic.model_validate(job).model_dump(
+            mode="json"
+        )
+
+    return run_idempotent(
+        idempotency_service,
+        idempotency_key=idempotency_key,
+        endpoint=f"POST /api/v1/patient-file-deletions/{job_id}/retry",
+        payload={"job_id": str(job_id)},
         operation=_operation,
         authorize=lambda: require_admin(current_user),
     )

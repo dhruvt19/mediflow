@@ -33,6 +33,7 @@ import shutil
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import BinaryIO, Protocol
 
@@ -63,6 +64,15 @@ class StoredObject:
     stored_filename: str
     size_bytes: int
     sha256: str
+
+
+@dataclass(frozen=True)
+class ObjectInfo:
+    """A stored or incomplete object as seen by reconciliation (Stage 3)."""
+
+    name: str
+    size_bytes: int
+    modified_at: datetime
 
 
 class FileStorage(Protocol):
@@ -100,6 +110,18 @@ class FileStorage(Protocol):
         Missing objects are not an error: deleting twice must not fail a
         request that already succeeded once.
         """
+
+    def iter_objects(self) -> Iterator[ObjectInfo]:
+        """Every complete object in the store (for reconciliation only)."""
+
+    def iter_incomplete(self) -> Iterator[ObjectInfo]:
+        """Temporary objects that were never moved into place."""
+
+    def delete_incomplete(self, name: str) -> None:
+        """Remove one temporary object. Missing is not an error."""
+
+    def measure(self, stored_filename: str) -> tuple[int, str]:
+        """``(size_bytes, sha256)`` of a stored object, read from the store."""
 
 
 def sanitize_extension(filename: str) -> str:
@@ -208,6 +230,48 @@ class LocalFileStorage:
         except OSError as exc:
             raise FileStorageError() from exc
 
+    def iter_objects(self) -> Iterator[ObjectInfo]:
+        try:
+            shards = [
+                entry
+                for entry in os.scandir(self._root)
+                if entry.is_dir() and entry.name != _INCOMPLETE_DIR_NAME
+            ]
+            for shard in shards:
+                for entry in os.scandir(shard.path):
+                    if entry.is_file():
+                        yield _object_info(entry)
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            raise FileStorageError() from exc
+
+    def iter_incomplete(self) -> Iterator[ObjectInfo]:
+        try:
+            for entry in os.scandir(self._incomplete_root):
+                if entry.is_file():
+                    yield _object_info(entry)
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            raise FileStorageError() from exc
+
+    def delete_incomplete(self, name: str) -> None:
+        if not name or "/" in name or "\\" in name or not name.endswith(".part"):
+            raise FileStorageError()
+        try:
+            (self._incomplete_root / name).unlink(missing_ok=True)
+        except OSError as exc:
+            raise FileStorageError() from exc
+
+    def measure(self, stored_filename: str) -> tuple[int, str]:
+        digest = hashlib.sha256()
+        size_bytes = 0
+        for chunk in self.iter_chunks(stored_filename):
+            size_bytes += len(chunk)
+            digest.update(chunk)
+        return size_bytes, digest.hexdigest()
+
     def clear(self) -> None:
         """Remove every stored object along with the root itself.
 
@@ -238,3 +302,12 @@ class LocalFileStorage:
         if candidate.parent.parent != self._root:
             raise FileStorageError()
         return candidate
+
+
+def _object_info(entry: os.DirEntry[str]) -> ObjectInfo:
+    stat = entry.stat()
+    return ObjectInfo(
+        name=entry.name,
+        size_bytes=stat.st_size,
+        modified_at=datetime.fromtimestamp(stat.st_mtime, tz=UTC),
+    )

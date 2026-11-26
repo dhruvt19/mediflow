@@ -14,7 +14,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import PatientFileCategory
+from app.models.enums import PatientFileCategory, PatientFileDeletionState
 
 
 class PatientFileUploadMeta(BaseModel):
@@ -31,6 +31,29 @@ class PatientFileUploadMeta(BaseModel):
     description: str | None = Field(default=None, max_length=1000)
     #: Display name as supplied by the client. Never used to build a path.
     original_filename: str = Field(min_length=1, max_length=255)
+
+
+class PatientFileDeletionPublic(BaseModel):
+    """Operator view of one physical-deletion job (Stage 3, finding A10).
+
+    ``stored_filename`` is deliberately absent, as on ``PatientFilePublic``.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    patient_file_id: uuid.UUID
+    patient_id: uuid.UUID
+    size_bytes: int
+    sha256: str
+    requested_by_id: uuid.UUID
+    state: PatientFileDeletionState
+    attempts: int
+    last_error: str | None
+    last_attempt_at: datetime | None
+    completed_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
 
 
 class PatientFilePublic(BaseModel):
