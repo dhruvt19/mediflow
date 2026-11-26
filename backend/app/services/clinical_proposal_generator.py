@@ -18,6 +18,7 @@ from app.llm.prompts import CLINICAL_PROPOSAL_SYSTEM, CLINICAL_PROPOSAL_VERSION,
 from app.llm.schemas import ProposalDraftBatch
 from app.llm.structured import complete_structured
 from app.llm.types import LlmRequest
+from app.schemas.clinical_proposal import ProposalKind
 from app.schemas.patient_intake import HistoricalFact
 from app.schemas.pre_visit_summary import HistoryBounds, InformationGap, SummaryConflict
 
@@ -119,7 +120,12 @@ class ClinicalProposalGenerator:
         request = LlmRequest(
             agent_name="clinical_proposal",
             prompt_version=CLINICAL_PROPOSAL_VERSION,
-            system_prompt=CLINICAL_PROPOSAL_SYSTEM,
+            system_prompt=(
+                CLINICAL_PROPOSAL_SYSTEM
+                + "\nThe kind property must be exactly one of: "
+                + ", ".join(kind.value for kind in ProposalKind)
+                + ". Do not invent other category names."
+            ),
             user_prompt=wrap_data_block("RECORD_EVIDENCE", evidence_payload),
         )
         batch, _result = complete_structured(self._llm, request, ProposalDraftBatch)

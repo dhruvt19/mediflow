@@ -167,12 +167,21 @@ class FallbackAnswerInterpreter:
 
     def interpret(self, *, field: str, answer_text: str) -> dict[str, object]:
         try:
-            return self._primary.interpret(field=field, answer_text=answer_text)
+            extracted = self._primary.interpret(field=field, answer_text=answer_text)
         except _LLM_DEGRADES:
             logger.warning(
                 "intake answer interpretation unavailable (field=%s); recording verbatim", field
             )
             return self._fallback.interpret(field=field, answer_text=answer_text)
+        # Optional extraction fields permit a valid but empty model response.
+        # Preserve the answer as reported text rather than silently dropping it
+        # and leaving an answered required question impossible to complete.
+        if not str(extracted.get(field) or "").strip():
+            extracted = {
+                **extracted,
+                **self._fallback.interpret(field=field, answer_text=answer_text),
+            }
+        return extracted
 
 
 class QuestionPlanner:

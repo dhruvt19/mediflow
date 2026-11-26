@@ -8,6 +8,8 @@ from app.core.exceptions import LlmProviderError
 from app.llm.types import LlmRequest, LlmResult, LlmUsage
 from app.services.intake_questioning import (
     DeterministicAnswerInterpreter,
+    FallbackAnswerInterpreter,
+    LlmAnswerInterpreter,
     QuestionPlanner,
     QuestionSelector,
     question_is_safe,
@@ -86,6 +88,32 @@ def test_answer_processing_records_only_what_was_stated() -> None:
     result = interpreter.interpret(field="symptom_onset", answer_text="  three days ago  ")
 
     assert result == {"symptom_onset": "three days ago"}
+
+
+@pytest.mark.parametrize(
+    "payload",
+    ["{}", '{"stated_value": null}', '{"stated_value": "   "}'],
+)
+def test_empty_llm_extraction_preserves_required_answer_and_completes_plan(payload: str) -> None:
+    interpreter = FallbackAnswerInterpreter(LlmAnswerInterpreter(_StubLlm(content=payload)))
+    planner = QuestionPlanner()
+    known: dict[str, object] = {}
+    asked: tuple[str, ...] = ()
+    while (question := planner.next_question(known=known, asked=asked)) is not None:
+        answer = f"Patient-reported answer for {question.targets_field}"
+        known.update(interpreter.interpret(field=question.targets_field, answer_text=answer))
+        assert known[question.targets_field] == answer
+        asked = (*asked, question.question_id)
+    assert planner.is_complete(known=known)
+
+
+def test_fallback_preserves_valid_llm_extraction() -> None:
+    interpreter = FallbackAnswerInterpreter(
+        LlmAnswerInterpreter(_StubLlm(content='{"stated_value": "three days ago"}'))
+    )
+    assert interpreter.interpret(field="symptom_onset", answer_text="It began three days ago.") == {
+        "symptom_onset": "three days ago"
+    }
 
 
 @pytest.mark.parametrize(

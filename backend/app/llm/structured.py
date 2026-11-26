@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import time
+from dataclasses import replace
 from random import uniform
 from typing import TypeVar
 
@@ -42,6 +44,19 @@ def complete_structured(
 
     attempts = max_attempts if max_attempts is not None else get_settings().llm_max_attempts
     attempts = max(1, min(attempts, 3))
+    # The validator alone cannot teach a provider which JSON keys to return.
+    # Several agents have optional fields, so an unrelated JSON object could
+    # otherwise validate as an empty result. Supply the actual local contract
+    # on every typed call, including providers without constrained decoding.
+    request = replace(
+        request,
+        system_prompt=(
+            request.system_prompt
+            + "\n\nReturn only a JSON object matching this output JSON Schema. "
+            "Use these property names exactly; do not return the schema itself.\n"
+            + json.dumps(model_type.model_json_schema(), ensure_ascii=False)
+        ),
+    )
     started = time.perf_counter()
     last_error: Exception | None = None
     model_name = getattr(client, "model_name", "unknown")

@@ -47,10 +47,26 @@ export default async function InvoiceDetailPage({
   const patient = patientResult.data;
   const invoice = invoiceResult.data;
 
-  const [linesResult, paymentsResult] = await Promise.all([
-    apiGet<ApiPage<InvoiceLine>>(`/api/v1/invoices/${invoice.id}/lines`, { limit: 200 }),
+  const [firstLinesResult, paymentsResult] = await Promise.all([
+    apiGet<ApiPage<InvoiceLine>>(`/api/v1/invoices/${invoice.id}/lines`, { limit: 100 }),
     apiGet<ApiPage<Payment>>(`/api/v1/invoices/${invoice.id}/payments`, { limit: 100 }),
   ]);
+  let linesResult = firstLinesResult;
+  if (firstLinesResult.ok && firstLinesResult.data && firstLinesResult.data.total > 100) {
+    const remainingLinesResult = await apiGet<ApiPage<InvoiceLine>>(
+      `/api/v1/invoices/${invoice.id}/lines`,
+      { limit: 100, offset: 100 },
+    );
+    linesResult = remainingLinesResult.ok && remainingLinesResult.data
+      ? {
+          ...firstLinesResult,
+          data: {
+            ...firstLinesResult.data,
+            items: [...firstLinesResult.data.items, ...remainingLinesResult.data.items],
+          },
+        }
+      : remainingLinesResult;
+  }
 
   const isPayable = invoice.status === "issued" || invoice.status === "partially_paid";
 

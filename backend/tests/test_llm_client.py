@@ -76,6 +76,18 @@ def test_fake_llm_prompt_version_is_knowledge_query_v1() -> None:
     assert client.calls[0].prompt_version == PROMPT_KNOWLEDGE_QUERY_V1
 
 
+def test_structured_call_supplies_output_contract_without_changing_source_request() -> None:
+    client = FakeLlmClient()
+    request = _request()
+    complete_structured(client, request, _Tiny)
+    sent = client.calls[0]
+    assert '"query"' in sent.system_prompt
+    assert '"minLength": 3' in sent.system_prompt
+    assert sent.user_prompt == request.user_prompt
+    assert sent.prompt_version == request.prompt_version
+    assert request.system_prompt == "sys"
+
+
 def test_unconfigured_client_fails_explicitly() -> None:
     client = UnconfiguredLlmClient(model_name="openai/gpt-oss-20b")
     with pytest.raises(LlmNotConfiguredError):
