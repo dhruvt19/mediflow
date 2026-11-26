@@ -1,9 +1,14 @@
+import { ArrowLeft, UserPen } from "lucide-react";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { PageHeader } from "@/components/layout/PageHeader";
 import { PatientForm } from "@/components/PatientForm";
 import { apiGet } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import type { Patient } from "@/lib/types";
+
+export const metadata = { title: "Edit patient" };
 
 export default async function EditPatientPage({
   params,
@@ -24,10 +29,23 @@ export default async function EditPatientPage({
     redirect("/dashboard/patients");
   }
 
+  const patient = result.data;
+  const recordHref = `/dashboard/patients/${patient.id}`;
+
   return (
-    <main className="page">
-      <h1>Edit patient</h1>
-      <PatientForm mode="edit" patient={result.data} />
-    </main>
+    <div className="page-content page-form">
+      <Link href={recordHref} className="back-link">
+        <ArrowLeft size={13} aria-hidden="true" />
+        {patient.last_name}, {patient.first_name}
+      </Link>
+      <PageHeader
+        icon={UserPen}
+        title="Edit patient"
+        description={`Update ${patient.first_name} ${patient.last_name}'s demographics and contact details.`}
+      />
+      <div className="card form-card">
+        <PatientForm mode="edit" patient={patient} cancelHref={recordHref} />
+      </div>
+    </div>
   );
 }

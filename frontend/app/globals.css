@@ -207,20 +207,21 @@ p {
   margin: 0;
 }
 
-a {
+:where(a) {
   color: var(--link);
   text-decoration: none;
   text-underline-offset: 3px;
   transition: color var(--dur-fast) var(--ease);
 }
 
-a:hover {
+:where(a):hover {
   color: var(--accent-hover);
   text-decoration: underline;
 }
 
-/* One visible focus style everywhere; never removed without replacement */
-:focus-visible {
+/* One visible focus style everywhere; never removed without replacement.
+   Material UI text inputs draw their focus on the outlined field instead. */
+:focus-visible:not(.MuiInputBase-input) {
   outline: none;
   box-shadow: var(--focus-ring);
   border-radius: var(--radius-sm);
@@ -258,9 +259,11 @@ details[open] > summary {
 
 /* Form controls. `:where()` keeps specificity at zero, so any component
    (e.g. the sign-in screen's borderless inputs) can restyle a control with
-   a single class without fighting the base layer. */
+   a single class without fighting the base layer. Material UI controls
+   (class names starting "Mui") style themselves and are excluded. */
 :where(
     input:not(
+        [class*="Mui"],
         [type="checkbox"],
         [type="radio"],
         [type="file"],
@@ -270,8 +273,8 @@ details[open] > summary {
         [type="button"],
         [type="hidden"]
       ),
-    select,
-    textarea
+    select:not([class*="Mui"]),
+    textarea:not([class*="Mui"])
   ) {
   width: 100%;
   min-height: 2.375rem;
@@ -290,34 +293,43 @@ details[open] > summary {
     background-color var(--dur-fast) var(--ease);
 }
 
-:where(input, textarea)::placeholder {
+:where(input:not([class*="Mui"]), textarea:not([class*="Mui"]))::placeholder {
   color: var(--text-faint);
 }
 
-:where(input:not([type="checkbox"], [type="radio"]), select, textarea):hover:not(
-    :disabled,
-    :focus
-  ) {
+:where(
+    input:not([class*="Mui"], [type="checkbox"], [type="radio"]),
+    select:not([class*="Mui"]),
+    textarea:not([class*="Mui"])
+  ):hover:not(:disabled, :focus) {
   border-color: var(--border-strong);
 }
 
-:where(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus {
+:where(
+    input:not([class*="Mui"], [type="checkbox"], [type="radio"], [type="file"]),
+    select:not([class*="Mui"]),
+    textarea:not([class*="Mui"])
+  ):focus {
   outline: none;
   border-color: var(--brand-500);
   box-shadow: var(--input-ring);
 }
 
-:where(input, select, textarea):disabled {
+:where(input:not([class*="Mui"]), select:not([class*="Mui"]), textarea:not([class*="Mui"])):disabled {
   background-color: var(--surface-sunken);
   color: var(--text-muted);
   cursor: not-allowed;
 }
 
-:where(input, select, textarea)[aria-invalid="true"] {
+:where(
+    input:not([class*="Mui"]),
+    select:not([class*="Mui"]),
+    textarea:not([class*="Mui"])
+  )[aria-invalid="true"] {
   border-color: var(--danger);
 }
 
-:where(select:not([multiple])) {
+:where(select:not([multiple], [class*="Mui"])) {
   appearance: none;
   padding-right: 2.25rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23687c82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -327,13 +339,13 @@ details[open] > summary {
   cursor: pointer;
 }
 
-:where(textarea) {
+:where(textarea:not([class*="Mui"])) {
   min-height: 5rem;
   resize: vertical;
   line-height: 1.55;
 }
 
-:where(input[type="checkbox"], input[type="radio"]) {
+:where(input[type="checkbox"]:not([class*="Mui"]), input[type="radio"]:not([class*="Mui"])) {
   width: 1rem;
   height: 1rem;
   margin: 0;
@@ -753,6 +765,7 @@ details[open] > summary {
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
+  line-height: 1;
   user-select: none;
 }
 
@@ -1453,21 +1466,25 @@ details[open] > summary {
   margin-bottom: 0.625rem;
 }
 
-/* Stat strip — a small row of operational counts, from real totals only */
+/* Stat strip — a row of operational counts, from real totals only.
+   Compact horizontal tiles: icon, label over value, and a go-to arrow. */
 .stat-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 1rem;
 }
 
 .stat {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: 1.125rem 1.25rem;
+  padding: 0.875rem 1rem;
   transition:
     box-shadow var(--dur) var(--ease),
     transform var(--dur) var(--ease),
@@ -1475,7 +1492,6 @@ details[open] > summary {
 }
 
 a.stat {
-  display: block;
   color: inherit;
   text-decoration: none;
 }
@@ -1488,18 +1504,12 @@ a.stat:hover {
   color: inherit;
 }
 
-.stat-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
 .stat-icon {
   display: grid;
   place-items: center;
-  width: 2.375rem;
-  height: 2.375rem;
+  flex-shrink: 0;
+  width: 2.625rem;
+  height: 2.625rem;
   border-radius: var(--radius);
   background: var(--brand-50);
   color: var(--brand-600);
@@ -1520,16 +1530,26 @@ a.stat:hover {
   color: var(--ai);
 }
 
+.stat-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
 .stat-label {
+  overflow: hidden;
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stat-value {
-  margin-top: 0.875rem;
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -1537,15 +1557,9 @@ a.stat:hover {
   color: var(--text);
 }
 
-.stat-top + .stat-label {
-  margin-top: 0.875rem;
-}
-
-.stat-label + .stat-value {
-  margin-top: 0.375rem;
-}
-
 .stat-arrow {
+  align-self: flex-start;
+  flex-shrink: 0;
   color: var(--text-faint);
   transition:
     transform var(--dur) var(--ease),
@@ -2051,26 +2065,565 @@ a.stat:hover .stat-arrow {
   }
 
   .stat {
-    padding: 0.875rem 1rem;
+    gap: 0.625rem;
+    padding: 0.75rem;
   }
 
   .stat-icon {
-    width: 2rem;
-    height: 2rem;
+    width: 2.125rem;
+    height: 2.125rem;
   }
 
-  .stat-top + .stat-label {
-    margin-top: 0.625rem;
+  .stat-arrow {
+    display: none;
   }
 
   .stat-value {
-    font-size: 1.625rem;
+    font-size: 1.5rem;
   }
 
   /* Tables keep a readable width and scroll inside their region */
   .table {
     min-width: 36rem;
   }
+}
+
+/* --- 3e. Viewport-fit workspace ------------------------------------------ */
+
+/* On desktop the shell is exactly one viewport tall: the rail and top bar
+   never move, pages fit the window, and long content scrolls inside its own
+   region (a table body, a panel, a workspace column) instead of the page.
+   Small or short screens fall back to ordinary page scrolling. */
+@media (min-width: 901px) and (min-height: 600px) {
+  .shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .shell-sidebar {
+    height: 100%;
+  }
+
+  .shell-body {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .shell-main {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .page-fill {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .page-fill > * {
+    flex-shrink: 0;
+  }
+
+  .page-fill > .page-head {
+    margin-bottom: 0;
+  }
+
+  .page-fill > .grid-card,
+  .page-fill > .fill {
+    flex: 1 1 0;
+    min-height: 16rem;
+  }
+
+  .page-fill .grid-body {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 10rem;
+  }
+}
+
+/* Detail workspaces: two independently scrolling columns. */
+.workspace-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin-top: 1.25rem;
+}
+
+.workspace-split.split-aside-first {
+  grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 2fr);
+}
+
+.workspace-col {
+  min-width: 0;
+}
+
+.workspace-col > :first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 1200px) and (min-height: 600px) {
+  .page-split {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1.5rem;
+  }
+
+  .page-split > * {
+    flex-shrink: 0;
+  }
+
+  .page-split > .workspace-split {
+    flex: 1 1 0;
+    min-height: 14rem;
+    align-items: stretch;
+  }
+
+  .page-split .workspace-col {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 0.375rem 0.25rem 0;
+    margin-right: -0.375rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .page-split .workspace-col > .section.fill {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .page-split .workspace-col > .section.fill > .table-wrap,
+  .page-split .workspace-col > .section.fill > .empty-state {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .page-split .table th,
+  .dashboard-fill .table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+@media (max-width: 1199px) {
+  .workspace-split,
+  .workspace-split.split-aside-first {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Dashboard: hero and counts on top, four panels share the rest. */
+@media (min-width: 1101px) and (min-height: 700px) {
+  .dashboard-fill {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .dashboard-fill > * {
+    flex-shrink: 0;
+  }
+
+  .dashboard-fill > .hero {
+    margin-bottom: 0;
+    padding: 1.375rem 1.75rem;
+  }
+
+  .dashboard-fill .hero-title {
+    font-size: 1.625rem;
+  }
+
+  .dashboard-fill > .panel-grid {
+    flex: 1 1 0;
+    min-height: 18rem;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+    align-items: stretch;
+  }
+
+  .dashboard-fill > .panel-grid > .section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: 0;
+  }
+
+  .dashboard-fill > .panel-grid > .section > .table-wrap,
+  .dashboard-fill > .panel-grid > .section > .empty-state {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .dashboard-fill > .panel-grid > .section > .empty-state {
+    justify-content: center;
+    padding-block: 1rem;
+  }
+}
+
+/* Dashboard panels are half-width: tables keep fixed columns and truncate
+   with an ellipsis instead of wrapping into tall rows. */
+.panel-grid .table {
+  table-layout: fixed;
+}
+
+.panel-grid .table th:first-child {
+  width: 34%;
+}
+
+.panel-grid .table th:last-child {
+  width: 8.5rem;
+}
+
+.panel-grid .table td,
+.panel-grid .cell-stack > *,
+.panel-grid .person > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-grid .person {
+  max-width: 100%;
+}
+
+/* --- 3f. Data grid (MUI DataGrid with DataTables-style chrome) ------------ */
+
+.grid-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.grid-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.grid-entries {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 550;
+}
+
+.grid-toolbar-extra {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.grid-toolbar .grid-search {
+  width: min(100%, 20rem);
+  margin-left: auto;
+}
+
+.grid-search .MuiInputBase-root {
+  height: 34px;
+}
+
+.grid-body {
+  position: relative;
+  height: min(65vh, 36rem);
+  min-height: 0;
+}
+
+.grid-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.625rem 1rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-header);
+}
+
+.grid-range {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 550;
+}
+
+.grid-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.grid-link {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grid-link:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.person-name,
+.cell-primary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-primary {
+  color: var(--text);
+  font-weight: 550;
+}
+
+.MuiDataGrid-cell .cell-stack,
+.MuiDataGrid-cell .person {
+  line-height: 1.35;
+}
+
+.MuiDataGrid-cell .cell-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.row-action.MuiIconButton-root {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition:
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.row-action.MuiIconButton-root:hover {
+  border-color: var(--border);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.row-action-primary.MuiIconButton-root {
+  border-color: rgb(15 118 110 / 0.25);
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+.row-action-primary.MuiIconButton-root:hover {
+  border-color: var(--brand-500);
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+
+/* --- 3g. Form pages ------------------------------------------------------- */
+
+.page-form {
+  max-width: 920px;
+}
+
+.form-card {
+  margin-top: 0;
+  padding: 1.5rem 1.625rem;
+}
+
+.mui-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+}
+
+.mui-form-section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mui-form-section + .mui-form-section {
+  padding-top: 1.375rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mui-form-section legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 650;
+}
+
+.mui-form-section legend svg {
+  color: var(--brand-600);
+}
+
+.mui-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.mui-form-wide {
+  grid-column: 1 / -1;
+}
+
+.mui-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 640px) {
+  .mui-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-card {
+    padding: 1.125rem;
+  }
+}
+
+/* --- 3h. SweetAlert2 theme ------------------------------------------------ */
+
+.swal2-container.swal2-backdrop-show {
+  background: rgb(11 33 41 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.swal2-popup.mf-swal {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-sans);
+}
+
+.swal2-popup.mf-swal .mf-swal-title {
+  padding: 0.5rem 0.5rem 0;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.swal2-popup.mf-swal .mf-swal-text {
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.swal2-popup.mf-swal .mf-swal-actions {
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+}
+
+.swal2-popup.mf-swal .btn {
+  height: 2.5rem;
+  padding: 0 1.25rem;
+}
+
+.swal2-popup.mf-swal .swal2-icon {
+  margin-top: 0.5rem;
+  transform: scale(0.85);
+}
+
+.swal2-popup.mf-swal .swal2-icon.swal2-warning {
+  border-color: var(--warning-border);
+  color: var(--warning);
+}
+
+.swal2-popup.mf-swal .swal2-icon.swal2-question {
+  border-color: var(--brand-100);
+  color: var(--brand-600);
+}
+
+.swal2-popup.mf-swal .swal2-icon.swal2-error {
+  border-color: var(--danger-border);
+}
+
+.swal2-popup.mf-swal .swal2-icon.swal2-error [class^="swal2-x-mark-line"] {
+  background-color: var(--danger);
+}
+
+.swal2-popup.mf-swal .swal2-icon.swal2-success {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.swal2-popup.mf-swal .swal2-icon.swal2-success [class^="swal2-success-line"] {
+  background-color: var(--success);
+}
+
+.swal2-popup.mf-swal .swal2-icon.swal2-success .swal2-success-ring {
+  border-color: rgb(11 122 85 / 0.25);
+}
+
+.swal2-popup.mf-swal-toast {
+  width: auto;
+  min-width: 18rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg);
+}
+
+.swal2-popup.mf-swal-toast .mf-swal-title {
+  padding: 0;
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+.swal2-popup.mf-swal-toast .swal2-icon {
+  transform: none;
+  margin: 0 0.625rem 0 0;
+}
+
+.swal2-popup.mf-swal .swal2-timer-progress-bar {
+  background: var(--brand-500);
 }
 
 /* --- 4. Legacy layer (re-skinned onto the tokens) ------------------------- */
@@ -2190,8 +2743,7 @@ a.stat:hover .stat-arrow {
 }
 
 /* Legacy global button look — new code uses .btn via the Button primitive */
-button,
-.button {
+:where(button:not(.MuiButtonBase-root), .button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2216,14 +2768,13 @@ button,
     box-shadow var(--dur-fast) var(--ease);
 }
 
-button:hover:not(:disabled),
-.button:hover {
+:where(button:not(.MuiButtonBase-root):hover:not(:disabled), .button:hover) {
   background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
   color: var(--accent-contrast);
   text-decoration: none;
 }
 
-button:disabled {
+:where(button:not(.MuiButtonBase-root):disabled) {
   opacity: 0.5;
   cursor: not-allowed;
   box-shadow: none;
@@ -2713,7 +3264,7 @@ button.selected,
 /* Declared last so the keyboard focus ring always beats component elevation
    (button shadows, selected tabs, stat tiles). */
 .btn:focus-visible,
-button:focus-visible,
+button:not(.MuiButtonBase-root):focus-visible,
 .button:focus-visible,
 a.stat:focus-visible,
 .tabs a:focus-visible,

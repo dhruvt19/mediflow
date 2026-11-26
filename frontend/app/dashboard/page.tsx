@@ -104,7 +104,7 @@ export default async function DashboardPage() {
   const now = new Date();
 
   return (
-    <div className="page-content">
+    <div className="page-content dashboard-fill">
       <section className="hero" aria-labelledby="dashboard-title">
         <div className="hero-text">
           <p className="hero-eyebrow">
@@ -231,7 +231,7 @@ export default async function DashboardPage() {
           )}
         </section>
 
-        <section className="section section-span">
+        <section className={isAdmin ? "section" : "section section-span"}>
           <div className="section-head">
             <h2>
               <CalendarDays size={17} aria-hidden="true" />
@@ -253,17 +253,18 @@ export default async function DashboardPage() {
               columns={[
                 { key: "patient", header: "Patient" },
                 { key: "reason", header: "Reason" },
-                { key: "start", header: "Start" },
                 { key: "status", header: "Status" },
               ]}
               rows={appointments.data?.items ?? []}
               rowKey={(appointment) => appointment.id}
               renderRow={(appointment) => [
                 <PersonCell key="p" name={patientNames.get(appointment.patient_id)} />,
-                <Link key="r" href={`/dashboard/appointments/${appointment.id}`}>
-                  {appointment.reason}
-                </Link>,
-                formatDateTime(appointment.scheduled_start),
+                <span key="r" className="cell-stack">
+                  <Link href={`/dashboard/appointments/${appointment.id}`}>
+                    {appointment.reason}
+                  </Link>
+                  <span className="cell-sub">{formatDateTime(appointment.scheduled_start)}</span>
+                </span>,
                 <StatusBadge key="s" status={appointment.status} />,
               ]}
             />
@@ -271,7 +272,7 @@ export default async function DashboardPage() {
         </section>
 
         {isAdmin && auditEvents?.data && (
-          <section className="section section-span">
+          <section className="section">
             <div className="section-head">
               <h2>
                 <ScrollText size={17} aria-hidden="true" />
@@ -291,7 +292,6 @@ export default async function DashboardPage() {
               <DataTable
                 label="Recent audit events"
                 columns={[
-                  { key: "when", header: "When" },
                   { key: "action", header: "Action" },
                   { key: "entity", header: "Entity" },
                   { key: "outcome", header: "Outcome" },
@@ -299,11 +299,9 @@ export default async function DashboardPage() {
                 rows={auditEvents.data.items}
                 rowKey={(event) => event.id}
                 renderRow={(event) => [
-                  <span key="w" className="cell-muted">
-                    {formatDateTime(event.created_at)}
-                  </span>,
-                  <span key="a" className="mono">
-                    {event.action}
+                  <span key="a" className="cell-stack">
+                    <span className="mono">{event.action}</span>
+                    <span className="cell-sub">{formatDateTime(event.created_at)}</span>
                   </span>,
                   <span key="e" className="mono">
                     {event.entity_type} · {event.entity_id.slice(0, 8)}
@@ -337,14 +335,14 @@ function StatTile({
 }) {
   return (
     <Link href={href} className={`stat stat-tone-${tone}`}>
-      <div className="stat-top">
-        <span className="stat-icon" aria-hidden="true">
-          <Icon size={18} strokeWidth={1.9} />
-        </span>
-        <ArrowUpRight className="stat-arrow" size={16} aria-hidden="true" />
-      </div>
-      <div className="stat-label">{label}</div>
-      <div className="stat-value">{value ?? "—"}</div>
+      <span className="stat-icon" aria-hidden="true">
+        <Icon size={19} strokeWidth={1.9} />
+      </span>
+      <span className="stat-text">
+        <span className="stat-label">{label}</span>
+        <span className="stat-value">{value ?? "—"}</span>
+      </span>
+      <ArrowUpRight className="stat-arrow" size={16} aria-hidden="true" />
     </Link>
   );
 }

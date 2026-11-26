@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { confirmAction, notifySuccess } from "@/lib/alerts";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { Invoice } from "@/lib/types";
 
@@ -27,11 +28,23 @@ export function InvoiceStatusActions({ invoice }: { invoice: Invoice }) {
   const { mutate, loading, error } = useJsonMutation<Invoice>();
 
   async function handleAction(path: string, confirm?: boolean) {
-    if (confirm && !window.confirm("Void this invoice? This cannot be undone.")) {
+    if (
+      confirm &&
+      !(await confirmAction({
+        title: "Void this invoice?",
+        text: "Voiding cannot be undone.",
+        confirmLabel: "Void invoice",
+        cancelLabel: "Keep invoice",
+        tone: "danger",
+      }))
+    ) {
       return;
     }
     const result = await mutate(`/api/invoices/${invoice.id}/${path}`, "POST", {});
-    if (result) router.refresh();
+    if (result) {
+      void notifySuccess(path === "void" ? "Invoice voided" : "Invoice issued");
+      router.refresh();
+    }
   }
 
   const actions = ACTIONS[invoice.status];

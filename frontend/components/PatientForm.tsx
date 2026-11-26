@@ -1,13 +1,24 @@
 "use client";
 
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import MenuItem from "@mui/material/MenuItem";
+import TextField from "@mui/material/TextField";
+import { Contact, IdCard } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { notifySuccess } from "@/lib/alerts";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { Patient, Sex } from "@/lib/types";
 
-const SEX_OPTIONS: Sex[] = ["female", "male", "other", "unspecified"];
+const SEX_OPTIONS: { value: Sex; label: string }[] = [
+  { value: "female", label: "Female" },
+  { value: "male", label: "Male" },
+  { value: "other", label: "Other" },
+  { value: "unspecified", label: "Unspecified" },
+];
 
 interface PatientFormProps {
   mode: "create" | "edit";
@@ -22,14 +33,24 @@ interface PatientFormProps {
   /** Called instead of navigating to the patient page when provided. */
   onSaved?: () => void;
   submitLabel?: string;
+  /** Where "Cancel" returns to; no cancel button when omitted. */
+  cancelHref?: string;
 }
 
+/**
+ * Patient demographics form (Material UI fields), shared by the Add
+ * patient page, the Edit patient page and the intake workflow.
+ *
+ * Required fields are enforced by the browser and re-validated by the API;
+ * the API's message is shown inline if it rejects the submission.
+ */
 export function PatientForm({
   mode,
   patient,
   submitPath,
   onSaved,
   submitLabel,
+  cancelHref,
 }: PatientFormProps) {
   const router = useRouter();
   const { mutate, loading, error } = useJsonMutation<Patient>();
@@ -58,68 +79,125 @@ export function PatientForm({
     const target =
       submitPath ?? (mode === "create" ? "/api/patients" : `/api/patients/${patient?.id}`);
     const result = await mutate(target, mode === "create" ? "POST" : "PATCH", payload);
+    if (!result) return;
 
-    if (result) {
-      if (onSaved) {
-        onSaved();
-      } else {
-        router.push(`/dashboard/patients/${result.id}`);
-        router.refresh();
-      }
+    if (onSaved) {
+      onSaved();
+      return;
     }
+    void notifySuccess(
+      mode === "create" ? "Patient added" : "Changes saved",
+      `${result.first_name} ${result.last_name}`,
+    );
+    router.push(`/dashboard/patients/${result.id}`);
+    router.refresh();
   }
 
+  const today = new Date().toISOString().slice(0, 10);
+  const defaultLabel = mode === "create" ? "Add patient" : "Save changes";
+
   return (
-    <form className="form" onSubmit={handleSubmit}>
-      <label>
-        First name
-        <input required value={firstName} onChange={(event) => setFirstName(event.target.value)} />
-      </label>
-      <label>
-        Last name
-        <input required value={lastName} onChange={(event) => setLastName(event.target.value)} />
-      </label>
-      <label>
-        Date of birth
-        <input
+    <form className="mui-form" onSubmit={handleSubmit} aria-busy={loading}>
+      <FormSection icon={<IdCard size={17} aria-hidden="true" />} title="Identity">
+        <TextField
+          label="First name"
+          required
+          autoComplete="off"
+          value={firstName}
+          onChange={(event) => setFirstName(event.target.value)}
+        />
+        <TextField
+          label="Last name"
+          required
+          autoComplete="off"
+          value={lastName}
+          onChange={(event) => setLastName(event.target.value)}
+        />
+        <TextField
+          label="Date of birth"
           type="date"
           required
           value={dateOfBirth}
           onChange={(event) => setDateOfBirth(event.target.value)}
+          slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: today } }}
         />
-      </label>
-      <label>
-        Sex
-        <select value={sex} onChange={(event) => setSex(event.target.value as Sex)}>
+        <TextField
+          select
+          label="Sex"
+          value={sex}
+          onChange={(event) => setSex(event.target.value as Sex)}
+        >
           {SEX_OPTIONS.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
+            <MenuItem key={option.value} value={option.value}>
+              {option.label}
+            </MenuItem>
           ))}
-        </select>
-      </label>
-      <label>
-        Phone number
-        <input
+        </TextField>
+      </FormSection>
+
+      <FormSection icon={<Contact size={17} aria-hidden="true" />} title="Contact">
+        <TextField
+          label="Phone number"
           required
+          type="tel"
           value={phoneNumber}
           onChange={(event) => setPhoneNumber(event.target.value)}
         />
-      </label>
-      <label>
-        Email <span className="field-hint">(optional)</span>
-        <input type="email" value={email ?? ""} onChange={(event) => setEmail(event.target.value)} />
-      </label>
-      <label>
-        Address <span className="field-hint">(optional)</span>
-        <input value={address ?? ""} onChange={(event) => setAddress(event.target.value)} />
-      </label>
+        <TextField
+          label="Email"
+          type="email"
+          helperText="Optional"
+          value={email ?? ""}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <TextField
+          label="Address"
+          helperText="Optional"
+          className="mui-form-wide"
+          multiline
+          minRows={2}
+          value={address ?? ""}
+          onChange={(event) => setAddress(event.target.value)}
+        />
+      </FormSection>
 
       <ErrorBanner message={error} />
 
-      <button type="submit" disabled={loading}>
-        {loading ? "Saving..." : (submitLabel ?? (mode === "create" ? "Create patient" : "Save changes"))}
-      </button>
+      <div className="mui-form-actions">
+        {cancelHref && (
+          <Button variant="outlined" href={cancelHref} disabled={loading}>
+            Cancel
+          </Button>
+        )}
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={loading}
+          startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
+        >
+          {loading ? "Saving…" : (submitLabel ?? defaultLabel)}
+        </Button>
+      </div>
     </form>
+  );
+}
+
+function FormSection({
+  icon,
+  title,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <fieldset className="mui-form-section">
+      <legend>
+        {icon}
+        {title}
+      </legend>
+      <div className="mui-form-grid">{children}</div>
+    </fieldset>
   );
 }

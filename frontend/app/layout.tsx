@@ -5,6 +5,8 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "./globals.css";
 
+import { AppProviders } from "@/components/providers/AppProviders";
+
 export const metadata: Metadata = {
   title: {
     default: "MediFlow",
@@ -20,7 +22,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   );
 }

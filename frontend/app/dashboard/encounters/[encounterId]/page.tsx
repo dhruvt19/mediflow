@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -98,7 +99,7 @@ export default async function EncounterDetailPage({
   const documents = documentsResult.data?.items ?? [];
 
   return (
-    <div className="page-content">
+    <div className="page-content page-split">
       <PageHeader
         title={encounter.reason}
         description={
@@ -150,121 +151,128 @@ export default async function EncounterDetailPage({
         </div>
       </div>
 
-      <WorkflowSection
-        encounter={encounter}
-        user={user}
-        hasIntake={intakeRecords.length > 0}
-      />
+      <div className="workspace-split">
+        <div className="workspace-col">
+          <WorkflowSection
+            encounter={encounter}
+            user={user}
+            hasIntake={intakeRecords.length > 0}
+          />
 
-      <PreVisitCopilot
-        patientId={encounter.patient_id}
-        encounterId={encounter.id}
-        patientLabel={
-          patient ? `${patient.last_name}, ${patient.first_name}` : "Patient"
-        }
-        encounterLabel={encounter.reason}
-        initialSummaries={summaries}
-      />
+          <PreVisitCopilot
+            patientId={encounter.patient_id}
+            encounterId={encounter.id}
+            patientLabel={
+              patient ? `${patient.last_name}, ${patient.first_name}` : "Patient"
+            }
+            encounterLabel={encounter.reason}
+            initialSummaries={summaries}
+          />
 
-      <ClinicalProposals
-        patientId={encounter.patient_id}
-        encounterId={encounter.id}
-        initialProposals={proposals}
-        initialDecisions={decisions}
-      />
-
-      <section className="section">
-        <div className="section-head">
-          <h2>Intake records</h2>
-          {user.role === "admin" && isActive && (
-            <Link
-              href={`/dashboard/encounters/${encounterId}/intake/new`}
-              className={buttonClasses({ variant: "secondary", size: "sm" })}
-            >
-              Record intake
-            </Link>
-          )}
+          <ClinicalProposals
+            patientId={encounter.patient_id}
+            encounterId={encounter.id}
+            initialProposals={proposals}
+            initialDecisions={decisions}
+          />
         </div>
-        <ErrorBanner message={intakeResult.error?.message ?? null} />
-        {intakeResult.data && intakeRecords.length === 0 && (
-          <EmptyState
-            title="No intake recorded"
-            body="Intake captured for this encounter will appear here."
-          />
-        )}
-        {intakeRecords.length > 0 && (
-          <DataTable
-            label="Intake records"
-            columns={[
-              { key: "chief", header: "Chief complaint" },
-              { key: "validation", header: "Validation" },
-              { key: "recorded", header: "Recorded" },
-              ...(user.role === "admin" && isActive ? [{ key: "actions", header: "" }] : []),
-            ]}
-            rows={intakeRecords}
-            rowKey={(intake) => intake.id}
-            renderRow={(intake) => [
-              String(intake.structured_fields.chief_complaint ?? "—"),
-              <StatusBadge key="v" status={intake.validation_status} />,
-              formatDateTime(intake.created_at),
-              ...(user.role === "admin" && isActive
-                ? [
-                    <Link
-                      key="e"
-                      href={`/dashboard/encounters/${encounterId}/intake/${intake.id}/edit`}
-                    >
-                      Edit
-                    </Link>,
-                  ]
-                : []),
-            ]}
-          />
-        )}
-      </section>
+        <div className="workspace-col">
+          <section className="section">
+            <div className="section-head">
+              <h2>Intake records</h2>
+              {user.role === "admin" && isActive && (
+                <Link
+                  href={`/dashboard/encounters/${encounterId}/intake/new`}
+                  className={buttonClasses({ variant: "secondary", size: "sm" })}
+                >
+                  Record intake
+                </Link>
+              )}
+            </div>
+            <ErrorBanner message={intakeResult.error?.message ?? null} />
+            {intakeResult.data && intakeRecords.length === 0 && (
+              <EmptyState
+                title="No intake recorded"
+                body="Intake captured for this encounter will appear here."
+              />
+            )}
+            {intakeRecords.length > 0 && (
+              <DataTable
+                label="Intake records"
+                columns={[
+                  { key: "chief", header: "Chief complaint" },
+                  { key: "validation", header: "Validation" },
+                  { key: "recorded", header: "Recorded" },
+                  ...(user.role === "admin" && isActive ? [{ key: "actions", header: "" }] : []),
+                ]}
+                rows={intakeRecords}
+                rowKey={(intake) => intake.id}
+                renderRow={(intake) => [
+                  String(intake.structured_fields.chief_complaint ?? "—"),
+                  <StatusBadge key="v" status={intake.validation_status} />,
+                  formatDateTime(intake.created_at),
+                  ...(user.role === "admin" && isActive
+                    ? [
+                        <Link
+                          key="e"
+                          href={`/dashboard/encounters/${encounterId}/intake/${intake.id}/edit`}
+                          className={buttonClasses({ variant: "secondary", size: "sm" })}
+                        >
+                          <Pencil size={13} aria-hidden="true" />
+                          Edit
+                        </Link>,
+                      ]
+                    : []),
+                ]}
+              />
+            )}
+          </section>
 
-      <section className="section">
-        <div className="section-head">
-          <h2>Clinical documents</h2>
-          {canDraftDocument && (
-            <Link
-              href={`/dashboard/encounters/${encounterId}/documents/new`}
-              className={buttonClasses({ variant: "secondary", size: "sm" })}
-            >
-              New document
-            </Link>
-          )}
+          <section className="section">
+            <div className="section-head">
+              <h2>Clinical documents</h2>
+              {canDraftDocument && (
+                <Link
+                  href={`/dashboard/encounters/${encounterId}/documents/new`}
+                  className={buttonClasses({ variant: "secondary", size: "sm" })}
+                >
+                  New document
+                </Link>
+              )}
+            </div>
+            <ErrorBanner message={documentsResult.error?.message ?? null} />
+            {documentsResult.data && documents.length === 0 && (
+              <EmptyState
+                title="No clinical documents"
+                body="Documents authored for this encounter will appear here."
+              />
+            )}
+            {documents.length > 0 && (
+              <DataTable
+                label="Clinical documents"
+                columns={[
+                  { key: "type", header: "Type" },
+                  { key: "status", header: "Status" },
+                  { key: "version", header: "Version" },
+                  { key: "updated", header: "Updated" },
+                ]}
+                rows={documents}
+                rowKey={(document) => document.id}
+                renderRow={(document) => [
+                  <Link key="t" href={`/dashboard/documents/${document.id}`}>
+                    {document.document_type.replace(/_/g, " ")}
+                  </Link>,
+                  <StatusBadge key="s" status={document.status} />,
+                  <span key="v" className="mono">
+                    v{document.version}
+                  </span>,
+                  formatDateTime(document.updated_at),
+                ]}
+              />
+            )}
+          </section>
         </div>
-        <ErrorBanner message={documentsResult.error?.message ?? null} />
-        {documentsResult.data && documents.length === 0 && (
-          <EmptyState
-            title="No clinical documents"
-            body="Documents authored for this encounter will appear here."
-          />
-        )}
-        {documents.length > 0 && (
-          <DataTable
-            label="Clinical documents"
-            columns={[
-              { key: "type", header: "Type" },
-              { key: "status", header: "Status" },
-              { key: "version", header: "Version" },
-              { key: "updated", header: "Updated" },
-            ]}
-            rows={documents}
-            rowKey={(document) => document.id}
-            renderRow={(document) => [
-              <Link key="t" href={`/dashboard/documents/${document.id}`}>
-                {document.document_type.replace(/_/g, " ")}
-              </Link>,
-              <StatusBadge key="s" status={document.status} />,
-              <span key="v" className="mono">
-                v{document.version}
-              </span>,
-              formatDateTime(document.updated_at),
-            ]}
-          />
-        )}
-      </section>
+      </div>
     </div>
   );
 }
