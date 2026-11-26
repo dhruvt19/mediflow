@@ -177,6 +177,7 @@ class AuditAction(str, Enum):
     PATIENT_FILE_UPLOADED = "patient_file.uploaded"
     PATIENT_FILE_ACCESSED = "patient_file.accessed"
     PATIENT_FILE_DELETED = "patient_file.deleted"
+    PATIENT_FILE_DELETION_RETRIED = "patient_file.deletion_retried"
 
     INVOICE_CREATED = "invoice.created"
     INVOICE_ISSUED = "invoice.issued"
@@ -305,6 +306,30 @@ class PatientFileCategory(str, Enum):
     REFERRAL = "referral"
     CONSENT = "consent"
     OTHER = "other"
+
+
+class PatientFileDeletionState(str, Enum):
+    """Physical-deletion job state for a removed attachment's stored bytes.
+
+    The catalogue row is already gone (in the same committed transaction that
+    created the job); this tracks only what happened to the bytes afterwards.
+    """
+
+    PENDING = "pending"
+    COMPLETED = "completed"
+    #: Refused: a surviving catalogue row still references the object.
+    BLOCKED = "blocked"
+
+
+class KnowledgeGenerationState(str, Enum):
+    """Lifecycle of one immutable knowledge-index snapshot (Stage 3)."""
+
+    STAGING = "staging"
+    VALIDATED = "validated"
+    ACTIVE = "active"
+    RETIRED = "retired"
+    ABANDONED = "abandoned"
+    PURGED = "purged"
 
 
 class InvoiceStatus(str, Enum):

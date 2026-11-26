@@ -693,6 +693,42 @@ class KnowledgeIngestionError(AppError):
         super().__init__(message)
 
 
+class KnowledgeSnapshotInvalidError(AppError):
+    """A knowledge snapshot cannot be published as given (e.g. duplicate documents)."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    error_code = "knowledge_snapshot_invalid"
+
+    def __init__(self, message: str = "The knowledge snapshot is invalid.") -> None:
+        super().__init__(message)
+
+
+class KnowledgePublicationConflictError(AppError):
+    """The active knowledge generation changed while a new one was being staged."""
+
+    status_code = status.HTTP_409_CONFLICT
+    error_code = "knowledge_publication_conflict"
+
+    def __init__(
+        self,
+        message: str = "Another knowledge generation was published first; retry the ingestion.",
+    ) -> None:
+        super().__init__(message)
+
+
+class KnowledgeGenerationNotFoundError(AppError):
+    """A requested knowledge generation does not exist or cannot be (re)activated."""
+
+    status_code = status.HTTP_404_NOT_FOUND
+    error_code = "knowledge_generation_not_found"
+
+    def __init__(
+        self,
+        message: str = "The knowledge generation does not exist or cannot be activated.",
+    ) -> None:
+        super().__init__(message)
+
+
 # --- Phase 12: patient record extensions -----------------------------------
 #
 # Same non-disclosing philosophy as the Phase 2 not-found errors above: every

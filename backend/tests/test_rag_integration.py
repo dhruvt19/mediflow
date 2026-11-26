@@ -18,6 +18,7 @@ import pytest
 
 from app.core.exceptions import KnowledgeBackendUnavailableError
 from app.rag.embeddings import HashEmbeddingService
+from app.rag.generations import InMemoryGenerationRegistry, StagingRequest
 from app.rag.hybrid import HybridRetriever
 from app.rag.ingestion import IngestionService
 from app.rag.models import RetrievalFilters, SourceDocument
@@ -159,20 +160,42 @@ def isolated_indexes():
             operator.close()
 
 
+def _registry_with_active_generation() -> InMemoryGenerationRegistry:
+    """A published (empty) generation, so a request reaches the backends."""
+    registry = InMemoryGenerationRegistry()
+    staged = registry.create_staging(
+        StagingRequest(
+            base_generation_id=None,
+            corpus_version="test",
+            embedding_model="hash-embedding-test",
+            embedding_dimension=384,
+            document_count=0,
+            chunk_count=0,
+            manifest_sha256="0" * 64,
+        )
+    )
+    registry.mark_validated(staged.id)
+    registry.publish(staged.id, expected_active_id=None)
+    return registry
+
+
 def test_real_ingest_idempotent_and_retrieve(isolated_indexes) -> None:
     qdrant, elasticsearch, _, _ = isolated_indexes
     embeddings = HashEmbeddingService()
-    ingestion = IngestionService(qdrant, elasticsearch, embeddings)
+    generations = InMemoryGenerationRegistry()
+    ingestion = IngestionService(qdrant, elasticsearch, embeddings, generations=generations)
     document = _test_document()
     first = ingestion.ingest_documents([document])
     second = ingestion.ingest_documents([document])
     assert first.success and second.success
+    assert (first.outcome, second.outcome) == ("published", "unchanged")
     assert qdrant.count() == first.chunk_count == second.chunk_count
     assert elasticsearch.count() == first.chunk_count
 
     retriever = HybridRetriever(
         SemanticRetriever(qdrant, embeddings),
         LexicalRetriever(elasticsearch),
+        generations=generations,
         embedding_model=embeddings.model_name,
         embedding_dimension=384,
         rrf_k=60,
@@ -202,18 +225,26 @@ def test_real_ingest_idempotent_and_retrieve(isolated_indexes) -> None:
         text=document.text + "\n\nVersion two note.\n",
     )
     third = ingestion.ingest_documents([v2])
-    assert third.success
+    assert third.success and third.outcome == "published"
     hits = retriever.retrieve("Version two note", top_k=5, strategy="lexical")
-    assert any(item.version == "2.0" for item in hits.results)
+    assert hits.results and all(item.version == "2.0" for item in hits.results)
+    # The superseded version is no longer visible in either backend.
+    for strategy in ("lexical", "semantic"):
+        result = retriever.retrieve("C. difficile sporicidal", top_k=5, strategy=strategy)
+        assert all(item.version == "2.0" for item in result.results)
 
 
 def test_concurrent_retrieval_is_isolated(isolated_indexes) -> None:
     qdrant, elasticsearch, _, _ = isolated_indexes
     embeddings = HashEmbeddingService()
-    IngestionService(qdrant, elasticsearch, embeddings).ingest_documents([_test_document()])
+    generations = InMemoryGenerationRegistry()
+    IngestionService(qdrant, elasticsearch, embeddings, generations=generations).ingest_documents(
+        [_test_document()]
+    )
     retriever = HybridRetriever(
         SemanticRetriever(qdrant, embeddings),
         LexicalRetriever(elasticsearch),
+        generations=generations,
         embedding_model=embeddings.model_name,
         embedding_dimension=384,
         rrf_k=60,
@@ -244,6 +275,7 @@ def test_unavailable_elasticsearch_fails_loudly(isolated_indexes) -> None:
     retriever = HybridRetriever(
         SemanticRetriever(qdrant, embeddings),
         LexicalRetriever(dead),
+        generations=_registry_with_active_generation(),
         embedding_model=embeddings.model_name,
         embedding_dimension=384,
         rrf_k=60,

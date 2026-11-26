@@ -24,3 +24,21 @@ def qdrant_point_id(chunk_id: str) -> str:
     """Qdrant accepts UUID point ids; chunk ids are already UUID5 strings."""
 
     return str(uuid.UUID(chunk_id))
+
+
+# Stage 3: one physical record per (generation, logical chunk). The logical
+# ``chunk_id`` stays stable for citations; the physical id never collides with
+# another generation's record, so staging can never overwrite what is active.
+_GENERATION_POINT_NAMESPACE = uuid.UUID("3f9a6c2e-8d41-4b7a-a5e0-6c1d2b9f8e47")
+
+
+def generation_point_id(generation_id: str, chunk_id: str) -> str:
+    """Qdrant point id for ``chunk_id`` inside one knowledge generation."""
+
+    return str(uuid.uuid5(_GENERATION_POINT_NAMESPACE, f"{generation_id}:{chunk_id}"))
+
+
+def generation_document_id(generation_id: str, chunk_id: str) -> str:
+    """Elasticsearch ``_id`` for ``chunk_id`` inside one knowledge generation."""
+
+    return f"{generation_id}:{chunk_id}"

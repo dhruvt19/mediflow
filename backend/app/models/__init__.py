@@ -17,9 +17,11 @@ from app.models.encounter import Encounter
 from app.models.idempotency_key import IdempotencyKey
 from app.models.intake_record import IntakeRecord
 from app.models.invoice import Invoice, InvoiceLine
+from app.models.knowledge_generation import KnowledgeGeneration
 from app.models.medication_record import MedicationRecord
 from app.models.patient import Patient
 from app.models.patient_file import PatientFile
+from app.models.patient_file_deletion import PatientFileDeletion
 from app.models.patient_intake_session import PatientIntakeSession
 from app.models.patient_task import PatientTask
 from app.models.payment import Payment
@@ -39,11 +41,13 @@ __all__ = [
     "Encounter",
     "IdempotencyKey",
     "IntakeRecord",
+    "KnowledgeGeneration",
     "Invoice",
     "InvoiceLine",
     "MedicationRecord",
     "Patient",
     "PatientFile",
+    "PatientFileDeletion",
     "PatientIntakeSession",
     "PatientTask",
     "Payment",

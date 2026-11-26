@@ -3,6 +3,11 @@
 Both backends always contribute for ``strategy="hybrid"``. If either is
 unavailable the request fails loudly (confirmed Phase 5 decision). Empty
 result sets are returned explicitly with ``evidence_found=False``.
+
+Stage 3: each request reads the active knowledge generation exactly once and
+queries that same generation in both indexes, so a publish that happens
+mid-request can never mix two snapshots. With no active generation the request
+fails with ``KnowledgeNotInitializedError``.
 """
 
 from __future__ import annotations
@@ -11,11 +16,12 @@ import time
 import uuid
 from typing import Any
 
-from app.core.exceptions import KnowledgeBackendUnavailableError
+from app.core.exceptions import KnowledgeBackendUnavailableError, KnowledgeNotInitializedError
 from app.core.logging import get_logger
 from app.core.observability import observed
 from app.rag.contracts import RerankerClient
 from app.rag.fusion import reciprocal_rank_fusion
+from app.rag.generations import ActiveGenerationReader
 from app.rag.models import (
     DocumentChunk,
     RankedPassage,
@@ -41,6 +47,7 @@ class HybridRetriever:
         semantic: SemanticRetriever,
         lexical: LexicalRetriever,
         *,
+        generations: ActiveGenerationReader,
         embedding_model: str,
         embedding_dimension: int,
         rrf_k: int,
@@ -51,6 +58,7 @@ class HybridRetriever:
     ) -> None:
         self._semantic = semantic
         self._lexical = lexical
+        self._generations = generations
         self._embedding_model = embedding_model
         self._embedding_dimension = embedding_dimension
         self._rrf_k = rrf_k
@@ -79,16 +87,27 @@ class HybridRetriever:
         )
         applied_filters = filters or RetrievalFilters()
         request_id = retrieval_request_id or str(uuid.uuid4())
+        try:
+            active = self._generations.active()
+        except Exception as exc:
+            raise KnowledgeBackendUnavailableError(
+                "The knowledge publication record is unavailable."
+            ) from exc
+        if active is None:
+            raise KnowledgeNotInitializedError(
+                "No knowledge generation has been published; run knowledge ingestion."
+            )
+        generation_id = active.id
 
         semantic_hits = []
         lexical_hits = []
         if strategy in {"hybrid", "semantic"}:
             semantic_hits = self._semantic.retrieve(
-                query, top_k=per_backend_k, filters=applied_filters
+                query, top_k=per_backend_k, filters=applied_filters, generation_id=generation_id
             )
         if strategy in {"hybrid", "lexical"}:
             lexical_hits = self._lexical.retrieve(
-                query, top_k=per_backend_k, filters=applied_filters
+                query, top_k=per_backend_k, filters=applied_filters, generation_id=generation_id
             )
 
         fused = _fuse(strategy, semantic_hits, lexical_hits, rrf_k=self._rrf_k)
@@ -141,7 +160,12 @@ class HybridRetriever:
             len(passages),
             latency_ms,
         )
-        return RetrievalResult(query=query, results=passages, retrieval_metadata=metadata)
+        return RetrievalResult(
+            query=query,
+            results=passages,
+            retrieval_metadata=metadata,
+            knowledge_generation_id=generation_id,
+        )
 
 
 def _fuse(

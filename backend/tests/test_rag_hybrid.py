@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.exceptions import KnowledgeBackendUnavailableError, KnowledgeQueryInvalidError
+from app.core.exceptions import (
+    KnowledgeBackendUnavailableError,
+    KnowledgeNotInitializedError,
+    KnowledgeQueryInvalidError,
+)
 from app.rag.embeddings import HashEmbeddingService
+from app.rag.generations import InMemoryGenerationRegistry
 from app.rag.hybrid import HybridRetriever, fail_if_backend_unhealthy
 from app.rag.ingestion import IngestionService
 from app.rag.models import RetrievalFilters, SourceDocument
@@ -34,6 +39,7 @@ def _document(document_id: str, text: str, **overrides: object) -> SourceDocumen
 def _retriever(
     semantic: InMemorySemanticIndex,
     lexical: InMemoryLexicalIndex,
+    generations: InMemoryGenerationRegistry,
     *,
     rerank: bool = False,
 ) -> HybridRetriever:
@@ -41,6 +47,7 @@ def _retriever(
     return HybridRetriever(
         SemanticRetriever(semantic, embeddings),
         LexicalRetriever(lexical),
+        generations=generations,
         embedding_model=embeddings.model_name,
         embedding_dimension=embeddings.dimension,
         rrf_k=60,
@@ -55,15 +62,18 @@ def test_ingestion_is_idempotent_and_version_aware() -> None:
     semantic = InMemorySemanticIndex()
     lexical = InMemoryLexicalIndex()
     embeddings = HashEmbeddingService()
-    service = IngestionService(semantic, lexical, embeddings)
+    generations = InMemoryGenerationRegistry()
+    service = IngestionService(semantic, lexical, embeddings, generations=generations)
     document = _document(
         "contact-isolation-sop",
         "## PPE\n\nGown and gloves for contact isolation of C. difficile.\n",
     )
     first = service.ingest_documents([document])
     second = service.ingest_documents([document])
-    assert first.success
-    assert second.success
+    assert first.success and first.outcome == "published"
+    # Stage 3: an identical snapshot is a replay; nothing is rewritten.
+    assert second.success and second.outcome == "unchanged"
+    assert second.generation_id == first.generation_id
     assert semantic.count() == first.chunk_count == second.chunk_count
     assert lexical.count() == first.chunk_count
 
@@ -73,16 +83,22 @@ def test_ingestion_is_idempotent_and_version_aware() -> None:
         version="2.0",
     )
     third = service.ingest_documents([updated])
-    assert third.success
-    versions = {chunk.version for chunk, _ in semantic._points.values()}  # noqa: SLF001
-    assert versions == {"1.0", "2.0"}
+    assert third.success and third.outcome == "published"
+    active = generations.active()
+    assert active is not None and active.id == third.generation_id
+    # The superseded version is gone from what readers see...
+    assert {chunk.version for chunk in semantic.chunks_in(active.id)} == {"2.0"}
+    assert {chunk.version for chunk in lexical.chunks_in(active.id)} == {"2.0"}
+    # ...but its data is retained (retired) for in-flight readers and rollback.
+    assert {chunk.version for chunk in semantic.chunks_in(first.generation_id)} == {"1.0"}
 
 
 def test_hybrid_retrieval_returns_provenance_and_empty_evidence() -> None:
     semantic = InMemorySemanticIndex()
     lexical = InMemoryLexicalIndex()
     embeddings = HashEmbeddingService()
-    IngestionService(semantic, lexical, embeddings).ingest_documents(
+    generations = InMemoryGenerationRegistry()
+    IngestionService(semantic, lexical, embeddings, generations=generations).ingest_documents(
         [
             _document(
                 "contact-isolation-sop",
@@ -96,7 +112,7 @@ def test_hybrid_retrieval_returns_provenance_and_empty_evidence() -> None:
             ),
         ]
     )
-    retriever = _retriever(semantic, lexical)
+    retriever = _retriever(semantic, lexical, generations)
     result = retriever.retrieve("C. difficile gown and gloves", top_k=5)
     assert result.retrieval_metadata.evidence_found is True
     assert result.results[0].document_id == "contact-isolation-sop"
@@ -104,15 +120,24 @@ def test_hybrid_retrieval_returns_provenance_and_empty_evidence() -> None:
     assert result.results[0].source_reference
     assert result.results[0].text.startswith("# ")
 
-    empty_index = HybridRetriever(
+    active = generations.active()
+    assert active is not None
+    assert result.knowledge_generation_id == active.id
+
+    # Stage 3: nothing published yet is "not initialized", never an empty answer.
+    unpublished = HybridRetriever(
         SemanticRetriever(InMemorySemanticIndex(), HashEmbeddingService()),
         LexicalRetriever(InMemoryLexicalIndex()),
+        generations=InMemoryGenerationRegistry(),
         embedding_model="hash-embedding-test",
         embedding_dimension=384,
         rrf_k=60,
         query_max_length=500,
     )
-    empty = empty_index.retrieve("contact isolation", top_k=5)
+    with pytest.raises(KnowledgeNotInitializedError):
+        unpublished.retrieve("contact isolation", top_k=5)
+
+    empty = retriever.retrieve("zzzz unmatched", top_k=5, strategy="lexical")
     assert empty.results == ()
     assert empty.retrieval_metadata.evidence_found is False
 
@@ -128,7 +153,8 @@ def test_metadata_filter_applied_before_ranking() -> None:
     semantic = InMemorySemanticIndex()
     lexical = InMemoryLexicalIndex()
     embeddings = HashEmbeddingService()
-    IngestionService(semantic, lexical, embeddings).ingest_documents(
+    generations = InMemoryGenerationRegistry()
+    IngestionService(semantic, lexical, embeddings, generations=generations).ingest_documents(
         [
             _document(
                 "sepsis-early-recognition-protocol",
@@ -144,7 +170,7 @@ def test_metadata_filter_applied_before_ranking() -> None:
             ),
         ]
     )
-    retriever = _retriever(semantic, lexical)
+    retriever = _retriever(semantic, lexical, generations)
     result = retriever.retrieve(
         "isolation",
         top_k=5,
@@ -157,13 +183,14 @@ def test_reranker_reorders_fused_candidates() -> None:
     semantic = InMemorySemanticIndex()
     lexical = InMemoryLexicalIndex()
     embeddings = HashEmbeddingService()
-    IngestionService(semantic, lexical, embeddings).ingest_documents(
+    generations = InMemoryGenerationRegistry()
+    IngestionService(semantic, lexical, embeddings, generations=generations).ingest_documents(
         [
             _document("doc-one", "## A\n\nalpha token unique-one\n"),
             _document("doc-two", "## B\n\nalpha token unique-two extra extra extra\n"),
         ]
     )
-    retriever = _retriever(semantic, lexical, rerank=True)
+    retriever = _retriever(semantic, lexical, generations, rerank=True)
     result = retriever.retrieve("alpha token", top_k=2)
     assert result.retrieval_metadata.reranked is True
     assert result.results[0].rerank_score is not None
@@ -173,7 +200,7 @@ def test_reranker_reorders_fused_candidates() -> None:
 def test_invalid_query_and_backend_policy() -> None:
     semantic = InMemorySemanticIndex()
     lexical = InMemoryLexicalIndex()
-    retriever = _retriever(semantic, lexical)
+    retriever = _retriever(semantic, lexical, InMemoryGenerationRegistry())
     with pytest.raises(KnowledgeQueryInvalidError):
         retriever.retrieve(" ", top_k=5)
     fail_if_backend_unhealthy(True, True)
@@ -187,7 +214,9 @@ def test_partial_ingestion_failure_is_reported() -> None:
     semantic = InMemorySemanticIndex()
     lexical = InMemoryLexicalIndex()
     lexical.fail_upsert = True
-    service = IngestionService(semantic, lexical, HashEmbeddingService())
+    service = IngestionService(
+        semantic, lexical, HashEmbeddingService(), generations=InMemoryGenerationRegistry()
+    )
     report = service.ingest_documents(
         [_document("demo", "## X\n\nSome clinical protocol text about monitoring.\n")]
     )

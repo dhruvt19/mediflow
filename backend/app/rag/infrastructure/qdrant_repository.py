@@ -7,29 +7,38 @@ from typing import Any
 from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import UnexpectedResponse
 from qdrant_client.models import (
+    Condition,
     Distance,
     FieldCondition,
     Filter,
     FilterSelector,
+    IsEmptyCondition,
     MatchAny,
     MatchValue,
+    PayloadField,
+    PayloadSchemaType,
     PointStruct,
     VectorParams,
 )
 
 from app.core.exceptions import KnowledgeBackendUnavailableError, KnowledgeNotInitializedError
 from app.core.logging import get_logger
-from app.rag.ids import qdrant_point_id
+from app.rag.fingerprints import chunk_content_sha256
+from app.rag.ids import generation_point_id
 from app.rag.infrastructure.health import failure_detail
 from app.rag.models import BackendHealth, DocumentChunk, RetrievalFilters, RetrievedCandidate
 
 logger = get_logger(__name__)
 
 DISTANCE = Distance.COSINE
+GENERATION_FIELD = "generation_id"
+MANIFEST_PAGE_SIZE = 256
 
 
-def chunk_to_payload(chunk: DocumentChunk) -> dict[str, Any]:
+def chunk_to_payload(chunk: DocumentChunk, *, generation_id: str) -> dict[str, Any]:
     return {
+        GENERATION_FIELD: generation_id,
+        "content_sha256": chunk_content_sha256(chunk),
         "chunk_id": chunk.chunk_id,
         "document_id": chunk.document_id,
         "chunk_index": chunk.chunk_index,
@@ -118,7 +127,23 @@ class QdrantRepository:
                 "Qdrant is unavailable or the collection could not be recreated."
             ) from exc
 
-    def upsert(self, chunks: list[DocumentChunk], vectors: list[list[float]]) -> int:
+    def ensure_generation_schema(self) -> None:
+        """Index ``generation_id`` for filtered search; needs write credentials."""
+        self.ensure_ready()
+        try:
+            self._client.create_payload_index(
+                collection_name=self._collection_name,
+                field_name=GENERATION_FIELD,
+                field_schema=PayloadSchemaType.KEYWORD,
+            )
+        except Exception as exc:
+            raise KnowledgeBackendUnavailableError(
+                "Qdrant could not prepare the knowledge generation payload index."
+            ) from exc
+
+    def upsert(
+        self, chunks: list[DocumentChunk], vectors: list[list[float]], *, generation_id: str
+    ) -> int:
         if len(chunks) != len(vectors):
             raise ValueError("chunks and vectors must have the same length")
         if not chunks:
@@ -126,9 +151,9 @@ class QdrantRepository:
         self.ensure_ready()
         points = [
             PointStruct(
-                id=qdrant_point_id(chunk.chunk_id),
+                id=generation_point_id(generation_id, chunk.chunk_id),
                 vector=vector,
-                payload=chunk_to_payload(chunk),
+                payload=chunk_to_payload(chunk, generation_id=generation_id),
             )
             for chunk, vector in zip(chunks, vectors, strict=True)
         ]
@@ -140,25 +165,50 @@ class QdrantRepository:
             ) from exc
         return len(points)
 
-    def delete_document_version(self, document_id: str, version: str) -> int:
+    def generation_manifest(self, generation_id: str) -> dict[str, str]:
+        self.ensure_ready()
+        manifest: dict[str, str] = {}
+        offset = None
+        try:
+            while True:
+                points, offset = self._client.scroll(
+                    collection_name=self._collection_name,
+                    scroll_filter=_generation_filter(generation_id),
+                    limit=MANIFEST_PAGE_SIZE,
+                    offset=offset,
+                    with_payload=["chunk_id", "content_sha256"],
+                    with_vectors=False,
+                )
+                for point in points:
+                    payload = dict(point.payload or {})
+                    manifest[str(payload.get("chunk_id"))] = str(payload.get("content_sha256"))
+                if offset is None:
+                    return manifest
+        except Exception as exc:
+            raise KnowledgeBackendUnavailableError(
+                "Qdrant failed while reading back a knowledge generation."
+            ) from exc
+
+    def delete_generation(self, generation_id: str) -> None:
+        self._delete_where(_generation_filter(generation_id))
+
+    def delete_unversioned(self) -> None:
+        self._delete_where(
+            Filter(must=[IsEmptyCondition(is_empty=PayloadField(key=GENERATION_FIELD))])
+        )
+
+    def _delete_where(self, selector: Filter) -> None:
         self.ensure_ready()
         try:
             self._client.delete(
                 collection_name=self._collection_name,
-                points_selector=FilterSelector(
-                    filter=Filter(
-                        must=[
-                            FieldCondition(key="document_id", match=MatchValue(value=document_id)),
-                            FieldCondition(key="version", match=MatchValue(value=version)),
-                        ]
-                    )
-                ),
+                points_selector=FilterSelector(filter=selector),
+                wait=True,
             )
         except Exception as exc:
             raise KnowledgeBackendUnavailableError(
-                "Qdrant failed while deleting a document version."
+                "Qdrant failed while deleting knowledge records."
             ) from exc
-        return 0
 
     def search(
         self,
@@ -166,9 +216,10 @@ class QdrantRepository:
         *,
         top_k: int,
         filters: RetrievalFilters,
+        generation_id: str,
     ) -> list[RetrievedCandidate]:
         self.ensure_ready()
-        query_filter = _to_qdrant_filter(filters)
+        query_filter = _to_qdrant_filter(filters, generation_id=generation_id)
         try:
             response = self._client.query_points(
                 collection_name=self._collection_name,
@@ -243,8 +294,17 @@ def _vector_size(info: Any) -> int | None:
     return int(size) if size is not None else None
 
 
-def _to_qdrant_filter(filters: RetrievalFilters) -> Filter | None:
-    conditions: list[FieldCondition] = []
+def _generation_filter(generation_id: str) -> Filter:
+    return Filter(
+        must=[FieldCondition(key=GENERATION_FIELD, match=MatchValue(value=generation_id))]
+    )
+
+
+def _to_qdrant_filter(filters: RetrievalFilters, *, generation_id: str) -> Filter:
+    # The generation condition is unconditional: a search never crosses snapshots.
+    conditions: list[Condition] = [
+        FieldCondition(key=GENERATION_FIELD, match=MatchValue(value=generation_id))
+    ]
     if filters.category:
         conditions.append(FieldCondition(key="category", match=MatchValue(value=filters.category)))
     if filters.document_type:
@@ -259,6 +319,4 @@ def _to_qdrant_filter(filters: RetrievalFilters) -> Filter | None:
         )
     if filters.tags:
         conditions.append(FieldCondition(key="tags", match=MatchAny(any=list(filters.tags))))
-    if not conditions:
-        return None
     return Filter(must=conditions)

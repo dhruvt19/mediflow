@@ -26,6 +26,7 @@ import pytest
 
 from app.core.exceptions import KnowledgeEmbeddingError
 from app.rag.embeddings import HashEmbeddingService
+from app.rag.generations import InMemoryGenerationRegistry
 from app.rag.hybrid import HybridRetriever
 from app.rag.ingestion import IngestionService
 from app.rag.models import IngestionReport, SourceDocument
@@ -75,17 +76,19 @@ class _KnowledgeStack:
         self.semantic = InMemorySemanticIndex()
         self.lexical = InMemoryLexicalIndex()
         self.embeddings = _SwitchableEmbeddings()
+        self.generations = InMemoryGenerationRegistry()
 
     def ingest(self, documents: list[SourceDocument]) -> IngestionReport:
-        return IngestionService(self.semantic, self.lexical, self.embeddings).ingest_documents(
-            documents
-        )
+        return IngestionService(
+            self.semantic, self.lexical, self.embeddings, generations=self.generations
+        ).ingest_documents(documents)
 
     def visible_texts(self) -> dict[str, list[str]]:
         """What each backend would serve to a reader right now."""
         retriever = HybridRetriever(
             SemanticRetriever(self.semantic, HashEmbeddingService()),
             LexicalRetriever(self.lexical),
+            generations=self.generations,
             embedding_model="hash-embedding-test",
             embedding_dimension=384,
             rrf_k=60,

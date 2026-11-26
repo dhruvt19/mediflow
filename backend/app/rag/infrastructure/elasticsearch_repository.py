@@ -10,13 +10,26 @@ from elasticsearch.exceptions import ConnectionError as ESConnectionError
 
 from app.core.exceptions import KnowledgeBackendUnavailableError
 from app.core.logging import get_logger
+from app.rag.fingerprints import chunk_content_sha256
+from app.rag.ids import generation_document_id
 from app.rag.infrastructure.health import failure_detail
 from app.rag.models import BackendHealth, DocumentChunk, RetrievalFilters, RetrievedCandidate
 
 logger = get_logger(__name__)
 
+GENERATION_FIELD = "generation_id"
+MANIFEST_PAGE_SIZE = 500
+
+#: Stage 3 fields. Added to an existing index with ``put_mapping`` *before* any
+#: record carries them, so dynamic mapping can never type them as analyzed text.
+GENERATION_MAPPINGS: dict[str, Any] = {
+    GENERATION_FIELD: {"type": "keyword"},
+    "content_sha256": {"type": "keyword"},
+}
+
 INDEX_MAPPINGS: dict[str, Any] = {
     "properties": {
+        **GENERATION_MAPPINGS,
         "chunk_id": {"type": "keyword"},
         "document_id": {"type": "keyword"},
         "chunk_index": {"type": "integer"},
@@ -35,8 +48,10 @@ INDEX_MAPPINGS: dict[str, Any] = {
 }
 
 
-def chunk_to_document(chunk: DocumentChunk) -> dict[str, Any]:
+def chunk_to_document(chunk: DocumentChunk, *, generation_id: str) -> dict[str, Any]:
     return {
+        GENERATION_FIELD: generation_id,
+        "content_sha256": chunk_content_sha256(chunk),
         "chunk_id": chunk.chunk_id,
         "document_id": chunk.document_id,
         "chunk_index": chunk.chunk_index,
@@ -104,14 +119,31 @@ class ElasticsearchRepository:
                 "Elasticsearch is unavailable or the index could not be recreated."
             ) from exc
 
-    def upsert(self, chunks: list[DocumentChunk]) -> int:
+    def ensure_generation_schema(self) -> None:
+        """Map the generation fields as keywords; needs write/manage credentials."""
+        self.ensure_ready()
+        try:
+            self._client.indices.put_mapping(index=self._index_name, properties=GENERATION_MAPPINGS)
+        except Exception as exc:
+            raise KnowledgeBackendUnavailableError(
+                "Elasticsearch could not prepare the knowledge generation mapping."
+            ) from exc
+
+    def upsert(self, chunks: list[DocumentChunk], *, generation_id: str) -> int:
         if not chunks:
             return 0
         self.ensure_ready()
         operations: list[dict[str, Any]] = []
         for chunk in chunks:
-            operations.append({"index": {"_index": self._index_name, "_id": chunk.chunk_id}})
-            operations.append(chunk_to_document(chunk))
+            operations.append(
+                {
+                    "index": {
+                        "_index": self._index_name,
+                        "_id": generation_document_id(generation_id, chunk.chunk_id),
+                    }
+                }
+            )
+            operations.append(chunk_to_document(chunk, generation_id=generation_id))
         try:
             response = self._client.bulk(operations=operations, refresh="wait_for")
         except Exception as exc:
@@ -124,25 +156,47 @@ class ElasticsearchRepository:
             )
         return len(chunks)
 
-    def delete_document_version(self, document_id: str, version: str) -> int:
+    def generation_manifest(self, generation_id: str) -> dict[str, str]:
         self.ensure_ready()
+        manifest: dict[str, str] = {}
+        search_after: list[Any] | None = None
         try:
-            response = self._client.delete_by_query(
-                index=self._index_name,
-                query={
-                    "bool": {
-                        "filter": [
-                            {"term": {"document_id": document_id}},
-                            {"term": {"version": version}},
-                        ]
-                    }
-                },
-                refresh=True,
-            )
-            return int(response.get("deleted", 0))
+            while True:
+                response = self._client.search(
+                    index=self._index_name,
+                    query={"bool": {"filter": [{"term": {GENERATION_FIELD: generation_id}}]}},
+                    source_includes=["chunk_id", "content_sha256"],
+                    sort=[{"chunk_id": "asc"}],
+                    size=MANIFEST_PAGE_SIZE,
+                    search_after=search_after,
+                )
+                hits = response.get("hits", {}).get("hits", [])
+                for hit in hits:
+                    source = dict(hit.get("_source") or {})
+                    manifest[str(source.get("chunk_id"))] = str(source.get("content_sha256"))
+                if len(hits) < MANIFEST_PAGE_SIZE:
+                    return manifest
+                search_after = hits[-1]["sort"]
         except Exception as exc:
             raise KnowledgeBackendUnavailableError(
-                "Elasticsearch failed while deleting a document version."
+                "Elasticsearch failed while reading back a knowledge generation."
+            ) from exc
+
+    def delete_generation(self, generation_id: str) -> None:
+        self._delete_where({"bool": {"filter": [{"term": {GENERATION_FIELD: generation_id}}]}})
+
+    def delete_unversioned(self) -> None:
+        self._delete_where({"bool": {"must_not": [{"exists": {"field": GENERATION_FIELD}}]}})
+
+    def _delete_where(self, query: dict[str, Any]) -> None:
+        self.ensure_ready()
+        try:
+            self._client.delete_by_query(
+                index=self._index_name, query=query, refresh=True, conflicts="proceed"
+            )
+        except Exception as exc:
+            raise KnowledgeBackendUnavailableError(
+                "Elasticsearch failed while deleting knowledge records."
             ) from exc
 
     def search(
@@ -151,6 +205,7 @@ class ElasticsearchRepository:
         *,
         top_k: int,
         filters: RetrievalFilters,
+        generation_id: str,
     ) -> list[RetrievedCandidate]:
         self.ensure_ready()
         body_query: dict[str, Any] = {
@@ -166,9 +221,11 @@ class ElasticsearchRepository:
                 ]
             }
         }
-        filter_clauses = _to_es_filters(filters)
-        if filter_clauses:
-            body_query["bool"]["filter"] = filter_clauses
+        # The generation clause is unconditional: a search never crosses snapshots.
+        body_query["bool"]["filter"] = [
+            {"term": {GENERATION_FIELD: generation_id}},
+            *_to_es_filters(filters),
+        ]
         try:
             response = self._client.search(
                 index=self._index_name,

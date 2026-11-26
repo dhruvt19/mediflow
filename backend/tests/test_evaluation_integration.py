@@ -26,6 +26,7 @@ from app.llm.fake import DEFAULT_DOCUMENTATION_DRAFT, FakeLlmClient
 from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
 from app.llm.schemas import DocumentationDraftOutput
 from app.rag.embeddings import HashEmbeddingService
+from app.rag.generations import InMemoryGenerationRegistry
 from app.rag.hybrid import HybridRetriever
 from app.rag.ingestion import IngestionService
 from app.rag.models import SourceDocument
@@ -124,13 +125,17 @@ def test_retrieval_evaluator_uses_phase5_hybrid_retriever() -> None:
         text="## Hand hygiene\n\nSoap and water after C. difficile contact isolation.\n",
         relative_path="contact.md",
     )
-    IngestionService(semantic, lexical, embeddings).ingest_documents([document])
+    generations = InMemoryGenerationRegistry()
+    IngestionService(semantic, lexical, embeddings, generations=generations).ingest_documents(
+        [document]
+    )
     from app.rag.chunking import chunk_document
 
     chunk_id = chunk_document(document)[0].chunk_id
     retriever = HybridRetriever(
         SemanticRetriever(semantic, embeddings),
         LexicalRetriever(lexical),
+        generations=generations,
         embedding_model=embeddings.model_name,
         embedding_dimension=embeddings.dimension,
         rrf_k=60,

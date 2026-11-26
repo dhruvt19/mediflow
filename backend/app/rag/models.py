@@ -122,6 +122,8 @@ class RetrievalResult:
     query: str
     results: tuple[RankedPassage, ...]
     retrieval_metadata: RetrievalMetadata
+    #: Stage 3: the one knowledge generation both backends were queried in.
+    knowledge_generation_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,10 +143,22 @@ class IngestionReport:
     elasticsearch_ok: bool
     partial_failure: bool
     errors: tuple[str, ...] = field(default_factory=tuple)
+    #: Stage 3: ``published`` (new generation active), ``unchanged`` (identical
+    #: snapshot already active, nothing written) or ``failed``.
+    outcome: str = "failed"
+    #: The generation this run staged or, for ``unchanged``, the active one.
+    generation_id: str | None = None
+    #: The generation that was active before this run, if any.
+    previous_generation_id: str | None = None
 
     @property
     def success(self) -> bool:
-        return self.qdrant_ok and self.elasticsearch_ok and not self.partial_failure
+        return (
+            self.outcome in {"published", "unchanged"}
+            and self.qdrant_ok
+            and self.elasticsearch_ok
+            and not self.partial_failure
+        )
 
 
 @dataclass(frozen=True, slots=True)

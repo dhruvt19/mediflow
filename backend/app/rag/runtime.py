@@ -16,6 +16,7 @@ from app.core.exceptions import KnowledgeNotInitializedError
 from app.core.logging import get_logger
 from app.core.observability import observed
 from app.rag.embeddings import SentenceTransformerEmbeddingService
+from app.rag.generations import GenerationRegistry, SqlGenerationRegistry
 from app.rag.hybrid import HybridRetriever, fail_if_backend_unhealthy
 from app.rag.infrastructure.elasticsearch_repository import ElasticsearchRepository
 from app.rag.infrastructure.qdrant_repository import QdrantRepository
@@ -50,12 +51,20 @@ class RagRuntime:
         self.reranker = reranker
         self.retriever = retriever
         self.ingestion = ingestion
+        self.generations = ingestion.generations
         self._ingestion_qdrant_client = ingestion_qdrant_client
         self._ingestion_elasticsearch_client = ingestion_elasticsearch_client
 
     @classmethod
-    def create(cls, settings: Settings) -> RagRuntime:
+    def create(
+        cls, settings: Settings, *, generations: GenerationRegistry | None = None
+    ) -> RagRuntime:
         timeout = settings.rag_request_timeout_seconds
+        if generations is None:
+            # The publication record lives in the application database.
+            from app.db.session import SessionLocal
+
+            generations = SqlGenerationRegistry(SessionLocal)
         qdrant_client = QdrantClient(
             url=settings.qdrant_url,
             api_key=settings.qdrant_api_key or None,
@@ -88,6 +97,7 @@ class RagRuntime:
         retriever = HybridRetriever(
             SemanticRetriever(qdrant, embeddings),
             LexicalRetriever(elasticsearch),
+            generations=generations,
             embedding_model=settings.embedding_model,
             embedding_dimension=settings.embedding_dimension,
             rrf_k=settings.rag_rrf_k,
@@ -125,7 +135,9 @@ class RagRuntime:
                 ingestion_elasticsearch_client,
                 index_name=settings.elasticsearch_index,
             )
-        ingestion = IngestionService(ingestion_qdrant, ingestion_elasticsearch, embeddings)
+        ingestion = IngestionService(
+            ingestion_qdrant, ingestion_elasticsearch, embeddings, generations=generations
+        )
         logger.info("RagRuntime initialized", extra={"event": "rag.initialized"})
         return cls(
             qdrant_client=qdrant_client,

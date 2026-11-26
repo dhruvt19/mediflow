@@ -21,6 +21,7 @@ from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_KNOWLEDGE_QUER
 from app.llm.schemas import DocumentationDraftOutput
 from app.orchestration.graph import GraphFactory
 from app.rag.embeddings import HashEmbeddingService
+from app.rag.generations import InMemoryGenerationRegistry
 from app.rag.hybrid import HybridRetriever, fail_if_backend_unhealthy
 from app.rag.ingestion import IngestionService
 from app.rag.models import RetrievalFilters, RetrievalResult, RetrievalStrategy
@@ -126,10 +127,14 @@ def test_real_qdrant_elasticsearch_knowledge_reaches_documentation_draft(
 ) -> None:
     qdrant, elasticsearch, _, _ = isolated_indexes
     embeddings = HashEmbeddingService()
-    IngestionService(qdrant, elasticsearch, embeddings).ingest_documents([_test_document()])
+    generations = InMemoryGenerationRegistry()
+    IngestionService(qdrant, elasticsearch, embeddings, generations=generations).ingest_documents(
+        [_test_document()]
+    )
     retriever = HybridRetriever(
         SemanticRetriever(qdrant, embeddings),
         LexicalRetriever(elasticsearch),
+        generations=generations,
         embedding_model=embeddings.model_name,
         embedding_dimension=384,
         rrf_k=60,

@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.rag.embeddings import HashEmbeddingService
+from app.rag.generations import InMemoryGenerationRegistry
 from app.rag.hybrid import HybridRetriever
 from app.rag.ingestion import IngestionService
 from app.rag.models import (
@@ -60,7 +61,8 @@ def _runtime() -> _StubRuntime:
     semantic = InMemorySemanticIndex()
     lexical = InMemoryLexicalIndex()
     embeddings = HashEmbeddingService()
-    IngestionService(semantic, lexical, embeddings).ingest_documents(
+    generations = InMemoryGenerationRegistry()
+    IngestionService(semantic, lexical, embeddings, generations=generations).ingest_documents(
         [
             SourceDocument(
                 document_id="contact-isolation-sop",
@@ -80,6 +82,7 @@ def _runtime() -> _StubRuntime:
     retriever = HybridRetriever(
         SemanticRetriever(semantic, embeddings),
         LexicalRetriever(lexical),
+        generations=generations,
         embedding_model=embeddings.model_name,
         embedding_dimension=embeddings.dimension,
         rrf_k=60,

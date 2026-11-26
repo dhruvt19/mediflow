@@ -15,11 +15,13 @@ class SemanticRetriever:
 
     @observed("retrieval.qdrant")
     def retrieve(
-        self, query: str, *, top_k: int, filters: RetrievalFilters
+        self, query: str, *, top_k: int, filters: RetrievalFilters, generation_id: str
     ) -> list[RetrievedCandidate]:
         vector = self._embeddings.embed_query(query)
         try:
-            return self._index.search(vector, top_k=top_k, filters=filters)
+            return self._index.search(
+                vector, top_k=top_k, filters=filters, generation_id=generation_id
+            )
         except AppError:
             raise
         except Exception as exc:
@@ -32,10 +34,12 @@ class LexicalRetriever:
 
     @observed("retrieval.elasticsearch")
     def retrieve(
-        self, query: str, *, top_k: int, filters: RetrievalFilters
+        self, query: str, *, top_k: int, filters: RetrievalFilters, generation_id: str
     ) -> list[RetrievedCandidate]:
         try:
-            return self._index.search(query, top_k=top_k, filters=filters)
+            return self._index.search(
+                query, top_k=top_k, filters=filters, generation_id=generation_id
+            )
         except AppError:
             raise
         except Exception as exc:

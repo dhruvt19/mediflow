@@ -162,7 +162,9 @@ def test_provider_timeout_and_retrieval_translation_keep_original_contracts(coun
             raise ConnectionError("sensitive-url")
 
     with pytest.raises(KnowledgeBackendUnavailableError):
-        LexicalRetriever(Index()).retrieve("private query", top_k=1, filters=RetrievalFilters())
+        LexicalRetriever(Index()).retrieve(
+            "private query", top_k=1, filters=RetrievalFilters(), generation_id="g"
+        )
     assert counters.snapshot()[("llm.provider", "failure", "dependency_timeout")].count == 1
     assert (
         counters.snapshot()[("retrieval.elasticsearch", "failure", "dependency_unavailable")].count
