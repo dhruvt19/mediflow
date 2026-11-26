@@ -1,0 +1,12 @@
+{
+  "run_id": "e82ff67280bbd17a",
+  "container_name": "mediflow-stage2-e82ff67280bbd17a-db",
+  "container_id": "c6c2030c6d40fc815baa0a72aa3606e0de989c15dbc3b0706ae1082c7b5d4276",
+  "image_id": "sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+  "image_repo_digests": [
+    "postgres@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685"
+  ],
+  "port": 49153,
+  "system_identifier": "7712468743694102563",
+  "checkpoint_schema": "phase12_stage2_e82ff67280bbd17a"
+}

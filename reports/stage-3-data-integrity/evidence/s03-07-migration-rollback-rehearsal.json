@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "steps": [
+    {
+      "step": "head",
+      "current": "8e4a2c6d9b13 (head)",
+      "tables": {
+        "knowledge_generations": true,
+        "patient_file_deletions": true
+      }
+    },
+    {
+      "step": "downgraded",
+      "current": "5a1f8c3b7d29",
+      "tables": {
+        "knowledge_generations": false,
+        "patient_file_deletions": false
+      }
+    },
+    {
+      "step": "upgraded",
+      "current": "8e4a2c6d9b13 (head)",
+      "tables": {
+        "knowledge_generations": true,
+        "patient_file_deletions": true
+      }
+    }
+  ]
+}
