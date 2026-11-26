@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PatientForm } from "@/components/PatientForm";
@@ -12,11 +13,13 @@ import { INTAKE_STEP_LABELS, intakeStepNumber, isTerminalStatus } from "@/lib/in
 import { IdempotentSubmitter, jsonSubmissionFingerprint } from "@/lib/idempotent-submission";
 import { clientFetch } from "@/lib/client-transport";
 import { useJsonMutation } from "@/lib/use-json-mutation";
-import type { IntakeStateView, PatientHistory } from "@/lib/types";
+import { formatDateTime } from "@/lib/format";
+import type { Encounter, Page, IntakeStateView, PatientHistory } from "@/lib/types";
 
 interface PatientIntakeWorkflowProps {
   sessionId: string;
   initialView: IntakeStateView;
+  canAttachVisit?: boolean;
 }
 
 type HistoryState =
@@ -36,7 +39,7 @@ type HistoryState =
  * could not be loaded" is rendered as *unavailable*, never as "the patient has
  * no history".
  */
-export function PatientIntakeWorkflow({ sessionId, initialView }: PatientIntakeWorkflowProps) {
+export function PatientIntakeWorkflow({ sessionId, initialView, canAttachVisit = false }: PatientIntakeWorkflowProps) {
   const [view, setView] = useState<IntakeStateView>(initialView);
   const [loadError, setLoadError] = useState<string | null>(null);
   const completeMutation = useJsonMutation<IntakeStateView>();
@@ -177,12 +180,12 @@ export function PatientIntakeWorkflow({ sessionId, initialView }: PatientIntakeW
       {view.status === "completed" && (
         <section className="card">
           <h2>Intake complete</h2>
-          <p>
-            Completing the interview does <strong>not</strong> create an encounter intake record.
-            An administrator must transfer it to a specific encounter below.
-          </p>
-          {view.state.patient_id && <p className="muted">Patient record: {view.state.patient_id}</p>}
-          <TransferToEncounterForm sessionId={sessionId} />
+          <p>The interview has been saved.</p>
+          {canAttachVisit && view.state.patient_id ? (
+            <TransferToEncounterForm sessionId={sessionId} patientId={view.state.patient_id} />
+          ) : (
+            <p className="muted">An administrator can attach these answers to the patient’s visit.</p>
+          )}
         </section>
       )}
 
@@ -281,16 +284,56 @@ type TransferResult = {
   replayed: boolean;
 };
 
-function TransferToEncounterForm({ sessionId }: { sessionId: string }) {
+function TransferToEncounterForm({ sessionId, patientId }: { sessionId: string; patientId: string }) {
   const [submitter] = useState(() => new IdempotentSubmitter());
   const [encounterId, setEncounterId] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TransferResult | null>(null);
+  const [visits, setVisits] = useState<Encounter[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      setLoading(true);
+      setLoadError(null);
+      setEncounterId("");
+      try {
+        const items: Encounter[] = [];
+        let offset = 0;
+        while (true) {
+          const query = new URLSearchParams({ patient_id: patientId, limit: "100", offset: String(offset) });
+          const response = await fetch(`/api/encounters?${query}`, {
+            cache: "no-store", signal: controller.signal,
+          });
+          if (!response.ok) throw new Error("Unable to load visits.");
+          const page = await response.json() as Page<Encounter>;
+          items.push(...page.items);
+          offset += page.items.length;
+          if (offset >= page.total) break;
+          if (!page.items.length) throw new Error("Unable to load all visits.");
+        }
+        if (controller.signal.aborted) return;
+        const active = items.filter((visit) => visit.patient_id === patientId &&
+          (visit.status === "scheduled" || visit.status === "in_progress"));
+        setVisits(active);
+        setEncounterId(active.length === 1 ? active[0].id : "");
+      } catch {
+        if (!controller.signal.aborted) setLoadError("Visits could not be loaded. Please try again.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [patientId, reload]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (pending || submitter.busy || !encounterId.trim()) return;
+    if (pending || submitter.busy || loading || loadError || !visits.some((visit) => visit.id === encounterId)) return;
     setPending(true);
     setError(null);
     const path = `/api/patient-intake/${sessionId}/transfer-to-encounter`;
@@ -306,7 +349,7 @@ function TransferToEncounterForm({ sessionId }: { sessionId: string }) {
           },
           body: JSON.stringify(payload),
         }),
-      () => "The interview could not be transferred to that encounter."
+      () => "The interview could not be attached to this visit."
     );
     setPending(false);
     if (response.kind !== "success") {
@@ -318,33 +361,44 @@ function TransferToEncounterForm({ sessionId }: { sessionId: string }) {
     setResult(response.data);
   }
 
+  if (result) return (
+    <div role="status">
+      <p>Interview attached to the visit.</p>
+      <Link href={`/dashboard/encounters/${result.encounter_id}`}>Open visit</Link>
+    </div>
+  );
+
   return (
-    <form className="stack-form" onSubmit={onSubmit} aria-label="Transfer interview to encounter">
-      <p className="field-hint">
-        Paste the encounter ID for this same patient. Cross-patient transfers are refused. A
-        duplicate transfer to the same encounter replays the prior intake record.
-      </p>
+    <form className="stack-form" onSubmit={onSubmit} aria-label="Attach interview to visit">
+      <p className="field-hint">Choose the visit that should receive these answers.</p>
+      {loading && <p role="status">Loading visits…</p>}
+      {loadError && <ErrorBanner message={loadError} />}
+      {!loading && !loadError && visits.length === 0 && <p>No open visits for this patient yet. Create a visit, then return here.</p>}
+      {!loading && !loadError && visits.length > 0 && <>
       <label className="field">
-        <span className="field-label">Encounter ID</span>
-        <input
+        <span className="field-label">Patient visit</span>
+        <select
           className="input"
           value={encounterId}
           onChange={(e) => setEncounterId(e.target.value)}
           required
-          placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
           disabled={pending}
-        />
+        >
+          <option value="" disabled>Select a visit</option>
+          {visits.map((visit) => <option key={visit.id} value={visit.id}>
+            {formatDateTime(visit.created_at)} — {visit.reason} ({visit.status === "in_progress" ? "In progress" : "Scheduled"})
+          </option>)}
+        </select>
       </label>
       <Button type="submit" disabled={pending || !encounterId.trim()}>
-        {pending ? "Transferring…" : "Transfer to encounter intake"}
+        {pending ? "Attaching…" : "Attach to visit"}
       </Button>
+      </>}
+      {!loading && <div className="button-row">
+        <Link href={`/dashboard/encounters/new?patientId=${encodeURIComponent(patientId)}`} target="_blank" rel="noopener noreferrer">Create visit (new tab)</Link>
+        <Button type="button" disabled={pending} onClick={() => setReload((value) => value + 1)}>Refresh visits</Button>
+      </div>}
       {error && <ErrorBanner message={error} />}
-      {result && (
-        <p className="field-hint" role="status">
-          {result.replayed ? "Replayed" : "Created"} intake {result.intake_record_id.slice(0, 8)}…
-          on encounter {result.encounter_id.slice(0, 8)}…
-        </p>
-      )}
     </form>
   );
 }

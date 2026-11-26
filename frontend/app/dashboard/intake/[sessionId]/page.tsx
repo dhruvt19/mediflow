@@ -38,7 +38,7 @@ export default async function IntakeSessionPage({
       <div className="page-header">
         <h1>Patient intake</h1>
       </div>
-      <PatientIntakeWorkflow sessionId={sessionId} initialView={result.data} />
+      <PatientIntakeWorkflow sessionId={sessionId} initialView={result.data} canAttachVisit={user.role === "admin"} />
     </main>
   );
 }
