@@ -22,7 +22,7 @@ CHECKPOINT_TABLES = (
     "checkpoint_blobs",
     "checkpoint_writes",
 )
-ALEMBIC_HEAD = "5a1f8c3b7d29"
+ALEMBIC_HEAD = "8e4a2c6d9b13"
 
 
 @dataclass(frozen=True)

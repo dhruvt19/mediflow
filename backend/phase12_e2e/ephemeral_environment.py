@@ -211,6 +211,61 @@ class EphemeralEnvironment:
         )
         self.environment["DATABASE_URL"] = config.routed_url
 
+    def start_rag_services(self) -> None:
+        """Fresh authenticated search/vector services only: no models, no corpus."""
+        self.phase = "fresh search/vector services"
+        self.rag = EphemeralRag(self.run_id, self.docker, self.environment, self.evidence)
+        self.rag.start()
+
+    def rehearse_stage3_migrations(self) -> None:
+        """Owned downgrade/upgrade rehearsal of the Stage 3 migrations (S03.07)."""
+        import psycopg
+
+        self.phase = "stage 3 migration rollback rehearsal"
+        direct_url = self.environment["TEST_DATABASE_URL"]
+        environment = dict(self.environment, DATABASE_URL=direct_url)
+        dsn = direct_url.replace("postgresql+psycopg:", "postgresql:", 1)
+        tables = ("knowledge_generations", "patient_file_deletions")
+
+        def present() -> dict[str, bool]:
+            with psycopg.connect(dsn) as connection:
+                return {
+                    name: connection.execute(
+                        "SELECT to_regclass(%s) IS NOT NULL", (f"public.{name}",)
+                    ).fetchone()[0]
+                    for name in tables
+                }
+
+        def alembic(*arguments: str) -> str:
+            result = subprocess.run(
+                [sys.executable, "-m", "alembic", *arguments],
+                cwd=ROOT,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=180,
+            )
+            return result.stdout.strip()
+
+        steps = [{"step": "head", "current": alembic("current"), "tables": present()}]
+        alembic("downgrade", "5a1f8c3b7d29")
+        steps.append({"step": "downgraded", "current": alembic("current"), "tables": present()})
+        alembic("upgrade", "head")
+        steps.append({"step": "upgraded", "current": alembic("current"), "tables": present()})
+        passed = (
+            all(steps[0]["tables"].values())
+            and not any(steps[1]["tables"].values())
+            and all(steps[2]["tables"].values())
+            and steps[0]["current"] == steps[2]["current"]
+        )
+        (self.evidence / "stage3-migration-rehearsal.json").write_text(
+            json.dumps({"status": "PASS" if passed else "FAIL", "steps": steps}, indent=2),
+            encoding="utf-8",
+        )
+        if not passed:
+            raise RuntimeError("Stage 3 migration rollback rehearsal failed")
+
     def initialize_rag(self) -> None:
         """Use fresh authenticated services and checked public model artifacts."""
         self.phase = "fresh search/vector services"
@@ -281,7 +336,35 @@ class EphemeralEnvironment:
                 "phase12_e2e/test_security_surface.py",
             ],
             "transport": ["tests/test_mf25_transport_integration.py"],
+            # Stage 3: real-store crash/rollback/replay acceptance plus the
+            # existing concurrency and invariant tests on a disposable database.
+            "integrity": [
+                "phase12_e2e/test_stage3_integrity.py",
+                "tests/test_stage3_preservation.py",
+                "tests/test_stage3_knowledge_generations.py",
+                "tests/test_stage3_attachment_storage.py",
+                "tests/test_rag_integration.py",
+                "tests/test_knowledge_agent_rag_integration.py",
+                "tests/test_rag_api.py",
+                "tests/test_patient_files.py",
+                "tests/test_appointments.py",
+                "tests/test_appointment_error_classification.py",
+                "tests/test_billing.py",
+                "tests/test_patient_intake_concurrency.py",
+                "tests/test_clinical_documents.py",
+                "tests/test_clinical_proposal_persistence.py",
+                "tests/test_clinical_proposal_decision.py",
+                "tests/test_idempotency.py",
+            ],
         }
+        environment = self.environment
+        if suite == "integrity":
+            # Disposable mediflow_test_* indexes need the scoped test identity.
+            environment = dict(
+                self.environment,
+                ELASTICSEARCH_USERNAME=self.environment["STAGE2_ES_TEST_USER"],
+                ELASTICSEARCH_PASSWORD=self.environment["STAGE2_ES_TEST_PASSWORD"],
+            )
         result = subprocess.run(
             [
                 sys.executable,
@@ -290,7 +373,11 @@ class EphemeralEnvironment:
                 "--noconftest",
                 "-p",
                 "phase12_e2e.fixtures",
-                *(["-p", "phase12_e2e.regression_fixtures"] if suite == "transport" else []),
+                *(
+                    ["-p", "phase12_e2e.regression_fixtures"]
+                    if suite in {"transport", "integrity"}
+                    else []
+                ),
                 "-p",
                 "ci_offline_guard",
                 "-p",
@@ -302,7 +389,7 @@ class EphemeralEnvironment:
                 *selections[suite],
             ],
             cwd=ROOT,
-            env=self.environment,
+            env=environment,
             check=False,
             timeout=900,
         )
@@ -375,7 +462,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument(
-        "--suite", choices=("lifecycle", "connected", "security", "transport"), default="connected"
+        "--suite",
+        choices=("lifecycle", "connected", "security", "transport", "integrity"),
+        default="connected",
     )
     args = parser.parse_args()
     environment = EphemeralEnvironment(args.evidence_dir)
@@ -383,7 +472,10 @@ def main() -> int:
         environment.create()
         environment.phase = "owned database migrations/checkpoint setup"
         environment.initialize()
-        if args.suite != "transport":
+        if args.suite == "integrity":
+            environment.rehearse_stage3_migrations()
+            environment.start_rag_services()
+        elif args.suite != "transport":
             environment.initialize_rag()
         return environment.run(args.suite)
     except Exception as error:

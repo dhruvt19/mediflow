@@ -49,7 +49,11 @@
     "tests/test_release_collection_guards.py",
     "tests/test_release_pacing.py",
     "tests/test_release_candidate_inputs.py",
-    "tests/test_release_budget_amendment.py"
+    "tests/test_release_budget_amendment.py",
+    "tests/test_stage3_preservation.py",
+    "tests/test_stage3_knowledge_generations.py",
+    "tests/test_stage3_attachment_storage.py",
+    "tests/test_rag_hybrid.py"
   ],
   "deselect": [
     "tests/security_adversarial/test_documentation_trust_boundary.py::test_L_authorization_rejects_other_encounter_before_grounding"

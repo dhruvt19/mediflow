@@ -201,6 +201,9 @@ jobs:
       - name: Actual frontend proxy and PostgreSQL transport
         working-directory: backend
         run: python -m phase12_e2e.ephemeral_environment --suite transport --evidence-dir ../reports/ci/transport
+      - name: Stage 3 crash, rollback and replay integrity on owned stores
+        working-directory: backend
+        run: python -m phase12_e2e.ephemeral_environment --suite integrity --evidence-dir ../reports/ci/integrity
       - name: Reject empty, skipped or failing connected evidence
         run: |
           python scripts/engineering_gates.py junit reports/ci/connected/connected.xml
@@ -208,6 +211,7 @@ jobs:
           python scripts/engineering_gates.py junit reports/ci/lifecycle/lifecycle.xml
           python scripts/engineering_gates.py junit reports/ci/security/security.xml
           python scripts/engineering_gates.py junit reports/ci/transport/transport.xml
+          python scripts/engineering_gates.py junit reports/ci/integrity/integrity.xml
       - name: Sanitize test diagnostics before publication
         id: sanitize
         if: always()
