@@ -10,7 +10,18 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Enum, String, Uuid, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    Integer,
+    String,
+    UniqueConstraint,
+    Uuid,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -37,6 +48,15 @@ class User(Base):
     """A doctor or administrator authorized to use MediFlow."""
 
     __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("token_version >= 0", name="token_version_non_negative"),
+        CheckConstraint("failed_login_count >= 0", name="failed_login_count_non_negative"),
+        # One identity-provider account maps to at most one user (AUD-038).
+        UniqueConstraint("oidc_issuer", "oidc_subject", name="uq_users_oidc_issuer_oidc_subject"),
+        CheckConstraint(
+            "(oidc_issuer IS NULL) = (oidc_subject IS NULL)", name="oidc_link_complete"
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
@@ -48,6 +68,22 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(_role_type, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    #: Bumped to revoke every access token issued to this user (AUD-041):
+    #: tokens carry the version they were issued under in their ``ver`` claim.
+    token_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    #: Consecutive failed sign-ins since the last success or lockout (AUD-041).
+    failed_login_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    #: While in the future, sign-in is refused even with the right password.
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    #: The identity-provider account (``iss`` + ``sub``) linked on the first
+    #: single sign-on (AUD-038). Later sign-ins resolve the user by this pair,
+    #: never by email again. Both NULL: not linked.
+    oidc_issuer: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    oidc_subject: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

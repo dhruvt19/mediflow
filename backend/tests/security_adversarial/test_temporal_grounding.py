@@ -11,7 +11,7 @@ import pytest
 from app.evaluation.datasets.loader import load_dataset
 from app.evaluation.paths import dataset_path
 from app.llm.fact_assertion import FactEvidence, FactVerdict, VerdictReason, classify_fact
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import ClaimedFactOutput, FieldProvenance
 from app.schemas.patient_intake import PatientHistory
 from tests.security_adversarial.test_knowledge_patient_remediation import (
@@ -20,9 +20,7 @@ from tests.security_adversarial.test_knowledge_patient_remediation import (
 )
 
 
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 @pytest.mark.parametrize(
     "source_scope,claim_scope,supported",
     [
@@ -68,12 +66,10 @@ def test_temporal_scope_must_be_established_in_complete_output(
         assert result["claimed_facts"] == []
         assert result["missing_information"] == ["clinical_judgment"]
     assert result["prompt_version"] == prompt
-    assert result["generation_attempt"] == (prompt == PROMPT_DOCUMENTATION_REVISION_V2)
+    assert result["generation_attempt"] == (prompt == PROMPT_DOCUMENTATION_REVISION)
 
 
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 @pytest.mark.parametrize("separator", ["; ", ". "])
 def test_historical_and_current_values_obey_pooled_conflict_policy(
     prompt: str, separator: str
@@ -105,9 +101,7 @@ def test_historical_and_current_values_obey_pooled_conflict_policy(
 
 @pytest.mark.parametrize("provenance", [label.value for label in FieldProvenance])
 @pytest.mark.parametrize("source_id", ["intake_record:intake-1", "knowledge-1", "forged-source"])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_labels_and_sources_cannot_upgrade_historical_values(
     provenance: str, source_id: str, prompt: str
 ) -> None:
@@ -215,9 +209,7 @@ def test_dated_allergy_conflict_has_no_temporal_or_polarity_winner(
     assert classification.reason is VerdictReason.CONFLICTING_EVIDENCE
 
 
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 @pytest.mark.parametrize("negative_claim", [False, True])
 def test_cross_scope_allergy_conflict_is_withheld_in_draft_and_revision(
     prompt: str, negative_claim: bool
@@ -327,9 +319,7 @@ def test_corrected_versioned_fixtures_keep_supported_history_and_original_labels
 
 
 @pytest.mark.parametrize("scope", ["Prior", "Current"])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 @pytest.mark.parametrize("supported", [False, True])
 def test_temporal_negation_preserves_authorized_polarity(
     scope: str, prompt: str, supported: bool

@@ -1,0 +1,21 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> d892ee483d67, create users table
+INFO  [alembic.runtime.migration] Running upgrade d892ee483d67 -> ede1e2f1315a, create patients table
+INFO  [alembic.runtime.migration] Running upgrade ede1e2f1315a -> 05f428eb011a, create encounters table
+INFO  [alembic.runtime.migration] Running upgrade 05f428eb011a -> 80ae1f3c3521, create intake_records table
+INFO  [alembic.runtime.migration] Running upgrade 80ae1f3c3521 -> c216a8f0e74d, create clinical_documents table
+INFO  [alembic.runtime.migration] Running upgrade c216a8f0e74d -> 832786e756df, create appointments table
+INFO  [alembic.runtime.migration] Running upgrade 832786e756df -> 27a2751926f7, create audit_events table
+INFO  [alembic.runtime.migration] Running upgrade 27a2751926f7 -> b3037e7178dc, create idempotency_keys table
+INFO  [alembic.runtime.migration] Running upgrade b3037e7178dc -> e4f7a91c2b08, create document_revisions table
+INFO  [alembic.runtime.migration] Running upgrade e4f7a91c2b08 -> f3b7c1a84e20, create workflow action tables
+INFO  [alembic.runtime.migration] Running upgrade f3b7c1a84e20 -> b7c9e2d4a11a, Phase 11A: patient intake sessions.
+INFO  [alembic.runtime.migration] Running upgrade b7c9e2d4a11a -> c8d0f3e5b21b, Phase 11A hardening: optimistic concurrency for patient intake sessions.
+INFO  [alembic.runtime.migration] Running upgrade c8d0f3e5b21b -> d9e1f4b6c31c, Phase 11B: pre-visit summaries.
+INFO  [alembic.runtime.migration] Running upgrade d9e1f4b6c31c -> e1a2b3c4d51c, Phase 11C-2: clinical proposals and their immutable decision history.
+INFO  [alembic.runtime.migration] Running upgrade e1a2b3c4d51c -> f2a3b4c5d62c, Phase 11C-9: decision reason is only valid for a rejection.
+INFO  [alembic.runtime.migration] Running upgrade f2a3b4c5d62c -> 9d4f2a71c0b3, create medication_records table
+INFO  [alembic.runtime.migration] Running upgrade 9d4f2a71c0b3 -> 3e8b5c1d9a47, create patient_files table
+INFO  [alembic.runtime.migration] Running upgrade 3e8b5c1d9a47 -> 7c2d9e4a1b68, create billing tables (invoices, invoice_lines, payments)
+INFO  [alembic.runtime.migration] Running upgrade 7c2d9e4a1b68 -> 5a1f8c3b7d29, create counselling_sessions table

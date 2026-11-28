@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 from uuid import UUID
 
 from app.evaluation.durability import CaseOutcomeStore, StorageError, write_atomic_artifact
@@ -66,7 +67,7 @@ def verify_completed_reports(directory: Path, run_id: UUID) -> None:
     _verify_artifacts(directory, identity, marker)
 
 
-def _verify_artifacts(directory: Path, identity: str, marker: dict[str, object]) -> None:
+def _verify_artifacts(directory: Path, identity: str, marker: dict[str, Any]) -> None:
     run_directory = directory / identity
     manifest = CaseOutcomeStore.read_manifest(run_directory)
     validated = CaseOutcomeStore.validate_progress(run_directory, manifest)

@@ -1,0 +1,208 @@
+# MediFlow alert rules (AUD-038). Loaded by deploy/monitoring/prometheus.yml.
+#
+# Validate with: promtool check rules mediflow-alerts.yml
+# (not run here: promtool was not available offline; parsed as YAML only).
+#
+# Application series come from /api/v1/metrics/prometheus (AUD-028): request
+# counts by route template and status, and latency histograms, so the 5xx
+# rate and p95 below are exact per process. AI-backed routes (workflows,
+# pre-visit summaries, proposals, knowledge) are excluded from the 2 s
+# interactive budget and watched by their own rules.
+
+groups:
+  - name: mediflow-availability
+    rules:
+      - alert: MediflowApiDown
+        expr: probe_success{job="blackbox_api_health"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: MediFlow API is not answering /api/v1/health
+          description: >-
+            The liveness probe of {{ $labels.instance }} has failed for 2 minutes.
+            Runbook: docs/operations/MONITORING_AND_ALERTING.md#mediflowapidown
+
+      - alert: MediflowApiNotReady
+        expr: probe_success{job="blackbox_api_ready"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: MediFlow API readiness is failing
+          description: >-
+            /api/v1/ready has failed for 5 minutes: the database is unreachable or not at
+            the expected schema, or usage controls are unavailable.
+            Runbook: docs/operations/MONITORING_AND_ALERTING.md#mediflowapinotready
+
+      - alert: MediflowFrontendDown
+        expr: probe_success{job="blackbox_frontend"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: MediFlow frontend (BFF) is not serving /login
+          description: The frontend probe has failed for 3 minutes.
+
+      - alert: MediflowPublicEndpointDown
+        expr: probe_success{job="blackbox_public_tls"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: The public HTTPS endpoint is failing
+          description: >-
+            {{ $labels.instance }} fails over TLS (proxy down, certificate invalid, or TLS
+            below 1.2) for 3 minutes.
+
+      - alert: MediflowTlsCertificateExpiresSoon
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox_public_tls"} - time() < 14 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: The public TLS certificate expires in under 14 days
+          description: Renew the certificate in MEDIFLOW_TLS_CERT_DIR and reload the proxy.
+
+      - alert: MediflowScrapeTargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Prometheus cannot scrape {{ $labels.job }}
+          description: "{{ $labels.instance }} has been unreachable for 5 minutes."
+
+  - name: mediflow-api-quality
+    rules:
+      - record: mediflow:http_requests:rate5m
+        expr: sum(rate(mediflow_http_requests_total[5m]))
+
+      - record: mediflow:http_5xx:rate5m
+        expr: sum(rate(mediflow_http_requests_total{status=~"5.."}[5m]))
+
+      - alert: MediflowApiServerErrorRateHigh
+        # Ignored below 0.1 req/s so one failure on an idle system does not page.
+        expr: >-
+          (mediflow:http_5xx:rate5m / mediflow:http_requests:rate5m) > 0.05
+          and mediflow:http_requests:rate5m > 0.1
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: More than 5% of API requests return 5xx
+          description: >-
+            {{ $value | humanizePercentage }} of requests returned a 5xx status over 10 minutes.
+            Runbook: docs/operations/MONITORING_AND_ALERTING.md#mediflowapiservererrorratehigh
+
+      - alert: MediflowApiP95LatencyHigh
+        # Interactive reads and writes: the 2 s budget (NFR-001).
+        expr: >-
+          histogram_quantile(0.95, sum by (le) (rate(mediflow_http_request_duration_seconds_bucket{
+          route!~".*/(workflows|pre-visit-summaries|clinical-proposals|knowledge|intake).*"}[5m]))) > 2
+          and mediflow:http_requests:rate5m > 0.1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: p95 latency of interactive API routes is above 2 s
+          description: >-
+            p95 is {{ $value | humanizeDuration }} over 15 minutes.
+            Runbook: docs/operations/MONITORING_AND_ALERTING.md#mediflowapip95latencyhigh
+
+      - alert: MediflowRetrievalP95High
+        # Knowledge retrieval (AUD-027): CPU-bound; see docs/operations/RAG_PERFORMANCE.md.
+        expr: >-
+          histogram_quantile(0.95, sum by (le) (rate(mediflow_operation_duration_seconds_bucket{
+          operation="retrieval.hybrid"}[10m]))) > 5
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: p95 knowledge retrieval is above 5 s
+          description: Scale the model-serving tier or reduce concurrency (RAG_PERFORMANCE.md).
+
+      - alert: MediflowLlmProviderFailuresHigh
+        expr: >-
+          sum(rate(mediflow_operation_total{operation="llm.provider", outcome="failure"}[10m]))
+          / clamp_min(sum(rate(mediflow_operation_total{operation="llm.provider"}[10m])), 1e-9)
+          > 0.2
+          and sum(rate(mediflow_operation_total{operation="llm.provider"}[10m])) > 0.01
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 20% of LLM provider calls fail
+          description: >-
+            Check provider status, rate limits and keys; per-call error codes are in the API
+            logs (event operation.completed, error_code). Runbook:
+            docs/operations/MONITORING_AND_ALERTING.md#mediflowllmproviderfailureshigh
+
+  - name: mediflow-backups
+    rules:
+      - alert: MediflowBackupTooOld
+        expr: time() - mediflow_backup_last_success_timestamp_seconds > 26 * 3600
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: The newest verified database backup is older than 26 hours
+          description: >-
+            Last verified backup of {{ $labels.database }} finished
+            {{ $value | humanizeDuration }} ago. The RPO (24 h) is already breached.
+            Runbook: docs/operations/BACKUP_AND_RESTORE.md#backup-alert
+
+      - alert: MediflowBackupMetricMissing
+        expr: absent(mediflow_backup_last_success_timestamp_seconds)
+        for: 2h
+        labels:
+          severity: critical
+        annotations:
+          summary: No backup metric is being published
+          description: >-
+            node_exporter publishes no mediflow_backup_* metric: the backup service has
+            never completed a run, or its metrics directory is not mounted.
+
+      - alert: MediflowBackupLastRunFailed
+        expr: mediflow_backup_last_run_success == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: The most recent backup run failed
+          description: The backup service retries every 15 minutes; check `docker compose logs backup`.
+
+  - name: mediflow-host
+    rules:
+      - alert: MediflowDiskSpaceLow
+        expr: >-
+          (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"}
+          / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"}) < 0.15
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: Less than 15% disk space left on {{ $labels.mountpoint }}
+          description: PostgreSQL, search data and backups share this host's disks.
+
+      - alert: MediflowDiskSpaceCritical
+        expr: >-
+          (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"}
+          / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"}) < 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Less than 5% disk space left on {{ $labels.mountpoint }}
+          description: PostgreSQL stops accepting writes when its volume fills.
+
+      - alert: MediflowDiskFillsWithin24h
+        expr: >-
+          predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"}[6h],
+          24 * 3600) < 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.mountpoint }} is projected to fill within 24 hours"
+          description: Based on the last 6 hours of growth.

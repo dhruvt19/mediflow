@@ -23,6 +23,7 @@ const PATIENT_ID = "22222222-2222-2222-2222-222222222222";
 function record(overrides: Partial<MedicationRecord> = {}): MedicationRecord {
   return {
     id: "11111111-1111-1111-1111-111111111111",
+    version: 1,
     patient_id: PATIENT_ID,
     encounter_id: null,
     name: "Metformin",
@@ -104,6 +105,8 @@ describe("MedicationRecordForm", () => {
 
     expect(fetchMock.mock.calls[0][0]).toBe(`/api/medication-records/${record().id}`);
     expect(fetchMock.mock.calls[0][1].method).toBe("PATCH");
+    // AUD-050: the correction names the version it was made against.
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body as string).version).toBe(1);
   });
 
   it("prefills a correction with what is already recorded", () => {

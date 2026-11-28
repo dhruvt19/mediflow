@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models.audit_event import AuditEvent
-from app.services.audit_service import AuditService
+from app.repositories.audit_event_repository import AuditEventRepository
 from tests.conftest import auth_header
 
 
@@ -26,14 +26,15 @@ def test_patient_created_minimizes_metadata_and_preserves_history(
         "email": f"synthetic-{tag}@example.com",
         "address": "Synthetic address must not enter immutable metadata",
     }
-    audit = AuditService(db_session)
     historical_id = uuid.uuid4()
-    audit.record(
+    # A row written before the audit metadata policy existed (AUD-050): today's
+    # AuditService refuses such content, so the legacy row is inserted directly.
+    AuditEventRepository(db_session).create(
         actor_id=admin_user.id,
         action="patient.created",
         entity_type="patient",
         entity_id=historical_id,
-        metadata={"last_name": "Synthetic historical value"},
+        event_metadata={"last_name": "Synthetic historical value"},
     )
     historical = db_session.scalar(select(AuditEvent).where(AuditEvent.entity_id == historical_id))
     historical_values = (historical.id, dict(historical.event_metadata), historical.created_at)

@@ -1,0 +1,80 @@
+
+> mediflow-frontend@0.1.0 test
+> vitest run --reporter=default
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 C:/Users/USER/Downloads/Mediflow/frontend
+
+ ✓ tests/idempotent-submission.test.tsx (44 tests) 1992ms
+ ✓ tests/medication-record-form.test.tsx (6 tests) 2434ms
+   ✓ MedicationRecordForm (6)
+     ✓ asks for a name only 449ms
+     ✓ submits only the name when nothing else is filled in 1172ms
+ ✓ tests/login-transport.test.tsx (5 tests) 3432ms
+   ✓ sign-in transport behavior (5)
+     ✓ shows a service failure rather than blaming credentials on a network failure 1937ms
+     ✓ preserves a confirmed credential error 457ms
+     ✓ only navigates after a readable successful sign-in response 471ms
+     ✓ does not navigate after a truncated successful response 379ms
+ ✓ tests/counselling-session-form.test.tsx (6 tests) 4750ms
+   ✓ CounsellingSessionForm (6)
+     ✓ records what was discussed and what was observed 2188ms
+     ✓ defaults the counsellor to the signed-in user 403ms
+     ✓ refuses a flagged follow-up whose notes are only whitespace 725ms
+     ✓ does not submit a flagged follow-up with empty notes 699ms
+     ✓ accepts a flagged follow-up that says what it is for 346ms
+     ✓ sends no follow-up notes when none is flagged 374ms
+ ✓ tests/transport.test.ts (12 tests) 319ms
+ ✓ tests/transport-consumers.test.ts (21 tests) 696ms
+ ✓ tests/clinical-proposals.test.tsx (20 tests) 7020ms
+   ✓ rendering (10)
+     ✓ labels the suggestion as AI-generated, never as a clinical fact 647ms
+     ✓ renders immutable decision history 1547ms
+   ✓ terminal states (1)
+     ✓ disables decision controls once a decision is recorded 524ms
+   ✓ decision interaction (5)
+     ✓ accepts and renders the authoritative response 945ms
+     ✓ requires text before a modification can be submitted 605ms
+     ✓ requires a reason before rejection and never fabricates one 455ms
+     ✓ cancelling the dialog leaves the proposal unchanged 444ms
+   ✓ failure handling (2)
+     ✓ surfaces a stale-version message instead of a generic error 311ms
+ ✓ tests/invoice-create-form.test.tsx (22 tests) 7179ms
+   ✓ InvoiceCreateForm (5)
+     ✓ converts a typed price to exact integer minor units 1876ms
+     ✓ carries no total at all 542ms
+     ✓ multiplies quantity against the price as integers 444ms
+   ✓ strict billing form inputs (17)
+     ✓ shows invalid price 1e3 without sending a request 569ms
+     ✓ shows invalid price -1.23 without sending a request 314ms
+     ✓ shows invalid price 1,234.56 without sending a request 554ms
+     ✓ sends JPY invoice amounts in the right units 422ms
+ ✓ tests/quota-proxy.test.ts (5 tests) 112ms
+ ✓ tests/direct-fetch-idempotency.test.tsx (30 tests) 11027ms
+   ✓ clinical proposal decision (5)
+     ✓ restores rejection text after an uncertain outcome so an unchanged retry replays 3234ms
+     ✓ retries a committed decision with a lost response under the same key, with one record 970ms
+     ✓ sends a changed decision under a new key and keeps the version check 867ms
+     ✓ sends one request when the confirm control is activated twice in the same tick 446ms
+     ✓ uses a new key for the next decision after a confirmed one 743ms
+   ✓ clinical proposal decision outcome messages (13)
+     ✓ says the decision may have been saved after 500 with an error body, and the retry reuses the key 595ms
+     ✓ says the decision may have been saved after 502 with an unreadable body, and the retry reuses the key 367ms
+     ✓ says the decision may have been saved after 504, and the retry reuses the key 365ms
+ ✓ tests/format.test.ts (24 tests) 202ms
+ ✓ tests/pre-visit-copilot.test.tsx (14 tests) 2006ms
+   ✓ generation (2)
+     ✓ sends exactly one request for repeated clicks and shows the returned summary 1231ms
+
+ Test Files  12 passed (12)
+      Tests  209 passed (209)
+   Start at  16:49:46
+   Duration  74.81s (environment 77%, import 11%, tests 10%, transform 1%)
+
+Environment  jsdom was created 12 times · 303.93s total, 77% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

@@ -1,35 +1,32 @@
+import { UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { PageHeader } from "@/components/layout/PageHeader";
 import { ErrorBanner } from "@/components/ErrorBanner";
-import { PaginationControls } from "@/components/PaginationControls";
-import { Button, buttonClasses } from "@/components/ui/Button";
-import { DataTable } from "@/components/ui/DataTable";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { PatientsTable, type PatientRow } from "@/components/tables/PatientsTable";
+import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { apiGet } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { formatAge, formatDate } from "@/lib/format";
+import { parseListParams } from "@/lib/list-params";
 import { getCurrentUser } from "@/lib/session";
 import type { Page as ApiPage, Patient } from "@/lib/types";
-
-const PAGE_SIZE = 20;
 
 export default async function PatientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ search?: string; offset?: string }>;
+  searchParams: Promise<{ search?: string; limit?: string; offset?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-
-  const { search, offset: offsetParam } = await searchParams;
 
   // The patient directory and search are admin-only server-side; doctors
   // reach patient records through their assigned encounters instead.
   if (user.role !== "admin") {
     return (
       <div className="page-content">
-        <PageHeader title="Patients" />
+        <PageHeader icon={Users} title="Patients" />
         <EmptyState
           title="The patient directory is limited to administrators"
           body="Open one of your assigned encounters to view the patient record attached to it."
@@ -43,95 +40,51 @@ export default async function PatientsPage({
     );
   }
 
-  const offset = Number(offsetParam ?? 0) || 0;
+  const raw = await searchParams;
+  const search = raw.search?.trim() ?? "";
+  const { limit, offset } = parseListParams(raw);
   const result = await apiGet<ApiPage<Patient>>("/api/v1/patients", {
-    search,
-    limit: PAGE_SIZE,
+    search: search || undefined,
+    limit,
     offset,
   });
 
-  const patients = result.data?.items ?? [];
+  const rows: PatientRow[] = (result.data?.items ?? []).map((patient) => ({
+    id: patient.id,
+    name: `${patient.last_name}, ${patient.first_name}`,
+    fullName: `${patient.first_name} ${patient.last_name}`,
+    dateOfBirth: patient.date_of_birth,
+    age: formatAge(patient.date_of_birth),
+    sex: patient.sex,
+    phone: patient.phone_number,
+    email: patient.email,
+    addedAt: patient.created_at,
+    addedLabel: formatDate(patient.created_at),
+  }));
 
   return (
-    <div className="page-content">
+    <div className="page-content page-fill">
       <PageHeader
+        icon={Users}
         title="Patients"
         description={result.data ? `${result.data.total} on record` : undefined}
         actions={
           <Link href="/dashboard/patients/new" className={buttonClasses({})}>
-            New patient
+            <UserPlus size={15} aria-hidden="true" />
+            Add patient
           </Link>
         }
       />
 
-      <form className="filter-bar" method="GET" role="search" aria-label="Search patients">
-        <input
-          type="search"
-          name="search"
-          placeholder="Search by name"
-          defaultValue={search ?? ""}
-          aria-label="Search by name"
-        />
-        <Button type="submit" variant="secondary">
-          Search
-        </Button>
-      </form>
-
       <ErrorBanner message={result.error?.message ?? null} />
 
-      {result.data && patients.length === 0 && (
-        <EmptyState
-          title={search ? `No patients match “${search}”` : "No patients on record"}
-          body={
-            search
-              ? "Check the spelling, or register the patient if they are new."
-              : "Register the first patient to start building the directory."
-          }
-          action={
-            <Link href="/dashboard/patients/new" className={buttonClasses({ variant: "secondary" })}>
-              New patient
-            </Link>
-          }
-        />
-      )}
-
-      {patients.length > 0 && (
-        <DataTable
-          label="Patients"
-          columns={[
-            { key: "name", header: "Name" },
-            { key: "dob", header: "Date of birth" },
-            { key: "sex", header: "Sex" },
-            { key: "phone", header: "Phone" },
-            { key: "added", header: "Added" },
-          ]}
-          rows={patients}
-          rowKey={(patient) => patient.id}
-          renderRow={(patient) => [
-            <Link key="n" href={`/dashboard/patients/${patient.id}`}>
-              {patient.last_name}, {patient.first_name}
-            </Link>,
-            patient.date_of_birth,
-            <span key="s" style={{ textTransform: "capitalize" }}>
-              {patient.sex}
-            </span>,
-            patient.phone_number,
-            <span key="a" className="cell-muted">
-              {formatDate(patient.created_at)}
-            </span>,
-          ]}
-        />
-      )}
-
-      {result.data && (
-        <PaginationControls
-          total={result.data.total}
-          limit={result.data.limit}
-          offset={result.data.offset}
-          basePath="/dashboard/patients"
-          extraParams={{ search }}
-        />
-      )}
+      <PatientsTable
+        rows={rows}
+        total={result.data?.total ?? 0}
+        limit={limit}
+        offset={offset}
+        search={search}
+      />
     </div>
   );
 }

@@ -8,6 +8,7 @@ there is no extraction/inference of any kind.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -19,13 +20,14 @@ from app.repositories.intake_record_repository import IntakeRecordRepository
 from app.schemas.intake_record import IntakeRecordCreate, IntakeRecordUpdate
 from app.services.audit_service import AuditService
 from app.services.encounter_service import ACTIVE_ENCOUNTER_STATUSES, EncounterService
+from app.services.optimistic_concurrency import require_expected_version, versioned_write
 
 # The minimum set of keys that must be present (and non-empty) in
 # structured_fields for an intake record to be considered "complete".
 REQUIRED_INTAKE_FIELDS = {"chief_complaint"}
 
 
-def _compute_validation_status(structured_fields: dict) -> IntakeValidationStatus:
+def _compute_validation_status(structured_fields: dict[str, Any]) -> IntakeValidationStatus:
     for field_name in REQUIRED_INTAKE_FIELDS:
         value = structured_fields.get(field_name)
         if value is None or (isinstance(value, str) and not value.strip()):
@@ -105,13 +107,15 @@ class IntakeService:
         record = self._intake_records.get_by_id(intake_id)
         if record is None or record.encounter_id != encounter_id:
             raise IntakeRecordNotFoundError()
+        require_expected_version(record, payload.version)
 
         validation_status = _compute_validation_status(payload.structured_fields)
-        updated = self._intake_records.update(
-            record,
-            structured_fields=payload.structured_fields,
-            validation_status=validation_status,
-        )
+        with versioned_write():
+            updated = self._intake_records.update(
+                record,
+                structured_fields=payload.structured_fields,
+                validation_status=validation_status,
+            )
         self._audit.record(
             actor_id=current_user.id,
             action=AuditAction.INTAKE_RECORD_UPDATED.value,

@@ -34,6 +34,7 @@ from app.mcp.schemas import (
     PatientToolResult,
     SearchPatientEncountersInput,
 )
+from app.models.clinical_document import ClinicalDocument
 from app.models.encounter import Encounter
 from app.models.enums import AppointmentStatus, EncounterStatus
 from app.models.user import User
@@ -124,6 +125,7 @@ def handle_get_clinical_document(
     ctx: McpHandlerContext, payload: GetClinicalDocumentInput
 ) -> ClinicalDocumentToolResult:
     service = ClinicalDocumentService(ctx.session)
+    document: ClinicalDocument | None
     if ctx.caller.encounter_id is None:
         document = service.get_document(payload.clinical_document_id, current_user=ctx.user)
     else:

@@ -19,13 +19,40 @@ import os
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, cast
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
 
 from app.core.logging import get_logger
 
+#: Environment variable listing protected PostgreSQL ports (comma-separated).
+#: The default protects this repository's Phase 12 evidence database; a
+#: deployment names its own (or sets an empty string) instead of the code
+#: carrying a developer machine's port (AUD-047).
+PROTECTED_PORTS_ENV: Final = "MEDIFLOW_PROTECTED_DATABASE_PORTS"
+_DEFAULT_PROTECTED_PORTS: Final = "5543"
+
+
+def protected_database_ports(environ: Mapping[str, str] | None = None) -> frozenset[int]:
+    """The ports schema-changing work must never reach, from the environment."""
+
+    raw = (os.environ if environ is None else environ).get(
+        PROTECTED_PORTS_ENV, _DEFAULT_PROTECTED_PORTS
+    )
+    ports: set[int] = set()
+    for item in raw.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if not item.isdigit() or not 0 < int(item) < 65536:
+            # Fail closed: a typo must not silently drop the protection.
+            raise DatabaseTargetError(f"{PROTECTED_PORTS_ENV} contains an invalid port.")
+        ports.add(int(item))
+    return frozenset(ports)
+
+
+#: The protected ports at import time (kept for existing callers and tests).
 PROTECTED_DATABASE_PORTS: Final[frozenset[int]] = frozenset({5543})
 
 _LIBPQ_DEFAULT_PORT: Final = 5432
@@ -102,7 +129,9 @@ def resolve_database_target(
         raise DatabaseTargetError("No database URL is configured")
     conninfo = _to_libpq(url.strip())
     try:
-        params = conninfo_to_dict(conninfo)
+        # Parsed from a conninfo string, so every value is text; the wider
+        # ``ConnDict`` value type only covers keyword arguments.
+        params = cast("dict[str, str]", conninfo_to_dict(conninfo))
     except (psycopg.Error, UnicodeError):
         # libpq's parse errors quote the input, which can include the password.
         raise DatabaseTargetError("Database URL could not be parsed") from None
@@ -132,7 +161,7 @@ def ensure_unprotected_database(
     connection is opened. Returns the resolved target for the caller's logs.
     """
     target = resolve_database_target(url, environ=environ)
-    blocked = sorted(PROTECTED_DATABASE_PORTS.intersection(target.ports))
+    blocked = sorted(protected_database_ports(environ).intersection(target.ports))
     if blocked:
         logger.error(
             "Refused schema-changing operation on protected PostgreSQL",
@@ -150,3 +179,30 @@ def ensure_unprotected_database(
             "read-validated path. See DATABASE_SAFETY_REPORT.md."
         )
     return target
+
+
+def schema_change_url(database_url: str, migration_database_url: str | None) -> str:
+    """The URL schema tools (Alembic, checkpoint setup, role provisioning) must use.
+
+    ``MIGRATION_DATABASE_URL`` carries owner credentials for the *same* database
+    the API uses (AUD-039). If it names a different database than
+    ``DATABASE_URL`` - typically a stale ``.env`` value while ``DATABASE_URL`` was
+    pointed at a throwaway database for a test run - refuse rather than migrate
+    the wrong database. Without it, ``DATABASE_URL`` is used.
+    """
+
+    if not migration_database_url:
+        return database_url
+    api_target = resolve_database_target(database_url)
+    owner_target = resolve_database_target(migration_database_url)
+    if (api_target.hosts, api_target.ports, api_target.database) != (
+        owner_target.hosts,
+        owner_target.ports,
+        owner_target.database,
+    ):
+        raise DatabaseTargetError(
+            "MIGRATION_DATABASE_URL and DATABASE_URL point at different databases "
+            f"({owner_target.describe()} vs {api_target.describe()}). Set both to the "
+            "database you mean to change."
+        )
+    return migration_database_url

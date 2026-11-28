@@ -29,24 +29,26 @@ operation per the library's own documented behavior.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 import psycopg
 from langgraph.checkpoint.postgres import PostgresSaver
-from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
-from psycopg.rows import dict_row
+from psycopg.rows import DictRow, dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import WorkflowExecutionError
 from app.core.logging import get_logger
 from app.core.observability import observed
+from app.db.checkpoint_schema import ensure_checkpoint_schema
 from app.db.graph_session import bind_graph_session
 from app.db.safety import ensure_unprotected_database
 from app.llm.client import create_llm_client
 from app.orchestration.contracts import DocumentationService
-from app.orchestration.graph import GraphFactory
+from app.orchestration.graph import CompiledWorkflowGraph, GraphFactory
 from app.orchestration.identifiers import thread_config
+from app.orchestration.preparation import GenerationPreparer
 from app.orchestration.state import DocumentationResult, WorkflowStage, WorkflowState
 from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
 
@@ -68,16 +70,18 @@ class GraphRuntime:
 
     def __init__(
         self,
-        connection_pool: ConnectionPool,
-        graph: CompiledStateGraph,
+        connection_pool: ConnectionPool[psycopg.Connection[DictRow]],
+        graph: CompiledWorkflowGraph,
         documentation_service: DocumentationService | None = None,
         *,
         session: Session | None = None,
+        preparer: GenerationPreparer | None = None,
     ) -> None:
         self._pool = connection_pool
         self._graph = graph
         self._documentation_service = documentation_service
         self._session = session
+        self._preparer = preparer
 
     def for_session(self, session: Session) -> GraphRuntime:
         """Bind graph nodes to the request session without owning it or the pool.
@@ -87,9 +91,15 @@ class GraphRuntime:
         read fails. No setup, commit, rollback or connection close belongs
         to this view.
         """
-        return GraphRuntime(self._pool, self._graph, self._documentation_service, session=session)
+        return GraphRuntime(
+            self._pool,
+            self._graph,
+            self._documentation_service,
+            session=session,
+            preparer=self._preparer,
+        )
 
-    def _transaction_graph(self) -> CompiledStateGraph:
+    def _transaction_graph(self) -> CompiledWorkflowGraph:
         return self._graph
 
     @classmethod
@@ -101,13 +111,19 @@ class GraphRuntime:
         max_size: int = 5,
         knowledge_app_service: KnowledgeRetrievalApplicationService | None = None,
         llm_client: object | None = None,
+        allow_checkpoint_setup: bool = True,
     ) -> GraphRuntime:
-        """Build the connection pool, run the checkpointer's one-time
-        setup, and compile the graph. Intended to be called exactly once
-        per process, from the application's lifespan startup hook."""
+        """Build the connection pool, verify the checkpoint schema, and
+        compile the graph. Intended to be called exactly once per process,
+        from the application's lifespan startup hook.
+
+        The checkpoint tables are created by ``python -m
+        app.db.setup_checkpoints`` (AUD-047). With ``allow_checkpoint_setup``
+        a missing schema is created here instead - development and tests
+        only; the API passes ``Settings.checkpoint_setup_allowed``."""
 
         ensure_unprotected_database(database_url, operation="initialize the LangGraph checkpointer")
-        pool = ConnectionPool(
+        pool: ConnectionPool[psycopg.Connection[DictRow]] = ConnectionPool(
             conninfo=_to_psycopg_dsn(database_url),
             kwargs={"autocommit": True, "row_factory": dict_row},
             min_size=min_size,
@@ -115,7 +131,7 @@ class GraphRuntime:
             open=True,
         )
         checkpointer = PostgresSaver(pool)
-        checkpointer.setup()
+        ensure_checkpoint_schema(pool, checkpointer, allow_setup=allow_checkpoint_setup)
         client = llm_client or create_llm_client()
         factory = GraphFactory(
             llm_client=client,
@@ -123,7 +139,7 @@ class GraphRuntime:
         )
         graph = factory.build(checkpointer=checkpointer)
         logger.info("GraphRuntime initialized: PostgreSQL checkpointer ready.")
-        return cls(pool, graph, factory.documentation_service)
+        return cls(pool, graph, factory.documentation_service, preparer=factory.preparer())
 
     def database_ready(self, *, timeout: float = 2.0) -> bool:
         """Whether the pool can hand out a working connection within ``timeout``."""
@@ -142,8 +158,23 @@ class GraphRuntime:
         if self._session is None:
             self._pool.close()
 
+    @observed("workflow.prepare")
+    def prepare_generation(self, state: WorkflowState) -> dict[str, Any]:
+        """Run the AI steps for ``state`` with no request session bound (AUD-026).
+
+        Nodes' reads open their own short-lived sessions, so no transaction
+        and no lock is held while a model is called. Returns the contexts to
+        merge into the state passed to :meth:`start`. A runtime built without
+        a preparer returns ``{}`` and the graph computes them as before.
+        """
+
+        if self._preparer is None:
+            return {}
+        with bind_graph_session(None):
+            return self._preparer.prepare(state)
+
     @observed("workflow.start")
-    def start(self, initial_state: WorkflowState, *, workflow_id: uuid.UUID) -> dict:
+    def start(self, initial_state: WorkflowState, *, workflow_id: uuid.UUID) -> dict[str, Any]:
         """Run the graph from ``START`` for a brand-new workflow. Executes
         synchronously through every node until the graph either reaches
         ``END`` or pauses at the human-review interrupt."""
@@ -151,7 +182,8 @@ class GraphRuntime:
         config = thread_config(workflow_id)
         with bind_graph_session(self._session):
             try:
-                return self._transaction_graph().invoke(initial_state, config)
+                result: dict[str, Any] = self._transaction_graph().invoke(initial_state, config)
+                return result
             except Exception:
                 self._discard_thread(workflow_id)
                 raise
@@ -171,16 +203,19 @@ class GraphRuntime:
         delete(str(workflow_id))
 
     @observed("workflow.resume")
-    def resume(self, resume_value: str, *, workflow_id: uuid.UUID) -> dict:
+    def resume(self, resume_value: str, *, workflow_id: uuid.UUID) -> dict[str, Any]:
         """Resume a workflow paused at the human-review interrupt with the
         reviewer's decision (``"approve"`` or ``"reject"``)."""
 
         config = thread_config(workflow_id)
         with bind_graph_session(self._session):
-            return self._transaction_graph().invoke(Command(resume=resume_value), config)
+            result: dict[str, Any] = self._transaction_graph().invoke(
+                Command(resume=resume_value), config
+            )
+            return result
 
     @observed("checkpoint.write")
-    def update_state(self, values: dict, *, workflow_id: uuid.UUID) -> None:
+    def update_state(self, values: dict[str, Any], *, workflow_id: uuid.UUID) -> None:
         """Merge ``values`` into the checkpointed workflow state without
         advancing the clinical workflow. Used to store ``clinical_document_id``
         after persist-on-approve and a regenerated draft without consuming

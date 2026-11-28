@@ -1,0 +1,42 @@
+{
+  "upload:note.txt:text/plain": {
+    "status": 201,
+    "body": "{\"id\":\"156bc028-d774-4135-a993-a3ed59bfda9c\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"encounter_id\":null,\"category\":\"other\",\"original_filename\":\"note.txt\",\"content_type\":\"text/plain\",\"size_bytes\":32,\"sha256\":"
+  },
+  "upload:x.exe:application/x-msdownload": {
+    "status": 400,
+    "body": "{\"error_code\":\"unsupported_file_type\",\"message\":\"This file type cannot be attached to a patient record.\",\"correlation_id\":\"8626dbda-7f37-4445-8809-ec75c55bdf2d\",\"details\":null}"
+  },
+  "upload:x.pdf:application/pdf": {
+    "status": 201,
+    "body": "{\"id\":\"f7bf475d-5925-4995-9ed7-911a88449ab9\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"encounter_id\":null,\"category\":\"other\",\"original_filename\":\"x.pdf\",\"content_type\":\"application/pdf\",\"size_bytes\":104,\"sha25"
+  },
+  "upload:evil.html:text/plain": {
+    "status": 201,
+    "body": "{\"id\":\"f06f168b-29da-4daa-93c1-3159a944b815\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"encounter_id\":null,\"category\":\"other\",\"original_filename\":\"../../evil.html\",\"content_type\":\"text/plain\",\"size_bytes\":25,\"s"
+  },
+  "upload:big.txt:text/plain": {
+    "status": 413,
+    "body": "{\"error_code\":\"patient_file_too_large\",\"message\":\"The uploaded file is too large.\",\"correlation_id\":\"a31029dd-651b-49ab-867b-f7e4eabd4519\",\"details\":null}"
+  },
+  "upload:doc_by_doctor.txt:text/plain": {
+    "status": 201,
+    "body": "{\"id\":\"b5bc1567-4688-4b6c-b50f-1c361c9cdd71\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"encounter_id\":null,\"category\":\"other\",\"original_filename\":\"doc_by_doctor.txt\",\"content_type\":\"text/plain\",\"size_bytes\":13,"
+  },
+  "download": {
+    "status": 200,
+    "sha_ok": true,
+    "headers": {
+      "content-type": "text/plain; charset=utf-8",
+      "content-disposition": "attachment; filename=\"note.txt\"; filename*=UTF-8''note.txt",
+      "x-content-type-options": "nosniff",
+      "cache-control": null
+    }
+  },
+  "download_other_doctor": 404,
+  "download_assigned_doctor": 200,
+  "file_audit_actions": [
+    "patient_file.uploaded"
+  ],
+  "delete": 200
+}

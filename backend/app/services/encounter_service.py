@@ -15,6 +15,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from app.core.access_audit import note_access_denied
 from app.core.exceptions import (
     EncounterNotFoundError,
     InvalidEncounterReferenceError,
@@ -100,19 +101,36 @@ class EncounterService:
             encounter = self._encounters.get_by_id_for_doctor(encounter_id, current_user.id)
 
         if encounter is None:
+            # The scoped lookup cannot tell "missing" from "not yours"; only the
+            # second is an access denial worth auditing (AUD-007). The extra
+            # lookup runs on every doctor miss, so both cases cost the same.
+            if (
+                current_user.role is not UserRole.ADMIN
+                and self._encounters.get_by_id(encounter_id) is not None
+            ):
+                note_access_denied(
+                    actor_id=current_user.id,
+                    action=AuditAction.ENCOUNTER_ACCESS_DENIED,
+                    entity_type="encounter",
+                    entity_id=encounter_id,
+                )
             raise EncounterNotFoundError()
         return encounter
 
     def transition_status(
         self, encounter_id: uuid.UUID, new_status: EncounterStatus, *, current_user: User
     ) -> Encounter:
-        encounter = self.get_scoped_encounter(encounter_id, current_user=current_user)
+        self.get_scoped_encounter(encounter_id, current_user=current_user)
+        # Authorized above; now decide on the locked, current row (BE-16).
+        encounter = self._encounters.lock_for_update(encounter_id)
+        if encounter is None:
+            raise EncounterNotFoundError()
+        previous = encounter.status
 
-        allowed = _ALLOWED_TRANSITIONS.get(encounter.status, set())
+        allowed = _ALLOWED_TRANSITIONS.get(previous, set())
         if new_status not in allowed:
             raise InvalidStateTransitionError(
-                f"Cannot transition encounter from '{encounter.status.value}' to "
-                f"'{new_status.value}'."
+                f"Cannot transition encounter from '{previous.value}' to '{new_status.value}'."
             )
 
         updated = self._encounters.update_status(encounter, new_status)
@@ -121,7 +139,9 @@ class EncounterService:
             action=AuditAction.ENCOUNTER_STATUS_CHANGED.value,
             entity_type="encounter",
             entity_id=encounter.id,
-            metadata={"from": encounter.status.value, "to": new_status.value},
+            # ``previous`` is captured before the update; reading
+            # ``encounter.status`` here would record the new status (BE-10).
+            metadata={"from": previous.value, "to": new_status.value},
         )
         return updated
 

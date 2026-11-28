@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.api.v1.endpoints import clinical_documents, intake_records, patient_intake
-from app.core.exceptions import register_exception_handlers
+from app.core.exception_handlers import register_exception_handlers
 from app.core.middleware import correlation_id_middleware
 from app.core.payload_limits import ClinicalPayloadLimitMiddleware
 from app.dependencies.rbac import require_admin, require_any_role, require_doctor
@@ -48,23 +48,29 @@ def test_document_character_boundary(model: type) -> None:
         model(content="x" * (MAX_DOCUMENT_CHARS + 1), **fields)
 
 
+def _versioned(model: type) -> dict[str, int]:
+    """Updates name the version they were made against (AUD-050)."""
+
+    return {"version": 1} if model is IntakeRecordUpdate else {}
+
+
 @pytest.mark.parametrize("model", [IntakeRecordCreate, IntakeRecordUpdate])
 def test_intake_text_boundary(model: type) -> None:
     count, rest = divmod(MAX_INTAKE_TEXT_CHARS, MAX_INTAKE_STRING_CHARS)
     fields = {str(i): "x" * MAX_INTAKE_STRING_CHARS for i in range(count)}
     if rest:
         fields["remainder"] = "x" * rest
-    assert model(structured_fields=fields).structured_fields == fields
+    assert model(structured_fields=fields, **_versioned(model)).structured_fields == fields
     fields["extra"] = "x"
     with pytest.raises(ValidationError):
-        model(structured_fields=fields)
+        model(structured_fields=fields, **_versioned(model))
 
 
 @pytest.mark.parametrize("model", [IntakeRecordCreate, IntakeRecordUpdate])
 def test_intake_scalar_boundary(model: type) -> None:
-    model(structured_fields={"notes": "x" * MAX_INTAKE_STRING_CHARS})
+    model(structured_fields={"notes": "x" * MAX_INTAKE_STRING_CHARS}, **_versioned(model))
     with pytest.raises(ValidationError):
-        model(structured_fields={"notes": "x" * (MAX_INTAKE_STRING_CHARS + 1)})
+        model(structured_fields={"notes": "x" * (MAX_INTAKE_STRING_CHARS + 1)}, **_versioned(model))
 
 
 def test_intake_collection_key_and_depth_boundaries() -> None:

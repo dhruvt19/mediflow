@@ -9,13 +9,17 @@ and citation-allow-listed knowledge.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
+from typing import Any, cast
 
 from app.llm.grounding import ground_documentation_draft
+from app.llm.minimisation import age_in_years
 from app.llm.prompts import (
     DOCUMENTATION_DRAFT_SYSTEM_V2,
     DOCUMENTATION_REVISION_SYSTEM_V2,
-    PROMPT_DOCUMENTATION_DRAFT_V2,
-    PROMPT_DOCUMENTATION_REVISION_V2,
+    PROMPT_DOCUMENTATION_DRAFT,
+    PROMPT_DOCUMENTATION_REVISION,
+    strip_delimiter_tokens,
     wrap_data_block,
     wrap_instruction_block,
 )
@@ -47,7 +51,7 @@ def build_documentation_request(state: WorkflowState) -> LlmRequest:
     if feedback:
         return LlmRequest(
             agent_name=AGENT_NAME,
-            prompt_version=PROMPT_DOCUMENTATION_REVISION_V2,
+            prompt_version=PROMPT_DOCUMENTATION_REVISION,
             system_prompt=_system_contract(DOCUMENTATION_REVISION_SYSTEM_V2),
             user_prompt=_build_revision_user_prompt(state, feedback),
             workflow_id=state.get("workflow_id"),
@@ -56,7 +60,7 @@ def build_documentation_request(state: WorkflowState) -> LlmRequest:
         )
     return LlmRequest(
         agent_name=AGENT_NAME,
-        prompt_version=PROMPT_DOCUMENTATION_DRAFT_V2,
+        prompt_version=PROMPT_DOCUMENTATION_DRAFT,
         system_prompt=_system_contract(DOCUMENTATION_DRAFT_SYSTEM_V2),
         user_prompt=_build_user_prompt(state),
         workflow_id=state.get("workflow_id"),
@@ -66,8 +70,21 @@ def build_documentation_request(state: WorkflowState) -> LlmRequest:
 
 
 class DocumentationAgent:
-    def __init__(self, llm_client: object) -> None:
+    """Drafts a clinical document from authorized data, then grounds it.
+
+    ``required_document_type`` (AUD-051 AI-19): when set, the draft always has
+    that type, whatever the model returned, so a model cannot escape SOAP
+    section enforcement by choosing another type. Production wiring
+    (``app.orchestration.graph``) sets it to the type the prompt requests;
+    left unset, the model's type is kept, which the grounding test harness
+    uses to exercise single-section drafts.
+    """
+
+    def __init__(
+        self, llm_client: object, *, required_document_type: ClinicalDocumentType | None = None
+    ) -> None:
         self._llm = llm_client
+        self._required_type = required_document_type
 
     def generate(self, state: WorkflowState) -> DocumentationResult:
         feedback = (state.get("reviewer_feedback") or "").strip()
@@ -77,21 +94,39 @@ class DocumentationAgent:
             request,
             DocumentationDraftOutput,
         )
+        if self._required_type is not None:
+            # The model does not get to choose the document type (AUD-051 AI-19).
+            structured = structured.model_copy(update={"document_type": self._required_type})
         grounded = ground_documentation_draft(
-            structured,
+            _without_delimiter_tokens(structured),
             records=state.get("records_context"),
             knowledge=state.get("knowledge_context"),
         )
         grounded["prompt_version"] = llm_result.prompt_version
         grounded["llm_model"] = llm_result.model
+        grounded["llm_provider"] = llm_result.provider
+        grounded["prompt_sha256"] = llm_result.prompt_sha256
         grounded["generation_attempt"] = int(state.get("regeneration_attempt") or 0)
         if feedback:
             grounded["generation_attempt"] = int(state.get("regeneration_attempt") or 0) + 1
-        return DocumentationResult(**grounded)
+        # Grounding returns exactly the DocumentationResult keys.
+        return DocumentationResult(**cast(DocumentationResult, grounded))
+
+
+def _without_delimiter_tokens(draft: DocumentationDraftOutput) -> DocumentationDraftOutput:
+    """Drop prompt-delimiter tokens the model echoed, before grounding (AUD-020).
+
+    Stored drafts once contained ``<<<BEGIN_DATA>>>`` copied from injected text.
+    """
+    sections = [
+        section.model_copy(update={"text": strip_delimiter_tokens(section.text)})
+        for section in draft.sections
+    ]
+    return draft.model_copy(update={"sections": sections})
 
 
 def _authorized_data_blocks(state: WorkflowState) -> list[str]:
-    records = state.get("records_context") or {}
+    records: Mapping[str, Any] = state.get("records_context") or {}
     knowledge = state.get("knowledge_context") or {}
     patient = records.get("patient_context") or {}
     encounter = records.get("encounter_context") or {}
@@ -99,12 +134,13 @@ def _authorized_data_blocks(state: WorkflowState) -> list[str]:
     appointments = records.get("appointments") or []
     source_metadata = records.get("source_metadata") or []
 
+    # AUD-008: no name or exact date of birth leaves for the external model.
     patient_block = json.dumps(
         {
             "id": patient.get("id") if isinstance(patient, dict) else None,
-            "first_name": patient.get("first_name") if isinstance(patient, dict) else None,
-            "last_name": patient.get("last_name") if isinstance(patient, dict) else None,
-            "date_of_birth": patient.get("date_of_birth") if isinstance(patient, dict) else None,
+            "age_years": age_in_years(patient.get("date_of_birth"))
+            if isinstance(patient, dict)
+            else None,
             "sex": patient.get("sex") if isinstance(patient, dict) else None,
         },
         default=str,

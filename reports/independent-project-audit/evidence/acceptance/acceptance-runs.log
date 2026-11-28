@@ -1,0 +1,27 @@
+===== suite=connected start=2026-11-26T17:45:00+05:30 =====
+FAIL: isolated acceptance failed; retained evidence identifies the phase
+===== suite=connected EXIT=1 DURATION=101s =====
+===== suite=lifecycle start=2026-11-26T17:46:41+05:30 =====
+FAIL: isolated acceptance failed; retained evidence identifies the phase
+===== suite=lifecycle EXIT=1 DURATION=93s =====
+===== suite=security start=2026-11-26T17:48:14+05:30 =====
+FAIL: isolated acceptance failed; retained evidence identifies the phase
+===== suite=security EXIT=1 DURATION=101s =====
+===== suite=transport start=2026-11-26T17:49:55+05:30 =====
+.                                                                        [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+app\core\exceptions.py:744
+  C:\Users\USER\Downloads\Mediflow\backend\app\core\exceptions.py:744: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    class PatientFileTooLargeError(AppError):
+
+tests/test_mf25_transport_integration.py::test_mf25_lost_response_replays_through_frontend_and_postgres
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\qdrant_client\qdrant_remote.py:292: UserWarning: Failed to obtain server version. Unable to check client-server compatibility. Set check_compatibility=False to skip version check.
+    show_warning(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 3 warnings in 10.84s
+===== suite=transport EXIT=0 DURATION=57s =====

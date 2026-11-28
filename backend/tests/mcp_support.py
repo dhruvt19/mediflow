@@ -94,10 +94,13 @@ def list_tool_names(runtime: MediFlowMcpRuntime, caller: McpCaller) -> list[str]
     return [tool.name for tool in tools]
 
 
-def audit_rows(db_session: Session, request_id: str) -> list[AuditEvent]:
-    rows = list(
-        db_session.execute(select(AuditEvent).where(AuditEvent.action.like("mcp.tool.%")))
-        .scalars()
-        .all()
+def audit_rows_by_action(db_session: Session, request_id: str) -> dict[str, AuditEvent]:
+    statement = select(AuditEvent).where(
+        AuditEvent.action.like("mcp.tool.%"),
+        AuditEvent.event_metadata["request_id"].as_string() == request_id,
     )
-    return [row for row in rows if row.event_metadata.get("request_id") == request_id]
+    rows = db_session.scalars(statement).all()
+    # The request and its outcome are written in one transaction and may share a timestamp.
+    by_action = {row.action: row for row in rows}
+    assert len(by_action) == len(rows), "Duplicate audit actions for one invocation"
+    return by_action

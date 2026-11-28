@@ -6,7 +6,8 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
-import type { Appointment, Page as ApiPage, Patient, UserSummary } from "@/lib/types";
+import { resolveUserNames } from "@/lib/user-names";
+import type { Appointment, Patient } from "@/lib/types";
 
 export default async function AppointmentDetailPage({
   params,
@@ -32,22 +33,14 @@ export default async function AppointmentDetailPage({
 
   const appointment = appointmentResult.data;
 
-  // There is no GET /users/{id} endpoint (Phase 2 only added an admin-only
-  // directory listing for populating dropdowns), so resolving the doctor's
-  // display name is only possible for admins; a doctor viewing their own
-  // appointment already knows who they are.
-  const [patientResult, doctorsResult] = await Promise.all([
+  // The doctor's name comes from the admin-only user directory; a doctor
+  // viewing their own appointment already knows who they are.
+  const [patientResult, staffNames] = await Promise.all([
     apiGet<Patient>(`/api/v1/patients/${appointment.patient_id}`),
-    user.role === "admin"
-      ? apiGet<ApiPage<UserSummary>>("/api/v1/users", { role: "doctor", limit: 100 })
-      : Promise.resolve(null),
+    resolveUserNames(user, [appointment.doctor_id], { role: "doctor" }),
   ]);
 
-  const doctorName =
-    user.id === appointment.doctor_id
-      ? user.full_name
-      : doctorsResult?.data?.items.find((doctor) => doctor.id === appointment.doctor_id)
-          ?.full_name;
+  const doctorName = staffNames.get(appointment.doctor_id);
 
   return (
     <main className="page-wide">

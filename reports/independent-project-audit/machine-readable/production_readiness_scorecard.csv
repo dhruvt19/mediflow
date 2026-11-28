@@ -1,0 +1,19 @@
+component,implementation_pct,verified_pct,production_pct,status,major_issues
+Frontend,88,80,50,WORKING WITH LIMITATIONS,No security headers/CSRF origin checks; error-as-empty; cross-patient detail pages
+Backend,90,85,55,WORKING WITH LIMITATIONS,Lease lockout; header 500s; void/payment race; LLM calls inside transactions
+API integration (FE↔BE),92,85,60,WORKING WITH LIMITATIONS,No contract tests; hand-written TS types; BFF IP not forwarded
+Database,90,88,55,WORKING WITH LIMITATIONS,TRUNCATE bypass; owner role; 27 unindexed FKs; no automated backups
+Authentication,80,85,35,WORKING WITH LIMITATIONS,Open registration; weak passwords; no MFA/SSO/revocation
+Authorization,85,80,50,WORKING WITH LIMITATIONS,Admin clinical decisions; divergent patient rules; cross-patient refs
+AI & LLM integration,85,55,20,PARTIAL,Drafts lose/corrupt content; 6/31 provider failures w/o backoff; PHI sent
+RAG pipeline,85,65,30,WORKING WITH LIMITATIONS,No relevance threshold; knowledge not cited in drafts; CPU-bound
+Vector database (Qdrant),90,90,50,WORKING,JWT RBAC + API keys verified; tmpfs/test-only persistence; no backup/HA
+Search infrastructure (Elasticsearch),90,90,50,WORKING,Auth + least-privilege roles verified; single node; no snapshots
+Document processing,45,40,20,PARTIAL,Markdown corpus only; uploads opaque; no PDF/OCR/VLM
+Core functionality (FR-001..008),81,62,40,PARTIAL,FR-004 broken; FR-006/FR-008 partial
+Testing,75,60,45,PARTIAL,"1,303 DB tests outside CI; no browser E2E; mocks hide contract drift"
+Security,70,65,30,PARTIAL,108 HIGH image advisories accepted; no TLS/MFA; audit gaps
+Performance,60,50,25,PARTIAL,RAG 0.8 req/s; p95 12.6 s at 10 concurrent
+Code quality,75,70,50,WORKING WITH LIMITATIONS,316 mypy errors; god classes; ruff clean; 73 tracked pylint debts
+DevOps,65,55,25,PARTIAL,"Strong CI; no deployment target, monitoring, alerting, DR automation"
+Documentation,70,40,35,PARTIAL,Very extensive but historical/contradictory; low verified accuracy

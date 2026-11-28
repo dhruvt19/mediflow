@@ -1,0 +1,20 @@
+{
+  "dataset_version": "1.0.0",
+  "corpus_version": "1.0.0",
+  "review_status": "proposed",
+  "notes": "Negative retrieval queries (AUD-023): no passage in the synthetic corpus answers any of them, so the production path (hybrid + reranker cut-off) should report no evidence. Proposed by engineering; pending clinician review. n01-n06 are off-domain; n07-n12 are clinical topics the corpus does not cover (hard negatives).",
+  "queries": [
+    {"query_id": "n01_weather", "query": "weather forecast for Mumbai tomorrow", "kind": "off_domain"},
+    {"query_id": "n02_football", "query": "who won the football world cup final", "kind": "off_domain"},
+    {"query_id": "n03_tax", "query": "how to file quarterly income tax returns", "kind": "off_domain"},
+    {"query_id": "n04_recipe", "query": "recipe for chocolate cake with buttercream frosting", "kind": "off_domain"},
+    {"query_id": "n05_programming", "query": "how to reverse a linked list in Python", "kind": "off_domain"},
+    {"query_id": "n06_parking", "query": "staff car parking permit renewal process", "kind": "off_domain"},
+    {"query_id": "n07_orthodontics", "query": "orthodontic braces tightening schedule for teenagers", "kind": "clinical_not_covered"},
+    {"query_id": "n08_mmr", "query": "childhood measles mumps rubella vaccination schedule", "kind": "clinical_not_covered"},
+    {"query_id": "n09_lasik", "query": "LASIK eye surgery recovery and contact lens use", "kind": "clinical_not_covered"},
+    {"query_id": "n10_prenatal", "query": "prenatal ultrasound timing in the second trimester", "kind": "clinical_not_covered"},
+    {"query_id": "n11_acne", "query": "treatment of acne vulgaris with topical retinoids", "kind": "clinical_not_covered"},
+    {"query_id": "n12_veterinary", "query": "deworming schedule for puppies", "kind": "clinical_not_covered"}
+  ]
+}

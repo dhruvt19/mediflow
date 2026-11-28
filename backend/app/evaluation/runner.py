@@ -40,9 +40,9 @@ from app.evaluation.routing import label_coverage
 from app.evaluation.version import EVALUATOR_VERSION, NONDETERMINISM_NOTE
 from app.llm.assertion_lexicon import ASSERTION_LEXICON_VERSION
 from app.llm.prompts import (
-    PROMPT_DOCUMENTATION_DRAFT_V2,
-    PROMPT_DOCUMENTATION_REVISION_V2,
-    PROMPT_KNOWLEDGE_QUERY_V1,
+    PROMPT_DOCUMENTATION_DRAFT,
+    PROMPT_DOCUMENTATION_REVISION,
+    PROMPT_KNOWLEDGE_QUERY,
 )
 from app.rag.ingestion import CORPUS_VERSION
 
@@ -94,9 +94,9 @@ def manifest_from_settings(
         llm_provider=settings.llm_provider,
         llm_model=settings.llm_model,
         prompt_versions=(
-            PROMPT_KNOWLEDGE_QUERY_V1,
-            PROMPT_DOCUMENTATION_DRAFT_V2,
-            PROMPT_DOCUMENTATION_REVISION_V2,
+            PROMPT_KNOWLEDGE_QUERY,
+            PROMPT_DOCUMENTATION_DRAFT,
+            PROMPT_DOCUMENTATION_REVISION,
         ),
         live_llm=live_llm,
         ranking_source=ranking_source,

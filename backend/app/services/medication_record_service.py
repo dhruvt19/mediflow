@@ -22,9 +22,11 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
+from app.core.access_audit import note_access_denied
 from app.core.exceptions import (
     InvalidMedicationDataError,
     MedicationRecordNotFoundError,
+    PermissionDeniedError,
 )
 from app.models.enums import AuditAction, MedicationStatus
 from app.models.medication_record import MedicationRecord
@@ -32,7 +34,9 @@ from app.models.user import User
 from app.repositories.medication_record_repository import MedicationRecordRepository
 from app.schemas.medication_record import MedicationRecordCreate, MedicationRecordUpdate
 from app.services.audit_service import AuditService
+from app.services.optimistic_concurrency import require_expected_version, versioned_write
 from app.services.patient_access import PatientAccessService
+from app.services.record_ownership import may_edit_clinical_record
 from app.services.reference_validation import ReferenceValidator
 
 
@@ -76,7 +80,7 @@ class MedicationService:
         validate_date_range(payload.start_date, payload.end_date)
         self._access.require_read(payload.patient_id, current_user=current_user)
         self._references.require_encounter_for_patient(
-            payload.encounter_id, patient_id=payload.patient_id
+            payload.encounter_id, patient_id=payload.patient_id, linked_by=current_user
         )
         self._references.require_active_user(payload.prescribed_by_id)
 
@@ -101,9 +105,10 @@ class MedicationService:
             action=AuditAction.MEDICATION_RECORD_CREATED.value,
             entity_type="medication_record",
             entity_id=record.id,
+            # The medication itself stays on the record (AUD-050): append-only
+            # audit rows must reference clinical content, never copy it.
             metadata={
                 "patient_id": str(payload.patient_id),
-                "name": record.name,
                 "status": record.status.value,
             },
         )
@@ -116,7 +121,8 @@ class MedicationService:
         *,
         current_user: User,
     ) -> MedicationRecord:
-        record = self._get_visible(record_id, current_user=current_user)
+        record = self._get_editable(record_id, current_user=current_user)
+        require_expected_version(record, payload.version)
         changes = payload.populated_fields()
         if not changes:
             return record
@@ -141,7 +147,8 @@ class MedicationService:
         if changes.get("prescribed_by_id") is not None:
             self._references.require_active_user(changes["prescribed_by_id"])
 
-        updated = self._records.update(record, changes)
+        with versioned_write():
+            updated = self._records.update(record, changes)
         self._audit.record(
             actor_id=current_user.id,
             action=AuditAction.MEDICATION_RECORD_UPDATED.value,
@@ -150,6 +157,22 @@ class MedicationService:
             metadata={"patient_id": str(updated.patient_id), "changed": sorted(changes)},
         )
         return updated
+
+    def _get_editable(self, record_id: uuid.UUID, *, current_user: User) -> MedicationRecord:
+        """Return the record, but only to the clinician who recorded it or an admin.
+
+        The same rule counselling records use (AUD-045): a doctor who can see a
+        patient may read another clinician's medication entries but may not
+        rewrite them. A 403, not a 404 - the caller has already proven they
+        can see the record.
+        """
+
+        record = self._get_visible(record_id, current_user=current_user)
+        if may_edit_clinical_record(current_user, recorded_by_id=record.created_by_id):
+            return record
+        raise PermissionDeniedError(
+            "Only the clinician who recorded this medication entry, or an admin, may change it."
+        )
 
     def get_medication(self, record_id: uuid.UUID, *, current_user: User) -> MedicationRecord:
         return self._get_visible(record_id, current_user=current_user)
@@ -170,11 +193,17 @@ class MedicationService:
 
     def _get_visible(self, record_id: uuid.UUID, *, current_user: User) -> MedicationRecord:
         record = self._records.get_by_id(record_id)
-        if record is None or not self._access.may_read(
-            record.patient_id, current_user=current_user
-        ):
+        if record is None:
+            raise MedicationRecordNotFoundError()
+        if not self._access.may_read(record.patient_id, current_user=current_user):
             # Same shape as "does not exist": never confirm that an
-            # unauthorized id names a real record.
+            # unauthorized id names a real record. Audited (AUD-007).
+            note_access_denied(
+                actor_id=current_user.id,
+                action=AuditAction.MEDICATION_RECORD_ACCESS_DENIED,
+                entity_type="medication_record",
+                entity_id=record.id,
+            )
             raise MedicationRecordNotFoundError()
         return record
 

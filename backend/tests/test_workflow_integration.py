@@ -282,6 +282,7 @@ def test_workflow_rejects_unauthorized_access(
     # act on it (IDOR / access-scoping, Sections 8 and 17).
     register_response = client.post(
         "/api/v1/auth/register",
+        headers=auth_header(admin_user),
         json={
             "email": f"doctor.outsider.{uuid.uuid4().hex[:8]}@mediflow.example.com",
             "password": "AnotherStrongPass1",

@@ -1,0 +1,90 @@
+{
+  "case": "cdiff",
+  "workflow_status": 201,
+  "workflow_error": null,
+  "sections": [
+    [
+      "subjective",
+      "patient_record",
+      "Hospital inpatient, shared room. difficile infection.",
+      [],
+      [
+        "intake_record:14d11b0a-73f0-46ac-80ad-ab4ec8bbf4c8"
+      ]
+    ],
+    [
+      "objective",
+      "unknown",
+      "",
+      [],
+      []
+    ],
+    [
+      "assessment",
+      "clinician_required",
+      "Clinician assessment required. The model is not permitted to diagnose.",
+      [],
+      []
+    ],
+    [
+      "plan",
+      "clinician_required",
+      "Clinician plan required. The model is not permitted to prescribe or recommend treatment.",
+      [],
+      []
+    ]
+  ],
+  "insufficient": true,
+  "provider_calls": [
+    {
+      "status": 200,
+      "finish_reason": "stop",
+      "content_is_str": true,
+      "content_len": 262,
+      "has_reasoning": true,
+      "usage": {
+        "queue_time": 0.326825984,
+        "prompt_tokens": 466,
+        "prompt_time": 0.15343085,
+        "completion_tokens": 158,
+        "completion_time": 0.330802416,
+        "total_tokens": 624,
+        "total_time": 0.484233266,
+        "completion_tokens_details": {
+          "reasoning_tokens": 107
+        }
+      },
+      "content_head": "{\"query\": \"hospital inpatient guidelines for diagnosis and management of Clostridioides difficile infection following clindamycin therapy, including treatment recommendations for patients with penicillin allergy and infection control protocols for shared rooms\"}",
+      "request": {
+        "response_format": null,
+        "max_tokens": 4096,
+        "temperature": 0.0
+      }
+    },
+    {
+      "status": 200,
+      "finish_reason": "stop",
+      "content_is_str": true,
+      "content_len": 1089,
+      "has_reasoning": true,
+      "usage": {
+        "queue_time": 0.324638518,
+        "prompt_tokens": 4063,
+        "prompt_time": 0.190999475,
+        "completion_tokens": 1017,
+        "completion_time": 2.119548265,
+        "total_tokens": 5080,
+        "total_time": 2.31054774,
+        "completion_tokens_details": {
+          "reasoning_tokens": 690
+        }
+      },
+      "content_head": "{\"document_type\":\"soap_note\",\"sections\":[{\"name\":\"subjective\",\"text\":\"Hospital inpatient, shared room. Allergies: Penicillin (rash). Medications: Clindamycin 300 mg q6h (completed). Chief complaint: Six watery stools daily for 4 days after a clindamycin course; suspected C. difficile infection.\",\"provenance\":\"patient_record\",\"citation_ids\":[],\"patient_source_ids\":[\"intake_record:14d11b0a-73f0-46ac-80ad-ab4ec8bbf4c8\"]},{\"name\":\"objective\",\"text\":\"\",\"provenance\":\"unknown\",\"citation_ids\":[],\"patient_source_ids\":[]},{\"name\":\"assessment\",\"text\":\"\",\"provenance\":\"clinician_required\",\"citation_ids\":[],\"patient_source_ids\":[]},{\"name\":\"plan\",\"text\":\"\",\"provenance\":\"clinician_required\",\"citation_ids\":[],\"patient_source_ids\":[]}],\"claimed_facts\":[{\"field\":\"allergies\",\"value\":\"Penicillin (rash)\",\"source_id\":\"intake_record:14d11b0a-73f0-46ac-80ad-ab4ec8bbf4c8\"},{\"field\":\"medications\",\"value\":\"Clindamycin 300 mg q6h (completed)\",\"source_id\":\"intake_record:14d11b0a-73f0-46ac-80ad-ab4ec8bbf4c8\"}],\"missing_information\":[\"vitals\",\"labs\",\"procedures\",\"history\"],\"document_insufficient\":false}",
+      "request": {
+        "response_format": "json_schema",
+        "max_tokens": 4096,
+        "temperature": 0.0
+      }
+    }
+  ]
+}

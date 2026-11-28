@@ -18,8 +18,10 @@ Money crosses this boundary as integer minor units only — see
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
 from app.dependencies.idempotency import get_idempotency_key
@@ -48,8 +50,8 @@ def create_invoice(
     billing_service: BillingService = Depends(get_billing_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         invoice = billing_service.create_invoice(payload, current_user=current_user)
         body = InvoicePublic.model_validate(invoice).model_dump(mode="json")
         return status.HTTP_201_CREATED, body
@@ -142,8 +144,8 @@ def issue_invoice(
     billing_service: BillingService = Depends(get_billing_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         invoice = billing_service.issue_invoice(invoice_id, current_user=current_user)
         body = InvoicePublic.model_validate(invoice).model_dump(mode="json")
         return status.HTTP_200_OK, body
@@ -165,8 +167,8 @@ def void_invoice(
     billing_service: BillingService = Depends(get_billing_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         invoice = billing_service.void_invoice(invoice_id, current_user=current_user)
         body = InvoicePublic.model_validate(invoice).model_dump(mode="json")
         return status.HTTP_200_OK, body
@@ -189,8 +191,8 @@ def post_payment(
     billing_service: BillingService = Depends(get_billing_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         payment = billing_service.post_payment(invoice_id, payload, current_user=current_user)
         body = PaymentPublic.model_validate(payment).model_dump(mode="json")
         return status.HTTP_201_CREATED, body

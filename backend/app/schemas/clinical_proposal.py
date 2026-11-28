@@ -210,6 +210,8 @@ class ProposalProvenance(BaseModel):
     llm_provider: str | None = None
     llm_model: str | None = None
     prompt_version: str | None = None
+    #: AUD-051: SHA-256 of the prompt template that produced the proposal.
+    prompt_sha256: str | None = None
     proposal_schema_version: str | None = None
     #: The grounding contract the evidence was checked against.
     assertion_lexicon_version: str | None = None

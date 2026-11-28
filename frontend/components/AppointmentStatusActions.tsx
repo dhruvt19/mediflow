@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { Button } from "@/components/ui/Button";
+import { confirmAction, notifySuccess } from "@/lib/alerts";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { Appointment, AppointmentStatus } from "@/lib/types";
 
@@ -31,10 +32,29 @@ export function AppointmentStatusActions({
   if (options.length === 0) return null;
 
   async function handleTransition(newStatus: AppointmentStatus) {
+    const confirmed =
+      newStatus === "cancelled"
+        ? await confirmAction({
+            title: "Cancel this appointment?",
+            text: "A cancelled appointment cannot be reopened.",
+            confirmLabel: "Cancel appointment",
+            cancelLabel: "Keep appointment",
+            tone: "danger",
+          })
+        : await confirmAction({
+            title: "Mark this appointment completed?",
+            confirmLabel: "Mark completed",
+          });
+    if (!confirmed) return;
     const result = await mutate(`/api/appointments/${appointmentId}/status`, "PATCH", {
       status: newStatus,
     });
-    if (result) router.refresh();
+    if (result) {
+      void notifySuccess(
+        newStatus === "cancelled" ? "Appointment cancelled" : "Appointment completed",
+      );
+      router.refresh();
+    }
   }
 
   return (

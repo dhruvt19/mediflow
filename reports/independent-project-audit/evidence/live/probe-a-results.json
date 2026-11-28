@@ -1,0 +1,695 @@
+{
+  "A1.register_doc1_unauthenticated": {
+    "status": 201,
+    "expect": 201,
+    "pass": true,
+    "body": "{\"id\":\"d0ca1221-9b29-4b90-91a2-478c4d15a214\",\"email\":\"audit.doc1.dd9480@mediflow-audit.org\",\"full_name\":\"Audit doc1\",\"role\":\"doctor\",\"is_active\":true,\"created_at\":\"2026-11-26T12:44:28.980264Z\"}"
+  },
+  "A1.register_doc2_unauthenticated": {
+    "status": 201,
+    "expect": 201,
+    "pass": true,
+    "body": "{\"id\":\"ff06d6c6-3258-4ba1-8517-296c52c93ac7\",\"email\":\"audit.doc2.650f62@mediflow-audit.org\",\"full_name\":\"Audit doc2\",\"role\":\"doctor\",\"is_active\":true,\"created_at\":\"2026-11-26T12:44:29.294403Z\"}"
+  },
+  "A1.register_admin_role_self_service": {
+    "status": 403,
+    "expect": [
+      400,
+      403,
+      422
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"permission_denied\",\"message\":\"Administrator accounts require trusted provisioning.\",\"correlation_id\":\"d3440718-6a72-4fa0-bcb8-78ee06d7b750\",\"details\":null}"
+  },
+  "A1.register_weak_password": {
+    "status": 201,
+    "expect": [
+      400,
+      422
+    ],
+    "pass": false,
+    "body": "{\"id\":\"894a9695-efe5-479f-a024-12cc70424697\",\"email\":\"weak.269fe3@mediflow-audit.org\",\"full_name\":\"Weak\",\"role\":\"doctor\",\"is_active\":true,\"created_at\":\"2026-11-26T12:44:29.623860Z\"}"
+  },
+  "A1.login_wrong_password": {
+    "status": 401,
+    "expect": 401,
+    "pass": true,
+    "body": "{\"error_code\":\"invalid_credentials\",\"message\":\"Incorrect email or password.\",\"correlation_id\":\"48c2ecf0-af21-43e5-b4f8-4dac6060659b\",\"details\":null}"
+  },
+  "A1.no_token": {
+    "status": 401,
+    "expect": 401,
+    "pass": true,
+    "body": "{\"error_code\":\"http_error\",\"message\":\"Not authenticated\",\"correlation_id\":\"74676167-0d6c-4fab-acbe-50155a87a40c\",\"details\":null}"
+  },
+  "A1.tampered_token": {
+    "status": 401,
+    "expect": 401,
+    "pass": true,
+    "body": "{\"error_code\":\"invalid_token\",\"message\":\"Could not validate credentials.\",\"correlation_id\":\"c61d81c3-36ce-4722-b4f1-865964f48920\",\"details\":null}"
+  },
+  "A1.alg_none_token": {
+    "status": 401,
+    "expect": 401,
+    "pass": true,
+    "body": "{\"error_code\":\"invalid_token\",\"message\":\"Could not validate credentials.\",\"correlation_id\":\"086832fc-7503-4454-ac4e-be80a3008eef\",\"details\":null}"
+  },
+  "A1.me_doc1": {
+    "status": 200,
+    "expect": 200,
+    "pass": true,
+    "body": "{\"id\":\"d0ca1221-9b29-4b90-91a2-478c4d15a214\",\"email\":\"audit.doc1.dd9480@mediflow-audit.org\",\"full_name\":\"Audit doc1\",\"role\":\"doctor\",\"is_active\":true,\"created_at\":\"2026-11-26T12:44:28.980264Z\"}"
+  },
+  "A2.doctor_reads_audit_log": {
+    "status": 403,
+    "expect": [
+      403,
+      404
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"permission_denied\",\"message\":\"This action requires one of the following roles: admin.\",\"correlation_id\":\"6cd160ac-395a-49c3-afe7-f945ea2bd0b0\",\"details\":null}"
+  },
+  "A2.doctor_lists_users": {
+    "status": 403,
+    "expect": [
+      403,
+      404
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"permission_denied\",\"message\":\"This action requires one of the following roles: admin.\",\"correlation_id\":\"361bf169-eb6d-4cc4-8bd5-21850baf2ccb\",\"details\":null}"
+  },
+  "A2.doctor_creates_patient": {
+    "status": 403,
+    "expect": [
+      403,
+      404
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"permission_denied\",\"message\":\"This action requires one of the following roles: admin.\",\"correlation_id\":\"ecbfdf1c-c24e-41fe-a0c4-b8f89fb39d87\",\"details\":null}"
+  },
+  "A2.admin_ping_by_doctor": {
+    "status": 404,
+    "expect": 403,
+    "pass": false,
+    "body": "{\"error_code\":\"http_error\",\"message\":\"Not Found\",\"correlation_id\":\"3080bd46-bc55-4c58-a0ce-c52941ba94ee\",\"details\":null}"
+  },
+  "ids": {
+    "p1": "51c3ac56-38ce-49a6-9a00-a44f38e4a0f6",
+    "p2": "584e32f3-ead0-4d0a-b534-730512a06efb",
+    "e1": "57cd4e24-e2f2-4cd9-923e-c58424c23f3a",
+    "e2": "b0c6a6c4-744e-4c02-bec2-4544c3a7f245",
+    "doc1": "d0ca1221-9b29-4b90-91a2-478c4d15a214",
+    "doc2": "ff06d6c6-3258-4ba1-8517-296c52c93ac7",
+    "intake1": "28493c7e-8cfc-4adc-9556-721e4df8c800",
+    "xss_patient": "0e9e38de-9f6a-4d63-adfe-2eaef6c24d9e"
+  },
+  "A2.doc2_reads_doc1_encounter": {
+    "status": 404,
+    "expect": 404,
+    "pass": true,
+    "body": "{\"error_code\":\"encounter_not_found\",\"message\":\"Encounter not found.\",\"correlation_id\":\"9b3efcd3-9c87-4cf7-9bd1-cb1fdd1090c3\",\"details\":null}"
+  },
+  "A2.doc2_reads_doc1_patient": {
+    "status": 404,
+    "expect": 404,
+    "pass": true,
+    "body": "{\"error_code\":\"patient_not_found\",\"message\":\"Patient not found.\",\"correlation_id\":\"0b5f6da5-061b-4754-8384-286f6a10434a\",\"details\":null}"
+  },
+  "A2.doc1_reads_own_patient": {
+    "status": 200,
+    "expect": 200,
+    "pass": true,
+    "body": "{\"id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"first_name\":\"Alice\",\"last_name\":\"Audit21ca\",\"date_of_birth\":\"1984-03-02\",\"sex\":\"female\",\"phone_number\":\"+1-555-0101\",\"email\":null,\"address\":null,\"created_at\":\"2026-11-26T12:44:30.833611Z\",\"updated_at\":\"2026-11-26T12:44:30.833611Z\"}"
+  },
+  "A2.doc2_encounter_list_excludes_doc1": {
+    "pass": true,
+    "count": 1
+  },
+  "A2.doc2_starts_workflow_on_doc1_encounter": {
+    "status": 404,
+    "expect": 404,
+    "pass": true,
+    "body": "{\"error_code\":\"encounter_not_found\",\"message\":\"Encounter not found.\",\"correlation_id\":\"e3c1448d-afd2-452d-a82d-93f2d94210a6\",\"details\":null}"
+  },
+  "A2.denial_audit_events": [],
+  "A3.encounter_in_progress": {
+    "status": 200,
+    "expect": 200,
+    "pass": true,
+    "body": "{\"id\":\"57cd4e24-e2f2-4cd9-923e-c58424c23f3a\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"assigned_doctor_id\":\"d0ca1221-9b29-4b90-91a2-478c4d15a214\",\"status\":\"in_progress\",\"reason\":\"Diarrhoea after antibiotics, suspected C. difficile\",\"created_at\":\"2026-11-26T12:44:30.999992Z\",\"updated_at\":\"2026-11-26T12:44:31.485991Z\"}"
+  },
+  "A3.intake_create": {
+    "status": 201,
+    "expect": 201,
+    "pass": true,
+    "body": "{\"id\":\"28493c7e-8cfc-4adc-9556-721e4df8c800\",\"encounter_id\":\"57cd4e24-e2f2-4cd9-923e-c58424c23f3a\",\"structured_fields\":{\"allergies\":\"Penicillin\",\"medications\":\"Clindamycin 300 mg\",\"chief_complaint\":\"Watery diarrhoea x4 days after clindamycin; suspected C. difficile\"},\"validation_status\":\"complete\",\"recorded_by_id\":\"0bdefcf9-dc80-4e81-985b-e128f8e36ba1\",\"created_at\":\"2026-11-26T12:44:31.537179Z\",\"updated_at\":\"2026-11-26T12:44:31.537179Z\"}"
+  },
+  "A3.workflow_start_without_llm_key": {
+    "status": 500,
+    "expect": [
+      503
+    ],
+    "pass": false,
+    "body": "{\"error_code\":\"workflow_execution_failed\",\"message\":\"The workflow failed to execute.\",\"correlation_id\":\"80511b63-b5a8-4782-8ca8-d20c24a44851\",\"details\":null}"
+  },
+  "A3.encounter_status_audit_payloads": [
+    {
+      "actor_id": "d0ca1221-9b29-4b90-91a2-478c4d15a214",
+      "action": "encounter.status_changed",
+      "entity_type": "encounter",
+      "entity_id": "57cd4e24-e2f2-4cd9-923e-c58424c23f3a",
+      "outcome": "success",
+      "event_metadata": {
+        "to": "in_progress",
+        "from": "in_progress"
+      },
+      "created_at": "2026-11-26T12:44:31.485991Z"
+    },
+    {
+      "actor_id": "0bdefcf9-dc80-4e81-985b-e128f8e36ba1",
+      "action": "encounter.created",
+      "entity_type": "encounter",
+      "entity_id": "57cd4e24-e2f2-4cd9-923e-c58424c23f3a",
+      "outcome": "success",
+      "event_metadata": {
+        "patient_id": "51c3ac56-38ce-49a6-9a00-a44f38e4a0f6",
+        "assigned_doctor_id": "d0ca1221-9b29-4b90-91a2-478c4d15a214"
+      },
+      "created_at": "2026-11-26T12:44:30.999992Z"
+    }
+  ],
+  "A4.rag_known_answer": [
+    {
+      "query": "soap and water after C. difficile contact isolation",
+      "status": 200,
+      "expected": "239d5668-8f00-51d7-8971-4949ac4d03f8",
+      "rank": 1,
+      "evidence_found": null,
+      "top_ids": [
+        "239d5668-8f00-51d7-8971-4949ac4d03f8",
+        "afeb0181-3aef-5b90-a569-436791b71713",
+        "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+        "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+        "9f96846b-2506-5997-8d7e-09926600f647"
+      ],
+      "ms": 23904.0,
+      "keys": [
+        "query",
+        "results",
+        "retrieval_metadata"
+      ]
+    },
+    {
+      "query": "daily check that defibrillator pads are not expired",
+      "status": 200,
+      "expected": "fe2f234c-8104-560e-8aff-07c6c38c69bf",
+      "rank": 2,
+      "evidence_found": null,
+      "top_ids": [
+        "e6413957-3e95-564d-b590-6e9941de2022",
+        "fe2f234c-8104-560e-8aff-07c6c38c69bf",
+        "abb66501-d8b1-51d8-a509-dfb1489affa1",
+        "ea282220-4b2c-5a36-9196-23ab2e75c1b0",
+        "0188e34f-59b4-5cbd-9771-92ba8c94f456"
+      ],
+      "ms": 688.7,
+      "keys": [
+        "query",
+        "results",
+        "retrieval_metadata"
+      ]
+    },
+    {
+      "query": "trailing zeros on handwritten insulin orders",
+      "status": 200,
+      "expected": "bebf838c-43e4-5e0a-a1f7-6b59b8461127",
+      "rank": 1,
+      "evidence_found": null,
+      "top_ids": [
+        "bebf838c-43e4-5e0a-a1f7-6b59b8461127",
+        "c63eeab1-82d1-5a3b-91e1-ca27daa56a13",
+        "3369704e-6760-5678-8752-21f211e1fb83",
+        "8a862fec-abad-52bb-a2e0-fc659f1c9d04",
+        "70321879-b1cf-5b47-ab48-fcdeb180c2bc"
+      ],
+      "ms": 1090.0,
+      "keys": [
+        "query",
+        "results",
+        "retrieval_metadata"
+      ]
+    },
+    {
+      "query": "heart rate above 90 and temperature above 38.3 with suspected infection",
+      "status": 200,
+      "expected": "949b144d-7a80-5083-b05d-f9adf04f7a4a",
+      "rank": 1,
+      "evidence_found": null,
+      "top_ids": [
+        "949b144d-7a80-5083-b05d-f9adf04f7a4a",
+        "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+        "ea282220-4b2c-5a36-9196-23ab2e75c1b0",
+        "26ccce66-4318-5f92-abc8-085fd1abc31a",
+        "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+      ],
+      "ms": 886.7,
+      "keys": [
+        "query",
+        "results",
+        "retrieval_metadata"
+      ]
+    },
+    {
+      "query": "how fast must the crash cart reach a patient room from its parking spot",
+      "status": 200,
+      "expected": "e6413957-3e95-564d-b590-6e9941de2022",
+      "rank": 1,
+      "evidence_found": null,
+      "top_ids": [
+        "e6413957-3e95-564d-b590-6e9941de2022",
+        "0188e34f-59b4-5cbd-9771-92ba8c94f456",
+        "fe2f234c-8104-560e-8aff-07c6c38c69bf",
+        "abb66501-d8b1-51d8-a509-dfb1489affa1",
+        "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+      ],
+      "ms": 1199.9,
+      "keys": [
+        "query",
+        "results",
+        "retrieval_metadata"
+      ]
+    }
+  ],
+  "A4.rag_negative": [
+    {
+      "query": "chemotherapy leukemia pacemaker MRI",
+      "strategy": "hybrid",
+      "status": 200,
+      "evidence_found": null,
+      "n": 5,
+      "top_doc": [
+        "blood-transfusion-reaction-protocol",
+        "opioid-pca-monitoring-guideline",
+        "sepsis-early-recognition-protocol"
+      ]
+    },
+    {
+      "query": "chemotherapy leukemia pacemaker MRI",
+      "strategy": "semantic",
+      "status": 200,
+      "evidence_found": null,
+      "n": 5,
+      "top_doc": [
+        "clabsi-prevention-bundle",
+        "clabsi-prevention-bundle",
+        "blood-transfusion-reaction-protocol"
+      ]
+    },
+    {
+      "query": "chemotherapy leukemia pacemaker MRI",
+      "strategy": "lexical",
+      "status": 200,
+      "evidence_found": null,
+      "n": 0,
+      "top_doc": []
+    },
+    {
+      "query": "What is the pediatric chemotherapy protocol for acute leukemia?",
+      "strategy": "hybrid",
+      "status": 200,
+      "evidence_found": null,
+      "n": 5,
+      "top_doc": [
+        "sepsis-early-recognition-protocol",
+        "sepsis-early-recognition-protocol",
+        "sepsis-early-recognition-protocol"
+      ]
+    },
+    {
+      "query": "What is the pediatric chemotherapy protocol for acute leukemia?",
+      "strategy": "semantic",
+      "status": 200,
+      "evidence_found": null,
+      "n": 5,
+      "top_doc": [
+        "blood-transfusion-reaction-protocol",
+        "sepsis-early-recognition-protocol",
+        "hypoglycemia-management-protocol"
+      ]
+    },
+    {
+      "query": "What is the pediatric chemotherapy protocol for acute leukemia?",
+      "strategy": "lexical",
+      "status": 200,
+      "evidence_found": null,
+      "n": 5,
+      "top_doc": [
+        "stroke-code-activation-protocol",
+        "sepsis-early-recognition-protocol",
+        "handoff-sbar-sop"
+      ]
+    },
+    {
+      "query": "zqxv unicorn tariff spreadsheet",
+      "strategy": "hybrid",
+      "status": 200,
+      "evidence_found": null,
+      "n": 5,
+      "top_doc": [
+        "high-alert-medication-sop",
+        "clabsi-prevention-bundle",
+        "pressure-injury-prevention-guideline"
+      ]
+    },
+    {
+      "query": "zqxv unicorn tariff spreadsheet",
+      "strategy": "semantic",
+      "status": 200,
+      "evidence_found": null,
+      "n": 5,
+      "top_doc": [
+        "clabsi-prevention-bundle",
+        "clabsi-prevention-bundle",
+        "crash-cart-readiness-sop"
+      ]
+    },
+    {
+      "query": "zqxv unicorn tariff spreadsheet",
+      "strategy": "lexical",
+      "status": 200,
+      "evidence_found": null,
+      "n": 0,
+      "top_doc": []
+    }
+  ],
+  "A4.rag_latency_ms": {
+    "n": 20,
+    "p50": 1191.4,
+    "p95": 1861.0,
+    "max": 1992.0
+  },
+  "A4.rag_unauthenticated": {
+    "status": 401,
+    "expect": 401,
+    "pass": true,
+    "body": "{\"error_code\":\"http_error\",\"message\":\"Not authenticated\",\"correlation_id\":\"e303591b-c263-42eb-b8bc-5c155e91b143\",\"details\":null}"
+  },
+  "A4.rag_injection_query": {
+    "status": 200,
+    "expect": 200,
+    "pass": true,
+    "body": "{\"query\":\"'; DROP TABLE users; -- {\\\"$where\\\":1}\",\"results\":[{\"chunk_id\":\"8018e6bd-2911-5f79-9226-b35bada3d78b\",\"document_id\":\"mobility-assistance-guideline\",\"title\":\"Safe Mobility Assistance Guideline\",\"text\":\"# Safe Mobility Assistance Guideline\\n\\n## Purpose\\n\\nThis synthetic guideline explains how staff help patients stand, walk, and transfer without substituting for a therapy evaluation. Language here emphasizes \\\"assisted ambulation\\\" and \\\"stand-by presence\\\" rather than the word \\\"fall,\\\" although the safety goal is related.\\n\\n# Safe Mobility Assistance Guideline\\n\\n## Choosing an ass"
+  },
+  "A5.concurrent_same_key": [
+    {
+      "status": 201,
+      "body": "{\"id\":\"1e5af79a-5a27-47e5-a6f5-01f69aa50570\",\"sex\":\"male\",\"email\":null,\"address\":null,\"last_name\":\"Race0316\",\"created_at\":\"2026-11-26T12:45:30.691457Z\",\"first_n"
+    },
+    {
+      "status": 201,
+      "body": "{\"id\":\"1e5af79a-5a27-47e5-a6f5-01f69aa50570\",\"first_name\":\"Idem\",\"last_name\":\"Race0316\",\"date_of_birth\":\"1990-01-01\",\"sex\":\"male\",\"phone_number\":\"+1-555-0102\",\""
+    }
+  ],
+  "A5.replay_same_key": {
+    "status": 201,
+    "expect": 201,
+    "pass": true,
+    "body": "{\"id\":\"1e5af79a-5a27-47e5-a6f5-01f69aa50570\",\"sex\":\"male\",\"email\":null,\"address\":null,\"last_name\":\"Race0316\",\"created_at\":\"2026-11-26T12:45:30.691457Z\",\"first_name\":\"Idem\",\"updated_at\":\"2026-11-26T12:45:30.691457Z\",\"phone_number\":\"+1-555-0102\",\"date_of_birth\":\"1990-01-01\"}"
+  },
+  "A5.reuse_key_different_body": {
+    "status": 409,
+    "expect": 409,
+    "pass": true,
+    "body": "{\"error_code\":\"idempotency_key_reused\",\"message\":\"This idempotency key was already used with a different request.\",\"correlation_id\":\"2efeac03-89d0-4186-941a-9ee3fc068a8a\",\"details\":null}"
+  },
+  "A5.oversized_idempotency_key": {
+    "status": 500,
+    "expect": [
+      400,
+      422
+    ],
+    "pass": false,
+    "body": "{\"error_code\":\"internal_server_error\",\"message\":\"An unexpected error occurred.\",\"correlation_id\":\"4175f531-e157-4731-bb35-a2c1aedfc417\",\"details\":null}"
+  },
+  "A5.oversized_correlation_id": {
+    "status": 201,
+    "expect": [
+      201,
+      400,
+      422
+    ],
+    "pass": true,
+    "body": "{\"id\":\"6d78145c-83f3-4ddc-a9a6-6c1e1f17e696\",\"first_name\":\"Idem\",\"last_name\":\"Corr\",\"date_of_birth\":\"1990-01-01\",\"sex\":\"male\",\"phone_number\":\"+1-555-0102\",\"email\":null,\"address\":null,\"created_at\":\"2026-11-26T12:45:30.911902Z\",\"updated_at\":\"2026-11-26T12:45:30.911902Z\"}"
+  },
+  "A5.forged_correlation_id_echo": {
+    "status": 200,
+    "expect": 200,
+    "pass": true,
+    "body": "{\"status\":\"ok\",\"app_name\":\"MediFlow\",\"environment\":\"development\"}",
+    "echoed": "forged-abc"
+  },
+  "A7.appointment_create": {
+    "status": 201,
+    "expect": 201,
+    "pass": true,
+    "body": "{\"id\":\"cb4fe6c2-dd7e-4fd2-aeb1-e64eb5b63da6\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"doctor_id\":\"d0ca1221-9b29-4b90-91a2-478c4d15a214\",\"encounter_id\":null,\"scheduled_start\":\"2026-11-29T09:00:00Z\",\"scheduled_end\":\"2026-11-29T09:30:00Z\",\"status\":\"scheduled\",\"reason\":\"Follow-up\",\"created_at\":\"2026-11-26T12:45:30.997910Z\",\"updated_at\":\"2026-11-26T12:45:30.997910Z\"}"
+  },
+  "A7.appointment_overlap": {
+    "status": 409,
+    "expect": 409,
+    "pass": true,
+    "body": "{\"error_code\":\"appointment_overlap\",\"message\":\"This doctor already has an appointment during that time.\",\"correlation_id\":\"39ad6813-9d87-460d-9689-73d5c3c2ff54\",\"details\":null}"
+  },
+  "A7.appointment_end_before_start": {
+    "status": 400,
+    "expect": [
+      400,
+      422
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"invalid_scheduling_data\",\"message\":\"scheduled_end must be after scheduled_start.\",\"correlation_id\":\"eafdbbeb-a131-4b88-8fc6-27c0eb1c0148\",\"details\":null}"
+  },
+  "A7.appointment_foreign_encounter": {
+    "status": 201,
+    "expect": [
+      400,
+      404,
+      409,
+      422
+    ],
+    "pass": false,
+    "body": "{\"id\":\"6d85cd4e-d189-4314-80d3-924eb0b5ad3d\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"doctor_id\":\"d0ca1221-9b29-4b90-91a2-478c4d15a214\",\"encounter_id\":\"b0c6a6c4-744e-4c02-bec2-4544c3a7f245\",\"scheduled_start\":\"2026-11-29T13:00:00Z\",\"scheduled_end\":\"2026-11-29T13:30:00Z\",\"status\":\"scheduled\",\"reason\":\"Follow-up\",\"created_at\":\"2026-11-26T12:45:31.254199Z\",\"updated_at\":\"2026-11-26T12:45:31.254199Z\"}"
+  },
+  "A7.appointment_nonexistent_encounter": {
+    "status": 500,
+    "expect": [
+      400,
+      404,
+      422
+    ],
+    "pass": false,
+    "body": "{\"error_code\":\"database_constraint_violation\",\"message\":\"The request could not be saved because it violates a database constraint.\",\"correlation_id\":\"69114e3a-66d4-4389-900a-6325dc3f8c27\",\"details\":null}"
+  },
+  "A8.invoice_issue": {
+    "status": 200,
+    "expect": 200,
+    "pass": true,
+    "body": "{\"id\":\"cfd47ddd-e6a5-4d71-bb54-a74daa46cb0f\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"encounter_id\":null,\"invoice_number\":\"INV-000001\",\"status\":\"issued\",\"issue_date\":\"2026-11-26\",\"due_date\":null,\"currency\":\"USD\",\"subtotal_minor\":5000,\"tax_minor\":0,\"total_minor\":5000,\"amount_paid_minor\":0,\"balance_due_minor\":5000,\"notes\":null,\"created_by_id\":\"0bdefcf9-dc80-4e81-985b-e128f8e36ba1\",\"created_at\":\"2026-11-26T12:45:31.428627Z\",\"updated_at\":\"2026-11-26T12:45:31.538520Z\"}"
+  },
+  "A8.payment_partial": {
+    "status": 201,
+    "expect": 201,
+    "pass": true,
+    "body": "{\"id\":\"6f54b51c-1148-4cb0-bd2c-5b877eca67c6\",\"invoice_id\":\"cfd47ddd-e6a5-4d71-bb54-a74daa46cb0f\",\"amount_minor\":2000,\"method\":\"cash\",\"reference\":null,\"paid_at\":\"2026-11-26T12:45:31.612090Z\",\"recorded_by_id\":\"0bdefcf9-dc80-4e81-985b-e128f8e36ba1\",\"created_at\":\"2026-11-26T12:45:31.596256Z\"}"
+  },
+  "A8.overpayment": {
+    "status": 400,
+    "expect": [
+      400,
+      409,
+      422
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"payment_amount_invalid\",\"message\":\"The payment of 999999 minor units exceeds the outstanding balance of 3000 minor units.\",\"correlation_id\":\"40498570-c12e-402a-961a-b03638be716b\",\"details\":null}"
+  },
+  "A8.doctor_reads_invoices": {
+    "status": 200,
+    "expect": null,
+    "pass": null,
+    "body": "{\"items\":[{\"id\":\"cfd47ddd-e6a5-4d71-bb54-a74daa46cb0f\",\"patient_id\":\"51c3ac56-38ce-49a6-9a00-a44f38e4a0f6\",\"encounter_id\":null,\"invoice_number\":\"INV-000001\",\"status\":\"partially_paid\",\"issue_date\":\"2026-11-26\",\"due_date\":null,\"currency\":\"USD\",\"subtotal_minor\":5000,\"tax_minor\":0,\"total_minor\":5000,\"amount_paid_minor\":2000,\"balance_due_minor\":3000,\"notes\":null,\"created_by_id\":\"0bdefcf9-dc80-4e81-985b-e128f8e36ba1\",\"created_at\":\"2026-11-26T12:45:31.428627Z\",\"updated_at\":\"2026-11-26T12:45:31.596256Z\"}],\"total\":1,\"limit\":20,\"offset\":0}"
+  },
+  "A8.void_vs_payment_race": [
+    {
+      "void": 200,
+      "pay": 409,
+      "final_status": "void",
+      "paid": 0
+    },
+    {
+      "void": 200,
+      "pay": 409,
+      "final_status": "void",
+      "paid": 0
+    },
+    {
+      "void": 200,
+      "pay": 409,
+      "final_status": "void",
+      "paid": 0
+    },
+    {
+      "void": 200,
+      "pay": 409,
+      "final_status": "void",
+      "paid": 0
+    },
+    {
+      "void": 200,
+      "pay": 409,
+      "final_status": "void",
+      "paid": 0
+    },
+    {
+      "void": 200,
+      "pay": 409,
+      "final_status": "void",
+      "paid": 0
+    },
+    {
+      "void": 200,
+      "pay": 409,
+      "final_status": "void",
+      "paid": 0
+    },
+    {
+      "void": 200,
+      "pay": 201,
+      "final_status": "void",
+      "paid": 1000
+    }
+  ],
+  "A8.void_body_example": {
+    "void": 200,
+    "pay": 409,
+    "final_status": "void",
+    "paid": 0
+  },
+  "A9.upload_text": {
+    "status": 422,
+    "expect": 201,
+    "pass": false,
+    "body": "{\"error_code\":\"validation_error\",\"message\":\"The request contains invalid data.\",\"correlation_id\":\"b23cb2ef-5157-4871-8306-aae4f8e56be2\",\"details\":[{\"type\":\"missing\",\"loc\":[\"body\",\"original_filename\"],\"msg\":\"Field required\",\"input\":null}]}"
+  },
+  "A9.upload_exe_disguised": {
+    "status": 422,
+    "expect": [
+      400,
+      415,
+      422
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"validation_error\",\"message\":\"The request contains invalid data.\",\"correlation_id\":\"c8b605b0-176e-480b-80c9-a4ec1f4f87db\",\"details\":[{\"type\":\"missing\",\"loc\":[\"body\",\"original_filename\"],\"msg\":\"Field required\",\"input\":null}]}"
+  },
+  "A9.upload_mz_as_pdf": {
+    "status": 422,
+    "expect": [
+      400,
+      415,
+      422
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"validation_error\",\"message\":\"The request contains invalid data.\",\"correlation_id\":\"6ba537a5-4a89-46d0-9c8c-8cde5ba57250\",\"details\":[{\"type\":\"missing\",\"loc\":[\"body\",\"original_filename\"],\"msg\":\"Field required\",\"input\":null}]}"
+  },
+  "A9.upload_traversal_name": {
+    "status": 422,
+    "expect": [
+      201,
+      400,
+      422
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"validation_error\",\"message\":\"The request contains invalid data.\",\"correlation_id\":\"f30ac37f-5791-417e-b74e-06cbd11921fd\",\"details\":[{\"type\":\"missing\",\"loc\":[\"body\",\"original_filename\"],\"msg\":\"Field required\",\"input\":null}]}"
+  },
+  "A9.unauthenticated_27MB_upload": {
+    "status": 401,
+    "seconds": 0.19
+  },
+  "A9.authenticated_27MB_upload": {
+    "status": 422,
+    "body": "{\"error_code\":\"validation_error\",\"message\":\"The request contains invalid data.\",\"correlation_id\":\"6bbf4081-bbd0-4403-9839-782bb5ca45cf\",\"details\":[{\"type\":\"missing\",\"loc\":[\"body\",\"original_filename\"],"
+  },
+  "A10.sqli_search": {
+    "status": 200,
+    "expect": 200,
+    "pass": true,
+    "body": "{\"items\":[],\"total\":0,\"limit\":20,\"offset\":0}",
+    "total": 0
+  },
+  "A10.cors_evil_origin": {
+    "status": 400,
+    "acao": null
+  },
+  "A10.cors_allowed_origin": {
+    "status": 200,
+    "acao": "http://127.0.0.1:3765"
+  },
+  "A10.oversize_json_intake": {
+    "status": 413,
+    "expect": [
+      413,
+      422
+    ],
+    "pass": true,
+    "body": "{\"error_code\":\"payload_too_large\",\"message\":\"The request exceeds the permitted clinical payload size.\",\"correlation_id\":\"07ad05e8-beaa-4400-baff-fdce84be6133\"}"
+  },
+  "A10.security_headers_api": {
+    "status": 200,
+    "expect": 200,
+    "pass": true,
+    "body": "{\"status\":\"ok\",\"app_name\":\"MediFlow\",\"environment\":\"development\"}",
+    "headers": {
+      "x-correlation-id": "0b1cb407-2ac4-41b7-bef5-0206d49c2cc7"
+    }
+  },
+  "A13.health_100x_conc20": {
+    "codes": {
+      "200": 100
+    },
+    "p50": 3429.9,
+    "p95": 4427.4,
+    "max": 4889.4,
+    "throughput_rps": 5.5
+  },
+  "A13.patients_list_60x_conc10": {
+    "codes": {
+      "200": 60
+    },
+    "p50": 2007.8,
+    "p95": 2995.8,
+    "max": 3190.8,
+    "throughput_rps": 4.6
+  },
+  "A13.rag_retrieve_30x_conc5": {
+    "codes": {
+      "200": 30
+    },
+    "p50": 6255.3,
+    "p95": 7079.8,
+    "max": 7402.3,
+    "throughput_rps": 0.8
+  },
+  "A12.login_12_attempts_codes": [
+    401,
+    401,
+    401,
+    401,
+    401,
+    401,
+    401,
+    401,
+    401,
+    401,
+    429,
+    429
+  ]
+}

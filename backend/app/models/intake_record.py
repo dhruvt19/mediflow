@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Uuid, func
+from sqlalchemy import DateTime, Enum, ForeignKey, Integer, Uuid, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -37,17 +38,24 @@ class IntakeRecord(Base):
     encounter_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=False, index=True
     )
-    structured_fields: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    structured_fields: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     validation_status: Mapped[IntakeValidationStatus] = mapped_column(
         _validation_status_type, nullable=False
     )
     recorded_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    #: Optimistic-concurrency version (AUD-050): edits must name the version
+    #: they were made against, and every UPDATE is ``WHERE version = :read``.
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default=text("1")
+    )
+    __mapper_args__ = {"version_id_col": version}
+
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

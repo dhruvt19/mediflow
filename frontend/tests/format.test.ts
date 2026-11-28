@@ -6,9 +6,16 @@
  * that silently becomes 1233 when multiplied by 100 in binary floating point.
  */
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { formatFileSize, formatMoney, parseMinorUnits } from "@/lib/format";
+import {
+  formatDateTime,
+  formatFileSize,
+  formatMoney,
+  localDateInputValue,
+  localDateTimeInputValue,
+  parseMinorUnits,
+} from "@/lib/format";
 
 describe("parseMinorUnits", () => {
   it("parses two decimal places exactly", () => {
@@ -85,5 +92,26 @@ describe("formatFileSize", () => {
   it("renders kilobytes and megabytes", () => {
     expect(formatFileSize(2048)).toBe("2.0 KB");
     expect(formatFileSize(5 * 1024 * 1024)).toBe("5.0 MB");
+  });
+});
+
+describe("local input values (AUD-032)", () => {
+  const originalTz = process.env.TZ;
+
+  afterEach(() => {
+    process.env.TZ = originalTz;
+  });
+
+  it("uses the local calendar and clock, not UTC", () => {
+    process.env.TZ = "Asia/Kolkata";
+    const instant = new Date("2026-11-26T20:00:00Z"); // 01:30 on 27 Nov in India
+    expect(localDateInputValue(instant)).toBe("2026-11-27");
+    expect(localDateTimeInputValue(instant)).toBe("2026-11-27T01:30");
+  });
+
+  it("labels formatted date-times with their time zone", () => {
+    process.env.TZ = "Asia/Kolkata";
+    expect(formatDateTime("2026-11-27T06:30:00Z")).toMatch(/GMT\+5:30|IST/);
+    expect(formatDateTime(null)).toBe("—");
   });
 });

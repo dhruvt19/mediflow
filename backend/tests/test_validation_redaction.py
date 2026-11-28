@@ -1,4 +1,8 @@
-"""SEC-009: credential-safe validation with existing registration semantics."""
+"""SEC-009: credential-safe validation with existing registration semantics.
+
+Registration is administrator-only (AUD-006). These boundary tests replace
+only ``get_current_user``; the real ``require_admin`` check still runs.
+"""
 
 from __future__ import annotations
 
@@ -12,9 +16,10 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api.v1.endpoints.auth import router
-from app.core.exceptions import register_exception_handlers
+from app.core.exception_handlers import register_exception_handlers
 from app.core.middleware import correlation_id_middleware
 from app.core.validation_errors import safe_validation_details
+from app.dependencies.auth import get_current_user
 from app.dependencies.services import get_auth_service
 from app.models.enums import UserRole
 from app.models.user import User
@@ -40,6 +45,16 @@ def registration_boundary(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, 
     app.middleware("http")(correlation_id_middleware)
     app.include_router(router, prefix="/api/v1")
     app.dependency_overrides[get_auth_service] = lambda: service
+    caller = User(
+        id=uuid.uuid4(),
+        email="synthetic.admin@example.com",
+        password_hash="unused",
+        full_name="Synthetic Admin",
+        role=UserRole.ADMIN,
+        is_active=True,
+        created_at=datetime.now(UTC),
+    )
+    app.dependency_overrides[get_current_user] = lambda: caller
     return TestClient(app, raise_server_exceptions=False), repository, audit
 
 
@@ -153,7 +168,7 @@ def test_non_sensitive_errors_remain_useful(
     repository.create.assert_not_called()
 
 
-def test_valid_registration_hashes_password_and_preserves_public_role_policy(
+def test_valid_registration_hashes_password_and_applies_admin_role_policy(
     registration_boundary: tuple[TestClient, Mock, Mock], caplog: pytest.LogCaptureFixture
 ) -> None:
     client, repository, audit = registration_boundary
@@ -175,9 +190,11 @@ def test_valid_registration_hashes_password_and_preserves_public_role_policy(
     assert safe, "Registration persists a hash and emits no raw password"
     audit.assert_not_called()  # Registration has no audit-writing path in the existing contract.
     repository.reset_mock()
+    # An administrator may create another administrator account.
     response = client.post("/api/v1/auth/register", json={**payload, "role": "admin"})
-    assert response.status_code == 403
-    repository.create.assert_not_called()
+    assert response.status_code == 201 and response.json()["role"] == "admin"
+    assert repository.create.call_args.kwargs["role"] is UserRole.ADMIN
+    assert secret not in response.text + caplog.text
 
 
 def test_credential_values_cannot_hide_in_error_metadata() -> None:

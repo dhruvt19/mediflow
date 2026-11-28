@@ -36,7 +36,10 @@ README "Known limitations (Phase 3)".
 from __future__ import annotations
 
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from langchain_core.runnables import RunnableConfig
 
 # Fixed, private namespace UUID used to derive workflow ids from encounter
 # ids. This is a constant, not a secret — generated once with `uuid4()`
@@ -53,7 +56,7 @@ def compute_workflow_id(encounter_id: uuid.UUID) -> uuid.UUID:
     return uuid.uuid5(WORKFLOW_ID_NAMESPACE, str(encounter_id))
 
 
-def thread_config(workflow_id: uuid.UUID) -> dict[str, Any]:
+def thread_config(workflow_id: uuid.UUID) -> RunnableConfig:
     """Build the LangGraph ``RunnableConfig`` for a given workflow id."""
 
     return {"configurable": {"thread_id": str(workflow_id)}}

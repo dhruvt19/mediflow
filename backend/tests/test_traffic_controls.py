@@ -17,11 +17,11 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.core.config import Settings
+from app.core.exception_handlers import register_exception_handlers
 from app.core.exceptions import (
     LlmProviderError,
     LlmRateLimitError,
     LlmTimeoutError,
-    register_exception_handlers,
 )
 from app.core.traffic import (
     ProviderInputTooLarge,
@@ -139,7 +139,7 @@ def test_user_global_concurrency_and_uncertain_leases(controls: TrafficControls)
     with pytest.raises(TrafficRejected):
         controls.reserve_provider("d")
     controls.finish_provider(a, terminal=False)
-    controls.clock = lambda: 90000
+    # Inside the lease window the uncertain call may still run at the provider.
     assert controls.readiness() is False
     with pytest.raises(TrafficRejected):
         controls.reserve_provider("d")
@@ -157,6 +157,34 @@ def test_user_global_concurrency_and_uncertain_leases(controls: TrafficControls)
     )
     controls.finish_provider(b, terminal=True)
     assert controls.reserve_provider("d")
+
+
+def test_expired_uncertain_lease_frees_its_slot_but_stays_recorded(tmp_path: Path) -> None:
+    # AUD-004: one timeout used to disable AI (and /ready) until manual reconciliation.
+    c = fresh_controls(settings(tmp_path / "q", provider_concurrency=1), clock=lambda: 100)
+    lease = c.reserve_provider("a")
+    c.finish_provider(lease, terminal=False)
+    with pytest.raises(TrafficRejected):
+        c.reserve_provider("b")
+    assert not c.readiness()
+    spent = counts(c)
+    c.clock = lambda: 100 + c.settings.provider_lease_seconds + 1
+    assert c.readiness()
+    assert [(item["lease_id"], item["uncertain"], item["expired"]) for item in c.status()] == [
+        (lease, True, True)
+    ]
+    assert counts(c) == spent  # Nothing refunded, nothing deleted.
+    assert c.reserve_provider("b")
+    assert c.reconcile(
+        lease,
+        provider_confirmed_terminal=True,
+        evidence=TerminalEvidence(
+            reference_sha256="b" * 64,
+            provider_request_reference="synthetic-confirmed-request",
+            outcome="failed",
+            operator="synthetic-test-operator",
+        ),
+    )
 
 
 def test_restart_keeps_budgets_and_crash_slots(tmp_path: Path) -> None:

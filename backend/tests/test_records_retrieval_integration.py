@@ -89,10 +89,11 @@ def _ready_encounter(client: TestClient, admin_user: User, doctor_user: User) ->
     return {"patient": patient, "encounter": encounter, "intake": intake}
 
 
-def _second_doctor(client: TestClient) -> dict[str, str]:
+def _second_doctor(client: TestClient, admin_headers: dict[str, str]) -> dict[str, str]:
     email = f"doctor.{uuid.uuid4().hex[:8]}@mediflow.example.com"
     register = client.post(
         "/api/v1/auth/register",
+        headers=admin_headers,
         json={
             "email": email,
             "password": "AnotherStrongPass1",
@@ -339,7 +340,7 @@ def test_doctor_cannot_retrieve_another_doctors_encounter(
     client: TestClient, admin_user: User, doctor_user: User
 ) -> None:
     bundle_a = _ready_encounter(client, admin_user, doctor_user)
-    doctor_b = _second_doctor(client)
+    doctor_b = _second_doctor(client, auth_header(admin_user))
     with pytest.raises(EncounterNotFoundError):
         RealRecordsRetrievalService().retrieve(
             _retrieval_state(
@@ -373,7 +374,7 @@ def test_cross_resource_idor_cannot_leak_other_doctors_records(
     client: TestClient, admin_user: User, doctor_user: User
 ) -> None:
     bundle_a = _ready_encounter(client, admin_user, doctor_user)
-    doctor_b = _second_doctor(client)
+    doctor_b = _second_doctor(client, auth_header(admin_user))
     patient_b = create_patient(
         client,
         auth_header(admin_user),
@@ -481,7 +482,7 @@ def test_same_patient_two_encounters_does_not_leak_other_doctors_clinical_record
     belong to Doctor B's encounter for that same patient.
     """
 
-    doctor_b = _second_doctor(client)
+    doctor_b = _second_doctor(client, auth_header(admin_user))
     patient = create_patient(
         client,
         auth_header(admin_user),
@@ -617,7 +618,7 @@ def test_unassigned_doctor_cannot_start_workflow_for_other_encounter(
     client: TestClient, admin_user: User, doctor_user: User
 ) -> None:
     bundle = _ready_encounter(client, admin_user, doctor_user)
-    doctor_b = _second_doctor(client)
+    doctor_b = _second_doctor(client, auth_header(admin_user))
     response = client.post(
         "/api/v1/workflows",
         json={"encounter_id": bundle["encounter"]["id"]},
@@ -637,7 +638,7 @@ def test_workflow_id_guess_cannot_bypass_scope(
         headers=auth_header(doctor_user),
     )
     assert start.status_code == 201
-    doctor_b = _second_doctor(client)
+    doctor_b = _second_doctor(client, auth_header(admin_user))
     guessed = compute_workflow_id(uuid.UUID(bundle["encounter"]["id"]))
     response = client.get(
         f"/api/v1/workflows/{guessed}",

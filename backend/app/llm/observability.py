@@ -67,13 +67,31 @@ def log_llm_failure(
     attempt: int,
     retry_count: int,
     error_code: str,
+    error_type: str | None = None,
+    retry_after: float | None = None,
 ) -> None:
     """One record per failed attempt.
 
     ``latency_ms`` is cumulative over the whole ``complete_structured`` call,
     including earlier attempts; ``attempt`` is the 1-based attempt number and
     ``retry_count`` the 0-based count of retries already spent.
+
+    The JSON log line drops the message text, so the fields that make a failure
+    diagnosable are passed as allow-listed extras (AUD-028): the error code and
+    class, the agent and prompt version, the configured model name and any
+    provider ``Retry-After``. None of them carries clinical or credential text.
     """
+
+    diagnostics: dict[str, object] = {
+        "error_code": error_code,
+        "agent": request.agent_name,
+        "prompt_version": request.prompt_version,
+        "model": model,
+    }
+    if error_type:
+        diagnostics["error_type"] = error_type
+    if retry_after is not None:
+        diagnostics["retry_after_seconds"] = float(retry_after)
 
     logger.warning(
         "LLM execution failed (agent=%s, prompt_version=%s, model=%s, "
@@ -106,5 +124,6 @@ def log_llm_failure(
                 "llm_timeout": "dependency_timeout",
                 "llm_schema_invalid": "structured_output",
             }.get(error_code, "provider"),
+            **diagnostics,
         },
     )

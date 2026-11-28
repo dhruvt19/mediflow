@@ -1,0 +1,29 @@
+# Alertmanager routing for MediFlow (AUD-038). PLACEHOLDER RECEIVER.
+#
+# The on-call destination is not decided (no operator identities exist yet;
+# see docs/operations/MONITORING_AND_ALERTING.md). Until one is configured,
+# alerts are visible only in the Alertmanager/Prometheus UIs - nobody is paged.
+# The webhook URL is read from a secret file so it never sits in this config.
+# Validate with: amtool check-config alertmanager.yml  (not run: no amtool).
+
+route:
+  receiver: oncall
+  group_by: [alertname, severity]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['severity="critical"']
+      receiver: oncall
+      repeat_interval: 1h
+
+inhibit_rules:
+  # A down API makes readiness, error-rate and latency alerts redundant.
+  - source_matchers: ['alertname="MediflowApiDown"']
+    target_matchers: ['alertname=~"MediflowApiNotReady|MediflowApiServerErrorRateHigh|MediflowApiMeanLatencyHigh"']
+
+receivers:
+  - name: oncall
+    webhook_configs:
+      - url_file: /run/secrets/oncall_webhook_url
+        send_resolved: true

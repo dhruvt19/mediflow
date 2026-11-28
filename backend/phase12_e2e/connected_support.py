@@ -16,13 +16,14 @@ from app.db.base import Base
 from app.db.session import SessionLocal
 from app.llm.fake import FakeLlmClient
 from app.llm.prompts import (
-    PROMPT_DOCUMENTATION_DRAFT_V2,
-    PROMPT_DOCUMENTATION_REVISION_V2,
-    PROMPT_KNOWLEDGE_QUERY_V1,
+    PROMPT_DOCUMENTATION_DRAFT,
+    PROMPT_DOCUMENTATION_REVISION,
+    PROMPT_KNOWLEDGE_QUERY,
 )
 from app.models.audit_event import AuditEvent
 from app.models.document_revision import DocumentRevision
 from app.orchestration.identifiers import compute_workflow_id
+from phase12_e2e.denial_audit import assert_only_denial_audited
 from phase12_e2e.storage import DatabaseSnapshot, OwnedRecords, StorageConfig
 
 QUERY = "soap and water after C. difficile contact isolation"
@@ -143,11 +144,15 @@ class SyntheticCase:
         assert result["details"] is None
         after = DatabaseSnapshot.capture(self.storage)
         before.assert_preserved(after)
-        for table, rows in before.rows.items():
-            if table == "public.audit_events" and allow_limit_audit:
-                assert len(after.rows[table]) == len(rows) + 1
-            else:
-                assert after.rows[table] == rows, f"Rejected request mutated {table}"
+        if allow_limit_audit:
+            for table, rows in before.rows.items():
+                if table == "public.audit_events":
+                    assert len(after.rows[table]) == len(rows) + 1
+                else:
+                    assert after.rows[table] == rows, f"Rejected request mutated {table}"
+        else:
+            # Nothing changes except, for a refusal, one access-denial audit row.
+            assert_only_denial_audited(before, after)
         self.evidence.setdefault("negative_paths", []).append(
             {
                 "path": path,
@@ -176,10 +181,11 @@ class SyntheticCase:
                         AuthService(session).provision_admin(UserCreate(**payload))
                     ).model_dump(mode="json")
             else:
+                # AUD-006: the admin (first in this loop) creates the other accounts.
                 user = self.request(
                     "POST",
                     "/api/v1/auth/register",
-                    actor="anonymous",
+                    actor="admin",
                     expected=201,
                     payload=payload,
                 )
@@ -213,7 +219,7 @@ class SyntheticCase:
         self.evidence["patient_identity_is_synthetic"] = True
         self.llm.responses.update(
             {
-                PROMPT_KNOWLEDGE_QUERY_V1: json.dumps({"query": QUERY}),
+                PROMPT_KNOWLEDGE_QUERY: json.dumps({"query": QUERY}),
             }
         )
 
@@ -352,12 +358,12 @@ class SyntheticCase:
             branch=branch,
         )
         complaint = str(intake["structured_fields"]["chief_complaint"])
-        self.llm.responses[PROMPT_DOCUMENTATION_DRAFT_V2] = scripted_draft(
+        self.llm.responses[PROMPT_DOCUMENTATION_DRAFT] = scripted_draft(
             intake_id, complaint=complaint
         )
         if branch == "regeneration":
             self.llm.queue(
-                PROMPT_DOCUMENTATION_REVISION_V2,
+                PROMPT_DOCUMENTATION_REVISION,
                 scripted_draft(intake_id, 1, complaint=complaint),
                 scripted_draft(intake_id, 2, complaint=complaint),
             )

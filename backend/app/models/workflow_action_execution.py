@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import DateTime, Enum, ForeignKey, String, UniqueConstraint, Uuid, func
 from sqlalchemy.dialects.postgresql import JSONB
@@ -61,12 +62,12 @@ class WorkflowActionExecution(Base):
     action_type: Mapped[WorkflowActionType] = mapped_column(_type_type, nullable=False)
     status: Mapped[WorkflowActionStatus] = mapped_column(_status_type, nullable=False)
     idempotency_key: Mapped[str] = mapped_column(String(64), nullable=False)
-    input_metadata: Mapped[dict] = mapped_column(JSONB, nullable=False)
-    result_metadata: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    input_metadata: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    result_metadata: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     error_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(

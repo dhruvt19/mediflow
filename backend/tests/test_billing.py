@@ -538,6 +538,81 @@ def test_concurrent_payments_cannot_both_spend_the_balance(raw_session_factory) 
     verify.close()
 
 
+def test_void_and_payment_race_never_leaves_money_on_a_void_invoice(raw_session_factory) -> None:
+    """AUD-012: a void and a full payment race on the same issued invoice.
+
+    Both paths lock the invoice row, so exactly one wins each round and the
+    final state is either "void with no payments" or "paid", never both.
+    """
+
+    admin = shared_admin()
+    for _ in range(10):
+        _race_void_against_payment(raw_session_factory, admin)
+
+
+def _race_void_against_payment(raw_session_factory, admin: User) -> None:
+    setup = raw_session_factory()
+    patient = make_patient(setup, created_by_id=admin.id)
+    billing = BillingService(setup)
+    invoice = billing.create_invoice(
+        InvoiceCreate(
+            patient_id=patient.id,
+            lines=[InvoiceLineCreate(description="Visit", quantity=1, unit_price_minor=1000)],
+        ),
+        current_user=admin,
+    )
+    billing.issue_invoice(invoice.id, current_user=admin)
+    invoice_id = invoice.id
+    setup.commit()
+    setup.close()
+
+    barrier = threading.Barrier(2)
+    results: dict[str, object] = {}
+
+    def _run(name: str) -> None:
+        session = raw_session_factory()
+        try:
+            local_admin = session.get(User, admin.id)
+            service = BillingService(session)
+            barrier.wait()
+            try:
+                if name == "void":
+                    service.void_invoice(invoice_id, current_user=local_admin)
+                else:
+                    service.post_payment(
+                        invoice_id,
+                        PaymentCreate(amount_minor=1000, method=PaymentMethod.CASH),
+                        current_user=local_admin,
+                    )
+                session.commit()
+                results[name] = "success"
+            except Exception as exc:  # noqa: BLE001 - recorded for the assertion
+                session.rollback()
+                results[name] = type(exc).__name__
+        finally:
+            session.close()
+
+    threads = [threading.Thread(target=_run, args=(name,)) for name in ("void", "pay")]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=15)
+
+    assert sorted(results) == ["pay", "void"], results
+    assert list(results.values()).count("success") == 1, results
+    verify = raw_session_factory()
+    verify_admin = verify.get(User, admin.id)
+    final = BillingService(verify).get_invoice(invoice_id, current_user=verify_admin)
+    payments = BillingService(verify).list_payments(
+        invoice_id, limit=10, offset=0, current_user=verify_admin
+    )[1]
+    verify.close()
+    if final.status.value == "void":
+        assert payments == 0, f"payment recorded on a void invoice: {results}"
+    else:
+        assert final.status.value == "paid" and payments == 1, results
+
+
 def test_unknown_invoice_returns_404(client: TestClient, admin_user: User) -> None:
     response = client.get(f"/api/v1/invoices/{uuid.uuid4()}", headers=auth_header(admin_user))
 

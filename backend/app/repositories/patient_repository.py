@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from sqlalchemy import func, literal_column, or_, select
 from sqlalchemy.orm import Session
@@ -39,7 +39,7 @@ class PatientRepository:
         return self._session.get(Patient, patient_id)
 
     def acquire_identity_lock(
-        self, *, last_name: str, date_of_birth: date | None, phone_number: str
+        self, *, last_name: str | None, date_of_birth: date | None, phone_number: str | None
     ) -> None:
         """Serialize registration of one identity tuple within this transaction.
 
@@ -183,10 +183,11 @@ class PatientRepository:
         self._session.refresh(patient)
         return patient
 
-    def update(self, patient: Patient, **fields: object) -> Patient:
-        for key, value in fields.items():
-            if value is not None:
-                setattr(patient, key, value)
+    def update(self, patient: Patient, changes: dict[str, Any]) -> Patient:
+        """Apply exactly the given changes; ``None`` clears an optional field."""
+
+        for key, value in changes.items():
+            setattr(patient, key, value)
         self._session.add(patient)
         self._session.flush()
         self._session.refresh(patient)

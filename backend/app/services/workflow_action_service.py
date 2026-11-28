@@ -39,7 +39,8 @@ effect did not commit and may be performed once.
 from __future__ import annotations
 
 import uuid
-from datetime import UTC
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
@@ -83,6 +84,7 @@ from app.services.communication_draft_service import CommunicationDraftService
 from app.services.patient_task_service import PatientTaskService
 from app.workflow_actions.approval import ApprovedActionSubject, WorkflowActionGate
 from app.workflow_actions.context import (
+    ActionParameters,
     CommunicationDraftParameters,
     FollowUpAppointmentParameters,
     PatientTaskParameters,
@@ -99,6 +101,11 @@ from app.workflow_actions.identity import advisory_lock_keys, logical_action_ide
 from app.workflow_actions.transitions import apply_status
 
 logger = get_logger(__name__)
+
+#: Suggested alternatives for a conflicting follow-up (AUD-029).
+_ALTERNATIVE_SLOT_COUNT = 3
+_ALTERNATIVE_STEP = timedelta(minutes=30)
+_ALTERNATIVE_SEARCH_STEPS = 96  # two days of 30-minute steps
 
 
 class WorkflowActionService:
@@ -202,7 +209,12 @@ class WorkflowActionService:
             if not inspect(execution).persistent:
                 raise
             try:
-                self._mark_failed(execution, exc, current_user=current_user)
+                self._mark_failed(
+                    execution,
+                    exc,
+                    current_user=current_user,
+                    alternatives=self._alternative_slots(subject.assigned_doctor_id, parameters),
+                )
             except DBAPIError as failure:
                 if not is_retryable_transaction_error(failure):
                     raise
@@ -239,7 +251,7 @@ class WorkflowActionService:
         *,
         action_type: WorkflowActionType,
         idempotency_key: str,
-        input_metadata: dict,
+        input_metadata: dict[str, Any],
         current_user: User,
     ) -> tuple[WorkflowActionExecution, bool]:
         existing = self._executions.get_by_natural_key(
@@ -321,17 +333,67 @@ class WorkflowActionService:
             execution.action_type.value,
         )
 
+    def _alternative_slots(
+        self, doctor_id: uuid.UUID, parameters: object
+    ) -> list[tuple[datetime, datetime]]:
+        """The doctor's next free slots of the requested length (AUD-029).
+
+        A conflicting follow-up used to fail with no way forward. Searches in
+        30-minute steps after the requested start, for up to two days, never in
+        the past, and checks each candidate exactly as booking would.
+        """
+
+        if not isinstance(parameters, FollowUpAppointmentParameters):
+            return []
+        start, end = parameters.scheduled_start, parameters.scheduled_end
+        duration = end - start
+        if duration <= timedelta(0):
+            return []
+        now = datetime.now(start.tzinfo or UTC)
+        found: list[tuple[datetime, datetime]] = []
+        candidate = start
+        for _ in range(_ALTERNATIVE_SEARCH_STEPS):
+            candidate += _ALTERNATIVE_STEP
+            if candidate < now:
+                continue
+            conflict = self._appointment_rows.find_overlapping(
+                doctor_id=doctor_id, scheduled_start=candidate, scheduled_end=candidate + duration
+            )
+            if conflict is None:
+                found.append((candidate, candidate + duration))
+                if len(found) == _ALTERNATIVE_SLOT_COUNT:
+                    break
+        return found
+
     def _mark_failed(
         self,
         execution: WorkflowActionExecution,
         exc: AppointmentOverlapError,
         *,
         current_user: User,
+        alternatives: list[tuple[datetime, datetime]] | None = None,
     ) -> None:
         apply_status(execution, WorkflowActionStatus.FAILED)
         execution.error_code = exc.error_code
-        execution.error_message = exc.message[:500]
-        execution.result_metadata = {}
+        message = exc.message
+        if alternatives:
+            # Shown by the existing action panel as-is; the structured list is
+            # in the response's ``alternative_slots``.
+            message += " Next free times for this doctor: " + "; ".join(
+                f"{begin:%d %b %Y %H:%M}-{finish:%H:%M} {begin:%Z}".rstrip()
+                for begin, finish in alternatives
+            )
+        execution.error_message = message[:500]
+        execution.result_metadata = (
+            {
+                "alternative_slots": [
+                    {"scheduled_start": begin.isoformat(), "scheduled_end": finish.isoformat()}
+                    for begin, finish in alternatives
+                ]
+            }
+            if alternatives
+            else {}
+        )
         self._audit_workflow(
             AuditAction.WORKFLOW_ACTION_FAILED,
             execution,
@@ -371,7 +433,7 @@ class WorkflowActionService:
         *,
         current_user: User,
         outcome: AuditOutcome = AuditOutcome.SUCCESS,
-        extra: dict | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> None:
         metadata: dict[str, object] = {
             "encounter_id": str(execution.encounter_id),
@@ -392,7 +454,7 @@ class WorkflowActionService:
         )
 
 
-def _parameters(request: WorkflowActionExecuteRequest):
+def _parameters(request: WorkflowActionExecuteRequest) -> ActionParameters:
     if isinstance(request, CreateFollowUpAppointmentRequest):
         return FollowUpAppointmentParameters(
             scheduled_start=request.scheduled_start,
@@ -434,7 +496,7 @@ def _key_parameters(parameters: object) -> dict[str, object]:
     raise WorkflowActionExecutionError()
 
 
-def _safe_input(parameters: object) -> dict:
+def _safe_input(parameters: object) -> dict[str, Any]:
     if isinstance(parameters, FollowUpAppointmentParameters):
         return {
             "scheduled_start": parameters.scheduled_start.astimezone(UTC).isoformat(),

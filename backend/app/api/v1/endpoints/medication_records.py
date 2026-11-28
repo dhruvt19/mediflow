@@ -14,14 +14,17 @@ medications" listing would need a separate authorization rule of its own.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
+from app.dependencies.access_audit import get_access_audit_service
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.rbac import require_any_role
 from app.dependencies.services import get_idempotency_service, get_medication_service
-from app.models.enums import MedicationStatus
+from app.models.enums import AuditAction, MedicationStatus
 from app.models.user import User
 from app.schemas.medication_record import (
     MedicationRecordCreate,
@@ -29,6 +32,7 @@ from app.schemas.medication_record import (
     MedicationRecordUpdate,
 )
 from app.schemas.pagination import Page, PaginationParams, pagination_params
+from app.services.access_audit_service import AccessAuditService
 from app.services.idempotency_service import IdempotencyService
 from app.services.medication_record_service import MedicationService
 
@@ -42,8 +46,8 @@ def record_medication(
     medication_service: MedicationService = Depends(get_medication_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         record = medication_service.record_medication(payload, current_user=current_user)
         body = MedicationRecordPublic.model_validate(record).model_dump(mode="json")
         return status.HTTP_201_CREATED, body
@@ -67,6 +71,7 @@ def list_medications(
     pagination: PaginationParams = Depends(pagination_params),
     current_user: User = Depends(require_any_role),
     medication_service: MedicationService = Depends(get_medication_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> Page[MedicationRecordPublic]:
     items, total = medication_service.list_medications(
         patient_id=patient_id,
@@ -74,6 +79,13 @@ def list_medications(
         offset=pagination.offset,
         current_user=current_user,
         status=medication_status,
+    )
+    access_audit.record_list(
+        actor=current_user,
+        action=AuditAction.PATIENT_MEDICATION_HISTORY_VIEWED,
+        entity_type="patient",
+        entity_id=patient_id,
+        result_count=len(items),
     )
     return Page(
         items=[MedicationRecordPublic.model_validate(item) for item in items],
@@ -88,8 +100,16 @@ def get_medication(
     record_id: uuid.UUID,
     current_user: User = Depends(require_any_role),
     medication_service: MedicationService = Depends(get_medication_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> MedicationRecordPublic:
     record = medication_service.get_medication(record_id, current_user=current_user)
+    access_audit.record_read(
+        actor=current_user,
+        action=AuditAction.MEDICATION_RECORD_VIEWED,
+        entity_type="medication_record",
+        entity_id=record.id,
+        metadata={"patient_id": str(record.patient_id)},
+    )
     return MedicationRecordPublic.model_validate(record)
 
 
@@ -101,8 +121,8 @@ def update_medication(
     medication_service: MedicationService = Depends(get_medication_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         record = medication_service.update_medication(record_id, payload, current_user=current_user)
         body = MedicationRecordPublic.model_validate(record).model_dump(mode="json")
         return status.HTTP_200_OK, body

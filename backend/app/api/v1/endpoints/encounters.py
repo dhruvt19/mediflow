@@ -8,19 +8,23 @@ where they are ``assigned_doctor_id`` (enforced in ``EncounterService``).
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
+from app.dependencies.access_audit import get_access_audit_service
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.orchestration import get_workflow_orchestration_service
 from app.dependencies.rbac import require_admin, require_any_role
 from app.dependencies.services import get_encounter_service, get_idempotency_service
-from app.models.enums import EncounterStatus
+from app.models.enums import AuditAction, EncounterStatus
 from app.models.user import User
 from app.schemas.encounter import EncounterCreate, EncounterPublic, EncounterStatusUpdate
 from app.schemas.pagination import Page, PaginationParams, pagination_params
 from app.schemas.workflow import WorkflowPublic
+from app.services.access_audit_service import AccessAuditService
 from app.services.encounter_service import EncounterService
 from app.services.idempotency_service import IdempotencyService
 from app.services.workflow_orchestration_service import WorkflowOrchestrationService
@@ -35,8 +39,8 @@ def create_encounter(
     encounter_service: EncounterService = Depends(get_encounter_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         encounter = encounter_service.create_encounter(payload, current_user=current_user)
         body = EncounterPublic.model_validate(encounter).model_dump(mode="json")
         return status.HTTP_201_CREATED, body
@@ -81,8 +85,16 @@ def get_encounter(
     encounter_id: uuid.UUID,
     current_user: User = Depends(require_any_role),
     encounter_service: EncounterService = Depends(get_encounter_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> EncounterPublic:
     encounter = encounter_service.get_scoped_encounter(encounter_id, current_user=current_user)
+    access_audit.record_read(
+        actor=current_user,
+        action=AuditAction.ENCOUNTER_VIEWED,
+        entity_type="encounter",
+        entity_id=encounter.id,
+        metadata={"patient_id": str(encounter.patient_id)},
+    )
     return EncounterPublic.model_validate(encounter)
 
 
@@ -114,8 +126,8 @@ def update_encounter_status(
     encounter_service: EncounterService = Depends(get_encounter_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         encounter = encounter_service.transition_status(
             encounter_id, payload.status, current_user=current_user
         )

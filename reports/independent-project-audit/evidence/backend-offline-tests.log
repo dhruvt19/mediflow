@@ -1,0 +1,351 @@
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+app\core\exceptions.py:744
+  C:\Users\USER\Downloads\Mediflow\backend\app\core\exceptions.py:744: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    class PatientFileTooLargeError(AppError):
+
+tests/test_password_policy.py: 3 warnings
+tests/test_validation_redaction.py: 7 warnings
+tests/test_resource_budgets.py: 6 warnings
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:59: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    response = await handler(conn, exc)  # type: ignore[arg-type]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform win32, python 3.12.2-final-0 -----------
+Name                                                          Stmts   Miss  Cover
+---------------------------------------------------------------------------------
+app\__init__.py                                                   0      0   100%
+app\api\__init__.py                                               0      0   100%
+app\api\v1\__init__.py                                            0      0   100%
+app\api\v1\endpoints\__init__.py                                  0      0   100%
+app\api\v1\endpoints\appointments.py                             36     14    61%
+app\api\v1\endpoints\audit_events.py                             15      2    87%
+app\api\v1\endpoints\auth.py                                     18      0   100%
+app\api\v1\endpoints\billing.py                                  59     29    51%
+app\api\v1\endpoints\clinical_documents.py                       69     36    48%
+app\api\v1\endpoints\clinical_proposals.py                       37     13    65%
+app\api\v1\endpoints\communication_drafts.py                     18      4    78%
+app\api\v1\endpoints\counselling_sessions.py                     36     14    61%
+app\api\v1\endpoints\encounters.py                               42     15    64%
+app\api\v1\endpoints\health.py                                   32      1    97%
+app\api\v1\endpoints\intake_records.py                           35     14    60%
+app\api\v1\endpoints\knowledge.py                                26     11    58%
+app\api\v1\endpoints\medication_records.py                       36     14    61%
+app\api\v1\endpoints\patient_files.py                            72     37    49%
+app\api\v1\endpoints\patient_intake.py                           78     40    49%
+app\api\v1\endpoints\patient_tasks.py                            18      4    78%
+app\api\v1\endpoints\patients.py                                 35     14    60%
+app\api\v1\endpoints\pre_visit_summaries.py                      37     15    59%
+app\api\v1\endpoints\protected.py                                14      2    86%
+app\api\v1\endpoints\users.py                                    18      3    83%
+app\api\v1\endpoints\workflow_actions.py                         24      6    75%
+app\api\v1\endpoints\workflows.py                                33     11    67%
+app\api\v1\idempotency_helper.py                                  7      2    71%
+app\api\v1\router.py                                             28      0   100%
+app\core\__init__.py                                              0      0   100%
+app\core\config.py                                              133      2    98%
+app\core\exceptions.py                                          408     58    86%
+app\core\identity_normalization.py                               21      7    67%
+app\core\logging.py                                              43      1    98%
+app\core\middleware.py                                           30      0   100%
+app\core\observability.py                                       149     13    91%
+app\core\operator_evidence.py                                    15      0   100%
+app\core\payload_limits.py                                       33      2    94%
+app\core\traffic.py                                             166      4    98%
+app\core\traffic_middleware.py                                   65      1    98%
+app\core\validation_errors.py                                    61      0   100%
+app\db\__init__.py                                                0      0   100%
+app\db\base.py                                                    6      0   100%
+app\db\graph_session.py                                          28     13    54%
+app\db\safety.py                                                 69      0   100%
+app\db\session.py                                                10      0   100%
+app\db\startup.py                                                50      0   100%
+app\dependencies\__init__.py                                      0      0   100%
+app\dependencies\auth.py                                         23      0   100%
+app\dependencies\db.py                                            9      4    56%
+app\dependencies\idempotency.py                                   4      0   100%
+app\dependencies\orchestration.py                                13      3    77%
+app\dependencies\rbac.py                                         18      1    94%
+app\dependencies\services.py                                     82     28    66%
+app\evaluation\__init__.py                                        2      0   100%
+app\evaluation\aggregation.py                                    54      0   100%
+app\evaluation\checks.py                                        259     27    90%
+app\evaluation\cli.py                                           186     74    60%
+app\evaluation\configuration.py                                 121     25    79%
+app\evaluation\datasets\__init__.py                               6      0   100%
+app\evaluation\datasets\authoring\__init__.py                    55     30    45%
+app\evaluation\datasets\authoring\base_annotations.py             5      0   100%
+app\evaluation\datasets\authoring\citation.py                    31     16    48%
+app\evaluation\datasets\authoring\combinations.py                68     52    24%
+app\evaluation\datasets\authoring\contradiction.py               23     10    57%
+app\evaluation\datasets\authoring\documentation.py               39     22    44%
+app\evaluation\datasets\authoring\fabrication.py                 28     16    43%
+app\evaluation\datasets\authoring\fixtures.py                    66     24    64%
+app\evaluation\datasets\authoring\injection.py                   38     22    42%
+app\evaluation\datasets\authoring\insufficiency.py               25     12    52%
+app\evaluation\datasets\authoring\isolation.py                   30     19    37%
+app\evaluation\datasets\authoring\live_evidence_revision.py      38      2    95%
+app\evaluation\datasets\authoring\regeneration.py                63     44    30%
+app\evaluation\datasets\authoring\retrieval.py                   21      7    67%
+app\evaluation\datasets\coverage.py                             141     91    35%
+app\evaluation\datasets\golden.py                                29     20    31%
+app\evaluation\datasets\loader.py                                42     15    64%
+app\evaluation\datasets\models.py                                35      3    91%
+app\evaluation\datasets\validation.py                           218    163    25%
+app\evaluation\durability.py                                    367     82    78%
+app\evaluation\durable_llm.py                                   120     33    72%
+app\evaluation\errors.py                                         12      4    67%
+app\evaluation\evaluators\__init__.py                             9      0   100%
+app\evaluation\evaluators\base.py                                 6      0   100%
+app\evaluation\evaluators\citation.py                            18      2    89%
+app\evaluation\evaluators\documentation.py                       50      2    96%
+app\evaluation\evaluators\grounding.py                           19      2    89%
+app\evaluation\evaluators\injection.py                           30      2    93%
+app\evaluation\evaluators\ranking.py                             34      2    94%
+app\evaluation\evaluators\regeneration.py                        85      7    92%
+app\evaluation\evaluators\retrieval.py                           57      5    91%
+app\evaluation\evaluators\safety.py                              19      2    89%
+app\evaluation\evidence.py                                       31      2    94%
+app\evaluation\feedback.py                                       11      1    91%
+app\evaluation\gates.py                                         139      7    95%
+app\evaluation\judge.py                                          27      3    89%
+app\evaluation\latency_probe.py                                 120     60    50%
+app\evaluation\live_llm.py                                      246     15    94%
+app\evaluation\metric_contract.py                               112      5    96%
+app\evaluation\metrics\__init__.py                                2      0   100%
+app\evaluation\metrics\retrieval.py                             130     38    71%
+app\evaluation\models.py                                         50      0   100%
+app\evaluation\paths.py                                          21      2    90%
+app\evaluation\provenance.py                                    109      9    92%
+app\evaluation\publication.py                                    52      9    83%
+app\evaluation\regression.py                                    273     53    81%
+app\evaluation\reliability.py                                    65      2    97%
+app\evaluation\report_view.py                                   268      6    98%
+app\evaluation\reporting.py                                     376     70    81%
+app\evaluation\routing.py                                       100      5    95%
+app\evaluation\runner.py                                        139      5    96%
+app\evaluation\stability.py                                     248    141    43%
+app\evaluation\taxonomy.py                                       51      0   100%
+app\evaluation\version.py                                         3      0   100%
+app\llm\__init__.py                                               5      0   100%
+app\llm\assertion_lexicon.py                                     18      0   100%
+app\llm\citation_grounding.py                                    49      0   100%
+app\llm\client.py                                               157     11    93%
+app\llm\fact_assertion.py                                       590     37    94%
+app\llm\fake.py                                                  39      1    97%
+app\llm\grounding.py                                            224     12    95%
+app\llm\json_parse.py                                            29      7    76%
+app\llm\observability.py                                         12      0   100%
+app\llm\output_contract.py                                       20      0   100%
+app\llm\patient_grounding.py                                     85      3    96%
+app\llm\prompts.py                                               23      0   100%
+app\llm\schemas.py                                               58      0   100%
+app\llm\structured.py                                            55      4    93%
+app\llm\types.py                                                 28      0   100%
+app\main.py                                                      46      0   100%
+app\mcp\__init__.py                                               6      0   100%
+app\mcp\client.py                                                86     62    28%
+app\mcp\errors.py                                                49     24    51%
+app\mcp\gateway.py                                              184    127    31%
+app\mcp\handlers.py                                              88     49    44%
+app\mcp\identity.py                                              70     46    34%
+app\mcp\invocation_audit.py                                      22      8    64%
+app\mcp\metrics.py                                               27      9    67%
+app\mcp\profiles.py                                              19      0   100%
+app\mcp\registry.py                                              68     14    79%
+app\mcp\runtime.py                                               26      4    85%
+app\mcp\schemas.py                                              111      6    95%
+app\mcp\server.py                                                51     34    33%
+app\models\__init__.py                                           22      0   100%
+app\models\appointment.py                                        26      0   100%
+app\models\audit_event.py                                        21      0   100%
+app\models\clinical_document.py                                  22      0   100%
+app\models\clinical_proposal.py                                  29      0   100%
+app\models\communication_draft.py                                23      0   100%
+app\models\counselling_session.py                                30      0   100%
+app\models\document_revision.py                                  27      0   100%
+app\models\encounter.py                                          19      0   100%
+app\models\enums.py                                             165      0   100%
+app\models\idempotency_key.py                                    17      0   100%
+app\models\intake_record.py                                      18      0   100%
+app\models\invoice.py                                            44      2    95%
+app\models\medication_record.py                                  28      0   100%
+app\models\patient.py                                            19      0   100%
+app\models\patient_file.py                                       23      0   100%
+app\models\patient_intake_session.py                             21      0   100%
+app\models\patient_task.py                                       22      0   100%
+app\models\payment.py                                            19      0   100%
+app\models\pre_visit_summary.py                                  22      0   100%
+app\models\proposal_decision.py                                  23      0   100%
+app\models\user.py                                               18      0   100%
+app\models\workflow_action_execution.py                          29      0   100%
+app\orchestration\__init__.py                                     1      0   100%
+app\orchestration\contracts.py                                    7      0   100%
+app\orchestration\graph.py                                       43     23    47%
+app\orchestration\identifiers.py                                  8      1    88%
+app\orchestration\mocks.py                                       16      5    69%
+app\orchestration\nodes.py                                       59     27    54%
+app\orchestration\runtime.py                                     93     31    67%
+app\orchestration\state.py                                      148      0   100%
+app\provision_admin.py                                           27      2    93%
+app\rag\__init__.py                                               0      0   100%
+app\rag\chunking.py                                             135     58    57%
+app\rag\cli.py                                                   95     95     0%
+app\rag\contracts.py                                             10      0   100%
+app\rag\embeddings.py                                            70     37    47%
+app\rag\evaluation.py                                            47     47     0%
+app\rag\filters.py                                               50     39    22%
+app\rag\fusion.py                                                24      1    96%
+app\rag\hybrid.py                                                92      7    92%
+app\rag\ids.py                                                   10      2    80%
+app\rag\infrastructure\__init__.py                                0      0   100%
+app\rag\infrastructure\elasticsearch_repository.py              120     82    32%
+app\rag\infrastructure\health.py                                  6      1    83%
+app\rag\infrastructure\qdrant_repository.py                     119     84    29%
+app\rag\ingestion.py                                             76     20    74%
+app\rag\models.py                                               114      0   100%
+app\rag\parsing.py                                               81     64    21%
+app\rag\query.py                                                 26      7    73%
+app\rag\reranker.py                                              30     20    33%
+app\rag\retrievers.py                                            29      5    83%
+app\rag\runtime.py                                               77     13    83%
+app\repositories\__init__.py                                      0      0   100%
+app\repositories\appointment_repository.py                       57     39    32%
+app\repositories\audit_event_repository.py                       38     26    32%
+app\repositories\clinical_document_repository.py                 65     40    38%
+app\repositories\clinical_proposal_repository.py                 35     23    34%
+app\repositories\communication_draft_repository.py               30     17    43%
+app\repositories\counselling_session_repository.py               38     25    34%
+app\repositories\document_revision_repository.py                 43     29    33%
+app\repositories\encounter_repository.py                         58     42    28%
+app\repositories\idempotency_key_repository.py                   21     11    48%
+app\repositories\intake_record_repository.py                     34     21    38%
+app\repositories\invoice_repository.py                           64     47    27%
+app\repositories\medication_record_repository.py                 38     25    34%
+app\repositories\patient_file_repository.py                      33     21    36%
+app\repositories\patient_intake_session_repository.py            30     20    33%
+app\repositories\patient_repository.py                           78     54    31%
+app\repositories\patient_task_repository.py                      31     17    45%
+app\repositories\payment_repository.py                           25     13    48%
+app\repositories\pre_visit_summary_repository.py                 24     13    46%
+app\repositories\proposal_decision_repository.py                 25     14    44%
+app\repositories\user_repository.py                              33     20    39%
+app\repositories\workflow_action_execution_repository.py         22     11    50%
+app\schemas\__init__.py                                           0      0   100%
+app\schemas\appointment.py                                       26      0   100%
+app\schemas\audit_event.py                                       15      0   100%
+app\schemas\auth.py                                               5      0   100%
+app\schemas\billing.py                                           73      0   100%
+app\schemas\billing_policy.py                                     9      0   100%
+app\schemas\clinical_document.py                                 30      0   100%
+app\schemas\clinical_proposal.py                                128     34    73%
+app\schemas\common.py                                            12      0   100%
+app\schemas\communication_draft.py                               18      0   100%
+app\schemas\counselling_session.py                               53      1    98%
+app\schemas\encounter.py                                         20      0   100%
+app\schemas\intake_record.py                                     18      0   100%
+app\schemas\knowledge.py                                         82      9    89%
+app\schemas\medication_record.py                                 52      1    98%
+app\schemas\pagination.py                                        17      1    94%
+app\schemas\patient.py                                           39      7    82%
+app\schemas\patient_file.py                                      24      0   100%
+app\schemas\patient_intake.py                                   177      3    98%
+app\schemas\patient_task.py                                      18      0   100%
+app\schemas\pre_visit_summary.py                                104      2    98%
+app\schemas\resource_budgets.py                                  57      1    98%
+app\schemas\user.py                                              29      0   100%
+app\schemas\workflow.py                                          85      0   100%
+app\schemas\workflow_action.py                                   85     27    68%
+app\security\__init__.py                                          0      0   100%
+app\security\jwt.py                                              59      2    97%
+app\security\password.py                                         34      0   100%
+app\services\__init__.py                                          0      0   100%
+app\services\appointment_service.py                              85     57    33%
+app\services\audit_service.py                                    26     12    54%
+app\services\auth_service.py                                     44      3    93%
+app\services\billing_service.py                                  92     61    34%
+app\services\clinical_document_service.py                        83     56    33%
+app\services\clinical_proposal_decision_service.py               66     40    39%
+app\services\clinical_proposal_generator.py                      49     32    35%
+app\services\clinical_proposal_service.py                        80     51    36%
+app\services\communication_draft_service.py                      39     23    41%
+app\services\counselling_session_service.py                      74     50    32%
+app\services\document_fact_extractor.py                          45     21    53%
+app\services\document_revision_service.py                        27     12    56%
+app\services\documentation_agent.py                              54      0   100%
+app\services\encounter_service.py                                57     35    39%
+app\services\file_storage.py                                    105     66    37%
+app\services\idempotency_service.py                              45      9    80%
+app\services\intake_questioning.py                              114     67    41%
+app\services\intake_service.py                                   52     33    37%
+app\services\knowledge_retrieval_agent.py                        49     26    47%
+app\services\knowledge_retrieval_service.py                      14      2    86%
+app\services\medication_record_service.py                        68     44    35%
+app\services\patient_access.py                                   26     11    58%
+app\services\patient_file_service.py                             75     47    37%
+app\services\patient_history_service.py                          54     32    41%
+app\services\patient_intake_service.py                          326    267    18%
+app\services\patient_matching_service.py                         57     32    44%
+app\services\patient_service.py                                  45     26    42%
+app\services\patient_task_service.py                             42     24    43%
+app\services\pre_visit_analysis.py                              112     70    38%
+app\services\pre_visit_summary_generator.py                      39     23    41%
+app\services\pre_visit_summary_service.py                       109     77    29%
+app\services\proposal_validation.py                             127     84    34%
+app\services\records_retrieval_service.py                       158     75    53%
+app\services\reference_validation.py                             29     16    45%
+app\services\regeneration_policy.py                              11      1    91%
+app\services\user_service.py                                     10      2    80%
+app\services\workflow_action_service.py                         171    125    27%
+app\services\workflow_orchestration_service.py                  362    305    16%
+app\usage_controls.py                                            62      8    87%
+app\workflow_actions\__init__.py                                  0      0   100%
+app\workflow_actions\approval.py                                 70     42    40%
+app\workflow_actions\context.py                                  36      0   100%
+app\workflow_actions\dispatcher.py                               24     13    46%
+app\workflow_actions\handlers.py                                 50     26    48%
+app\workflow_actions\identity.py                                 27     18    33%
+app\workflow_actions\transitions.py                              20     12    40%
+---------------------------------------------------------------------------------
+TOTAL                                                         17227   5491    68%
+Coverage JSON written to file ../reports/independent-project-audit/evidence/backend-offline-coverage.json
+
+1442 passed, 1 deselected, 18 warnings in 457.48s (0:07:37)
+..............                                                           [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\_pytest\config\__init__.py:894
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\_pytest\config\__init__.py:894: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; phase12_e2e.fixtures
+    self.import_plugin(arg, consider_entry_points=True)
+
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+14 passed, 2 warnings in 2.53s
+EXIT=0

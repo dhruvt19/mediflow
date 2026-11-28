@@ -16,6 +16,9 @@ from app.services.auth_service import AuthService
 def _service(user: User | None) -> AuthService:
     service = AuthService(MagicMock())
     service._users.get_by_email = MagicMock(return_value=user)  # noqa: SLF001
+    # Lockout bookkeeping (AUD-041) is covered by tests/test_login_lockout.py.
+    service._users.register_failed_login = MagicMock(return_value=None)  # noqa: SLF001
+    service._users.reset_failed_logins = MagicMock()  # noqa: SLF001
     return service
 
 

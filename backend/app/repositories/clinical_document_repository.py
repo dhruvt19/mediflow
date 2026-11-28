@@ -9,12 +9,14 @@ write actually landed or lost a race to a concurrent transition.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import datetime
 from typing import NamedTuple
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app.db.results import affected_rows
 from app.models.clinical_document import ClinicalDocument
 from app.models.encounter import Encounter
 from app.models.enums import ClinicalDocumentStatus, ClinicalDocumentType
@@ -91,7 +93,7 @@ class ClinicalDocumentRepository:
         )
         result = self._session.execute(statement)
         self._session.flush()
-        return result.rowcount == 1
+        return affected_rows(result) == 1
 
     def apply_transition(
         self,
@@ -125,7 +127,7 @@ class ClinicalDocumentRepository:
         )
         result = self._session.execute(statement)
         self._session.flush()
-        return result.rowcount == 1
+        return affected_rows(result) == 1
 
     def list_finalized_metadata_for_encounter(
         self, encounter_id: uuid.UUID, *, limit: int
@@ -177,6 +179,46 @@ class ClinicalDocumentRepository:
         )
         items = list(self._session.execute(statement).scalars().all())
         return items, total
+
+    def recent_for_encounters(
+        self, encounter_ids: Sequence[uuid.UUID], *, per_encounter: int
+    ) -> dict[uuid.UUID, tuple[list[ClinicalDocument], int]]:
+        """Up to ``per_encounter`` newest documents per encounter, plus each
+        encounter's total, in one query (AUD-044).
+
+        Window functions rank and count within each encounter, so the result
+        matches calling ``list_for_encounter(limit=per_encounter)`` for every
+        encounter - without one round trip (two queries) per encounter.
+        """
+
+        if not encounter_ids:
+            return {}
+        rank = (
+            func.row_number()
+            .over(
+                partition_by=ClinicalDocument.encounter_id,
+                order_by=(ClinicalDocument.created_at.desc(), ClinicalDocument.id.desc()),
+            )
+            .label("rank")
+        )
+        total = func.count().over(partition_by=ClinicalDocument.encounter_id).label("total")
+        ranked = (
+            select(ClinicalDocument.id.label("document_id"), rank, total)
+            .where(ClinicalDocument.encounter_id.in_(encounter_ids))
+            .subquery()
+        )
+        statement = (
+            select(ClinicalDocument, ranked.c.total)
+            .join(ranked, ranked.c.document_id == ClinicalDocument.id)
+            .where(ranked.c.rank <= per_encounter)
+            .order_by(ClinicalDocument.encounter_id, ranked.c.rank)
+        )
+        result: dict[uuid.UUID, tuple[list[ClinicalDocument], int]] = {}
+        for document, count in self._session.execute(statement):
+            documents, _ = result.get(document.encounter_id, ([], 0))
+            documents.append(document)
+            result[document.encounter_id] = (documents, int(count))
+        return result
 
     def list_scoped_by_status(
         self,

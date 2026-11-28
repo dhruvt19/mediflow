@@ -21,6 +21,7 @@ from app.llm.types import LlmRequest
 from app.schemas.clinical_proposal import ProposalKind
 from app.schemas.patient_intake import HistoricalFact
 from app.schemas.pre_visit_summary import HistoryBounds, InformationGap, SummaryConflict
+from app.services.evidence_bounds import join_within
 
 #: Second guard against a pathological prompt - history retrieval is already
 #: bounded by the 11B limits, and this caps what ever reaches the model.
@@ -84,7 +85,7 @@ def render_proposal_evidence(
             "Do not treat it as the patient's complete record."
         )
     lines.append("</RECORD_EVIDENCE>")
-    return "\n".join(lines)[:MAX_EVIDENCE_CHARS]
+    return join_within(lines, MAX_EVIDENCE_CHARS, closing="</RECORD_EVIDENCE>")
 
 
 def _fact_source_id(fact: HistoricalFact) -> str:
@@ -104,6 +105,11 @@ class ClinicalProposalGenerator:
 
     def __init__(self, llm_client: object) -> None:
         self._llm = llm_client
+        # Provenance read by ClinicalProposalService after ``generate`` (AUD-051):
+        # live proposals used to be stored with ``llm_model = null``.
+        self.provider_name: str | None = getattr(llm_client, "provider_name", None)
+        self.model_name: str | None = getattr(llm_client, "model_name", None)
+        self.prompt_sha256: str | None = None
 
     @property
     def prompt_version(self) -> str:
@@ -128,5 +134,9 @@ class ClinicalProposalGenerator:
             ),
             user_prompt=wrap_data_block("RECORD_EVIDENCE", evidence_payload),
         )
-        batch, _result = complete_structured(self._llm, request, ProposalDraftBatch)
+        batch, result = complete_structured(self._llm, request, ProposalDraftBatch)
+        # The model that actually answered, as reported by the provider.
+        self.model_name = result.model or self.model_name
+        self.provider_name = result.provider or self.provider_name
+        self.prompt_sha256 = result.prompt_sha256
         return batch

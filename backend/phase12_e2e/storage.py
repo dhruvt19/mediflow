@@ -22,7 +22,24 @@ CHECKPOINT_TABLES = (
     "checkpoint_blobs",
     "checkpoint_writes",
 )
-ALEMBIC_HEAD = "5a1f8c3b7d29"
+
+
+def _expected_alembic_head() -> str:
+    """The single migration head this code expects (read from alembic/versions).
+
+    A hard-coded revision went stale with every new migration and stopped
+    every connected suite. Storage must be at exactly the head of the code
+    under test: an older protected database fails closed, as it should.
+    """
+    from app.db.startup import expected_schema_heads
+
+    heads = expected_schema_heads()
+    if len(heads) != 1:
+        raise RuntimeError(f"Expected one Alembic head, found {sorted(heads)}")
+    return next(iter(heads))
+
+
+ALEMBIC_HEAD = _expected_alembic_head()
 
 
 @dataclass(frozen=True)
@@ -186,9 +203,12 @@ class OwnedRecords:
         from app.db.base import Base
 
         with session_factory() as session:
+            # Ownership is tracked by UUID ``id``. Tables keyed otherwise (e.g.
+            # revoked_access_tokens, keyed by jti) are not cleanup-eligible records.
             baseline = {
                 table.name: set(session.scalars(select(table.c.id)))
                 for table in Base.metadata.sorted_tables
+                if "id" in table.c
             }
         return cls(session_factory, baseline)
 

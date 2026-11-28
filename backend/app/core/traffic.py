@@ -3,8 +3,13 @@
 SQLite transactions serialize workers on the same local filesystem. This is
 not a multi-host backend. Counters contain HMAC identities, never patient data.
 Every provider attempt consumes one daily call credit, even on uncertain
-failure. Credits are not money or tokens and are never refunded. Unknown
-provider outcomes retain their concurrency slot until operator reconciliation.
+failure. Credits are not money or tokens and are never refunded. An unknown
+provider outcome holds its concurrency slot for the whole lease window
+(``provider_lease_seconds``, far longer than the LLM client timeout), so a call
+that may still be running at the provider is never doubled up. After the
+window the slot is free again: a single timeout must not disable AI for good
+(independent audit AUD-004). The expired lease stays recorded, is still listed
+by ``status()`` and can still be reconciled by the operator; its credit stays spent.
 """
 
 from __future__ import annotations
@@ -202,9 +207,12 @@ class TrafficControls:
         now = int(self.clock())
         identity = self.identity("provider", subject)
         with self.transaction() as db:
-            total = db.execute("SELECT count(*) FROM leases").fetchone()[0]
+            # Only leases inside their window occupy a slot (see module docstring).
+            total = db.execute("SELECT count(*) FROM leases WHERE expires > ?", (now,)).fetchone()[
+                0
+            ]
             owned = db.execute(
-                "SELECT count(*) FROM leases WHERE subject=?", (identity,)
+                "SELECT count(*) FROM leases WHERE subject=? AND expires > ?", (identity, now)
             ).fetchone()[0]
             if total >= s.provider_concurrency or owned >= s.provider_user_concurrency:
                 raise TrafficRejected()
@@ -300,8 +308,13 @@ class TrafficControls:
             raise TrafficUnavailable() from None
 
     def readiness(self) -> bool:
-        """Report uncertain capacity without mutating historical quota counters."""
-        return not any(lease["uncertain"] or lease["expired"] for lease in self.status())
+        """Not ready while an uncertain call may still be running at the provider.
+
+        Read-only: never mutates quota counters or leases. Expired uncertain
+        leases no longer hold capacity, so they do not keep the service
+        unready forever; ``status()`` still lists them for reconciliation.
+        """
+        return not any(lease["uncertain"] and not lease["expired"] for lease in self.status())
 
 
 def enabled(settings: Settings) -> bool:

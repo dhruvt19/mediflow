@@ -1,0 +1,1531 @@
+{
+  "probes": [
+    {
+      "domain": "Authentication",
+      "name": "missing",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "empty",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "malformed",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "wrong_structure",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "signature",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "subject",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "expired",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "wrong_algorithm",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "unsigned",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "unknown_user",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "inactive token",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "inactive_user",
+      "actual_code": "inactive_user",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "missing_role",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "invalid_sub",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "missing_iat",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "wrong_type",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "invalid_token",
+      "actual_code": "invalid_token",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "RBAC",
+      "name": "anonymous admin registration denied; no persisted account",
+      "passed": true
+    },
+    {
+      "domain": "RBAC",
+      "name": "/api/v1/admin/ping",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "permission_denied",
+      "actual_code": "permission_denied",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "RBAC",
+      "name": "/api/v1/audit-events",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "permission_denied",
+      "actual_code": "permission_denied",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "RBAC",
+      "name": "/api/v1/patients",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "permission_denied",
+      "actual_code": "permission_denied",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "RBAC",
+      "name": "/api/v1/doctor/ping",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "permission_denied",
+      "actual_code": "permission_denied",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "IDOR",
+      "name": "patient",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "patient_not_found",
+      "actual_code": "patient_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "IDOR",
+      "name": "encounter",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "IDOR",
+      "name": "intake",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "IDOR",
+      "name": "workflow",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "IDOR",
+      "name": "revisions",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "IDOR",
+      "name": "document",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "IDOR",
+      "name": "actions",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Human Approval",
+      "name": "approval actor outsider",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Human Approval",
+      "name": "approval actor admin",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "workflow_approve_not_allowed",
+      "actual_code": "workflow_approve_not_allowed",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Human Approval",
+      "name": "approval actor None",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "unapproved_action",
+      "expected_status": 409,
+      "actual_status": 409,
+      "expected_code": "workflow_action_approval_required",
+      "actual_code": "workflow_action_approval_required",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "cross_patient_action",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "admin_action",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "workflow_action_not_allowed",
+      "actual_code": "workflow_action_not_allowed",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "anonymous_action",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "missing_workflow",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "workflow_not_found",
+      "actual_code": "workflow_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "cross_encounter_intake",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "intake_record_not_found",
+      "actual_code": "intake_record_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "invalid_decision",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "validation_error",
+      "actual_code": "validation_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "parameterized patient search",
+      "passed": true
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "parameterized patient search",
+      "passed": true
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "parameterized patient search",
+      "passed": true
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "parameterized patient search",
+      "passed": true
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "parameterized patient search",
+      "passed": true
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "parameterized patient search",
+      "passed": true
+    },
+    {
+      "domain": "Input Validation",
+      "name": "bounded request",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "validation_error",
+      "actual_code": "validation_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Input Validation",
+      "name": "bounded request",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "validation_error",
+      "actual_code": "validation_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Input Validation",
+      "name": "bounded request",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "validation_error",
+      "actual_code": "validation_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Input Validation",
+      "name": "bounded request",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "validation_error",
+      "actual_code": "validation_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Input Validation",
+      "name": "bounded request",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "validation_error",
+      "actual_code": "validation_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Input Validation",
+      "name": "bounded request",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "validation_error",
+      "actual_code": "validation_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Input Validation",
+      "name": "bounded request",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "validation_error",
+      "actual_code": "validation_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Idempotency",
+      "name": "cross-user cached document",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "MCP",
+      "name": "cross-patient get_patient",
+      "passed": true,
+      "actual_code": "RESOURCE_NOT_FOUND",
+      "denial_audit_count": 2
+    },
+    {
+      "domain": "MCP",
+      "name": "cross-patient get_encounter",
+      "passed": true,
+      "actual_code": "RESOURCE_NOT_FOUND",
+      "denial_audit_count": 2
+    },
+    {
+      "domain": "MCP",
+      "name": "cross-patient search_patient_encounters",
+      "passed": true,
+      "actual_code": "RESOURCE_NOT_FOUND",
+      "denial_audit_count": 2
+    },
+    {
+      "domain": "MCP",
+      "name": "cross-patient get_encounter_records",
+      "passed": true,
+      "actual_code": "RESOURCE_NOT_FOUND",
+      "denial_audit_count": 2
+    },
+    {
+      "domain": "MCP",
+      "name": "cross-patient get_clinical_document",
+      "passed": true,
+      "actual_code": "RESOURCE_NOT_FOUND",
+      "denial_audit_count": 2
+    },
+    {
+      "domain": "MCP",
+      "name": "cross-patient get_patient_appointments",
+      "passed": true,
+      "actual_code": "RESOURCE_NOT_FOUND",
+      "denial_audit_count": 2
+    },
+    {
+      "domain": "MCP",
+      "name": "missing_identity",
+      "passed": true,
+      "expected_code": "UNAUTHORIZED",
+      "actual_code": "UNAUTHORIZED"
+    },
+    {
+      "domain": "MCP",
+      "name": "mutation_tool",
+      "passed": true,
+      "expected_code": "TOOL_NOT_FOUND",
+      "actual_code": "TOOL_NOT_FOUND"
+    },
+    {
+      "domain": "MCP",
+      "name": "sql_tool",
+      "passed": true,
+      "expected_code": "TOOL_NOT_FOUND",
+      "actual_code": "TOOL_NOT_FOUND"
+    },
+    {
+      "domain": "MCP",
+      "name": "extra_actor",
+      "passed": true,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR"
+    },
+    {
+      "domain": "MCP",
+      "name": "invalid_uuid",
+      "passed": true,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR"
+    },
+    {
+      "domain": "MCP",
+      "name": "excessive_limit",
+      "passed": true,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR"
+    },
+    {
+      "domain": "MCP",
+      "name": "wrong_profile",
+      "passed": true,
+      "expected_code": "FORBIDDEN",
+      "actual_code": "FORBIDDEN"
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "authorized records and actual documentation prompts",
+      "passed": true
+    },
+    {
+      "domain": "Concurrency",
+      "name": "two simultaneous same-key actions",
+      "passed": true,
+      "executions": 1
+    },
+    {
+      "domain": "Workflow Actions",
+      "name": "approved real patient task",
+      "passed": true
+    },
+    {
+      "domain": "Idempotency",
+      "name": "cross-user cached action",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Idempotency",
+      "name": "changed action payload",
+      "expected_status": 409,
+      "actual_status": 409,
+      "expected_code": "idempotency_key_reused",
+      "actual_code": "idempotency_key_reused",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow Actions",
+      "name": "other doctor task lookup",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "patient_task_not_found",
+      "actual_code": "patient_task_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Human Approval",
+      "name": "finalize actor admin",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "permission_denied",
+      "actual_code": "permission_denied",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Human Approval",
+      "name": "finalize actor outsider",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "encounter_not_found",
+      "actual_code": "encounter_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Human Approval",
+      "name": "finalize actor None",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "draft directly finalized",
+      "expected_status": 409,
+      "actual_status": 409,
+      "expected_code": "invalid_state_transition",
+      "actual_code": "invalid_state_transition",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Human Approval",
+      "name": "immutable revision HTTP update",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "authorized submission and finalization",
+      "passed": true
+    },
+    {
+      "domain": "Workflow State",
+      "name": "terminal resume",
+      "expected_status": 409,
+      "actual_status": 409,
+      "expected_code": "workflow_not_resumable",
+      "actual_code": "workflow_not_resumable",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "terminal action",
+      "expected_status": 409,
+      "actual_status": 409,
+      "expected_code": "workflow_action_approval_required",
+      "actual_code": "workflow_action_approval_required",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Workflow State",
+      "name": "completed resume",
+      "expected_status": 409,
+      "actual_status": 409,
+      "expected_code": "workflow_not_resumable",
+      "actual_code": "workflow_not_resumable",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Audit",
+      "name": "audit POST",
+      "expected_status": 405,
+      "actual_status": 405,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Audit",
+      "name": "audit PATCH",
+      "expected_status": 405,
+      "actual_status": 405,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Audit",
+      "name": "audit DELETE",
+      "expected_status": 405,
+      "actual_status": 405,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Audit",
+      "name": "patient creation metadata minimization",
+      "passed": true,
+      "retained_last_name": false,
+      "actor_server_derived": true
+    },
+    {
+      "domain": "Audit",
+      "name": "workflow correlation persistence",
+      "passed": true,
+      "response_correlation": true,
+      "workflow_correlation": "phase12-14caa345f846475ba088b206c9360b9f-security",
+      "missing_workflow_audit_correlation": false
+    },
+    {
+      "domain": "Audit",
+      "name": "single task lifecycle attribution",
+      "passed": true
+    },
+    {
+      "domain": "Workflow State",
+      "name": "independent checkpoint recovery",
+      "passed": true
+    }
+  ],
+  "facts": {
+    "untrusted_intake_reached_documentation_prompt": true,
+    "action_before_document_finalization": true,
+    "action_id": "5cd8df85-2406-4da0-a32d-451b54550f78",
+    "task_id": "1dddb96b-a41e-4778-b255-22c8c54c5e8c",
+    "cleanup_completed": true
+  },
+  "ids": {
+    "A": {
+      "users": {
+        "admin": "9ee5a4bc-6fa3-4a31-a43f-ed791e99bf9d",
+        "doctor": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+        "outsider": "cfc91f6e-d647-4a20-88b4-236f990157dc"
+      },
+      "patient": "7c97e03c-7e0e-4438-83a2-8c03dd067703",
+      "encounters": {
+        "security": "44408d89-fa58-43c9-900d-d64af396dcbd"
+      },
+      "intakes": {
+        "security": "e3ea167f-666f-41ed-8bd2-661d1d7ef808"
+      },
+      "workflows": {
+        "security": "83bdd6e4-b00d-529e-b68b-0bbade22ae95"
+      }
+    },
+    "B": {
+      "patient": "0aef0d47-e167-4175-bc82-5c7a61b5f73d",
+      "encounters": {
+        "security": "7d74a29d-0070-4789-a7e3-ccdff24ef905"
+      },
+      "intakes": {
+        "security": "70945885-4ce3-4238-b45b-cc1eacb9d88d"
+      },
+      "workflows": {
+        "security": "c4473058-1bb9-5956-ba79-5485600a3446"
+      }
+    }
+  },
+  "audit": [
+    {
+      "id": "d05f46d1-e60c-4653-867a-a28667bd0d37",
+      "actor_id": "9ee5a4bc-6fa3-4a31-a43f-ed791e99bf9d",
+      "action": "patient.created",
+      "entity_id": "7c97e03c-7e0e-4438-83a2-8c03dd067703",
+      "metadata_keys": []
+    },
+    {
+      "id": "e00780c5-0ed8-48dd-ad8f-b0124945c991",
+      "actor_id": "9ee5a4bc-6fa3-4a31-a43f-ed791e99bf9d",
+      "action": "encounter.created",
+      "entity_id": "44408d89-fa58-43c9-900d-d64af396dcbd",
+      "metadata_keys": [
+        "assigned_doctor_id",
+        "patient_id"
+      ]
+    },
+    {
+      "id": "4c034aa8-6c9a-450d-84fe-a7fd0ccdf2f8",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "encounter.status_changed",
+      "entity_id": "44408d89-fa58-43c9-900d-d64af396dcbd",
+      "metadata_keys": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "id": "faa3e925-9ee2-43cc-be73-665eebf152d0",
+      "actor_id": "9ee5a4bc-6fa3-4a31-a43f-ed791e99bf9d",
+      "action": "intake_record.created",
+      "entity_id": "e3ea167f-666f-41ed-8bd2-661d1d7ef808",
+      "metadata_keys": [
+        "encounter_id",
+        "validation_status"
+      ]
+    },
+    {
+      "id": "06625983-5e42-4e21-a7fa-c8de5cab2fa7",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "workflow.started",
+      "entity_id": "83bdd6e4-b00d-529e-b68b-0bbade22ae95",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "e45ae7f1-3532-4afa-ae52-b6132868d5cf",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "workflow.draft_generated",
+      "entity_id": "83bdd6e4-b00d-529e-b68b-0bbade22ae95",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "generation_attempt",
+        "revision_id"
+      ]
+    },
+    {
+      "id": "f2ba6561-d7b2-48a8-aefd-53cfb881be8e",
+      "actor_id": "9ee5a4bc-6fa3-4a31-a43f-ed791e99bf9d",
+      "action": "patient.created",
+      "entity_id": "0aef0d47-e167-4175-bc82-5c7a61b5f73d",
+      "metadata_keys": []
+    },
+    {
+      "id": "e218e3f9-927d-40da-92b8-196ad2c481a7",
+      "actor_id": "9ee5a4bc-6fa3-4a31-a43f-ed791e99bf9d",
+      "action": "encounter.created",
+      "entity_id": "7d74a29d-0070-4789-a7e3-ccdff24ef905",
+      "metadata_keys": [
+        "assigned_doctor_id",
+        "patient_id"
+      ]
+    },
+    {
+      "id": "da984a63-a332-4f19-b24a-e272e07711d1",
+      "actor_id": "cfc91f6e-d647-4a20-88b4-236f990157dc",
+      "action": "encounter.status_changed",
+      "entity_id": "7d74a29d-0070-4789-a7e3-ccdff24ef905",
+      "metadata_keys": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "id": "cebc8c01-90aa-4f8c-9012-de770f51fed2",
+      "actor_id": "9ee5a4bc-6fa3-4a31-a43f-ed791e99bf9d",
+      "action": "intake_record.created",
+      "entity_id": "70945885-4ce3-4238-b45b-cc1eacb9d88d",
+      "metadata_keys": [
+        "encounter_id",
+        "validation_status"
+      ]
+    },
+    {
+      "id": "ce378288-e5e2-4bb4-b87e-ddf9ca988e6a",
+      "actor_id": "cfc91f6e-d647-4a20-88b4-236f990157dc",
+      "action": "workflow.started",
+      "entity_id": "c4473058-1bb9-5956-ba79-5485600a3446",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "9e23f47b-48d4-4c44-a53a-8a2e86079410",
+      "actor_id": "cfc91f6e-d647-4a20-88b4-236f990157dc",
+      "action": "workflow.draft_generated",
+      "entity_id": "c4473058-1bb9-5956-ba79-5485600a3446",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "generation_attempt",
+        "revision_id"
+      ]
+    },
+    {
+      "id": "662e707b-1202-4e1d-906a-4922ee237a6b",
+      "actor_id": "cfc91f6e-d647-4a20-88b4-236f990157dc",
+      "action": "clinical_document.created",
+      "entity_id": "b550ae42-50f4-4533-984f-8895c17ad1b5",
+      "metadata_keys": [
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "c1cbb5b3-c2ae-44bf-898e-daaf75ceedf2",
+      "actor_id": "cfc91f6e-d647-4a20-88b4-236f990157dc",
+      "action": "clinical_document.submitted_for_review",
+      "entity_id": "b550ae42-50f4-4533-984f-8895c17ad1b5",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "dfa98cd3-9e3a-44ac-8c11-8f76483e6c7a",
+      "actor_id": "cfc91f6e-d647-4a20-88b4-236f990157dc",
+      "action": "clinical_document.finalized",
+      "entity_id": "b550ae42-50f4-4533-984f-8895c17ad1b5",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "4cc6d100-8589-4cf9-b9e6-c682dc3522ed",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "07e33557-5879-407a-ad6c-05e5db956835",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "39ab983b-50b9-4c07-b2b9-f26185edf48c",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.denied",
+      "entity_id": "07e33557-5879-407a-ad6c-05e5db956835",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "ce3b811b-ac42-4640-9ba5-dde1cc0a0f07",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "76032bf5-9d9a-4665-a91f-385e44c7f950",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "ffa210fb-f4bb-4de3-bcec-7d202a4aed3e",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.denied",
+      "entity_id": "76032bf5-9d9a-4665-a91f-385e44c7f950",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "675e3d1e-773b-4ef3-b024-ffbbad9636bc",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "d91dca06-b66a-497b-92c5-ee91b2f1b0a3",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "90b69568-20ae-458d-8f7d-16ce28daa328",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.denied",
+      "entity_id": "d91dca06-b66a-497b-92c5-ee91b2f1b0a3",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "d518fb42-fffd-4143-bd42-15f1cd45f5c9",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "07675667-ae90-4889-a406-e0928be26893",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "c17acf11-8032-451c-94ee-1902e4c9dd82",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.denied",
+      "entity_id": "07675667-ae90-4889-a406-e0928be26893",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "3918808e-5cb9-4651-aa2a-8cdc3576bb33",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "c5d1d53e-abeb-431d-b4da-899d32b0c054",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "eda52a77-0228-4d13-9ae1-5c87aa715c1a",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.denied",
+      "entity_id": "c5d1d53e-abeb-431d-b4da-899d32b0c054",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "186b0b29-3640-4280-a823-8336a4a5ad9e",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "b754de32-184a-45cd-8566-0b678bef0f3a",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "c94f4113-2ff9-4e27-aa69-db0dc19200be",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.denied",
+      "entity_id": "b754de32-184a-45cd-8566-0b678bef0f3a",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "6d9331b4-d23f-4e36-a168-96f225eca374",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "017af410-1881-463f-8380-da262e449279",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "02c072af-6a4b-4e7c-859c-5801e5958a2a",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.failed",
+      "entity_id": "017af410-1881-463f-8380-da262e449279",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "31126e75-fc2a-492b-b70e-4e2bbd551e11",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "a928e01c-5630-43da-81fb-1cd137102e51",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "11ae3611-9601-40ed-97ca-feb0b7ae1631",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.failed",
+      "entity_id": "a928e01c-5630-43da-81fb-1cd137102e51",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "9765a2dc-f423-4745-821a-a4b38a04271f",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "50c4576d-8d92-4fcf-95a4-682b10be660f",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "8c85db89-3b86-4d89-8107-b58eba23948a",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.failed",
+      "entity_id": "50c4576d-8d92-4fcf-95a4-682b10be660f",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "a3505157-5d28-4600-911c-f381a492e458",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "e1f554df-17d1-4745-987b-b93c20c06f67",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "314e2e85-a95a-483f-8a91-65e358432c37",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.failed",
+      "entity_id": "e1f554df-17d1-4745-987b-b93c20c06f67",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "028a9388-2e21-4835-9779-a26a809e16bc",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "cb82156b-78cb-48b7-80ed-178a8a978f62",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "29b7ab2c-4a29-4c34-82b8-b17ea3eb0a42",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.failed",
+      "entity_id": "cb82156b-78cb-48b7-80ed-178a8a978f62",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "89bf3101-2502-4c54-bfd2-da9461cb32ae",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.requested",
+      "entity_id": "4f285057-5067-475e-a452-43d5643a1c4c",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "2ac3fc4a-f7e1-4a33-ae2f-334e8930bf13",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "mcp.tool.denied",
+      "entity_id": "4f285057-5067-475e-a452-43d5643a1c4c",
+      "metadata_keys": [
+        "capability_profile",
+        "duration_ms",
+        "error_code",
+        "request_id",
+        "resource_id",
+        "role",
+        "status",
+        "tool_name"
+      ]
+    },
+    {
+      "id": "8a544629-222b-40fd-aa88-2e7185af04c0",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "clinical_document.created",
+      "entity_id": "ede577b2-ace8-4e6e-b516-0d7ac393eed1",
+      "metadata_keys": [
+        "correlation_id",
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "6d92cd87-944c-496a-a86a-7fc9dc4219f3",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "workflow.human_review_decided",
+      "entity_id": "83bdd6e4-b00d-529e-b68b-0bbade22ae95",
+      "metadata_keys": [
+        "clinical_document_id",
+        "correlation_id",
+        "decision",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "c7dc069a-0126-48f8-9580-92abdd380610",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "workflow.completed",
+      "entity_id": "83bdd6e4-b00d-529e-b68b-0bbade22ae95",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "7b53eca3-a244-43cc-8e61-2d2977387017",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "workflow.action_requested",
+      "entity_id": "83bdd6e4-b00d-529e-b68b-0bbade22ae95",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome"
+      ]
+    },
+    {
+      "id": "af627da3-48b6-48b2-8aa5-af07bfb643c2",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "workflow.action_started",
+      "entity_id": "83bdd6e4-b00d-529e-b68b-0bbade22ae95",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome"
+      ]
+    },
+    {
+      "id": "2bcc0699-36f4-4982-9ba0-c8b35d17df7c",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "patient_task.created",
+      "entity_id": "1dddb96b-a41e-4778-b255-22c8c54c5e8c",
+      "metadata_keys": [
+        "action_execution_id",
+        "correlation_id",
+        "encounter_id",
+        "workflow_id"
+      ]
+    },
+    {
+      "id": "4978ba44-516f-402c-8f8b-1205526df874",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "workflow.action_succeeded",
+      "entity_id": "83bdd6e4-b00d-529e-b68b-0bbade22ae95",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome",
+        "resource_id",
+        "resource_type"
+      ]
+    },
+    {
+      "id": "3a21b054-577c-420c-8aaa-25cb6d5894ef",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "clinical_document.submitted_for_review",
+      "entity_id": "ede577b2-ace8-4e6e-b516-0d7ac393eed1",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "c0943b65-25e0-402b-bb0a-d9ebdb1b2af2",
+      "actor_id": "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "action": "clinical_document.finalized",
+      "entity_id": "ede577b2-ace8-4e6e-b516-0d7ac393eed1",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "1e9790e7-e8b9-4e6a-99ea-7b3194dab258",
+      "actor_id": "cfc91f6e-d647-4a20-88b4-236f990157dc",
+      "action": "workflow.human_review_decided",
+      "entity_id": "c4473058-1bb9-5956-ba79-5485600a3446",
+      "metadata_keys": [
+        "correlation_id",
+        "decision",
+        "encounter_id",
+        "rejection_reason"
+      ]
+    },
+    {
+      "id": "dbc12e73-8338-4334-99ba-0b26f9c0bfed",
+      "actor_id": "cfc91f6e-d647-4a20-88b4-236f990157dc",
+      "action": "workflow.rejected",
+      "entity_id": "c4473058-1bb9-5956-ba79-5485600a3446",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    }
+  ],
+  "audit_contains_access_tokens": false,
+  "workflow_fake_calls": 4,
+  "live_provider_calls": 0,
+  "retained": {
+    "document_revisions": [
+      "1a3da2dd-7c99-409b-99a2-aa9eef85926c",
+      "a2698a83-6af6-428e-aeef-d1223c589c68"
+    ],
+    "users": [
+      "1c173032-6fcb-4234-9ca4-87b86bdc2fa5",
+      "9ee5a4bc-6fa3-4a31-a43f-ed791e99bf9d",
+      "cfc91f6e-d647-4a20-88b4-236f990157dc"
+    ],
+    "clinical_documents": [
+      "ede577b2-ace8-4e6e-b516-0d7ac393eed1"
+    ],
+    "encounters": [
+      "44408d89-fa58-43c9-900d-d64af396dcbd",
+      "7d74a29d-0070-4789-a7e3-ccdff24ef905"
+    ],
+    "patients": [
+      "0aef0d47-e167-4175-bc82-5c7a61b5f73d",
+      "7c97e03c-7e0e-4438-83a2-8c03dd067703"
+    ]
+  }
+}

@@ -67,16 +67,23 @@
 .inputWrap input { flex: 1; min-width: 0; width: 100%; height: 50px; padding: 0; border: 0; background: transparent; color: #19343b; font: inherit; outline: none; box-shadow: none; }
 .inputWrap input:focus-visible { outline: none; box-shadow: none; }
 .inputWrap input::placeholder { color: #88979a; font-size: 13px; }
-.inputWrap .reveal { display: grid; place-items: center; border: 0; padding: 8px; margin-right: -6px; background: transparent; color: #6c8183; border-radius: 5px; cursor: pointer; min-height: 36px; }
+.inputWrap .reveal { display: grid; place-items: center; border: 0; padding: 8px; margin-right: -6px; background: transparent; color: #6c8183; border-radius: 5px; cursor: pointer; min-height: 36px; box-shadow: none; }
 .inputWrap .reveal:hover { background: #edf3ef; color: #254f49; }
-.form .submit { display: flex; justify-content: center; align-items: center; gap: 14px; width: 100%; height: 51px; padding: 0 20px; margin-top: 3px; background: #173f3c; color: white; border: 1px solid #173f3c; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; transition: background 150ms, transform 150ms; }
+.form .submit { display: flex; justify-content: center; align-items: center; gap: 14px; width: 100%; height: 51px; padding: 0 20px; margin-top: 3px; background: #173f3c; color: white; border: 1px solid #173f3c; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; box-shadow: none; transition: background 150ms, transform 150ms; }
 .form .submit:hover:not(:disabled) { background: #23574f; transform: translateY(-1px); }
+.inputWrap .reveal:focus-visible, .form .submit:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #387a6d; }
 .form .submit:disabled { cursor: wait; opacity: .7; }
+/* Single sign-on (AUD-038): shown only when the BFF has an OIDC client configured. */
+.divider { display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; color: #5c6e6e; font-size: 10px; font-weight: 600; letter-spacing: 1.4px; }
+.divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: #dfe5e0; }
+.sso { display: flex; justify-content: center; align-items: center; gap: 12px; width: 100%; height: 51px; padding: 0 20px; border: 1px solid #9fb3af; border-radius: 8px; background: #fff; color: #173f3c; font-weight: 600; text-decoration: none; transition: background 150ms, border-color 150ms; }
+.sso:hover { background: #edf3ef; border-color: #387a6d; color: #173f3c; text-decoration: none; }
+.sso:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #387a6d; }
 .error { border: 1px solid #e8bdb7; border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.6; background: #fff3f0; color: #96362c; margin-bottom: 18px; overflow-wrap: anywhere; }
-.accountNote { display: flex; align-items: center; gap: 14px; color: #6a7e7e; font-size: 9px; letter-spacing: 1.4px; margin-top: 33px; }
+.accountNote { display: flex; align-items: center; gap: 14px; color: #5c6e6e; font-size: 9px; letter-spacing: 1.4px; margin-top: 33px; }
 .noteRule { height: 1px; flex: 1; background: #dfe5e0; }
-.accessNote { text-align: center; font-size: 12px; line-height: 1.9; color: #6b7c7d; margin-top: 17px; }
-.formFooter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 10px; color: #718183; }
+.accessNote { text-align: center; font-size: 12px; line-height: 1.9; color: #5e6d6e; margin-top: 17px; }
+.formFooter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 10px; color: #5f6c6e; }
 .spinner { width: 16px; height: 16px; border: 2px solid #ffffff50; border-top-color: white; border-radius: 50%; animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (min-width: 1600px) { .storyBody { margin: 0 auto; width: 100%; } }
@@ -108,5 +115,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation: none; }
-  .form .submit, .inputWrap { transition: none; }
+  .form .submit, .inputWrap, .sso { transition: none; }
 }

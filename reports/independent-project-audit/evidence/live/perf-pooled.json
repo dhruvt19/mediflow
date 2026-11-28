@@ -1,0 +1,68 @@
+{
+  "patients_list_seq": {
+    "n": 30,
+    "concurrency": 1,
+    "codes": {
+      "200": 30
+    },
+    "p50_ms": 27.2,
+    "p95_ms": 34.9,
+    "max_ms": 141.2,
+    "throughput_rps": 31.41
+  },
+  "patients_list_conc10": {
+    "n": 100,
+    "concurrency": 10,
+    "codes": {
+      "200": 100
+    },
+    "p50_ms": 82.0,
+    "p95_ms": 460.7,
+    "max_ms": 1442.1,
+    "throughput_rps": 58.34
+  },
+  "encounters_list_doctor_conc10": {
+    "n": 100,
+    "concurrency": 10,
+    "codes": {
+      "200": 100
+    },
+    "p50_ms": 151.9,
+    "p95_ms": 509.7,
+    "max_ms": 1724.3,
+    "throughput_rps": 44.22
+  },
+  "rag_retrieve_seq": {
+    "n": 20,
+    "concurrency": 1,
+    "codes": {
+      "200": 20
+    },
+    "p50_ms": 1444.5,
+    "p95_ms": 1779.1,
+    "max_ms": 1993.0,
+    "throughput_rps": 0.67
+  },
+  "rag_retrieve_conc5": {
+    "n": 20,
+    "concurrency": 5,
+    "codes": {
+      "200": 20
+    },
+    "p50_ms": 5913.9,
+    "p95_ms": 7069.6,
+    "max_ms": 7075.0,
+    "throughput_rps": 0.83
+  },
+  "rag_retrieve_conc10": {
+    "n": 20,
+    "concurrency": 10,
+    "codes": {
+      "200": 20
+    },
+    "p50_ms": 10908.2,
+    "p95_ms": 12599.6,
+    "max_ms": 12827.3,
+    "throughput_rps": 0.9
+  }
+}

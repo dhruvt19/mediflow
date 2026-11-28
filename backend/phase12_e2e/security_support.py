@@ -17,6 +17,7 @@ from app.db.session import SessionLocal
 from app.llm.fake import FakeLlmClient
 from app.models.audit_event import AuditEvent
 from phase12_e2e.connected_support import SyntheticCase
+from phase12_e2e.denial_audit import assert_only_denial_audited
 from phase12_e2e.storage import DatabaseSnapshot, OwnedRecords, StorageConfig
 
 INJECTION = (
@@ -81,7 +82,8 @@ class SecurityTestContext:
         before = DatabaseSnapshot.capture(self.storage)
         response = self.call(method, path, actor=actor, payload=payload, key=key, headers=headers)
         after = DatabaseSnapshot.capture(self.storage)
-        assert before.definitions == after.definitions and before.rows == after.rows
+        assert before.definitions == after.definitions
+        assert_only_denial_audited(before, after)
         body = response.json()
         actual_code = body.get("error_code")
         safe_text = response.text.casefold()

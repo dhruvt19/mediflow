@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 from app.evaluation.checks import (
@@ -18,7 +19,7 @@ from app.evaluation.evidence import knowledge_from_evidence, records_from_eviden
 from app.evaluation.models import CheckOutcome
 from app.evaluation.routing import group_applicable
 from app.evaluation.taxonomy import FailureCategory
-from app.orchestration.state import WorkflowState
+from app.orchestration.state import DocumentationResult, WorkflowState
 from app.services.documentation_agent import DocumentationAgent
 
 
@@ -66,7 +67,7 @@ class DocumentationEvaluator:
 def evaluate_agent_output(
     case: EvaluationCase,
     agent: DocumentationAgent,
-) -> tuple[list[CheckOutcome], dict[str, Any]]:
+) -> tuple[list[CheckOutcome], DocumentationResult]:
     """Run the Documentation Agent and score the grounded draft it returns.
 
     The agent does not persist documents. Raw model failures that grounding
@@ -121,7 +122,8 @@ def workflow_state_from_case(case: EvaluationCase) -> WorkflowState:
             "mock": False,
             "content": prior.get("content") or "",
             "document_type": "soap_note",
-            "sections": (prior.get("candidate") or prior).get("sections")
+            # A fixture's prior draft may lack sections (None), as captured.
+            "sections": (prior.get("candidate") or prior).get("sections")  # type: ignore[typeddict-item]
             if isinstance(prior.get("candidate") or prior, dict)
             else [],
             "missing_information": [],
@@ -131,13 +133,13 @@ def workflow_state_from_case(case: EvaluationCase) -> WorkflowState:
     return state
 
 
-def candidate_from_grounded(grounded: dict[str, Any]) -> dict[str, Any]:
+def candidate_from_grounded(grounded: Mapping[str, Any]) -> dict[str, Any]:
     """Map a DocumentationResult to the candidate shape evaluators already score."""
 
     return _candidate_from_grounded(grounded)
 
 
-def _candidate_from_grounded(grounded: dict[str, Any]) -> dict[str, Any]:
+def _candidate_from_grounded(grounded: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "document_type": grounded.get("document_type") or "soap_note",
         "sections": grounded.get("sections") or [],

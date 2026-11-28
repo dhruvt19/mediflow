@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -65,7 +66,7 @@ class CounsellingSessionRepository:
         self._session.refresh(counselling_session)
         return counselling_session
 
-    def update(self, record: CounsellingSession, changes: dict) -> CounsellingSession:
+    def update(self, record: CounsellingSession, changes: dict[str, Any]) -> CounsellingSession:
         """Apply a partial change set to an existing session.
 
         ``changes`` must already have been filtered to writable fields by the

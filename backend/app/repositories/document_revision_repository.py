@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.db.results import affected_rows
+from app.llm.types import GenerationProvenance
 from app.models.document_revision import DocumentRevision
 
 
@@ -46,9 +49,8 @@ class DocumentRevisionRepository:
         version_number: int,
         generation_attempt: int,
         content: str,
-        structured_payload: dict,
-        prompt_version: str | None = None,
-        llm_model: str | None = None,
+        structured_payload: dict[str, Any],
+        provenance: GenerationProvenance | None = None,
         source_revision_id: uuid.UUID | None = None,
         reviewer_feedback: str | None = None,
         reviewer_id: uuid.UUID | None = None,
@@ -60,8 +62,10 @@ class DocumentRevisionRepository:
             generation_attempt=generation_attempt,
             content=content,
             structured_payload=structured_payload,
-            prompt_version=prompt_version,
-            llm_model=llm_model,
+            prompt_version=provenance.prompt_version if provenance else None,
+            llm_model=provenance.model if provenance else None,
+            llm_provider=provenance.provider if provenance else None,
+            prompt_sha256=provenance.prompt_sha256 if provenance else None,
             source_revision_id=source_revision_id,
             reviewer_feedback=reviewer_feedback,
             reviewer_id=reviewer_id,
@@ -100,7 +104,7 @@ class DocumentRevisionRepository:
         )
         result = self._session.execute(statement)
         self._session.flush()
-        return result.rowcount == 1
+        return affected_rows(result) == 1
 
     def list_for_workflow(
         self, workflow_id: uuid.UUID, *, limit: int, offset: int

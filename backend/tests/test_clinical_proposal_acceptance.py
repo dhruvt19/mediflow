@@ -15,6 +15,7 @@ from app.core.exceptions import ConcurrentModificationError
 from app.llm.assertion_lexicon import ASSERTION_LEXICON_VERSION
 from app.llm.schemas import ProposalDraft, ProposalDraftBatch
 from app.models.audit_event import AuditEvent
+from app.models.enums import UserRole
 from app.models.proposal_decision import ProposalDecision
 from app.repositories.clinical_proposal_repository import ClinicalProposalRepository
 from app.repositories.proposal_decision_repository import ProposalDecisionRepository
@@ -22,7 +23,7 @@ from app.schemas.clinical_proposal import ProposalDecisionRequest, ProposalStatu
 from app.services.clinical_proposal_decision_service import ClinicalProposalDecisionService
 from app.services.clinical_proposal_service import ClinicalProposalService
 from tests.committed_cleanup import shared_admin
-from tests.raw_factories import make_patient
+from tests.raw_factories import make_encounter, make_patient, make_user
 
 
 class _StubGenerator:
@@ -50,12 +51,23 @@ def _seed_proposal(session: Session, *, admin, patient_id):
     return service, proposals
 
 
+def _clinician_for(session: Session, patient_id, admin):
+    """A doctor caring for the patient: only clinicians decide proposals (AUD-015)."""
+    doctor = make_user(session, role=UserRole.DOCTOR)
+    make_encounter(
+        session, patient_id=patient_id, assigned_doctor_id=doctor.id, created_by_id=admin.id
+    )
+    session.commit()
+    return doctor
+
+
 def test_end_to_end_generation_review_and_decision_history(db_session: Session) -> None:
     admin = shared_admin()
     patient = make_patient(db_session, created_by_id=admin.id)
     db_session.commit()
 
     service, proposals = _seed_proposal(db_session, admin=admin, patient_id=patient.id)
+    clinician = _clinician_for(db_session, patient.id, admin)
     assert len(proposals) == 1
     proposal = proposals[0]
 
@@ -86,7 +98,7 @@ def test_end_to_end_generation_review_and_decision_history(db_session: Session) 
             expected_version=1,
             modification="Confirm the current allergy history with the patient.",
         ),
-        current_user=admin,
+        current_user=clinician,
     )
     db_session.commit()
 
@@ -102,7 +114,7 @@ def test_end_to_end_generation_review_and_decision_history(db_session: Session) 
     recorded = decision_row[0]
     assert recorded.decision == "modified"
     assert recorded.proposal_version == 1
-    assert recorded.decided_by == admin.id
+    assert recorded.decided_by == clinician.id
     assert recorded.decided_at is not None
     assert recorded.modification == "Confirm the current allergy history with the patient."
     assert recorded.proposal_snapshot["action"] == proposal.action
@@ -139,7 +151,7 @@ def test_end_to_end_generation_review_and_decision_history(db_session: Session) 
                 expected_version=2,
                 decision_reason="changed my mind",
             ),
-            current_user=admin,
+            current_user=clinician,
         )
     except Exception:  # noqa: BLE001 - any refusal is acceptable here
         db_session.rollback()
@@ -158,6 +170,7 @@ def test_end_to_end_rejection_records_its_reason(db_session: Session) -> None:
     patient = make_patient(db_session, created_by_id=admin.id)
     db_session.commit()
     _service, proposals = _seed_proposal(db_session, admin=admin, patient_id=patient.id)
+    clinician = _clinician_for(db_session, patient.id, admin)
 
     ClinicalProposalDecisionService(db_session).decide(
         proposals[0].id,
@@ -166,7 +179,7 @@ def test_end_to_end_rejection_records_its_reason(db_session: Session) -> None:
             expected_version=1,
             decision_reason="Not relevant to today's encounter.",
         ),
-        current_user=admin,
+        current_user=clinician,
     )
     db_session.commit()
 
@@ -186,12 +199,13 @@ def test_end_to_end_stale_decision_is_rejected_and_leaves_history_intact(
     patient = make_patient(db_session, created_by_id=admin.id)
     db_session.commit()
     _service, proposals = _seed_proposal(db_session, admin=admin, patient_id=patient.id)
+    clinician = _clinician_for(db_session, patient.id, admin)
     decision_service = ClinicalProposalDecisionService(db_session)
 
     decision_service.decide(
         proposals[0].id,
         ProposalDecisionRequest(decision=ProposalStatus.ACCEPTED, expected_version=1),
-        current_user=admin,
+        current_user=clinician,
     )
     db_session.commit()
 
@@ -203,7 +217,7 @@ def test_end_to_end_stale_decision_is_rejected_and_leaves_history_intact(
                 expected_version=1,
                 decision_reason="stale",
             ),
-            current_user=admin,
+            current_user=clinician,
         )
     except ConcurrentModificationError:
         db_session.rollback()

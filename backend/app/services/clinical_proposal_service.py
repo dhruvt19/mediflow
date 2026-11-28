@@ -32,6 +32,7 @@ from app.core.exceptions import PatientNotFoundError
 from app.core.logging import get_logger
 from app.llm.assertion_lexicon import ASSERTION_LEXICON_VERSION
 from app.llm.fact_assertion import FactEvidence
+from app.llm.schemas import ProposalDraft
 from app.models.enums import AuditAction
 from app.models.user import User
 from app.repositories.clinical_proposal_repository import ClinicalProposalRepository
@@ -40,7 +41,7 @@ from app.schemas.clinical_proposal import (
     ProposalProvenance,
     ProposalStatus,
 )
-from app.schemas.patient_intake import HistoricalFact
+from app.schemas.patient_intake import HistoricalFact, PatientHistory
 from app.schemas.pre_visit_summary import (
     HistoryBounds,
     InformationGap,
@@ -51,6 +52,7 @@ from app.services.clinical_proposal_generator import (
     ClinicalProposalGenerator,
     render_proposal_evidence,
 )
+from app.services.encounter_reference import require_patient_encounter
 from app.services.patient_access import PatientAccessService
 from app.services.patient_history_service import PatientHistoryService
 from app.services.pre_visit_analysis import (
@@ -70,6 +72,28 @@ logger = get_logger(__name__)
 #: Semantic groups with no documented fact become record-level information
 #: gaps - the same derivation the pre-visit summary uses.
 _RECORD_GAP_GROUPS = ("medications", "allergies", "investigations")
+
+
+def _scoped_to_encounter(history: PatientHistory, encounter_id: uuid.UUID) -> PatientHistory:
+    """The same authorized history, narrowed to one visit's items and facts."""
+
+    def _of_visit(facts: tuple[HistoricalFact, ...]) -> tuple[HistoricalFact, ...]:
+        return tuple(fact for fact in facts if fact.encounter_id == encounter_id)
+
+    items = tuple(item for item in history.prior_encounters if item.encounter_id == encounter_id)
+    scoped = {
+        "medications": _of_visit(history.medications),
+        "allergies": _of_visit(history.allergies),
+        "investigations": _of_visit(history.investigations),
+        "documented_diagnoses": _of_visit(history.documented_diagnoses),
+    }
+    return history.model_copy(
+        update={
+            "prior_encounters": items,
+            **scoped,
+            "has_history": bool(items) or any(scoped.values()),
+        }
+    )
 
 
 class ProposalGenerationError(RuntimeError):
@@ -122,19 +146,32 @@ class ClinicalProposalService:
         current_user: User,
         encounter_id: uuid.UUID | None = None,
         correlation_id: str | None = None,
+        encounter_limit: int | None = None,
     ) -> tuple[ClinicalProposal, ...]:
         """Generate and persist proposals for one patient.
 
         Only validated, grounded proposals reach the database, and every one of
         them starts at ``PROPOSED``. Returns the persisted proposals - which
         may be empty when the model found nothing worth reviewing.
+
+        ``encounter_limit`` bounds the history that reaches the model and
+        ``encounter_id`` scopes the evidence to that one visit (AUD-049: both
+        were documented on the request but ignored).
         """
 
         # Authorize before reading a single byte of evidence.
         if not self._access.may_read(patient_id, current_user=current_user):
             raise PatientNotFoundError()
+        require_patient_encounter(self._session, encounter_id, patient_id=patient_id)
 
-        history = self._history.get_history(patient_id, current_user=current_user)
+        if encounter_limit is None:
+            history = self._history.get_history(patient_id, current_user=current_user)
+        else:
+            history = self._history.get_history(
+                patient_id, current_user=current_user, encounter_limit=encounter_limit
+            )
+        if encounter_id is not None:
+            history = _scoped_to_encounter(history, encounter_id)
         facts, gaps, conflicts, evidence = self._collect(history)
         bounds = HistoryBounds(
             encounter_limit=history.encounter_limit,
@@ -167,6 +204,7 @@ class ClinicalProposalService:
             llm_provider=getattr(self._generator, "provider_name", None),
             llm_model=getattr(self._generator, "model_name", None),
             prompt_version=self._generator.prompt_version,
+            prompt_sha256=getattr(self._generator, "prompt_sha256", None),
             proposal_schema_version="clinical_proposal.v1",
             assertion_lexicon_version=ASSERTION_LEXICON_VERSION,
         )
@@ -214,7 +252,7 @@ class ClinicalProposalService:
 
     def _evaluate_draft(
         self,
-        draft,
+        draft: ProposalDraft,
         *,
         evidence: FactEvidence,
         facts: tuple[HistoricalFact, ...],
@@ -230,6 +268,11 @@ class ClinicalProposalService:
         kind = self._safety.validate_kind(draft.kind)
         action = self._safety.validate_action(draft.action)
         rationale = self._safety.validate_rationale(draft.rationale)
+        if not self._safety.rationale_is_safe(rationale):
+            # AUD-042: the rationale used to bypass every check. A directive in it
+            # drops this one proposal; the advisory action alone is not enough.
+            logger.info("proposal dropped (reason=directive_rationale)")
+            return None
 
         # 2. Grounding. Absence of support simply drops this proposal.
         grounding: GroundingResult = self._grounder.ground(
@@ -283,7 +326,7 @@ class ClinicalProposalService:
         return proposal
 
     def _collect(
-        self, history
+        self, history: PatientHistory
     ) -> tuple[
         tuple[HistoricalFact, ...],
         tuple[InformationGap, ...],

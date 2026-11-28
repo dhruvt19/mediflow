@@ -6,6 +6,7 @@ the same logical chunk id so upserts replace rather than duplicate.
 
 from __future__ import annotations
 
+import hashlib
 import uuid
 
 _CHUNK_NAMESPACE = uuid.UUID("7c2d1e8a-4f3b-4a6e-9c11-0b8d2a5e6f70")
@@ -20,7 +21,21 @@ def make_chunk_id(document_id: str, version: str, chunk_index: int) -> str:
     return str(uuid.uuid5(_CHUNK_NAMESPACE, name))
 
 
-def qdrant_point_id(chunk_id: str) -> str:
-    """Qdrant accepts UUID point ids; chunk ids are already UUID5 strings."""
+def content_sha256(text: str) -> str:
+    """SHA-256 of a chunk's exact text (AUD-021)."""
 
-    return str(uuid.UUID(chunk_id))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def qdrant_point_id(chunk_id: str, generation: str = "") -> str:
+    """The storage id of one generation's copy of a chunk (AUD-021).
+
+    The logical ``chunk_id`` (what citations name) is stable across
+    re-ingestion; each generation stores its own copy under a distinct id so
+    the new generation can be written and verified while the old one is
+    still serving. Chunks written before generations keep their old id.
+    """
+
+    if not generation:
+        return str(uuid.UUID(chunk_id))
+    return str(uuid.uuid5(_CHUNK_NAMESPACE, f"{uuid.UUID(chunk_id)}::{generation}"))

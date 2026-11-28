@@ -1,99 +1,114 @@
+import { Download, ScrollText } from "lucide-react";
 import { redirect } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
-import { PaginationControls } from "@/components/PaginationControls";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { AuditTable, type AuditRow } from "@/components/tables/AuditTable";
+import { QueryFilterSelect } from "@/components/tables/QueryFilterSelect";
+import { buttonClasses } from "@/components/ui/Button";
 import { apiGet } from "@/lib/api";
+import { AUDIT_EXPORT_ROW_CAP, auditExportHref } from "@/lib/audit-export";
+import { formatDateTime } from "@/lib/format";
+import { parseListParams } from "@/lib/list-params";
 import { getCurrentUser } from "@/lib/session";
+import { resolveUserNames } from "@/lib/user-names";
 import type { AuditEvent, Page as ApiPage } from "@/lib/types";
 
-const PAGE_SIZE = 30;
+const ENTITY_TYPES = [
+  { value: "", label: "All entity types" },
+  { value: "patient", label: "Patient" },
+  { value: "encounter", label: "Encounter" },
+  { value: "intake_record", label: "Intake record" },
+  { value: "clinical_document", label: "Clinical document" },
+  { value: "appointment", label: "Appointment" },
+  { value: "medication_record", label: "Medication record" },
+  { value: "counselling_session", label: "Counselling session" },
+  { value: "patient_file", label: "Patient file" },
+  { value: "api_route", label: "Route (access denied)" },
+  { value: "audit_log", label: "Audit log export" },
+];
 
 export default async function AuditTrailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ entity_type?: string; offset?: string }>;
+  searchParams: Promise<{ entity_type?: string; limit?: string; offset?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.role !== "admin") redirect("/dashboard");
 
-  const { entity_type: entityType, offset: offsetParam } = await searchParams;
-  const offset = Number(offsetParam ?? 0) || 0;
+  const raw = await searchParams;
+  const entityType = ENTITY_TYPES.some((type) => type.value === raw.entity_type)
+    ? (raw.entity_type ?? "")
+    : "";
+  const { limit, offset } = parseListParams(raw);
 
   const result = await apiGet<ApiPage<AuditEvent>>("/api/v1/audit-events", {
-    entity_type: entityType,
-    limit: PAGE_SIZE,
+    entity_type: entityType || undefined,
+    limit,
     offset,
   });
 
-  return (
-    <main className="page-wide">
-      <div className="page-header">
-        <div>
-          <h1>Audit trail</h1>
-          <p className="muted">{result.data?.total ?? 0} events</p>
-        </div>
-      </div>
+  const events = result.data?.items ?? [];
+  const actorNames = await resolveUserNames(
+    user,
+    events.map((event) => event.actor_id)
+  );
 
-      <form className="filter-bar" method="GET">
-        <select name="entity_type" defaultValue={entityType ?? ""}>
-          <option value="">All entity types</option>
-          <option value="patient">Patient</option>
-          <option value="encounter">Encounter</option>
-          <option value="intake_record">Intake record</option>
-          <option value="clinical_document">Clinical document</option>
-          <option value="appointment">Appointment</option>
-        </select>
-        <button type="submit" className="secondary">
-          Filter
-        </button>
-      </form>
+  const rows: AuditRow[] = events.map((event) => ({
+    id: event.id,
+    createdAt: event.created_at,
+    createdLabel: formatDateTime(event.created_at),
+    actorId: event.actor_id,
+    actorName: event.actor_id ? (actorNames.get(event.actor_id) ?? null) : null,
+    action: event.action,
+    entityType: event.entity_type,
+    entityId: event.entity_id,
+    outcome: event.outcome,
+  }));
+  const total = result.data?.total ?? 0;
+
+  return (
+    <div className="page-content page-fill">
+      <PageHeader
+        icon={ScrollText}
+        title="Audit trail"
+        description={
+          <>
+            {total} events
+            {total > AUDIT_EXPORT_ROW_CAP &&
+              ` · export includes the ${AUDIT_EXPORT_ROW_CAP.toLocaleString("en-US")} most recent`}
+          </>
+        }
+        actions={
+          // A plain link: the BFF route streams the backend's file, which names itself.
+          <a
+            href={auditExportHref({ entity_type: entityType || undefined })}
+            className={buttonClasses({ variant: "secondary" })}
+            download
+          >
+            <Download size={15} aria-hidden="true" />
+            Export CSV
+          </a>
+        }
+      />
 
       <ErrorBanner message={result.error?.message ?? null} />
 
-      {result.data && result.data.items.length === 0 && (
-        <p className="empty-state">No audit events found.</p>
-      )}
-
-      {result.data && result.data.items.length > 0 && (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>When</th>
-              <th>Actor</th>
-              <th>Action</th>
-              <th>Entity</th>
-              <th>Outcome</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.data.items.map((event) => (
-              <tr key={event.id}>
-                <td>{new Date(event.created_at).toLocaleString()}</td>
-                <td>{event.actor_id ?? "system"}</td>
-                <td>{event.action.replace(/_/g, " ")}</td>
-                <td>
-                  {event.entity_type} / {event.entity_id.slice(0, 8)}…
-                </td>
-                <td>
-                  <StatusBadge status={event.outcome} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      {result.data && (
-        <PaginationControls
-          total={result.data.total}
-          limit={result.data.limit}
-          offset={result.data.offset}
-          basePath="/dashboard/audit"
-          extraParams={{ entity_type: entityType }}
-        />
-      )}
-    </main>
+      <AuditTable
+        rows={rows}
+        total={total}
+        limit={limit}
+        offset={offset}
+        toolbar={
+          <QueryFilterSelect
+            param="entity_type"
+            value={entityType}
+            options={ENTITY_TYPES}
+            label="Filter by entity type"
+          />
+        }
+      />
+    </div>
   );
 }

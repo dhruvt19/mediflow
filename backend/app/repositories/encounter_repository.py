@@ -25,6 +25,23 @@ class EncounterRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
+    def lock_for_update(self, encounter_id: uuid.UUID) -> Encounter | None:
+        """Re-read the row under ``SELECT ... FOR UPDATE`` (AUD-050 / BE-16).
+
+        Concurrent status changes serialize on the lock, and the second one
+        sees the first's result, so two conflicting transitions (e.g. complete
+        and cancel) can never both succeed. ``populate_existing`` refreshes an
+        instance already in the session instead of returning stale state.
+        """
+
+        statement = (
+            select(Encounter)
+            .where(Encounter.id == encounter_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return self._session.execute(statement).scalar_one_or_none()
+
     def get_by_id(self, encounter_id: uuid.UUID) -> Encounter | None:
         """Unscoped lookup — callers must apply their own authorization
         (used by admin-level service methods only)."""

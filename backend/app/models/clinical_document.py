@@ -56,10 +56,10 @@ class ClinicalDocument(Base):
     rejection_reason: Mapped[str | None] = mapped_column(String(2000), nullable=True)
 
     authored_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
     reviewed_by_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(

@@ -11,10 +11,12 @@ without inventing a second mechanism - it mirrors
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app.db.results import affected_rows
 from app.models.clinical_proposal import ClinicalProposal
 
 
@@ -38,11 +40,11 @@ class ClinicalProposalRepository:
         rationale: str,
         grounding_verdict: str,
         grounding_reason: str,
-        evidence: list,
-        evidence_refs: list,
-        conflicts: list,
-        information_gaps: list,
-        proposer: dict,
+        evidence: list[Any],
+        evidence_refs: list[Any],
+        conflicts: list[Any],
+        information_gaps: list[Any],
+        proposer: dict[str, Any],
         correlation_id: str | None,
         created_by_id: uuid.UUID,
     ) -> ClinicalProposal:
@@ -160,4 +162,4 @@ class ClinicalProposalRepository:
         )
         result = self._session.execute(statement)
         self._session.flush()
-        return result.rowcount == 1
+        return affected_rows(result) == 1

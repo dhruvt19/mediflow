@@ -48,58 +48,44 @@ from langgraph.types import StateSnapshot
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-import app.db.session as app_db_session
 from app.core.config import get_settings
 from app.core.exceptions import (
-    ClinicalDocumentNotFoundError,
     ConcurrentModificationError,
-    IntakeRecordNotFoundError,
-    InvalidStateTransitionError,
-    LlmFatalProviderError,
-    LlmNotConfiguredError,
-    LlmProviderError,
-    LlmSchemaError,
-    LlmTimeoutError,
-    WorkflowAlreadyExistsError,
     WorkflowApproveNotAllowedError,
-    WorkflowDraftInvalidError,
-    WorkflowExecutionError,
     WorkflowNotFoundError,
     WorkflowNotResumableError,
     WorkflowRegenerateNotAllowedError,
-    WorkflowRegenerationLimitReachedError,
     WorkflowRejectionReasonRequiredError,
+    WorkflowRejectNotAllowedError,
 )
-from app.core.logging import get_logger
-from app.core.observability import trace_scope
-from app.core.traffic import ProviderInputTooLarge, TrafficRejected, TrafficUnavailable
-from app.models.document_revision import DocumentRevision
-from app.models.enums import AuditAction, ClinicalDocumentType, UserRole
+from app.models.enums import AuditAction
 from app.models.user import User
 from app.orchestration.identifiers import compute_workflow_id
 from app.orchestration.runtime import GraphRuntime
-from app.orchestration.state import ReviewDecision, WorkflowStage, WorkflowState
+from app.orchestration.state import ReviewDecision, WorkflowState
 from app.repositories.intake_record_repository import IntakeRecordRepository
-from app.schemas.clinical_document import ClinicalDocumentCreate
-from app.schemas.workflow import (
-    DocumentationDraftPublic,
-    DocumentationSectionPublic,
-    DocumentRevisionPublic,
-    HumanReviewRequestPublic,
-    KnowledgeEvidencePublic,
-    KnowledgePassagePublic,
-    WorkflowPublic,
-    WorkflowStatus,
+from app.repositories.workflow_review_decision_repository import (
+    WorkflowReviewDecisionRepository,
 )
+from app.schemas.workflow import DocumentRevisionPublic, WorkflowPublic
 from app.services.audit_service import AuditService
 from app.services.clinical_document_service import ClinicalDocumentService
 from app.services.document_revision_service import DocumentRevisionService
-from app.services.encounter_service import ACTIVE_ENCOUNTER_STATUSES, EncounterService
+from app.services.encounter_service import EncounterService
 from app.services.regeneration_policy import RegenerationPolicy
+from app.services.workflow_graph import WorkflowGraph
+from app.services.workflow_persistence import WorkflowDraftPersistence
+from app.services.workflow_regeneration import PreparedRegeneration, WorkflowRegeneration
+from app.services.workflow_start import WorkflowStart
+from app.services.workflow_views import (
+    is_assigned_doctor,
+    is_waiting_for_review,
+    revision_public,
+    terminal_audit_action,
+    workflow_public,
+)
 
-logger = get_logger(__name__)
-
-_HUMAN_REVIEW_INTERRUPT_TYPE = "human_review_required"
+__all__ = ["PreparedRegeneration", "WorkflowOrchestrationService"]
 
 
 class WorkflowOrchestrationService:
@@ -127,6 +113,14 @@ class WorkflowOrchestrationService:
     that new thread first, so a rolled-back request does not leave one.
     Startup alone owns the library's schema setup; binding a request
     performs no DDL.
+
+    This class owns authorization, the workflow lock, the read transaction
+    and the order of writes. The start (:mod:`app.services.workflow_start`)
+    and regeneration (:mod:`app.services.workflow_regeneration`) use cases,
+    the domain rows a checkpoint implies
+    (:mod:`app.services.workflow_persistence`), graph calls and their error
+    policy (:mod:`app.services.workflow_graph`) and the public views
+    (:mod:`app.services.workflow_views`) are delegated.
     """
 
     def __init__(
@@ -138,15 +132,45 @@ class WorkflowOrchestrationService:
         audit_session_factory: Callable[[], Session] | None = None,
     ) -> None:
         self._session = session
-        self._runtime = graph_runtime.for_session(session)
+        self._graph = WorkflowGraph(graph_runtime.for_session(session))
         self._audit_session_factory = audit_session_factory
         self._encounters = EncounterService(session)
         self._intake_records = IntakeRecordRepository(session)
         self._audit = AuditService(session)
         self._clinical_documents = ClinicalDocumentService(session)
         self._revisions = DocumentRevisionService(session)
+        self._review_decisions = WorkflowReviewDecisionRepository(session)
         self._policy = regeneration_policy or RegenerationPolicy(
             get_settings().max_regeneration_attempts
+        )
+
+    # Collaborators are built on use, so they always work with this service's
+    # current repositories and services rather than a copy taken at __init__.
+
+    def _start(self) -> WorkflowStart:
+        return WorkflowStart(
+            graph=self._graph,
+            encounters=self._encounters,
+            intake_records=self._intake_records,
+            audit=self._audit,
+            persistence=self._persistence(),
+        )
+
+    def _persistence(self) -> WorkflowDraftPersistence:
+        return WorkflowDraftPersistence(
+            graph=self._graph,
+            revisions=self._revisions,
+            clinical_documents=self._clinical_documents,
+        )
+
+    def _regeneration(self) -> WorkflowRegeneration:
+        return WorkflowRegeneration(
+            graph=self._graph,
+            revisions=self._revisions,
+            audit=self._audit,
+            policy=self._policy,
+            audit_session_factory=self._audit_session_factory,
+            release_read_transaction=self._release_read_transaction,
         )
 
     # --- start -----------------------------------------------------------
@@ -155,12 +179,37 @@ class WorkflowOrchestrationService:
         """Check current encounter assignment without testing mutation state."""
         self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
 
+    def prepare_start(
+        self,
+        encounter_id: uuid.UUID,
+        *,
+        current_user: User,
+        correlation_id: str | None = None,
+    ) -> WorkflowState:
+        """Run a new workflow's AI steps before the request transaction (AUD-026).
+
+        Authorizes and validates (read-only), ends the read transaction, then
+        runs records retrieval, the knowledge search and the draft with no
+        transaction and no lock held. The result is handed to
+        :meth:`start_workflow`, which re-checks everything under the lock in a
+        short transaction and runs the graph with these outputs. A workflow
+        that already exists fails fast here, before any model call.
+        """
+
+        start = self._start()
+        state = start.new_state(
+            encounter_id, current_user=current_user, correlation_id=correlation_id
+        )
+        self._release_read_transaction()
+        return start.prepare(state)
+
     def start_workflow(
         self,
         encounter_id: uuid.UUID,
         *,
         current_user: User,
         correlation_id: str | None = None,
+        prepared_state: WorkflowState | None = None,
     ) -> WorkflowPublic:
         """Checkpoint the origin request trace alongside the workflow identity.
 
@@ -168,20 +217,15 @@ class WorkflowOrchestrationService:
         Resume and recovery read this field from persisted state; they never
         replace it with the correlation header of a later request. Historical
         checkpoints without it remain readable without inventing an origin.
+
+        With ``prepared_state`` (from :meth:`prepare_start`) the graph reuses
+        the prepared AI outputs, so this transaction never waits on a model
+        (AUD-026). If the intake record changed since preparation the request
+        is refused as a concurrent modification rather than drafted from
+        stale input.
         """
-        encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
-        if encounter.status not in ACTIVE_ENCOUNTER_STATUSES:
-            raise InvalidStateTransitionError(
-                "A workflow cannot be started for a completed or cancelled encounter."
-            )
-
-        intake_records, _ = self._intake_records.list_for_encounter(encounter_id, limit=1, offset=0)
-        if not intake_records:
-            raise IntakeRecordNotFoundError(
-                "An intake record is required before a workflow can be started."
-            )
-        intake_record = intake_records[0]
-
+        start = self._start()
+        encounter, intake_record = start.preconditions(encounter_id, current_user=current_user)
         workflow_id = compute_workflow_id(encounter_id)
         # Same check-then-act race as ``resume_workflow`` (spec Sections
         # 31, 55): two concurrent starts for the same encounter without an
@@ -189,90 +233,72 @@ class WorkflowOrchestrationService:
         # optional — spec Section 32), so guard the "does it already
         # exist" check with the same advisory lock.
         self._acquire_workflow_lock(workflow_id)
-        existing = self._safe_get_state(workflow_id)
-        if existing.values:
-            raise WorkflowAlreadyExistsError()
-
-        initial_state = WorkflowState(
-            workflow_id=str(workflow_id),
-            encounter_id=str(encounter_id),
-            patient_id=str(encounter.patient_id),
-            intake_id=str(intake_record.id),
-            actor_id=str(current_user.id),
-            clinical_document_id=None,
-            current_stage=WorkflowStage.INTAKE.value,
-            human_review_decision=None,
-            correlation_id=correlation_id or str(uuid.uuid4()),
-            error=None,
-            regeneration_attempt=0,
-            reviewer_feedback=None,
-            regeneration_limit_reached=False,
-            current_revision_id=None,
+        initial_state = start.admit(
+            workflow_id,
+            encounter=encounter,
+            intake_record=intake_record,
+            current_user=current_user,
+            correlation_id=correlation_id,
+            prepared_state=prepared_state,
         )
-
-        try:
-            self._runtime.start(initial_state, workflow_id=workflow_id)
-        except (TrafficRejected, TrafficUnavailable, ProviderInputTooLarge):
-            raise
-        except Exception as exc:  # noqa: BLE001 - translated into a safe AppError below
-            raise WorkflowExecutionError() from exc
-
-        started = self._safe_get_state(workflow_id)
-        revision = self._persist_revision_from_snapshot(started, current_user=current_user)
-
-        self._audit.record(
-            correlation_id=initial_state["correlation_id"],
-            actor_id=current_user.id,
-            action=AuditAction.WORKFLOW_STARTED.value,
-            entity_type="workflow",
-            entity_id=workflow_id,
-            metadata={"encounter_id": str(encounter_id)},
+        start.run(
+            initial_state,
+            workflow_id=workflow_id,
+            encounter_id=encounter_id,
+            current_user=current_user,
         )
-        if _is_real_draft((started.values or {}).get("documentation_context")):
-            self._audit.record(
-                correlation_id=initial_state["correlation_id"],
-                actor_id=current_user.id,
-                action=AuditAction.WORKFLOW_DRAFT_GENERATED.value,
-                entity_type="workflow",
-                entity_id=workflow_id,
-                metadata={
-                    "encounter_id": str(encounter_id),
-                    "generation_attempt": 0,
-                    "revision_id": str(revision.id) if revision is not None else None,
-                },
-            )
-
         return self._build_public(workflow_id, encounter_id=encounter_id)
 
     # --- read --------------------------------------------------------------
 
     def get_workflow(self, workflow_id: uuid.UUID, *, current_user: User) -> WorkflowPublic:
-        snapshot = self._safe_get_state(workflow_id)
+        snapshot = self._graph.state(workflow_id)
         if not snapshot.values:
             raise WorkflowNotFoundError()
 
         encounter_id = uuid.UUID(snapshot.values["encounter_id"])
         encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
-        # Historical checkpoints may need compensating writes. Serialize their
-        # check/create path too; simultaneous GETs must not create two documents.
+        # A read never writes (BE-17). A checkpoint whose domain rows are
+        # missing (a revision, or the document of an approved draft) is
+        # reported, and repaired by the explicit ``reconcile_workflow`` call.
+        persistence = self._persistence()
+        needs_reconciliation = persistence.needs_compensating_revision(
+            snapshot
+        ) or persistence.needs_compensating_persist(
+            snapshot, current_user=current_user, encounter=encounter
+        )
+        public = self._build_public(workflow_id, encounter_id=encounter_id, snapshot=snapshot)
+        return public.model_copy(update={"needs_reconciliation": needs_reconciliation})
+
+    def reconcile_workflow(self, workflow_id: uuid.UUID, *, current_user: User) -> WorkflowPublic:
+        """Repair domain rows a checkpoint implies but the database lacks (BE-17).
+
+        The compensating writes that used to happen on GET: a missing draft
+        revision, and the clinical document of an approved draft (assigned
+        doctor only, as before). Serialized by the workflow lock and
+        idempotent - a second call finds nothing left to repair. The caller's
+        request transaction commits the result.
+        """
+
+        snapshot = self._graph.state(workflow_id)
+        if not snapshot.values:
+            raise WorkflowNotFoundError()
+        encounter_id = uuid.UUID(snapshot.values["encounter_id"])
+        encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
         self._acquire_workflow_lock(workflow_id)
-        snapshot = self._safe_get_state(workflow_id)
-        dirty = False
-        if self._needs_compensating_revision(snapshot):
-            self._persist_revision_from_snapshot(snapshot, current_user=current_user)
-            dirty = True
-        if self._needs_compensating_persist(
+        snapshot = self._graph.state(workflow_id)
+        persistence = self._persistence()
+        if persistence.needs_compensating_revision(snapshot):
+            persistence.persist_revision_from_snapshot(snapshot, current_user=current_user)
+        if persistence.needs_compensating_persist(
             snapshot, current_user=current_user, encounter=encounter
         ):
-            self._persist_approved_draft(
+            persistence.persist_approved_draft(
                 snapshot, encounter_id=encounter.id, current_user=current_user
             )
-            dirty = True
-        if dirty:
-            self._session.commit()
-            snapshot = self._safe_get_state(workflow_id)
-
-        return self._build_public(workflow_id, encounter_id=encounter_id, snapshot=snapshot)
+        return self._build_public(
+            workflow_id, encounter_id=encounter_id, snapshot=self._graph.state(workflow_id)
+        )
 
     def get_workflow_for_encounter(
         self, encounter_id: uuid.UUID, *, current_user: User
@@ -292,20 +318,21 @@ class WorkflowOrchestrationService:
     # --- resume ------------------------------------------------------------
 
     def authorize_resume(
-        self, workflow_id: uuid.UUID, *, current_user: User, decision: ReviewDecision
+        self,
+        workflow_id: uuid.UUID,
+        *,
+        current_user: User,
+        decision: ReviewDecision,
+        regenerate: bool = False,
     ) -> None:
         """Authorize a replay without recovery writes or a state transition."""
-        snapshot = self._safe_get_state(workflow_id)
+        snapshot = self._graph.state(workflow_id)
         if not snapshot.values:
             raise WorkflowNotFoundError()
         encounter = self._encounters.get_scoped_encounter(
             uuid.UUID(snapshot.values["encounter_id"]), current_user=current_user
         )
-        if decision is ReviewDecision.APPROVE and (
-            current_user.role is not UserRole.DOCTOR
-            or current_user.id != encounter.assigned_doctor_id
-        ):
-            raise WorkflowApproveNotAllowedError()
+        _require_review_rights(decision, regenerate, current_user, encounter)
 
     def resume_workflow(
         self,
@@ -316,12 +343,13 @@ class WorkflowOrchestrationService:
         current_user: User,
         regenerate: bool = False,
         expected_regeneration_attempt: int | None = None,
+        prepared_regeneration: PreparedRegeneration | None = None,
     ) -> WorkflowPublic:
         # Snapshot before the lock so a concurrent winner is detected as a
         # stale review cycle (CAS). Sequential retries after success read
         # the new attempt and are a new review action unless an
         # Idempotency-Key replays the HTTP request.
-        pre_snapshot = self._safe_get_state(workflow_id)
+        pre_snapshot = self._graph.state(workflow_id)
         pre_latest = (
             self._revisions.latest_for_workflow(workflow_id) if pre_snapshot.values else None
         )
@@ -329,14 +357,14 @@ class WorkflowOrchestrationService:
 
         self._acquire_workflow_lock(workflow_id)
 
-        snapshot = self._safe_get_state(workflow_id)
+        snapshot = self._graph.state(workflow_id)
         if not snapshot.values:
             raise WorkflowNotFoundError()
 
         encounter_id = uuid.UUID(snapshot.values["encounter_id"])
         encounter = self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
 
-        if not self._is_waiting_for_review(snapshot):
+        if not is_waiting_for_review(snapshot):
             raise WorkflowNotResumableError()
 
         latest = self._revisions.latest_for_workflow(workflow_id)
@@ -351,44 +379,55 @@ class WorkflowOrchestrationService:
 
         if decision is ReviewDecision.REJECT and not (rejection_reason or "").strip():
             raise WorkflowRejectionReasonRequiredError()
+        _require_review_rights(decision, regenerate, current_user, encounter)
+
+        # The decision - with the reviewer's free-text reason - is a correctable
+        # domain row; the audit events below reference it by id (AUD-050).
+        review = self._review_decisions.record(
+            workflow_id=workflow_id,
+            encounter_id=encounter.id,
+            revision_id=latest.id if latest is not None else None,
+            decision=decision.value,
+            regenerate=decision is ReviewDecision.REJECT and regenerate,
+            reason=(rejection_reason or "").strip() or None,
+            reviewer_id=current_user.id,
+        )
 
         if decision is ReviewDecision.REJECT and regenerate:
-            return self._regenerate_draft(
+            self._regeneration().regenerate(
                 workflow_id,
                 snapshot=snapshot,
                 encounter=encounter,
                 rejection_reason=(rejection_reason or "").strip(),
                 current_user=current_user,
+                review_decision_id=review.id,
+                prepared=prepared_regeneration,
+            )
+            return self._build_public(
+                workflow_id,
+                encounter_id=encounter_id,
+                snapshot=self._graph.state(workflow_id),
             )
 
-        if decision is ReviewDecision.APPROVE:
-            if (
-                current_user.role is not UserRole.DOCTOR
-                or current_user.id != encounter.assigned_doctor_id
-            ):
-                raise WorkflowApproveNotAllowedError()
-            self._persist_approved_draft(
+        if decision is ReviewDecision.APPROVE:  # authorized by _require_review_rights
+            self._persistence().persist_approved_draft(
                 snapshot, encounter_id=encounter.id, current_user=current_user
             )
 
-        try:
-            with trace_scope(
-                correlation_id=snapshot.values.get("correlation_id"),
-                workflow_id=str(workflow_id),
-            ):
-                self._runtime.resume(decision.value, workflow_id=workflow_id)
-        except (TrafficRejected, TrafficUnavailable, ProviderInputTooLarge):
-            raise
-        except Exception as exc:  # noqa: BLE001 - translated into a safe AppError below
-            raise WorkflowExecutionError() from exc
+        self._graph.resume(
+            decision.value,
+            workflow_id=workflow_id,
+            correlation_id=snapshot.values.get("correlation_id"),
+        )
 
         audit_metadata: dict[str, object] = {
             "encounter_id": str(encounter_id),
             "decision": decision.value,
+            "review_decision_id": str(review.id),
         }
-        if rejection_reason:
-            audit_metadata["rejection_reason"] = rejection_reason.strip()
-        persisted_id = (self._safe_get_state(workflow_id).values or {}).get("clinical_document_id")
+        if review.reason:
+            audit_metadata["reason_present"] = True
+        persisted_id = (self._graph.state(workflow_id).values or {}).get("clinical_document_id")
         if persisted_id:
             audit_metadata["clinical_document_id"] = persisted_id
         self._audit.record(
@@ -400,7 +439,7 @@ class WorkflowOrchestrationService:
             metadata=audit_metadata,
         )
 
-        updated_snapshot = self._safe_get_state(workflow_id)
+        updated_snapshot = self._graph.state(workflow_id)
         self._record_terminal_audit_event(
             updated_snapshot,
             workflow_id=workflow_id,
@@ -421,168 +460,61 @@ class WorkflowOrchestrationService:
         offset: int,
         current_user: User,
     ) -> tuple[list[DocumentRevisionPublic], int]:
-        snapshot = self._safe_get_state(workflow_id)
+        snapshot = self._graph.state(workflow_id)
         if not snapshot.values:
             raise WorkflowNotFoundError()
         encounter_id = uuid.UUID(snapshot.values["encounter_id"])
         self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
-        self._acquire_workflow_lock(workflow_id)
-        snapshot = self._safe_get_state(workflow_id)
-        if self._needs_compensating_revision(snapshot):
-            self._persist_revision_from_snapshot(snapshot, current_user=current_user)
-            self._session.commit()
+        # Read-only (BE-17): a missing revision is repaired by reconcile_workflow.
         items, total = self._revisions.list_for_workflow(workflow_id, limit=limit, offset=offset)
-        return [_revision_public(item) for item in items], total
+        return [revision_public(item) for item in items], total
 
-    def _regenerate_draft(
+    def prepare_regeneration(
         self,
         workflow_id: uuid.UUID,
         *,
-        snapshot: StateSnapshot,
-        encounter: object,
-        rejection_reason: str,
         current_user: User,
-    ) -> WorkflowPublic:
-        if current_user.role is not UserRole.DOCTOR or current_user.id != getattr(
-            encounter, "assigned_doctor_id", None
-        ):
-            raise WorkflowRegenerateNotAllowedError()
+        rejection_reason: str,
+    ) -> PreparedRegeneration | None:
+        """Generate a reject-and-regenerate draft before the transaction (AUD-026).
 
-        values = dict(snapshot.values or {})
-        latest = self._revisions.latest_for_workflow(workflow_id)
-        current_attempt = latest.generation_attempt if latest is not None else 0
-        encounter_id = uuid.UUID(str(values["encounter_id"]))
-        previous_revision_id = latest.id if latest is not None else None
+        Runs only the read-only checks needed to decide that a regeneration
+        will happen, ends the read transaction, then calls the model with no
+        transaction or lock held. ``None`` means there is nothing to prepare
+        (not reviewable, not allowed, or over the regeneration limit): the
+        resume itself then refuses with the right error and audit trail.
+        """
 
-        try:
-            self._policy.ensure_can_regenerate(current_attempt)
-        except WorkflowRegenerationLimitReachedError:
-            logger.info(
-                "Regeneration limit reached (workflow_id=%s, encounter_id=%s, "
-                "generation_attempt=%s, review_decision=reject)",
-                workflow_id,
-                encounter_id,
-                current_attempt,
-            )
-            self._record_audit_in_own_transaction(
-                correlation_id=values.get("correlation_id"),
-                actor_id=current_user.id,
-                action=AuditAction.WORKFLOW_REGENERATION_LIMIT_REACHED.value,
-                entity_type="workflow",
-                entity_id=workflow_id,
-                metadata={
-                    "encounter_id": str(encounter_id),
-                    "generation_attempt": current_attempt,
-                    "max_regeneration_attempts": self._policy.max_attempts,
-                    "previous_revision_id": str(previous_revision_id)
-                    if previous_revision_id
-                    else None,
-                    "feedback_present": True,
-                },
-            )
-            raise
-
-        self._audit.record(
-            correlation_id=values.get("correlation_id"),
-            actor_id=current_user.id,
-            action=AuditAction.WORKFLOW_REGENERATION_REQUESTED.value,
-            entity_type="workflow",
-            entity_id=workflow_id,
-            metadata={
-                "encounter_id": str(encounter_id),
-                "generation_attempt": current_attempt,
-                "previous_revision_id": str(previous_revision_id) if previous_revision_id else None,
-                "feedback_present": True,
-            },
+        snapshot = self._graph.state(workflow_id)
+        if not snapshot.values or not is_waiting_for_review(snapshot):
+            return None
+        values = dict(snapshot.values)
+        encounter = self._encounters.get_scoped_encounter(
+            uuid.UUID(str(values["encounter_id"])), current_user=current_user
         )
-
-        regen_state = dict(values)
-        regen_state["reviewer_feedback"] = rejection_reason
-        regen_state["regeneration_attempt"] = current_attempt
-        if latest is not None:
-            regen_state["documentation_context"] = _draft_dict_from_revision(latest)
-        try:
-            new_draft = self._runtime.regenerate_documentation(regen_state)
-        except (
-            LlmNotConfiguredError,
-            LlmProviderError,
-            LlmFatalProviderError,
-            LlmTimeoutError,
-            LlmSchemaError,
-        ):
-            raise
-        except (TrafficRejected, TrafficUnavailable, ProviderInputTooLarge):
-            raise
-        except Exception as exc:  # noqa: BLE001 - translated into a safe AppError below
-            raise WorkflowExecutionError() from exc
-
-        next_attempt = current_attempt + 1
-        revision = self._revisions.persist_generated_draft(
-            workflow_id=workflow_id,
-            encounter_id=encounter_id,
-            generation_attempt=next_attempt,
-            draft=dict(new_draft),
-            source_revision_id=previous_revision_id,
-            reviewer_feedback=rejection_reason,
-            reviewer_id=current_user.id,
-        )
-        self._runtime.update_state(
-            {
-                "documentation_context": dict(new_draft),
-                "regeneration_attempt": next_attempt,
-                "reviewer_feedback": rejection_reason,
-                "current_revision_id": str(revision.id),
-            },
-            workflow_id=workflow_id,
-        )
-        logger.info(
-            "Regeneration completed (workflow_id=%s, encounter_id=%s, "
-            "revision_id=%s, generation_attempt=%s, review_decision=reject)",
-            workflow_id,
-            encounter_id,
-            revision.id if revision is not None else None,
-            next_attempt,
-        )
-        self._audit.record(
-            correlation_id=values.get("correlation_id"),
-            actor_id=current_user.id,
-            action=AuditAction.WORKFLOW_REGENERATION_COMPLETED.value,
-            entity_type="workflow",
-            entity_id=workflow_id,
-            metadata={
-                "encounter_id": str(encounter_id),
-                "generation_attempt": next_attempt,
-                "previous_revision_id": str(previous_revision_id) if previous_revision_id else None,
-                "resulting_revision_id": str(revision.id) if revision is not None else None,
-                "feedback_present": True,
-            },
-        )
-        return self._build_public(
-            workflow_id,
-            encounter_id=encounter_id,
-            snapshot=self._safe_get_state(workflow_id),
+        if not is_assigned_doctor(current_user, encounter):
+            return None
+        return self._regeneration().prepare(
+            workflow_id, values=values, rejection_reason=rejection_reason
         )
 
     # --- helpers -------------------------------------------------------
 
-    def _record_audit_in_own_transaction(self, **event: object) -> None:
-        """Commit one audit event independently of the request transaction.
+    def _release_read_transaction(self) -> None:
+        """End the request's read-only transaction before a model call (AUD-026).
 
-        For a refusal that must stay audited although the request (and any
-        idempotency reservation in it) rolls back. If this commit fails, the
-        error propagates: the refusal is not reported without its audit.
+        Nothing may have been written yet: committing here only releases the
+        snapshot (and any lock a read took), so no transaction stays open -
+        "idle in transaction" - for the seconds a model takes. Writes at this
+        point would be a programming error and are refused.
         """
 
-        factory = self._audit_session_factory or app_db_session.SessionLocal
-        session = factory()
-        try:
-            AuditService(session).record(**event)  # type: ignore[arg-type]
-            session.commit()
-        except Exception:
-            session.rollback()
-            raise
-        finally:
-            session.close()
+        in_transaction = getattr(self._session, "in_transaction", None)
+        if not callable(in_transaction) or not in_transaction():
+            return
+        if self._session.new or self._session.dirty or self._session.deleted:
+            raise RuntimeError("Refusing to release a transaction that has pending writes.")
+        self._session.commit()
 
     def _acquire_workflow_lock(self, workflow_id: uuid.UUID) -> None:
         """Block until this request holds the exclusive right to resume
@@ -605,54 +537,6 @@ class WorkflowOrchestrationService:
             {"lock_key": f"workflow-resume:{workflow_id}"},
         )
 
-    def _safe_get_state(self, workflow_id: uuid.UUID) -> StateSnapshot:
-        try:
-            return self._runtime.get_state(workflow_id=workflow_id)
-        except (TrafficRejected, TrafficUnavailable, ProviderInputTooLarge):
-            raise
-        except Exception as exc:  # noqa: BLE001 - translated into a safe AppError below
-            raise WorkflowExecutionError() from exc
-
-    @staticmethod
-    def _is_waiting_for_review(snapshot: StateSnapshot) -> bool:
-        return any(
-            isinstance(item.value, dict) and item.value.get("type") == _HUMAN_REVIEW_INTERRUPT_TYPE
-            for item in snapshot.interrupts
-        )
-
-    def _needs_compensating_revision(self, snapshot: StateSnapshot) -> bool:
-        values = snapshot.values or {}
-        workflow_id = _uuid_or_none(values.get("workflow_id"))
-        if workflow_id is None:
-            return False
-        if self._revisions.latest_for_workflow(workflow_id) is not None:
-            return False
-        return _is_real_draft(values.get("documentation_context"))
-
-    def _persist_revision_from_snapshot(
-        self,
-        snapshot: StateSnapshot,
-        *,
-        current_user: User,
-        source_revision_id: uuid.UUID | None = None,
-        reviewer_feedback: str | None = None,
-    ) -> DocumentRevision | None:
-        values = snapshot.values or {}
-        draft = values.get("documentation_context")
-        if not _is_real_draft(draft):
-            return None
-        workflow_id = uuid.UUID(str(values["workflow_id"]))
-        encounter_id = uuid.UUID(str(values["encounter_id"]))
-        return self._revisions.persist_generated_draft(
-            workflow_id=workflow_id,
-            encounter_id=encounter_id,
-            generation_attempt=0,
-            draft=draft if isinstance(draft, dict) else {},
-            source_revision_id=source_revision_id,
-            reviewer_feedback=reviewer_feedback,
-            reviewer_id=current_user.id if reviewer_feedback else None,
-        )
-
     def _record_terminal_audit_event(
         self,
         snapshot: StateSnapshot,
@@ -661,16 +545,9 @@ class WorkflowOrchestrationService:
         encounter_id: uuid.UUID,
         current_user: User,
     ) -> None:
-        if snapshot.next:
+        action = terminal_audit_action(snapshot)
+        if action is None:
             return  # workflow is still running / waiting — not terminal yet
-
-        stage = (snapshot.values or {}).get("current_stage")
-        if stage == WorkflowStage.REJECTED:
-            action = AuditAction.WORKFLOW_REJECTED
-        elif (snapshot.values or {}).get("error"):
-            action = AuditAction.WORKFLOW_FAILED
-        else:
-            action = AuditAction.WORKFLOW_COMPLETED
 
         self._audit.record(
             correlation_id=(snapshot.values or {}).get("correlation_id"),
@@ -689,275 +566,22 @@ class WorkflowOrchestrationService:
         snapshot: StateSnapshot | None = None,
     ) -> WorkflowPublic:
         if snapshot is None:
-            snapshot = self._safe_get_state(workflow_id)
-
-        status, pending_review_payload = self._map_status(snapshot)
-        pending_review = None
-        if pending_review_payload is not None:
-            pending_review = HumanReviewRequestPublic(
-                type=pending_review_payload["type"],
-                workflow_id=uuid.UUID(pending_review_payload["workflow_id"]),
-                encounter_id=uuid.UUID(pending_review_payload["encounter_id"]),
-                clinical_document_id=(
-                    uuid.UUID(pending_review_payload["clinical_document_id"])
-                    if pending_review_payload.get("clinical_document_id")
-                    else None
-                ),
-                message=pending_review_payload["message"],
-            )
-
-        values = snapshot.values or {}
-        latest = self._revisions.latest_for_workflow(workflow_id)
-        clinical_document_id = _uuid_or_none(values.get("clinical_document_id"))
-        if latest is not None and latest.clinical_document_id is not None:
-            clinical_document_id = latest.clinical_document_id
-        documentation_draft = None
-        knowledge_evidence = None
-        if status is WorkflowStatus.WAITING_FOR_HUMAN_REVIEW:
-            if latest is not None:
-                documentation_draft = _draft_public(_draft_dict_from_revision(latest))
-            else:
-                documentation_draft = _draft_public(values.get("documentation_context"))
-            knowledge_evidence = _knowledge_public(values.get("knowledge_context"))
-
-        attempt = latest.generation_attempt if latest is not None else 0
-        return WorkflowPublic(
-            workflow_id=workflow_id,
+            snapshot = self._graph.state(workflow_id)
+        return workflow_public(
+            workflow_id,
             encounter_id=encounter_id,
-            status=status,
-            current_stage=values.get("current_stage"),
-            updated_at=snapshot.created_at,
-            pending_review=pending_review,
-            clinical_document_id=clinical_document_id,
-            documentation_draft=documentation_draft,
-            knowledge_evidence=knowledge_evidence,
-            regeneration_attempt=attempt,
-            max_regeneration_attempts=self._policy.max_attempts,
-            regeneration_limit_reached=attempt >= self._policy.max_attempts,
-            current_revision_id=latest.id if latest is not None else None,
+            snapshot=snapshot,
+            latest=self._revisions.latest_for_workflow(workflow_id),
+            max_attempts=self._policy.max_attempts,
         )
 
-    @staticmethod
-    def _map_status(snapshot: StateSnapshot) -> tuple[WorkflowStatus, dict | None]:
-        values = snapshot.values or {}
 
-        for item in snapshot.interrupts:
-            if isinstance(item.value, dict) and item.value.get("type") == (
-                _HUMAN_REVIEW_INTERRUPT_TYPE
-            ):
-                return WorkflowStatus.WAITING_FOR_HUMAN_REVIEW, item.value
-
-        if values.get("error"):
-            return WorkflowStatus.FAILED, None
-
-        stage = values.get("current_stage")
-        if stage == WorkflowStage.REJECTED:
-            return WorkflowStatus.REJECTED, None
-
-        if not snapshot.next:
-            return WorkflowStatus.COMPLETED, None
-
-        if stage is None:
-            return WorkflowStatus.CREATED, None
-
-        return WorkflowStatus.RUNNING, None
-
-    def _needs_compensating_persist(
-        self, snapshot: StateSnapshot, *, current_user: User, encounter: object
-    ) -> bool:
-        if current_user.role is not UserRole.DOCTOR or current_user.id != getattr(
-            encounter, "assigned_doctor_id", None
-        ):
-            return False
-        if self._is_waiting_for_review(snapshot):
-            return False
-        values = snapshot.values or {}
-        if values.get("human_review_decision") != ReviewDecision.APPROVE.value:
-            return False
-        if not _is_real_draft(values.get("documentation_context")):
-            return False
-        document_id = _uuid_or_none(values.get("clinical_document_id"))
-        if document_id is None:
-            return True
-        try:
-            document = self._clinical_documents.get_document(document_id, current_user=current_user)
-        except ClinicalDocumentNotFoundError:
-            return True
-        return document.encounter_id != encounter.id
-
-    def _persist_approved_draft(
-        self, snapshot: StateSnapshot, *, encounter_id: uuid.UUID, current_user: User
-    ) -> uuid.UUID:
-        values = snapshot.values or {}
-        workflow_id = uuid.UUID(str(values["workflow_id"]))
-        latest = self._revisions.latest_for_workflow(workflow_id)
-        draft = (
-            _draft_dict_from_revision(latest)
-            if latest is not None
-            else values.get("documentation_context")
-        )
-        if not _is_real_draft(draft):
-            raise WorkflowDraftInvalidError()
-
-        existing_id = _uuid_or_none(values.get("clinical_document_id"))
-        if existing_id is not None:
-            try:
-                document = self._clinical_documents.get_document(
-                    existing_id, current_user=current_user
-                )
-            except ClinicalDocumentNotFoundError:
-                document = None
-            else:
-                if document.encounter_id == encounter_id:
-                    return document.id
-
-        content = str(draft.get("content") or "").strip()
-        if not content:
-            raise WorkflowDraftInvalidError("The generated draft has no content to persist.")
-        try:
-            document_type = ClinicalDocumentType(str(draft.get("document_type") or "soap_note"))
-        except ValueError as exc:
-            raise WorkflowDraftInvalidError(
-                "The generated draft has an invalid document type."
-            ) from exc
-
-        payload = ClinicalDocumentCreate(document_type=document_type, content=content)
-        document = self._clinical_documents.create_document(
-            encounter_id,
-            payload,
-            current_user=current_user,
-            correlation_id=values.get("correlation_id"),
-        )
-        with trace_scope(correlation_id=values.get("correlation_id"), workflow_id=str(workflow_id)):
-            self._runtime.update_state(
-                {"clinical_document_id": str(document.id)}, workflow_id=workflow_id
-            )
-        revision = latest or self._revisions.latest_for_workflow(workflow_id)
-        if revision is not None:
-            self._revisions.link_clinical_document(revision, document.id)
-        return document.id
-
-
-def _is_real_draft(draft: object) -> bool:
-    if not isinstance(draft, dict):
-        return False
-    if draft.get("mock") is True:
-        return False
-    content = str(draft.get("content") or "").strip()
-    return bool(content)
-
-
-def _uuid_or_none(value: object) -> uuid.UUID | None:
-    if value is None or value == "":
-        return None
-    try:
-        return uuid.UUID(str(value))
-    except (TypeError, ValueError):
-        return None
-
-
-def _draft_public(draft: object) -> DocumentationDraftPublic | None:
-    if not isinstance(draft, dict) or draft.get("mock") is True:
-        return None
-    sections = []
-    for item in draft.get("sections") or []:
-        if not isinstance(item, dict):
-            continue
-        sections.append(
-            DocumentationSectionPublic(
-                name=str(item.get("name") or ""),
-                text=str(item.get("text") or ""),
-                provenance=str(item.get("provenance") or ""),
-                citation_ids=[str(cid) for cid in item.get("citation_ids") or []],
-                patient_source_ids=[str(sid) for sid in item.get("patient_source_ids") or []],
-            )
-        )
-    return DocumentationDraftPublic(
-        document_type=str(draft.get("document_type") or "soap_note"),
-        content=str(draft.get("content") or ""),
-        sections=sections,
-        missing_information=[str(item) for item in draft.get("missing_information") or []],
-        document_insufficient=bool(draft.get("document_insufficient")),
-        prompt_version=draft.get("prompt_version"),
-        llm_model=draft.get("llm_model"),
-    )
-
-
-def _knowledge_public(knowledge: object) -> KnowledgeEvidencePublic | None:
-    if not isinstance(knowledge, dict) or knowledge.get("mock") is True:
-        return KnowledgeEvidencePublic(evidence_found=False, query=None, passages=[])
-    passages = []
-    for item in knowledge.get("passages") or []:
-        if not isinstance(item, dict) or not item.get("chunk_id"):
-            continue
-        passages.append(
-            KnowledgePassagePublic(
-                chunk_id=str(item.get("chunk_id")),
-                document_id=str(item.get("document_id") or ""),
-                title=str(item.get("title") or ""),
-                section=str(item.get("section") or ""),
-                version=str(item.get("version") or ""),
-                source_reference=str(item.get("source_reference") or ""),
-                final_rank=item.get("final_rank")
-                if isinstance(item.get("final_rank"), int)
-                else None,
-            )
-        )
-    query = knowledge.get("query")
-    return KnowledgeEvidencePublic(
-        evidence_found=bool(knowledge.get("evidence_found")),
-        query=str(query) if query else None,
-        passages=passages,
-    )
-
-
-def _draft_dict_from_revision(revision: DocumentRevision) -> dict:
-    payload = revision.structured_payload or {}
-    return {
-        "mock": False,
-        "content": revision.content,
-        "document_type": payload.get("document_type") or "soap_note",
-        "sections": payload.get("sections") or [],
-        "missing_information": payload.get("missing_information") or [],
-        "document_insufficient": bool(payload.get("document_insufficient")),
-        "claimed_facts": payload.get("claimed_facts") or [],
-        "prompt_version": revision.prompt_version,
-        "llm_model": revision.llm_model,
-        "generation_attempt": revision.generation_attempt,
-    }
-
-
-def _revision_public(revision: DocumentRevision) -> DocumentRevisionPublic:
-    payload = getattr(revision, "structured_payload", None) or {}
-    sections = []
-    for item in payload.get("sections") or []:
-        if not isinstance(item, dict):
-            continue
-        sections.append(
-            DocumentationSectionPublic(
-                name=str(item.get("name") or ""),
-                text=str(item.get("text") or ""),
-                provenance=str(item.get("provenance") or ""),
-                citation_ids=[str(cid) for cid in item.get("citation_ids") or []],
-                patient_source_ids=[str(sid) for sid in item.get("patient_source_ids") or []],
-            )
-        )
-    return DocumentRevisionPublic(
-        id=revision.id,
-        workflow_id=revision.workflow_id,
-        encounter_id=revision.encounter_id,
-        clinical_document_id=revision.clinical_document_id,
-        version_number=revision.version_number,
-        generation_attempt=revision.generation_attempt,
-        content=revision.content,
-        document_type=payload.get("document_type"),
-        sections=sections,
-        missing_information=[str(item) for item in payload.get("missing_information") or []],
-        document_insufficient=bool(payload.get("document_insufficient")),
-        prompt_version=revision.prompt_version,
-        llm_model=revision.llm_model,
-        source_revision_id=revision.source_revision_id,
-        reviewer_feedback=revision.reviewer_feedback,
-        reviewer_id=revision.reviewer_id,
-        created_at=revision.created_at,
-    )
+def _require_review_rights(
+    decision: ReviewDecision, regenerate: bool, user: User, encounter: object
+) -> None:
+    """Approve, reject and regenerate are clinical: the assigned doctor only (AUD-015)."""
+    if is_assigned_doctor(user, encounter):
+        return
+    if decision is ReviewDecision.APPROVE:
+        raise WorkflowApproveNotAllowedError()
+    raise WorkflowRegenerateNotAllowedError() if regenerate else WorkflowRejectNotAllowedError()

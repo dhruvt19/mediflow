@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -41,7 +42,7 @@ class WorkflowActionExecutionRepository:
         patient_id: uuid.UUID,
         action_type: WorkflowActionType,
         idempotency_key: str,
-        input_metadata: dict,
+        input_metadata: dict[str, Any],
         created_by_id: uuid.UUID,
     ) -> WorkflowActionExecution:
         execution = WorkflowActionExecution(

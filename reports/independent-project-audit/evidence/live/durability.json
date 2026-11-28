@@ -1,0 +1,44 @@
+{
+  "b2_after_restart": {
+    "status": "waiting_for_human_review",
+    "stage": "human_review",
+    "regeneration_attempt": 0,
+    "has_draft": true
+  },
+  "b2_resume_after_restart": {
+    "status": 200,
+    "body": "{\"workflow_id\":\"4f1476d3-eb99-54f5-830c-9828f6657011\",\"encounter_id\":\"b5430ec9-dcfd-4f3e-a570-5df592170e64\",\"status\":\"completed\",\"current_stage\":\"completed\",\"updated_at\":\"2026-11-26T13:01:51.057531Z\",\"pending_review\":null,\"clinical_document_id\":\"5642cb86-da4d-43d3-9df7-f2d0843e6cbb\",\"documentation_draft\":null,\"knowledge_evidence\":null,\"regeneration_attempt\":0,\"max_regeneration_attempts\":2,\"regener"
+  },
+  "b2_draft_sections": [
+    [
+      "subjective",
+      "insufficient_evidence",
+      "Insufficient evidence in the available patient record; clinician review required."
+    ],
+    [
+      "objective",
+      "unknown",
+      ""
+    ],
+    [
+      "assessment",
+      "clinician_required",
+      "Clinician assessment required. The model is not permitted to diagnose."
+    ],
+    [
+      "plan",
+      "clinician_required",
+      "Clinician plan required. The model is not permitted to prescribe or recommend treatment."
+    ]
+  ],
+  "b2_knowledge": {
+    "evidence_found": true,
+    "docs": [
+      "hypoglycemia-management-protocol",
+      "hypoglycemia-management-protocol",
+      "fall-prevention-policy",
+      "pressure-injury-prevention-guideline",
+      "fall-prevention-policy"
+    ]
+  }
+}

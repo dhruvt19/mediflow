@@ -1,0 +1,13 @@
+flowchart TD
+  N0["App Router layout / page"]
+  N1["Server session and data helper"]
+  N2["Client form or workflow panel"]
+  N3["Same-origin API proxy"]
+  N4["Bounded backend transport"]
+  N5["FastAPI /api/v1"]
+  N0 -->|"SSR reads"| N1
+  N0 -->|"interactive UI"| N2
+  N2 -->|"mutation/upload"| N3
+  N1 -->|"server fetch"| N4
+  N3 -->|"forward token"| N4
+  N4 -->|"deadline"| N5

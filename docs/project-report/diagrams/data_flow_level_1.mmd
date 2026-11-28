@@ -1,0 +1,14 @@
+flowchart TD
+  N0["Authenticate and scope actor"]
+  N1["Validate intake and load patient context"]
+  N2["Formulate query / retrieve knowledge"]
+  N3["Generate and ground draft"]
+  N4["Checkpoint human review"]
+  N5["Persist accepted draft and audit"]
+  N6["Explicit action gate and local handler"]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  N5 --> N6

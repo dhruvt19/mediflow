@@ -1,0 +1,24 @@
+{
+  "pages": 320,
+  "bytes": 1071005,
+  "documents": 27,
+  "viva_questions": 60,
+  "diagram_definitions": 25,
+  "missing_section_titles": [],
+  "application_source_hash_changes": [],
+  "out_of_page_text_blocks": [],
+  "rendered_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    10,
+    37,
+    68,
+    297,
+    314,
+    320
+  ],
+  "characters_extracted": 828410
+}

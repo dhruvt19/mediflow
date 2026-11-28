@@ -1,0 +1,21 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 5a1f8c3b7d29 -> 7c2d9e4a1b68, create counselling_sessions table
+INFO  [alembic.runtime.migration] Running downgrade 7c2d9e4a1b68 -> 3e8b5c1d9a47, create billing tables (invoices, invoice_lines, payments)
+INFO  [alembic.runtime.migration] Running downgrade 3e8b5c1d9a47 -> 9d4f2a71c0b3, create patient_files table
+INFO  [alembic.runtime.migration] Running downgrade 9d4f2a71c0b3 -> f2a3b4c5d62c, create medication_records table
+INFO  [alembic.runtime.migration] Running downgrade f2a3b4c5d62c -> e1a2b3c4d51c, Phase 11C-9: decision reason is only valid for a rejection.
+INFO  [alembic.runtime.migration] Running downgrade e1a2b3c4d51c -> d9e1f4b6c31c, Phase 11C-2: clinical proposals and their immutable decision history.
+INFO  [alembic.runtime.migration] Running downgrade d9e1f4b6c31c -> c8d0f3e5b21b, Phase 11B: pre-visit summaries.
+INFO  [alembic.runtime.migration] Running downgrade c8d0f3e5b21b -> b7c9e2d4a11a, Phase 11A hardening: optimistic concurrency for patient intake sessions.
+INFO  [alembic.runtime.migration] Running downgrade b7c9e2d4a11a -> f3b7c1a84e20, Phase 11A: patient intake sessions.
+INFO  [alembic.runtime.migration] Running downgrade f3b7c1a84e20 -> e4f7a91c2b08, create workflow action tables
+INFO  [alembic.runtime.migration] Running downgrade e4f7a91c2b08 -> b3037e7178dc, create document_revisions table
+INFO  [alembic.runtime.migration] Running downgrade b3037e7178dc -> 27a2751926f7, create idempotency_keys table
+INFO  [alembic.runtime.migration] Running downgrade 27a2751926f7 -> 832786e756df, create audit_events table
+INFO  [alembic.runtime.migration] Running downgrade 832786e756df -> c216a8f0e74d, create appointments table
+INFO  [alembic.runtime.migration] Running downgrade c216a8f0e74d -> 80ae1f3c3521, create clinical_documents table
+INFO  [alembic.runtime.migration] Running downgrade 80ae1f3c3521 -> 05f428eb011a, create intake_records table
+INFO  [alembic.runtime.migration] Running downgrade 05f428eb011a -> ede1e2f1315a, create encounters table
+INFO  [alembic.runtime.migration] Running downgrade ede1e2f1315a -> d892ee483d67, create patients table
+INFO  [alembic.runtime.migration] Running downgrade d892ee483d67 -> , create users table

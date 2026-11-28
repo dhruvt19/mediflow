@@ -21,9 +21,10 @@ from app.llm.prompts import (
 )
 from app.llm.schemas import PreVisitSummaryDraft
 from app.llm.structured import complete_structured
-from app.llm.types import LlmRequest
+from app.llm.types import GenerationProvenance, LlmRequest
 from app.schemas.patient_intake import HistoricalFact
 from app.schemas.pre_visit_summary import HistoryBounds, InformationGap, SummaryConflict
+from app.services.evidence_bounds import join_within
 
 #: Hard bound on what is placed in a prompt. History retrieval is already
 #: bounded; this is the second guard against a pathological payload.
@@ -78,8 +79,7 @@ def render_evidence_payload(
     for gap in gaps[:MAX_EVIDENCE_ITEMS]:
         lines.append(f"- {gap.field}: {gap.status.value}")
 
-    payload = "\n".join(lines)
-    return payload[:MAX_EVIDENCE_CHARS]
+    return join_within(lines, MAX_EVIDENCE_CHARS)
 
 
 class PreVisitSummaryGenerator:
@@ -87,6 +87,8 @@ class PreVisitSummaryGenerator:
 
     def __init__(self, llm_client: object) -> None:
         self._llm = llm_client
+        #: Provenance of the last successful generation (AUD-051).
+        self.last_provenance: GenerationProvenance | None = None
 
     @property
     def prompt_version(self) -> str:
@@ -106,5 +108,6 @@ class PreVisitSummaryGenerator:
             system_prompt=PRE_VISIT_SUMMARY_SYSTEM,
             user_prompt=wrap_data_block("AUTHORIZED_EVIDENCE", evidence_payload),
         )
-        draft, _result = complete_structured(self._llm, request, PreVisitSummaryDraft)
+        draft, result = complete_structured(self._llm, request, PreVisitSummaryDraft)
+        self.last_provenance = result.provenance
         return draft

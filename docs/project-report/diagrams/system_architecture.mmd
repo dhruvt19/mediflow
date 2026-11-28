@@ -1,0 +1,16 @@
+flowchart TD
+  N0["Staff browser"]
+  N1["Next.js pages and same-origin proxy"]
+  N2["FastAPI routes and dependencies"]
+  N3["Domain services and repositories"]
+  N4["PostgreSQL records and checkpoints"]
+  N5["RAG: Qdrant plus Elasticsearch"]
+  N6["Local embedding and reranker models"]
+  N7["Compatible LLM HTTP provider"]
+  N0 -->|"HTTPS in deployed use"| N1
+  N1 -->|"bearer token"| N2
+  N2 -->|"validated requests"| N3
+  N3 -->|"SQL"| N4
+  N3 -->|"knowledge retrieval"| N5
+  N5 -->|"inference"| N6
+  N3 -->|"bounded prompts"| N7

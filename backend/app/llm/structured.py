@@ -24,12 +24,17 @@ from app.core.logging import get_logger
 from app.core.observability import observed
 from app.llm.json_parse import parse_json_object
 from app.llm.observability import log_llm_failure, log_llm_success
+from app.llm.prompt_fingerprint import template_sha256
 from app.llm.types import LlmRequest, LlmResult
 
 T = TypeVar("T", bound=BaseModel)
 logger = get_logger(__name__)
 
 _RETRYABLE = (LlmTimeoutError, LlmRateLimitError, LlmProviderError, LlmSchemaError)
+#: Longest provider-requested wait honoured before a retry. Longer cooldowns
+#: (for example a daily limit) are returned to the caller at once.
+_UNAVAILABLE_MAX_WAIT_SECONDS = 10
+_RATE_LIMIT_MAX_WAIT_SECONDS = 60
 
 
 @observed("llm.complete")
@@ -60,6 +65,8 @@ def complete_structured(
     started = time.perf_counter()
     last_error: Exception | None = None
     model_name = getattr(client, "model_name", "unknown")
+    provider = getattr(client, "provider_name", None)
+    template = template_sha256(request)
 
     for attempt in range(attempts):
         try:
@@ -85,6 +92,8 @@ def complete_structured(
                 usage=raw.usage,
                 workflow_id=request.workflow_id,
                 case_id=request.case_id,
+                provider=raw.provider or (provider if isinstance(provider, str) else None),
+                prompt_sha256=template,
             )
             log_llm_success(result, validation="ok")
             return structured, result
@@ -117,14 +126,24 @@ def complete_structured(
                 attempt=attempt + 1,
                 retry_count=attempt,
                 error_code=getattr(exc, "error_code", "llm_provider_failed"),
+                error_type=type(exc).__name__,
+                retry_after=getattr(exc, "retry_after", None),
             )
             if attempt >= attempts - 1:
                 raise
-            if isinstance(exc, LlmUnavailableError):
+            if isinstance(exc, LlmUnavailableError | LlmRateLimitError):
                 # Do not turn a long provider cooldown into an early retry or
-                # an unbounded request. Keep the original attempt ceiling.
+                # an unbounded request. Keep the original attempt ceiling. A
+                # rate limit is never retried immediately (that is rejected
+                # again); a per-minute token window resets within a minute, so
+                # its cooldown is honoured up to a longer, still bounded wait.
                 hint = getattr(exc, "retry_after", 0)
-                if hint > 10:
+                ceiling = (
+                    _RATE_LIMIT_MAX_WAIT_SECONDS
+                    if isinstance(exc, LlmRateLimitError)
+                    else _UNAVAILABLE_MAX_WAIT_SECONDS
+                )
+                if hint > ceiling:
                     raise
                 time.sleep(max(hint, 2 ** (attempt + 1) + uniform(0, 0.5)))
     assert last_error is not None

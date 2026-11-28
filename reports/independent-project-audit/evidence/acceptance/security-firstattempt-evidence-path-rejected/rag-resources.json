@@ -1,0 +1,12 @@
+{
+  "run_id": "603d3aab3d27c35b",
+  "containers": {
+    "mediflow-stage2-603d3aab3d27c35b-es": "3ee1f19fb67fb14264b5a403ab824681882090e4b49b7cd2a5a7d28438ac434b",
+    "mediflow-stage2-603d3aab3d27c35b-qdrant": "cd08357a1589ced74fc66e1a9cffe576d2cf5c9321b633daa806d0d456d258f0"
+  },
+  "namespace": "mediflow_test_603d3aab3d27c35b",
+  "elasticsearch_image": "docker.elastic.co/elasticsearch/elasticsearch@sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838",
+  "qdrant_image": "qdrant/qdrant@sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10",
+  "auth_required": true,
+  "persistence": "owned tmpfs only"
+}

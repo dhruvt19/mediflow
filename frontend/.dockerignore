@@ -6,3 +6,5 @@ node_modules
 audit
 tsconfig.tsbuildinfo
 npm-debug.log
+test-results
+playwright-report

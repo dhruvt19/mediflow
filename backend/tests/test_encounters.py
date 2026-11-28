@@ -161,6 +161,7 @@ def test_unassigned_doctor_cannot_retrieve_encounter_idor(
     # Register a second doctor who is NOT assigned to this encounter.
     register_response = client.post(
         "/api/v1/auth/register",
+        headers=auth_header(admin_user),
         json={
             "email": f"doctor.b.{uuid.uuid4().hex[:8]}@mediflow.example.com",
             "password": "AnotherStrongPass1",

@@ -4,8 +4,12 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { SearchPicker } from "@/components/ui/SearchPicker";
+import { doctorItemOption, doctorOption, patientItemOption, patientOption } from "@/lib/picker-options";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { Appointment, Patient, UserSummary } from "@/lib/types";
+
+const DOCTOR_FILTER = { role: "doctor" };
 
 interface AppointmentFormProps {
   patients: Patient[];
@@ -14,7 +18,7 @@ interface AppointmentFormProps {
 
 export function AppointmentForm({ patients, doctors }: AppointmentFormProps) {
   const router = useRouter();
-  const { mutate, loading, error } = useJsonMutation<Appointment>();
+  const { mutate, loading, error, setError } = useJsonMutation<Appointment>();
 
   const [patientId, setPatientId] = useState("");
   const [doctorId, setDoctorId] = useState("");
@@ -24,6 +28,11 @@ export function AppointmentForm({ patients, doctors }: AppointmentFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // The pickers hold ids, not typed text: make sure both were chosen (AUD-033).
+    if (!patientId || !doctorId) {
+      setError("Choose a patient and a doctor from the search results.");
+      return;
+    }
 
     const result = await mutate("/api/appointments", "POST", {
       patient_id: patientId,
@@ -41,32 +50,27 @@ export function AppointmentForm({ patients, doctors }: AppointmentFormProps) {
 
   return (
     <form className="form" onSubmit={handleSubmit}>
-      <label>
-        Patient
-        <select required value={patientId} onChange={(event) => setPatientId(event.target.value)}>
-          <option value="" disabled>
-            Select a patient
-          </option>
-          {patients.map((patient) => (
-            <option key={patient.id} value={patient.id}>
-              {patient.last_name}, {patient.first_name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Doctor
-        <select required value={doctorId} onChange={(event) => setDoctorId(event.target.value)}>
-          <option value="" disabled>
-            Select a doctor
-          </option>
-          {doctors.map((doctor) => (
-            <option key={doctor.id} value={doctor.id}>
-              {doctor.full_name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SearchPicker
+        label="Patient"
+        endpoint="/api/patients"
+        toOption={patientItemOption}
+        initialOptions={patients.map(patientOption)}
+        value={patientId}
+        onChange={setPatientId}
+        placeholder="Search by name"
+        required
+      />
+      <SearchPicker
+        label="Doctor"
+        endpoint="/api/users"
+        params={DOCTOR_FILTER}
+        toOption={doctorItemOption}
+        initialOptions={doctors.map(doctorOption)}
+        value={doctorId}
+        onChange={setDoctorId}
+        placeholder="Search by name or email"
+        required
+      />
       <label>
         Start time
         <input

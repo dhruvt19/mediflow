@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -39,7 +41,7 @@ class IntakeRecordRepository:
         self,
         *,
         encounter_id: uuid.UUID,
-        structured_fields: dict,
+        structured_fields: dict[str, Any],
         validation_status: IntakeValidationStatus,
         recorded_by_id: uuid.UUID,
     ) -> IntakeRecord:
@@ -58,7 +60,7 @@ class IntakeRecordRepository:
         self,
         record: IntakeRecord,
         *,
-        structured_fields: dict,
+        structured_fields: dict[str, Any],
         validation_status: IntakeValidationStatus,
     ) -> IntakeRecord:
         record.structured_fields = structured_fields
@@ -67,6 +69,30 @@ class IntakeRecordRepository:
         self._session.flush()
         self._session.refresh(record)
         return record
+
+    def latest_for_encounters(
+        self, encounter_ids: Sequence[uuid.UUID]
+    ) -> dict[uuid.UUID, IntakeRecord]:
+        """The newest intake record of each encounter, in one query (AUD-044).
+
+        ``DISTINCT ON`` keeps the first row per encounter of the
+        newest-first ordering - the same record ``list_for_encounter(limit=1)``
+        returned, without one round trip per encounter.
+        """
+
+        if not encounter_ids:
+            return {}
+        statement = (
+            select(IntakeRecord)
+            .where(IntakeRecord.encounter_id.in_(encounter_ids))
+            .order_by(
+                IntakeRecord.encounter_id,
+                IntakeRecord.created_at.desc(),
+                IntakeRecord.id.desc(),
+            )
+            .distinct(IntakeRecord.encounter_id)
+        )
+        return {row.encounter_id: row for row in self._session.execute(statement).scalars()}
 
     def list_for_encounter(
         self, encounter_id: uuid.UUID, *, limit: int, offset: int

@@ -10,7 +10,10 @@ from __future__ import annotations
 import json
 import logging
 import sys
+import traceback
 from datetime import UTC, datetime
+
+from opentelemetry import trace
 
 from app.core.observability import trace_context
 
@@ -51,6 +54,13 @@ class StructuredFormatter(logging.Formatter):
             "route",
             "method",
             "http_status",
+            # AUD-028: fixed identifiers that make an AI failure diagnosable
+            # (set by app.llm.observability; codes and config names only).
+            "error_code",
+            "agent",
+            "prompt_version",
+            "model",
+            "retry_after_seconds",
             # Set only from app.db.startup.DatabaseIdentity: host:port/db, no credentials.
             "database_target",
             "schema_revision",
@@ -60,7 +70,33 @@ class StructuredFormatter(logging.Formatter):
             value = getattr(record, key, trace_context.get().get(key))
             if isinstance(value, str | int | float):
                 payload[key] = value[:256] if isinstance(value, str) else value
+        span_context = trace.get_current_span().get_span_context()
+        if span_context.is_valid:
+            # AUD-028: correlate a log line with its distributed trace.
+            payload["trace_id"] = f"{span_context.trace_id:032x}"
+            payload["span_id"] = f"{span_context.span_id:016x}"
+        if record.exc_info and record.exc_info[1] is not None:
+            payload.update(_safe_exception(record.exc_info[1]))
         return json.dumps(payload, ensure_ascii=True)
+
+
+#: Innermost frames kept for an exception's location (AUD-028).
+_MAX_STACK_FRAMES = 12
+
+
+def _safe_exception(error: BaseException) -> dict[str, str]:
+    """Exception type and code locations only (AUD-028).
+
+    Messages, arguments and locals are never serialized: they can contain
+    clinical text or credentials. ``module:function:line`` per frame, innermost
+    last, is enough to find the failing code without exposing any data.
+    """
+    frames = traceback.extract_tb(error.__traceback__)[-_MAX_STACK_FRAMES:]
+    stack = " > ".join(
+        f"{frame.filename.replace(chr(92), '/').rsplit('/', 1)[-1]}:{frame.name}:{frame.lineno}"
+        for frame in frames
+    )
+    return {"exception_type": type(error).__name__, "stack": stack[:2000]}
 
 
 # Fields that must never be emitted to logs even if a caller accidentally

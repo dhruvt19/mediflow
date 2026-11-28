@@ -95,6 +95,8 @@ class RetrievalMetadataPublic(BaseModel):
     latency_ms: float
     degraded: bool
     failed_backend: str | None
+    min_rerank_score: float | None = None
+    below_threshold_count: int = 0
 
     @classmethod
     def from_metadata(cls, metadata: RetrievalMetadata) -> RetrievalMetadataPublic:
@@ -117,6 +119,8 @@ class RetrievalMetadataPublic(BaseModel):
             latency_ms=metadata.latency_ms,
             degraded=metadata.degraded,
             failed_backend=metadata.failed_backend,
+            min_rerank_score=metadata.min_rerank_score,
+            below_threshold_count=metadata.below_threshold_count,
         )
 
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TypeVar, cast
 
 from pydantic import BaseModel
 
@@ -48,6 +49,8 @@ _TOOL_NAME = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 _FORBIDDEN = MUTATION_TOOL_NAMES | SQL_TOOL_NAMES
 
 ToolHandler = Callable[[McpHandlerContext, BaseModel], BaseModel]
+_InputT = TypeVar("_InputT", bound=BaseModel)
+_OutputT = TypeVar("_OutputT", bound=BaseModel)
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,9 +174,9 @@ def build_default_registry() -> McpToolRegistry:
 
 def _definition(
     name: McpToolName,
-    input_model: type[BaseModel],
-    output_model: type[BaseModel],
-    handle: ToolHandler,
+    input_model: type[_InputT],
+    output_model: type[_OutputT],
+    handle: Callable[[McpHandlerContext, _InputT], _OutputT],
 ) -> McpToolDefinition:
     profiles = frozenset(profile for profile, allowed in PROFILE_TOOLS.items() if name in allowed)
     return McpToolDefinition(
@@ -182,5 +185,7 @@ def _definition(
         input_model=input_model,
         output_model=output_model,
         profiles=profiles,
-        handle=handle,
+        # The gateway validates every payload with this definition's own
+        # ``input_model`` before calling ``handle``, so the erased signature holds.
+        handle=cast(ToolHandler, handle),
     )

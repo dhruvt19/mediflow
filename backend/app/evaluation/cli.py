@@ -53,6 +53,7 @@ from app.evaluation.regression import (
 from app.evaluation.reporting import render_text, write_reports
 from app.evaluation.runner import (
     EvaluationRunner,
+    RunManifest,
     evaluators_for_suite,
     manifest_from_settings,
 )
@@ -145,11 +146,13 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_OK
         if args.command == "dataset-coverage":
             dataset = load_dataset(args.dataset or dataset_path())
-            report = build_dataset_coverage(
+            coverage_report = build_dataset_coverage(
                 dataset, validation=EvaluationDatasetValidator().validate(dataset)
             )
             print(
-                render_coverage_markdown(report) if args.markdown else render_coverage_text(report)
+                render_coverage_markdown(coverage_report)
+                if args.markdown
+                else render_coverage_text(coverage_report)
             )
             return EXIT_OK
         if args.command == "write-baseline":
@@ -284,10 +287,8 @@ def _evaluate_live(args: argparse.Namespace, config: object, output_dir: Path) -
     return EXIT_FAILED if report.summary.get("gate") == "fail" else EXIT_OK
 
 
-def _with_runtime_models(manifest: object, runtime: object) -> object:
+def _with_runtime_models(manifest: object, runtime: object) -> RunManifest:
     from dataclasses import replace
-
-    from app.evaluation.runner import RunManifest
 
     if not isinstance(manifest, RunManifest):
         raise EvaluationError("Run manifest is invalid.")

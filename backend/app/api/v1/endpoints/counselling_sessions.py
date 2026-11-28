@@ -13,17 +13,20 @@ need an authorization rule of its own.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
+from app.dependencies.access_audit import get_access_audit_service
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.rbac import require_any_role
 from app.dependencies.services import (
     get_counselling_session_service,
     get_idempotency_service,
 )
-from app.models.enums import CounsellingCategory
+from app.models.enums import AuditAction, CounsellingCategory
 from app.models.user import User
 from app.schemas.counselling_session import (
     CounsellingSessionCreate,
@@ -31,6 +34,7 @@ from app.schemas.counselling_session import (
     CounsellingSessionUpdate,
 )
 from app.schemas.pagination import Page, PaginationParams, pagination_params
+from app.services.access_audit_service import AccessAuditService
 from app.services.counselling_session_service import CounsellingSessionService
 from app.services.idempotency_service import IdempotencyService
 
@@ -44,8 +48,8 @@ def record_counselling_session(
     counselling_service: CounsellingSessionService = Depends(get_counselling_session_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         counselling_session = counselling_service.record_session(payload, current_user=current_user)
         body = CounsellingSessionPublic.model_validate(counselling_session).model_dump(mode="json")
         return status.HTTP_201_CREATED, body
@@ -69,6 +73,7 @@ def list_counselling_sessions(
     pagination: PaginationParams = Depends(pagination_params),
     current_user: User = Depends(require_any_role),
     counselling_service: CounsellingSessionService = Depends(get_counselling_session_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> Page[CounsellingSessionPublic]:
     items, total = counselling_service.list_sessions(
         patient_id=patient_id,
@@ -76,6 +81,13 @@ def list_counselling_sessions(
         offset=pagination.offset,
         current_user=current_user,
         category=category,
+    )
+    access_audit.record_list(
+        actor=current_user,
+        action=AuditAction.PATIENT_COUNSELLING_HISTORY_VIEWED,
+        entity_type="patient",
+        entity_id=patient_id,
+        result_count=len(items),
     )
     return Page(
         items=[CounsellingSessionPublic.model_validate(item) for item in items],
@@ -90,8 +102,16 @@ def get_counselling_session(
     session_id: uuid.UUID,
     current_user: User = Depends(require_any_role),
     counselling_service: CounsellingSessionService = Depends(get_counselling_session_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> CounsellingSessionPublic:
     counselling_session = counselling_service.get_session(session_id, current_user=current_user)
+    access_audit.record_read(
+        actor=current_user,
+        action=AuditAction.COUNSELLING_SESSION_VIEWED,
+        entity_type="counselling_session",
+        entity_id=counselling_session.id,
+        metadata={"patient_id": str(counselling_session.patient_id)},
+    )
     return CounsellingSessionPublic.model_validate(counselling_session)
 
 
@@ -103,8 +123,8 @@ def update_counselling_session(
     counselling_service: CounsellingSessionService = Depends(get_counselling_session_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         counselling_session = counselling_service.update_session(
             session_id, payload, current_user=current_user
         )

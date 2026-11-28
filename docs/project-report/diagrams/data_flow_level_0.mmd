@@ -1,0 +1,13 @@
+flowchart TD
+  N0["Doctor / administrator"]
+  N1["MediFlow application boundary"]
+  N2["Operational PostgreSQL records"]
+  N3["Controlled knowledge indexes"]
+  N4["Compatible LLM provider"]
+  N5["Opaque attachment storage"]
+  N0 -->|"input / decisions"| N1
+  N1 -->|"records / drafts / errors"| N0
+  N1 -->|"authorized CRUD"| N2
+  N1 -->|"retrieve"| N3
+  N1 -->|"bounded evidence"| N4
+  N1 -->|"bytes / metadata"| N5

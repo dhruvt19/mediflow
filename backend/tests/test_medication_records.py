@@ -14,6 +14,7 @@ from tests.helpers import (
     create_encounter,
     create_medication_record,
     create_patient,
+    current_version,
 )
 
 # --- create -----------------------------------------------------------------
@@ -269,7 +270,12 @@ def test_partial_update_leaves_untouched_fields_alone(client: TestClient, admin_
 
     response = client.patch(
         f"/api/v1/medication-records/{record['id']}",
-        json={"status": "stopped", "end_date": "2026-06-01"},
+        json={
+            **{"status": "stopped", "end_date": "2026-06-01"},
+            "version": current_version(
+                client, f"/api/v1/medication-records/{record['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -289,7 +295,12 @@ def test_explicit_null_clears_a_field(client: TestClient, admin_user: User) -> N
 
     response = client.patch(
         f"/api/v1/medication-records/{record['id']}",
-        json={"dose": None},
+        json={
+            **{"dose": None},
+            "version": current_version(
+                client, f"/api/v1/medication-records/{record['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -308,7 +319,12 @@ def test_a_required_field_cannot_be_cleared(client: TestClient, admin_user: User
     for payload in ({"name": None}, {"status": None}):
         response = client.patch(
             f"/api/v1/medication-records/{record['id']}",
-            json=payload,
+            json={
+                **payload,
+                "version": current_version(
+                    client, f"/api/v1/medication-records/{record['id']}", auth_header(admin_user)
+                ),
+            },
             headers=auth_header(admin_user),
         )
         assert response.status_code == 400, payload
@@ -324,7 +340,12 @@ def test_update_is_checked_against_the_merged_dates(client: TestClient, admin_us
 
     response = client.patch(
         f"/api/v1/medication-records/{record['id']}",
-        json={"end_date": "2025-01-01"},
+        json={
+            **{"end_date": "2025-01-01"},
+            "version": current_version(
+                client, f"/api/v1/medication-records/{record['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -341,13 +362,23 @@ def test_restarting_a_medication_stays_on_the_same_record(
     record = create_medication_record(client, auth_header(admin_user), patient_id=patient["id"])
     client.patch(
         f"/api/v1/medication-records/{record['id']}",
-        json={"status": "stopped", "end_date": "2026-03-01"},
+        json={
+            **{"status": "stopped", "end_date": "2026-03-01"},
+            "version": current_version(
+                client, f"/api/v1/medication-records/{record['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
     response = client.patch(
         f"/api/v1/medication-records/{record['id']}",
-        json={"status": "active", "end_date": None},
+        json={
+            **{"status": "active", "end_date": None},
+            "version": current_version(
+                client, f"/api/v1/medication-records/{record['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 

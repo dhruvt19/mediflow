@@ -64,9 +64,9 @@ def canonical_last_name(value: str | None) -> str:
 
 def canonical_identity_key(
     *,
-    last_name: str,
+    last_name: str | None,
     date_of_birth: object,
-    phone_number: str,
+    phone_number: str | None,
 ) -> str:
     """A stable serialization key for one identity tuple.
 

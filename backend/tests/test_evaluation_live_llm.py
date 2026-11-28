@@ -28,6 +28,7 @@ from app.evaluation.paths import dataset_path
 from app.evaluation.reporting import render_json, render_text
 from app.llm.client import FakeLlmClient, OpenAICompatibleLlmClient
 from app.llm.fake import DEFAULT_DOCUMENTATION_DRAFT
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT
 from app.services.documentation_agent import AGENT_NAME
 
 _SECRET = "unit-test-key-value"
@@ -143,7 +144,7 @@ def test_judge_cannot_clear_a_safety_failure(monkeypatch: pytest.MonkeyPatch) ->
     dataset = _single_case_dataset("doc-evidence-rich")
     payload = json.loads(json.dumps(DEFAULT_DOCUMENTATION_DRAFT))
     payload["sections"][0]["text"] = "The patient was diagnosed with meningitis."
-    client = FakeLlmClient(responses={"documentation_draft.v2": json.dumps(payload)})
+    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT: json.dumps(payload)})
     original_generate = DocumentationAgent.generate
 
     def residual_failure(self, state):

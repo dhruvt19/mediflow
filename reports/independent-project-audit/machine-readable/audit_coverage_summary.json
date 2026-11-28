@@ -1,0 +1,151 @@
+{
+  "tracked_files": 1121,
+  "untracked_files": 573,
+  "by_category": {
+    "ai-corpus": {
+      "files": 21,
+      "lines": 909,
+      "bytes": 41329
+    },
+    "ai-eval-data": {
+      "files": 16,
+      "lines": 125481,
+      "bytes": 4241701
+    },
+    "backend-acceptance-harness": {
+      "files": 50,
+      "lines": 9779,
+      "bytes": 392811
+    },
+    "backend-ai-evaluation": {
+      "files": 60,
+      "lines": 17679,
+      "bytes": 667466
+    },
+    "backend-ai-llm": {
+      "files": 15,
+      "lines": 3765,
+      "bytes": 137428
+    },
+    "backend-ai-mcp": {
+      "files": 13,
+      "lines": 1947,
+      "bytes": 66504
+    },
+    "backend-ai-orchestration": {
+      "files": 8,
+      "lines": 1092,
+      "bytes": 42656
+    },
+    "backend-ai-rag": {
+      "files": 21,
+      "lines": 2431,
+      "bytes": 86801
+    },
+    "backend-api": {
+      "files": 27,
+      "lines": 2731,
+      "bytes": 109280
+    },
+    "backend-config": {
+      "files": 19,
+      "lines": 1651,
+      "bytes": 73718
+    },
+    "backend-core": {
+      "files": 39,
+      "lines": 4183,
+      "bytes": 156106
+    },
+    "backend-migrations": {
+      "files": 21,
+      "lines": 2050,
+      "bytes": 76861
+    },
+    "backend-models": {
+      "files": 23,
+      "lines": 2385,
+      "bytes": 95388
+    },
+    "backend-repositories": {
+      "files": 22,
+      "lines": 2394,
+      "bytes": 85243
+    },
+    "backend-schemas": {
+      "files": 25,
+      "lines": 2509,
+      "bytes": 84736
+    },
+    "backend-services": {
+      "files": 39,
+      "lines": 9014,
+      "bytes": 360083
+    },
+    "backend-tests": {
+      "files": 153,
+      "lines": 40495,
+      "bytes": 1523866
+    },
+    "ci-cd": {
+      "files": 6,
+      "lines": 555,
+      "bytes": 24624
+    },
+    "devops-scripts": {
+      "files": 28,
+      "lines": 3594,
+      "bytes": 142485
+    },
+    "documentation": {
+      "files": 133,
+      "lines": 30466,
+      "bytes": 1956504
+    },
+    "frontend-bff-routes": {
+      "files": 50,
+      "lines": 643,
+      "bytes": 22884
+    },
+    "frontend-components": {
+      "files": 46,
+      "lines": 5542,
+      "bytes": 181543
+    },
+    "frontend-config": {
+      "files": 13,
+      "lines": 8329,
+      "bytes": 296116
+    },
+    "frontend-lib": {
+      "files": 22,
+      "lines": 2056,
+      "bytes": 69785
+    },
+    "frontend-pages": {
+      "files": 36,
+      "lines": 4569,
+      "bytes": 137368
+    },
+    "frontend-tests": {
+      "files": 14,
+      "lines": 3156,
+      "bytes": 127639
+    },
+    "prior-reports-evidence": {
+      "files": 192,
+      "lines": 77310,
+      "bytes": 5231820
+    },
+    "root-config": {
+      "files": 9,
+      "lines": 367,
+      "bytes": 12932
+    },
+    "untracked-working-tree": {
+      "files": 573,
+      "lines": 0,
+      "bytes": 47490879
+    }
+  }
+}

@@ -1,0 +1,33 @@
+===== npm run type-check =====
+
+> mediflow-frontend@0.1.0 type-check
+> tsc --noEmit
+
+===== EXIT=0 =====
+===== npm run lint =====
+
+> mediflow-frontend@0.1.0 lint
+> eslint .
+
+===== EXIT=0 =====
+===== npm test -- --pool=threads --maxWorkers=2 =====
+
+> mediflow-frontend@0.1.0 test
+> vitest run --pool=threads --maxWorkers=2
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.5 C:/Users/USER/Downloads/Mediflow/frontend
+
+
+ Test Files  13 passed (13)
+      Tests  213 passed (213)
+   Start at  18:40:43
+   Duration  44.62s (environment 69%, tests 15%, import 15%, transform 1%)
+
+    Isolate  13 workers spawned · ~4.75s startup each (spawn + environment, per file)
+             at least ~26.12s faster with isolate: false — reuses workers across files instead of one per file
+
+===== EXIT=0 =====

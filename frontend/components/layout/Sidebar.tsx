@@ -33,7 +33,7 @@ export function Sidebar({ role }: { role: UserRole }) {
                       className="sidebar-item"
                       aria-current={active ? "page" : undefined}
                     >
-                      <Icon size={15} strokeWidth={1.75} aria-hidden />
+                      <Icon size={17} strokeWidth={1.8} aria-hidden />
                       <span>{item.label}</span>
                     </Link>
                   </li>

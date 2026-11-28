@@ -1,0 +1,12 @@
+flowchart TD
+  N0["Client request with session cookie"]
+  N1["Next.js proxy reads server token"]
+  N2["FastAPI validates bearer token and DTO"]
+  N3["Service checks resource access and current state"]
+  N4["Repository performs operation / audit / idempotency"]
+  N5["Public DTO or safe typed error to caller"]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5

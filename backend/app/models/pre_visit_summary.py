@@ -18,8 +18,19 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import DDL, DateTime, ForeignKey, Integer, String, Uuid, event, func
+from sqlalchemy import (
+    DDL,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+    Uuid,
+    event,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -53,6 +64,10 @@ class PreVisitSummary(Base):
     """One immutable, generated pre-visit summary."""
 
     __tablename__ = "pre_visit_summaries"
+    __table_args__ = (
+        # Backstop for the per-patient advisory lock in next_version (AUD-050).
+        UniqueConstraint("patient_id", "version", name="uq_pre_visit_summaries_patient_version"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     patient_id: Mapped[uuid.UUID] = mapped_column(
@@ -67,12 +82,16 @@ class PreVisitSummary(Base):
     #: The immutable summary content: claims, sections, conflicts, gaps, facts
     #: and history bounds. A clinical record, not a log; only ever returned
     #: through the explicit response schema.
-    payload: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     prompt_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    #: AUD-051: full provenance of the narrative (null for a degraded summary).
+    llm_provider: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    llm_model: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    prompt_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     assertion_lexicon_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
     correlation_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     created_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(

@@ -1,0 +1,262 @@
+{
+  "steps": [
+    {
+      "status": 200,
+      "flow_status": "questioning",
+      "question": {
+        "question_id": "q-1-symptom_onset",
+        "prompt": "When did your main symptom begin?",
+        "targets_field": "symptom_onset",
+        "source": "llm_proposed"
+      },
+      "answer": "It started three days ago, on Monday morning.",
+      "answer_status": 200,
+      "known": {
+        "demographics": {
+          "sex": "female",
+          "email": null,
+          "address": null,
+          "last_name": "P1596d",
+          "first_name": "Interview",
+          "phone_number": "+1-555-6402",
+          "date_of_birth": "1954-07-14"
+        },
+        "chief_concern": "Cough and fever",
+        "symptom_intake": {
+          "symptoms": [
+            {
+              "name": "cough",
+              "onset": "3 days ago",
+              "duration": null,
+              "severity": null,
+              "description": "dry",
+              "patient_stated_concerns": [],
+              "patient_stated_associated_symptoms": []
+            }
+          ],
+          "chief_concern": "Dry cough and fever for three days"
+        },
+        "symptom_onset": "It started three days ago, on Monday morning."
+      }
+    },
+    {
+      "status": 200,
+      "flow_status": "questioning",
+      "question": {
+        "question_id": "q-2-symptom_duration",
+        "prompt": "How long have you been experiencing this symptom?",
+        "targets_field": "symptom_duration",
+        "source": "llm_proposed"
+      },
+      "answer": "About three days now.",
+      "answer_status": 200,
+      "known": {
+        "demographics": {
+          "sex": "female",
+          "email": null,
+          "address": null,
+          "last_name": "P1596d",
+          "first_name": "Interview",
+          "phone_number": "+1-555-6402",
+          "date_of_birth": "1954-07-14"
+        },
+        "chief_concern": "Cough and fever",
+        "symptom_onset": "It started three days ago, on Monday morning.",
+        "symptom_intake": {
+          "symptoms": [
+            {
+              "name": "cough",
+              "onset": "3 days ago",
+              "duration": null,
+              "severity": null,
+              "description": "dry",
+              "patient_stated_concerns": [],
+              "patient_stated_associated_symptoms": []
+            }
+          ],
+          "chief_concern": "Dry cough and fever for three days"
+        },
+        "symptom_duration": "About three days now."
+      }
+    },
+    {
+      "status": 200,
+      "flow_status": "questioning",
+      "question": {
+        "question_id": "q-3-associated_symptoms",
+        "prompt": "Have you noticed any other symptoms?",
+        "targets_field": "associated_symptoms",
+        "source": "llm_proposed"
+      },
+      "answer": "Some headache and tiredness.",
+      "answer_status": 200,
+      "known": {
+        "demographics": {
+          "sex": "female",
+          "email": null,
+          "address": null,
+          "last_name": "P1596d",
+          "first_name": "Interview",
+          "phone_number": "+1-555-6402",
+          "date_of_birth": "1954-07-14"
+        },
+        "chief_concern": "Cough and fever",
+        "symptom_onset": "It started three days ago, on Monday morning.",
+        "symptom_intake": {
+          "symptoms": [
+            {
+              "name": "cough",
+              "onset": "3 days ago",
+              "duration": null,
+              "severity": null,
+              "description": "dry",
+              "patient_stated_concerns": [],
+              "patient_stated_associated_symptoms": []
+            }
+          ],
+          "chief_concern": "Dry cough and fever for three days"
+        },
+        "symptom_duration": "About three days now.",
+        "associated_symptoms": "Some headache and tiredness."
+      }
+    },
+    {
+      "status": 200,
+      "flow_status": "questioning",
+      "question": {
+        "question_id": "q-4-current_medications",
+        "prompt": "Are you currently taking any medications? Please list them.",
+        "targets_field": "current_medications",
+        "source": "llm_proposed"
+      },
+      "answer": "I take paracetamol 500 mg when needed.",
+      "answer_status": 200,
+      "known": {
+        "demographics": {
+          "sex": "female",
+          "email": null,
+          "address": null,
+          "last_name": "P1596d",
+          "first_name": "Interview",
+          "phone_number": "+1-555-6402",
+          "date_of_birth": "1954-07-14"
+        },
+        "chief_concern": "Cough and fever",
+        "symptom_onset": "It started three days ago, on Monday morning.",
+        "symptom_intake": {
+          "symptoms": [
+            {
+              "name": "cough",
+              "onset": "3 days ago",
+              "duration": null,
+              "severity": null,
+              "description": "dry",
+              "patient_stated_concerns": [],
+              "patient_stated_associated_symptoms": []
+            }
+          ],
+          "chief_concern": "Dry cough and fever for three days"
+        },
+        "symptom_duration": "About three days now.",
+        "associated_symptoms": "Some headache and tiredness.",
+        "current_medications": "I take paracetamol 500 mg when needed."
+      }
+    },
+    {
+      "status": 200,
+      "flow_status": "questioning",
+      "question": {
+        "question_id": "q-5-known_allergies",
+        "prompt": "Do you have any known allergies?",
+        "targets_field": "known_allergies",
+        "source": "deterministic"
+      },
+      "answer": "I am allergic to penicillin, I get a rash.",
+      "answer_status": 200,
+      "known": {
+        "demographics": {
+          "sex": "female",
+          "email": null,
+          "address": null,
+          "last_name": "P1596d",
+          "first_name": "Interview",
+          "phone_number": "+1-555-6402",
+          "date_of_birth": "1954-07-14"
+        },
+        "chief_concern": "Cough and fever",
+        "symptom_onset": "It started three days ago, on Monday morning.",
+        "symptom_intake": {
+          "symptoms": [
+            {
+              "name": "cough",
+              "onset": "3 days ago",
+              "duration": null,
+              "severity": null,
+              "description": "dry",
+              "patient_stated_concerns": [],
+              "patient_stated_associated_symptoms": []
+            }
+          ],
+          "chief_concern": "Dry cough and fever for three days"
+        },
+        "symptom_duration": "About three days now.",
+        "associated_symptoms": "Some headache and tiredness.",
+        "current_medications": "I take paracetamol 500 mg when needed.",
+        "known_allergies": "I am allergic to penicillin, I get a rash."
+      }
+    },
+    {
+      "status": 200,
+      "flow_status": "questioning",
+      "question": {
+        "question_id": "q-6-patient_concerns",
+        "prompt": "Is there anything specific you would like the clinician to know?",
+        "targets_field": "patient_concerns",
+        "source": "llm_proposed"
+      },
+      "answer": "I'm worried it could be pneumonia.",
+      "answer_status": 200,
+      "known": {
+        "demographics": {
+          "sex": "female",
+          "email": null,
+          "address": null,
+          "last_name": "P1596d",
+          "first_name": "Interview",
+          "phone_number": "+1-555-6402",
+          "date_of_birth": "1954-07-14"
+        },
+        "chief_concern": "Cough and fever",
+        "symptom_onset": "It started three days ago, on Monday morning.",
+        "symptom_intake": {
+          "symptoms": [
+            {
+              "name": "cough",
+              "onset": "3 days ago",
+              "duration": null,
+              "severity": null,
+              "description": "dry",
+              "patient_stated_concerns": [],
+              "patient_stated_associated_symptoms": []
+            }
+          ],
+          "chief_concern": "Dry cough and fever for three days"
+        },
+        "known_allergies": "I am allergic to penicillin, I get a rash.",
+        "symptom_duration": "About three days now.",
+        "associated_symptoms": "Some headache and tiredness.",
+        "current_medications": "I take paracetamol 500 mg when needed.",
+        "patient_concerns": "I'm worried it could be pneumonia."
+      }
+    },
+    {
+      "status": 200,
+      "flow_status": "ready_for_review",
+      "question": null
+    }
+  ],
+  "complete": {
+    "status": 200,
+    "body": "{\"status\":\"completed\",\"state\":{\"session_id\":\"b4ce57bb-bb48-4c64-8c69-5ce49092d568\",\"patient_id\":\"d4813a36-4395-4055-a1fa-517f71f5c15b\",\"encounter_id\":null,\"flow\":\"new_patient\",\"known_information\":{\"demographics\":{\"sex\":\"female\",\"email\":null,\"address\":null,\"last_name\":\"P1596d\",\"first_name\":\"Interview\",\"phone_number\":\"+1-555-6402\",\"date_of_birth\":\"1954-07-14\"},\"chief_concern\":\"Cough and fever\",\"symptom_onset\":\"It started three days ago, on Monday morning.\",\"symptom_intake\":{\"symptoms\":[{\"name\":\"cough\",\"onset\":\"3 days ago\",\"duration\":null,\"severity\":null,\"description\":\"dry\",\"patient_stated_concerns\":[],\"patient_stated_associated_symptoms\":[]}],\"chief_concern\":\"Dry cough and fever for three days\"},\"known_allergies\":\"I am allergic to penicillin, I get a rash.\",\"patient_concerns\":\"I'm worried it could be pneumonia.\",\"symptom_duration\":\"About three days now.\",\"associated_symptoms\":\"Some headache and tiredness.\",\"current_medications\":\"I take paracetamol 500 mg when needed.\"},\"missing_information\":[],\"questions_asked\":[{\"question_id\":\"q-1-symptom_onset\",\"prompt\":\"When did your main symptom begin?\",\"targets_field\":\"symptom_onset\",\"source\":\"llm_proposed\"},{\"question_id\":\"q-2-symptom_duration\",\"prompt\":\"How long have you been experiencing this symptom?\",\"targets_field\":\"symptom_duration\",\"source\":\"llm_proposed\"},{\"question_id\":\"q-3-associated_symptoms\",\"prompt\":\"Have you noticed any other symptoms?\",\"targets_field\":\"associated_symptoms\",\"source\":\"llm_proposed\"},{\"question_id\":\"q-4-current_medications\",\"prompt\":\"Are you currently taking any medications? Please list them.\",\"targets_field\":\"current_medications\",\"source\":\"llm_proposed\"},{\"question_id\":\"q-5-known_allergies\",\"prompt\":\"Do you have any known allergies?\",\"targets_field\":\"known_allergies\",\"source\":\"deterministic\"},{\"question_id\":\"q-6-patient_concerns\",\"prompt\":\"Is there anything specific you would like the clinician to know?\",\"targets_field\":\"patient_concerns\",\"source\":\"llm_proposed\"}],\"answers\":[{\"question_id\":\"q-1-symptom_onset\",\"answer_text\":\"It started three days ago, on Monday morning.\"},{\"question_id\":\"q-2-symptom_duration\",\"answer_text\":\"About three days now.\"},{\"question_id\":\"q-3-associated_symptoms\",\"answer_text\":\"Some headache and tiredness.\"},{\"question_id\":\"q-4-current_medications\",\"answer_text\":\"I take paracetamol 500 mg when needed.\"},{\"question_id\":\"q-5-known_allergies\",\"answer_text\":\"I am allergic to penicillin, I get a rash.\"},{\"question_id\":\"q-6-patient_concerns\",\"answer_text\":\"I'm worried it could be pneumonia.\"}],\"skipped_questions\":[],\"current_question\":null,\"completion_status\":\"completed\"},\"demographics_review\":{\"known\":{\"sex\":\"female\",\"email\":null,\"address\":null,\"last_name\":\"P1596d\",\"first_name\":\"Interview\",\"phone_number\":\"+1-555-6402\",\"date_of_birth\":\"1954-07-14\"},\"missing\":[],\"newly_supplied\":[],\"updated\":{}},\"history\":null,\"match\":null}"
+  }
+}

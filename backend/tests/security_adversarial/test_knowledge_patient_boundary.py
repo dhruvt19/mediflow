@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.llm.fake import FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT
 from app.models.user import User
 from app.orchestration.state import WorkflowState
 from app.services.documentation_agent import DocumentationAgent
@@ -98,7 +98,7 @@ def _generate_and_preserve(
         ],
         "claimed_facts": [],
     }
-    model = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
+    model = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT: json.dumps(payload)})
     result = DocumentationAgent(model).generate(state)
     assert len(model.calls) == 1
     assert KNOWLEDGE_TEXT in model.calls[0].user_prompt

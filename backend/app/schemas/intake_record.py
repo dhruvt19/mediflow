@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -24,7 +25,12 @@ class IntakeRecordCreate(BaseModel):
 
 
 class IntakeRecordUpdate(IntakeRecordCreate):
-    """Payload for editing an existing intake record."""
+    """Payload for editing an existing intake record.
+
+    ``version`` is the version the edit was made against (AUD-050).
+    """
+
+    version: int = Field(ge=1)
 
 
 class IntakeRecordPublic(BaseModel):
@@ -34,8 +40,9 @@ class IntakeRecordPublic(BaseModel):
 
     id: uuid.UUID
     encounter_id: uuid.UUID
-    structured_fields: dict
+    structured_fields: dict[Any, Any]
     validation_status: IntakeValidationStatus
     recorded_by_id: uuid.UUID
+    version: int
     created_at: datetime
     updated_at: datetime

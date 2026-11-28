@@ -39,3 +39,26 @@ class LlmResult:
     workflow_id: str | None = None
     #: Observational only. Mirrors :attr:`LlmRequest.case_id`.
     case_id: str | None = None
+    #: AUD-051: the provider that answered and the SHA-256 of the prompt
+    #: template (system text + output schema, never the request's data).
+    provider: str | None = None
+    prompt_sha256: str | None = None
+
+    @property
+    def provenance(self) -> GenerationProvenance:
+        return GenerationProvenance(
+            provider=self.provider,
+            model=self.model,
+            prompt_version=self.prompt_version,
+            prompt_sha256=self.prompt_sha256,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class GenerationProvenance:
+    """Which model, provider and exact prompt template produced an AI artefact."""
+
+    provider: str | None
+    model: str | None
+    prompt_version: str | None
+    prompt_sha256: str | None

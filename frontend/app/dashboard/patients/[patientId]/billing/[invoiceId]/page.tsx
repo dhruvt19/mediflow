@@ -8,6 +8,7 @@ import { RecordPaymentForm } from "@/components/RecordPaymentForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { formatDateTime, formatDate, formatMoney } from "@/lib/format";
+import { belongsToPatient } from "@/lib/record-ownership";
 import { getCurrentUser } from "@/lib/session";
 import type {
   Invoice,
@@ -46,6 +47,7 @@ export default async function InvoiceDetailPage({
 
   const patient = patientResult.data;
   const invoice = invoiceResult.data;
+  if (!belongsToPatient(invoice, patient)) notFound();
 
   const [firstLinesResult, paymentsResult] = await Promise.all([
     apiGet<ApiPage<InvoiceLine>>(`/api/v1/invoices/${invoice.id}/lines`, { limit: 100 }),

@@ -1,0 +1,10 @@
+# Loads the MediFlow dashboards from /var/lib/grafana-dashboards (AUD-028).
+apiVersion: 1
+providers:
+  - name: mediflow
+    folder: MediFlow
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana-dashboards

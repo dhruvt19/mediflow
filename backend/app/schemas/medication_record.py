@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -54,6 +55,8 @@ class MedicationRecordUpdate(BaseModel):
     :meth:`populated_fields` to see only what the caller actually sent.
     """
 
+    #: The version this edit was made against (AUD-050); a stale one is a 409.
+    version: int = Field(ge=1)
     name: str | None = Field(default=None, min_length=1, max_length=255)
     strength: str | None = Field(default=None, max_length=100)
     dose: str | None = Field(default=None, max_length=255)
@@ -68,7 +71,7 @@ class MedicationRecordUpdate(BaseModel):
     prescribed_by_id: uuid.UUID | None = None
     notes: str | None = Field(default=None, max_length=2000)
 
-    def populated_fields(self) -> dict:
+    def populated_fields(self) -> dict[str, Any]:
         """Only the fields the caller actually sent.
 
         ``exclude_unset`` (rather than ``exclude_none``) is what makes this a
@@ -76,7 +79,7 @@ class MedicationRecordUpdate(BaseModel):
         field, while an omitted field is a request to leave it alone.
         """
 
-        return self.model_dump(exclude_unset=True)
+        return self.model_dump(exclude_unset=True, exclude={"version"})
 
 
 class MedicationRecordPublic(BaseModel):
@@ -84,6 +87,7 @@ class MedicationRecordPublic(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    version: int
     id: uuid.UUID
     patient_id: uuid.UUID
     encounter_id: uuid.UUID | None

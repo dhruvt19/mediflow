@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { confirmAction } from "@/lib/alerts";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import { formatDateTime } from "@/lib/format";
 import type { ClinicalDocument } from "@/lib/types";
@@ -57,6 +58,18 @@ export function ClinicalDocumentWorkspace({ document, canAct }: ClinicalDocument
 
   async function handleTransition(action: "submit" | "finalize" | "reopen") {
     if (transitionMutation.loading) return;
+    // AUD-043: a finalized document becomes part of the record, so ask first.
+    if (
+      action === "finalize" &&
+      !(await confirmAction({
+        title: "Finalize this document?",
+        text: "It becomes part of the patient's record and can no longer be edited.",
+        confirmLabel: "Finalize document",
+        cancelLabel: "Keep reviewing",
+      }))
+    ) {
+      return;
+    }
     const result = await transitionMutation.mutate(
       `/api/clinical-documents/${document.id}/${action}`,
       "POST",

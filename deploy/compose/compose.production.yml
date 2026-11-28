@@ -1,0 +1,599 @@
+# MediFlow single-host production stack (AUD-038).
+#
+#   docker compose -f deploy/compose/compose.production.yml \
+#       --env-file /etc/mediflow/production.env up -d --wait
+#
+# Design (see docs/operations/PRODUCTION_DEPLOYMENT.md):
+# - Only `proxy` publishes host ports (80 -> redirect, 443 -> TLS 1.2/1.3).
+# - Every other service sits on internal networks with no host ports:
+#     web  (internal): proxy <-> frontend
+#     app  (internal): frontend <-> api (fixed frontend address, trusted for XFF)
+#     data (internal): api / migrate / maintenance / backup <-> db, search
+#     models (internal): api <-> models (embedding + reranker tier, AUD-027)
+#     egress         : api only, outbound to the LLM provider (no ports)
+# - Secrets are files (Compose secrets under /run/secrets), never inline
+#   values. MediFlow settings are environment-only, so backend containers
+#   start through bin/with-secrets.sh, which maps NAME_FILE -> NAME.
+# - `migrate` (owner login) must finish successfully before api/maintenance/
+#   backup start; the API never migrates itself.
+# - Images are pinned by tag; the locally verified ones also by digest. Pin
+#   every image by digest before go-live (docs/operations/PRODUCTION_DEPLOYMENT.md).
+#
+# Validated with `docker compose config` only. Not deployed.
+
+name: ${COMPOSE_PROJECT_NAME:-mediflow-prod}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+
+# Settings every backend process needs just to pass production settings
+# validation (backend/app/core/config.py refuses to load without them).
+x-backend-base-env: &backend-base-env
+  APP_ENV: production
+  LOG_LEVEL: ${MEDIFLOW_LOG_LEVEL:-INFO}
+  DATABASE_URL_FILE: /run/secrets/database_url
+  JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret_key
+  TRAFFIC_KEY_SECRET_FILE: /run/secrets/traffic_key_secret
+  PYTHONDONTWRITEBYTECODE: "1"
+
+x-backend-base-secrets: &backend-base-secrets
+  - database_url
+  - jwt_secret_key
+  - traffic_key_secret
+
+services:
+  # ------------------------------------------------------------------ edge
+  proxy:
+    <<: *hardening
+    image: ${MEDIFLOW_PROXY_IMAGE:-nginxinc/nginx-unprivileged:1.28.0-alpine}
+    restart: unless-stopped
+    ports:
+      - "${MEDIFLOW_HTTP_BIND:-0.0.0.0}:80:8080"
+      - "${MEDIFLOW_HTTPS_BIND:-0.0.0.0}:443:8443"
+    environment:
+      MEDIFLOW_PUBLIC_HOSTNAME: ${MEDIFLOW_PUBLIC_HOSTNAME:?set MEDIFLOW_PUBLIC_HOSTNAME}
+      NGINX_ENVSUBST_OUTPUT_DIR: /tmp
+      NGINX_ENVSUBST_FILTER: "^MEDIFLOW_"
+      NGINX_ENTRYPOINT_QUIET_LOGS: "1"
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./proxy/templates:/etc/nginx/templates:ro
+      - ${MEDIFLOW_TLS_CERT_DIR:?set MEDIFLOW_TLS_CERT_DIR}:/etc/nginx/tls:ro
+    networks: [edge, web]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 256M, pids: 256}
+        reservations: {memory: 64M}
+
+  # -------------------------------------------------------------- frontend
+  frontend:
+    <<: *hardening
+    image: ${MEDIFLOW_FRONTEND_IMAGE:?set MEDIFLOW_FRONTEND_IMAGE (pinned tag, ideally @sha256)}
+    restart: unless-stopped
+    user: "65532:65532"
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /app/.next/cache:size=256m,mode=1777
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      NEXT_TELEMETRY_DISABLED: "1"
+      BACKEND_API_URL: http://api:8000
+      MEDIFLOW_ALLOWED_ORIGINS: https://${MEDIFLOW_PUBLIC_HOSTNAME:?set MEDIFLOW_PUBLIC_HOSTNAME}
+    networks:
+      web: {}
+      app:
+        ipv4_address: ${MEDIFLOW_FRONTEND_APP_IP:-172.30.20.10}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - /usr/local/bin/node
+        - -e
+        - "fetch('http://127.0.0.1:3000/login').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 768M, pids: 512}
+        reservations: {memory: 256M}
+
+  # ------------------------------------------------------------------- api
+  api:
+    <<: *hardening
+    image: ${MEDIFLOW_API_IMAGE:?set MEDIFLOW_API_IMAGE (pinned tag, ideally @sha256)}
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/opt/mediflow/bin/with-secrets.sh"]
+    command: ["/app/docker-entrypoint.sh"]
+    environment:
+      <<: *backend-base-env
+      BACKEND_CORS_ORIGINS: https://${MEDIFLOW_PUBLIC_HOSTNAME:?set MEDIFLOW_PUBLIC_HOSTNAME}
+      # Only the BFF's fixed address may supply X-Forwarded-For (AUD-009).
+      TRAFFIC_TRUSTED_PROXIES: '["${MEDIFLOW_FRONTEND_APP_IP:-172.30.20.10}/32"]'
+      TRAFFIC_CONTROLS_ENABLED: "true"
+      TRAFFIC_STORE_PATH: /var/lib/mediflow/traffic-control.sqlite3
+      FILE_STORAGE_ROOT: /var/lib/mediflow/patient-files
+      CHECKPOINT_AUTO_SETUP: "false"
+      MCP_GATEWAY_ENABLED: "false"
+      IDEMPOTENCY_RETENTION_HOURS: ${MEDIFLOW_IDEMPOTENCY_RETENTION_HOURS:-24}
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: ${MEDIFLOW_ES_QUERY_USER:-mediflow_app}
+      ELASTICSEARCH_PASSWORD_FILE: /run/secrets/elasticsearch_password
+      ELASTICSEARCH_INGESTION_USERNAME: ${MEDIFLOW_ES_INGESTION_USER:-mediflow_ingestion}
+      ELASTICSEARCH_INGESTION_PASSWORD_FILE: /run/secrets/elasticsearch_ingestion_password
+      RAG_SEPARATE_INGESTION_CREDENTIALS: "true"
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY_FILE: /run/secrets/qdrant_query_key
+      QDRANT_INGESTION_API_KEY_FILE: /run/secrets/qdrant_ingestion_key
+      # AUD-027: embeddings and reranking run in the `models` service, not here.
+      # Above the models' queue timeout (RAG_REQUEST_TIMEOUT_SECONDS, 10 s), so an
+      # overloaded tier answers 503 + Retry-After before this client gives up.
+      MODEL_SERVER_URL: http://models:8090
+      MODEL_SERVER_TOKEN_FILE: /run/secrets/model_server_token
+      MODEL_SERVER_TIMEOUT_SECONDS: "15"
+      # AUD-028: the token Prometheus presents (same file as the monitoring overlay's).
+      METRICS_TOKEN_FILE: /run/secrets/metrics_token
+      LLM_PROVIDER: ${MEDIFLOW_LLM_PROVIDER:?set MEDIFLOW_LLM_PROVIDER}
+      LLM_BASE_URL: ${MEDIFLOW_LLM_BASE_URL:?set MEDIFLOW_LLM_BASE_URL}
+      LLM_MODEL: ${MEDIFLOW_LLM_MODEL:?set MEDIFLOW_LLM_MODEL}
+      LLM_API_KEY_FILE: /run/secrets/llm_api_key
+      LLM_LIVE_TESTS: "false"
+      EVALUATION_LIVE: "false"
+      # Models are pre-seeded into the model-cache volume (mounted as the
+      # service user's home, which the image owns); no runtime download.
+      HF_HOME: /home/mediflow/.cache/huggingface
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    secrets:
+      - database_url
+      - jwt_secret_key
+      - traffic_key_secret
+      - elasticsearch_password
+      - elasticsearch_ingestion_password
+      - qdrant_query_key
+      - qdrant_ingestion_key
+      - llm_api_key
+      - model_server_token
+      - metrics_token
+    volumes:
+      - ./bin:/opt/mediflow/bin:ro
+      - api-data:/var/lib/mediflow
+      - model-cache:/home/mediflow
+    networks: [app, data, models, egress]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      models:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=2)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 3G, pids: 512}
+        reservations: {memory: 1G}
+
+  # ---------------------------------------------------------- model tier
+  # Embedding model + cross-encoder behind POST /v1/embed and /v1/rerank
+  # (AUD-027, backend/app/model_server). Same image as the API, but none of its
+  # secrets: no database, JWT, search or LLM credentials, only the bearer token
+  # the API presents. Internal `models` network only, no host ports, no egress:
+  # the models are read from the pre-seeded model-cache volume, mounted
+  # read-only. Scale it independently of the API; see
+  # docs/operations/RAG_PERFORMANCE.md, "Scaling the model tier".
+  models:
+    <<: *hardening
+    image: ${MEDIFLOW_API_IMAGE:?set MEDIFLOW_API_IMAGE (pinned tag, ideally @sha256)}
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/opt/mediflow/bin/with-secrets.sh"]
+    command: ["python", "-m", "app.model_server", "--host", "0.0.0.0", "--port", "8090"]
+    environment:
+      APP_ENV: production
+      LOG_LEVEL: ${MEDIFLOW_LOG_LEVEL:-INFO}
+      PYTHONDONTWRITEBYTECODE: "1"
+      MODEL_SERVER_TOKEN_FILE: /run/secrets/model_server_token
+      EMBEDDING_MODEL_REVISION: ${MEDIFLOW_EMBEDDING_MODEL_REVISION:-5c38ec7c405ec4b44b94cc5a9bb96e735b38267a}
+      RERANKER_MODEL_REVISION: ${MEDIFLOW_RERANKER_MODEL_REVISION:-233902d25c440f23af6f7d6e94d2946bac0bee0a}
+      RAG_MODELS_LOCAL_FILES_ONLY: "true"
+      # Concurrent inferences per model; a request waits at most
+      # RAG_REQUEST_TIMEOUT_SECONDS for a slot, then gets 503 + Retry-After.
+      RAG_MAX_CONCURRENT_INFERENCES: ${MEDIFLOW_MODELS_MAX_CONCURRENT:-4}
+      RAG_REQUEST_TIMEOUT_SECONDS: "10"
+      # torch sizes its thread pool from the host's cores, not the CPU limit:
+      # keep slots x threads within MEDIFLOW_MODELS_CPUS to avoid throttling.
+      OMP_NUM_THREADS: ${MEDIFLOW_MODELS_THREADS_PER_INFERENCE:-1}
+      HF_HOME: /home/mediflow/.cache/huggingface
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    secrets:
+      - model_server_token
+    volumes:
+      - ./bin:/opt/mediflow/bin:ro
+      - model-cache:/home/mediflow:ro
+    networks: [models]
+    healthcheck:
+      # Ready once both models are loaded and warmed up (GET /readyz).
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/readyz', timeout=2)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "${MEDIFLOW_MODELS_CPUS:-4.0}", memory: 2G, pids: 512}
+        reservations: {memory: 1G}
+
+  # One-shot deploy step: schema + roles, with the owner login.
+  migrate:
+    <<: *hardening
+    image: ${MEDIFLOW_API_IMAGE:?set MEDIFLOW_API_IMAGE (pinned tag, ideally @sha256)}
+    restart: "no"
+    entrypoint: ["/bin/sh", "/opt/mediflow/bin/with-secrets.sh"]
+    command: ["/app/docker-entrypoint.sh", "/bin/sh", "/opt/mediflow/bin/migrate.sh"]
+    environment:
+      <<: *backend-base-env
+      MIGRATION_DATABASE_URL_FILE: /run/secrets/migration_database_url
+      MEDIFLOW_APP_DB_ROLE: ${MEDIFLOW_APP_DB_ROLE:-mediflow_app}
+      MEDIFLOW_APP_DB_PASSWORD_FILE: /run/secrets/app_db_password
+      MEDIFLOW_BACKUP_DB_ROLE: ${MEDIFLOW_BACKUP_DB_ROLE:-mediflow_backup}
+      MEDIFLOW_BACKUP_DB_PASSWORD_FILE: /run/secrets/backup_db_password
+    secrets:
+      - database_url
+      - jwt_secret_key
+      - traffic_key_secret
+      - migration_database_url
+      - app_db_password
+      - backup_db_password
+    volumes:
+      - ./bin:/opt/mediflow/bin:ro
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 1G, pids: 256}
+
+  # Hourly purge of expired idempotency records and revocations.
+  maintenance:
+    <<: *hardening
+    image: ${MEDIFLOW_API_IMAGE:?set MEDIFLOW_API_IMAGE (pinned tag, ideally @sha256)}
+    restart: unless-stopped
+    init: true
+    entrypoint: ["/bin/sh", "/opt/mediflow/bin/with-secrets.sh"]
+    command: ["/app/docker-entrypoint.sh", "/bin/sh", "/opt/mediflow/bin/maintenance-loop.sh"]
+    environment:
+      <<: *backend-base-env
+      IDEMPOTENCY_RETENTION_HOURS: ${MEDIFLOW_IDEMPOTENCY_RETENTION_HOURS:-24}
+      MEDIFLOW_MAINTENANCE_INTERVAL_SECONDS: ${MEDIFLOW_MAINTENANCE_INTERVAL_SECONDS:-3600}
+      # Not *_FILE: with-secrets.sh reserves that suffix for /run/secrets files.
+      MEDIFLOW_MAINTENANCE_STATUS_PATH: /tmp/maintenance-last-success
+    secrets: *backend-base-secrets
+    volumes:
+      - ./bin:/opt/mediflow/bin:ro
+    networks: [data]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # Healthy while the last successful purge is younger than two intervals.
+      test:
+        - CMD-SHELL
+        - >-
+          test -f /tmp/maintenance-last-success &&
+          test $$(( $$(date -u +%s) - $$(cat /tmp/maintenance-last-success) )) -lt
+          $$(( 2 * $${MEDIFLOW_MAINTENANCE_INTERVAL_SECONDS:-3600} ))
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 512M, pids: 128}
+
+  # Scheduled pg_dump -Fc with manifest, retention and textfile metrics.
+  backup:
+    <<: *hardening
+    image: ${MEDIFLOW_POSTGRES_IMAGE:-postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685}
+    restart: unless-stopped
+    init: true
+    user: "70:70"
+    entrypoint: ["/bin/sh", "/opt/mediflow/backup/backup.sh"]
+    command: ["--loop"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${MEDIFLOW_DB_NAME:-mediflow}
+      PGUSER: ${MEDIFLOW_BACKUP_DB_ROLE:-mediflow_backup}
+      PGCONNECT_TIMEOUT: "10"
+      BACKUP_DB_PASSWORD_FILE: /run/secrets/backup_db_password
+      BACKUP_ROOT: /var/lib/postgresql
+      BACKUP_INTERVAL_SECONDS: ${MEDIFLOW_BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${MEDIFLOW_BACKUP_RETENTION_DAYS:-14}
+      BACKUP_KEEP_MIN: ${MEDIFLOW_BACKUP_KEEP_MIN:-7}
+      BACKUP_MAX_AGE_SECONDS: "93600"
+      # Patient attachments live on the api-data volume, not in PostgreSQL;
+      # they are archived after each dump (see backup.sh).
+      BACKUP_FILES_SOURCE: /srv/api-data/patient-files
+    secrets:
+      - backup_db_password
+    volumes:
+      - ./backup:/opt/mediflow/backup:ro
+      # Mounted on a path the image already owns as uid 70, so the new volume
+      # inherits that ownership and the non-root job can write to it.
+      # Layout: dumps/ (0700, dump + manifest pairs), metrics/ (textfile).
+      - backups:/var/lib/postgresql
+      - api-data:/srv/api-data:ro
+    networks: [data]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/bin/sh", "/opt/mediflow/backup/backup.sh", "--check"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 15m
+    stop_grace_period: 2m
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 1G, pids: 128}
+
+  # ------------------------------------------------------------- data tier
+  db:
+    <<: *hardening
+    image: ${MEDIFLOW_POSTGRES_IMAGE:-postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685}
+    restart: unless-stopped
+    # Non-root from the first instruction: the entrypoint skips its chown/su
+    # step, so no capability is needed. The named volume inherits uid 70.
+    user: "70:70"
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/run/postgresql:size=8m,mode=1777
+    command:
+      - postgres
+      - -c
+      - password_encryption=scram-sha-256
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+      - -c
+      - log_line_prefix=%m [%p] %q%u@%d
+      - -c
+      - log_min_duration_statement=${MEDIFLOW_DB_SLOW_QUERY_MS:-2000}
+      - -c
+      - max_connections=${MEDIFLOW_DB_MAX_CONNECTIONS:-100}
+      - -c
+      - shared_buffers=${MEDIFLOW_DB_SHARED_BUFFERS:-512MB}
+    environment:
+      POSTGRES_USER: ${MEDIFLOW_DB_OWNER:-mediflow_owner}
+      POSTGRES_DB: ${MEDIFLOW_DB_NAME:-mediflow}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_owner_password
+      POSTGRES_INITDB_ARGS: --data-checksums
+    secrets:
+      - postgres_owner_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      # TCP, not the socket: true only once the real server (not the
+      # entrypoint's init-time server) accepts connections.
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    stop_grace_period: 60s
+    shm_size: 256m
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 2G, pids: 512}
+        reservations: {memory: 1G}
+
+  elasticsearch:
+    image: ${MEDIFLOW_ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch:8.19.3@sha256:bbac63ecd50e9263565fbb616172a5287d5f99e486d76453e81e32cafcba3838}
+    restart: unless-stopped
+    # read_only is not workable: the entrypoint writes the keystore and
+    # config under /usr/share/elasticsearch/config at start-up.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    # The image's own ELASTIC_PASSWORD_FILE support insists on mode 0400/0600,
+    # which a bind-mounted Compose secret owned by root cannot meet for uid
+    # 1000; the shared wrapper exports ELASTIC_PASSWORD from the file instead.
+    entrypoint:
+      - /bin/tini
+      - --
+      - /bin/sh
+      - /opt/mediflow/bin/with-secrets.sh
+      - /usr/local/bin/docker-entrypoint.sh
+    command: ["eswrapper"]
+    environment:
+      # ES_SETTING_* form (`.` -> `_`, `_` -> `__`): dotted variable names do
+      # not survive the /bin/sh wrapper above (dash drops them), which would
+      # silently re-enable ES auto-configuration (found in the AUD-038 smoke run).
+      ES_SETTING_DISCOVERY_TYPE: single-node
+      ES_SETTING_XPACK_SECURITY_ENABLED: "true"
+      # Plain HTTP on the internal `data` network only; see the gap list in
+      # docs/operations/NFR_CHECKLIST.md (in-transit encryption inside the host).
+      ES_SETTING_XPACK_SECURITY_HTTP_SSL_ENABLED: "false"
+      ES_SETTING_XPACK_ML_ENABLED: "false"
+      ES_SETTING_INGEST_GEOIP_DOWNLOADER_ENABLED: "false"
+      ES_SETTING_BOOTSTRAP_MEMORY__LOCK: "false"
+      ELASTIC_PASSWORD_FILE: /run/secrets/elastic_password
+      ES_JAVA_OPTS: ${MEDIFLOW_ES_JAVA_OPTS:--Xms1g -Xmx1g}
+    secrets:
+      - elastic_password
+    ulimits:
+      nofile: {soft: 65535, hard: 65535}
+    volumes:
+      - ./bin:/opt/mediflow/bin:ro
+      - esdata:/usr/share/elasticsearch/data
+    networks: [data]
+    healthcheck:
+      # The password is passed to curl on stdin (-K -), never in argv.
+      test:
+        - CMD-SHELL
+        - >-
+          printf 'user = "elastic:%s"\n' "$$(cat /run/secrets/elastic_password)" |
+          curl -fsS -K - -o /dev/null
+          'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=5s'
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 2G, pids: 2048}
+        reservations: {memory: 1G}
+
+  qdrant:
+    image: ${MEDIFLOW_QDRANT_IMAGE:-qdrant/qdrant:v1.19.1@sha256:12364fe851b9f17356fc88189fc06d1b521262e04659ec7345975b00c9246a10}
+    restart: unless-stopped
+    # The verified local image runs as root; with every capability dropped it
+    # can still write the root-owned volumes and nothing else. Prefer the
+    # upstream "-unprivileged" variant once its digest is verified.
+    # read_only is not enabled: not verified with this image.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    entrypoint: ["/bin/sh", "/opt/mediflow/bin/with-secrets.sh"]
+    command: ["./entrypoint.sh"]
+    environment:
+      QDRANT__SERVICE__API_KEY_FILE: /run/secrets/qdrant_api_key
+      QDRANT__SERVICE__JWT_RBAC: "true"
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__LOG_LEVEL: INFO
+    secrets:
+      - qdrant_api_key
+    volumes:
+      - ./bin:/opt/mediflow/bin:ro
+      - qdrant-storage:/qdrant/storage
+      - qdrant-snapshots:/qdrant/snapshots
+    networks: [data]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 &&
+          printf "GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 &&
+          grep -q "HTTP/1.1 200" <&3'
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 1G, pids: 1024}
+        reservations: {memory: 256M}
+
+networks:
+  edge:
+    driver: bridge
+  web:
+    driver: bridge
+    internal: true
+  app:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${MEDIFLOW_APP_SUBNET:-172.30.20.0/24}
+  data:
+    driver: bridge
+    internal: true
+  models:
+    driver: bridge
+    internal: true
+  egress:
+    driver: bridge
+
+volumes:
+  pgdata:
+  esdata:
+  qdrant-storage:
+  qdrant-snapshots:
+  api-data:
+  model-cache:
+  backups:
+
+secrets:
+  postgres_owner_password:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/postgres_owner_password
+  migration_database_url:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/migration_database_url
+  database_url:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/database_url
+  app_db_password:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/app_db_password
+  backup_db_password:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/backup_db_password
+  jwt_secret_key:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/jwt_secret_key
+  traffic_key_secret:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/traffic_key_secret
+  elastic_password:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/elastic_password
+  elasticsearch_password:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/elasticsearch_password
+  elasticsearch_ingestion_password:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/elasticsearch_ingestion_password
+  qdrant_api_key:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/qdrant_api_key
+  qdrant_query_key:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/qdrant_query_key
+  qdrant_ingestion_key:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/qdrant_ingestion_key
+  llm_api_key:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/llm_api_key
+  model_server_token:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/model_server_token
+  metrics_token:
+    file: ${MEDIFLOW_SECRETS_DIR:?set MEDIFLOW_SECRETS_DIR}/metrics_token

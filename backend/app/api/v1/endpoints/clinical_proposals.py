@@ -11,10 +11,13 @@ two decision events, two audit events or two state transitions.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
+from app.core.exceptions import ProposalOutputRejectedError
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.rbac import require_any_role
 from app.dependencies.services import (
@@ -30,10 +33,14 @@ from app.schemas.clinical_proposal import (
     ProposalDecisionRequest,
     ProposalDecisionResponse,
 )
-from app.schemas.pagination import Page, pagination_params
+from app.schemas.pagination import Page, PaginationParams, pagination_params
 from app.services.clinical_proposal_decision_service import ClinicalProposalDecisionService
-from app.services.clinical_proposal_service import ClinicalProposalService
+from app.services.clinical_proposal_service import (
+    ClinicalProposalService,
+    ProposalGenerationError,
+)
 from app.services.idempotency_service import IdempotencyService
+from app.services.proposal_validation import ProposalSafetyError
 
 router = APIRouter(prefix="/clinical-proposals", tags=["clinical-proposals"])
 
@@ -46,7 +53,7 @@ def generate_proposals(
     generation_service: ClinicalProposalService = Depends(get_clinical_proposal_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
+) -> JSONResponse:
     """Generate workflow/review proposals for one patient.
 
     The LLM is an untrusted advisor: its output is parsed, validated and
@@ -55,13 +62,19 @@ def generate_proposals(
     encounter or clinical-document state.
     """
 
-    def _operation() -> tuple[int, dict]:
-        proposals = generation_service.generate_proposals(
-            payload.patient_id,
-            current_user=current_user,
-            encounter_id=payload.encounter_id,
-            correlation_id=getattr(request.state, "correlation_id", None),
-        )
+    def _operation() -> tuple[int, dict[str, Any]]:
+        try:
+            proposals = generation_service.generate_proposals(
+                payload.patient_id,
+                current_user=current_user,
+                encounter_id=payload.encounter_id,
+                correlation_id=getattr(request.state, "correlation_id", None),
+                encounter_limit=payload.encounter_limit,
+            )
+        except (ProposalSafetyError, ProposalGenerationError) as exc:
+            # AUD-042: unsafe or malformed model output used to surface as HTTP 500.
+            # Nothing is persisted: the exception still rolls the transaction back.
+            raise ProposalOutputRejectedError() from exc
         return (
             status.HTTP_201_CREATED,
             {
@@ -96,10 +109,10 @@ def decide_on_proposal(
     ),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
+) -> JSONResponse:
     """Record one clinician decision on one proposal version."""
 
-    def _operation() -> tuple[int, dict]:
+    def _operation() -> tuple[int, dict[str, Any]]:
         result = decision_service.decide(
             proposal_id,
             payload,
@@ -139,7 +152,7 @@ def list_proposal_decisions(
     decision_service: ClinicalProposalDecisionService = Depends(
         get_clinical_proposal_decision_service
     ),
-    paging=Depends(pagination_params),
+    paging: PaginationParams = Depends(pagination_params),
 ) -> Page[ProposalDecision]:
     items, total = decision_service.list_decisions(
         proposal_id, current_user=current_user, limit=paging.limit, offset=paging.offset
@@ -158,7 +171,7 @@ def list_proposals(
     decision_service: ClinicalProposalDecisionService = Depends(
         get_clinical_proposal_decision_service
     ),
-    paging=Depends(pagination_params),
+    paging: PaginationParams = Depends(pagination_params),
 ) -> Page[ClinicalProposal]:
     """One patient's proposals, optionally narrowed by encounter or status.
 

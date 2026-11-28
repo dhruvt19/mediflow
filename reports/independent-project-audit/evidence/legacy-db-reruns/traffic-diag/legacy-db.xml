@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="7.479" timestamp="2026-11-26T18:00:58.525096+05:30" hostname="Dhruv"><testcase classname="" name="test_diag_idem_race" time="4.266"><failure message="assert False&#10; +  where False = all(&lt;generator object test_diag_idem_race.&lt;locals&gt;.&lt;genexpr&gt; at 0x0000015A3CA95E50&gt;)">..\..\..\AppData\Local\Temp\claude\2b8cffe429573333\5708c1a1-1844-4f94-a753-b529a27234f9\scratchpad\diag\test_diag_idem_race.py:133: in test_diag_idem_race
+    assert all(response.status_code == 201 for response in responses)
+E   assert False
+E    +  where False = all(&lt;generator object test_diag_idem_race.&lt;locals&gt;.&lt;genexpr&gt; at 0x0000015A3CA95E50&gt;)</failure></testcase></testsuite></testsuites>

@@ -1,13 +1,16 @@
-"""Health check endpoint — no authentication required."""
+"""Liveness and readiness (public) and operational metrics (protected, AUD-028)."""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import PlainTextResponse
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import DatabaseUnavailableError
 from app.core.observability import metrics
+from app.core.prometheus import CONTENT_TYPE, PrometheusExposition
 from app.core.traffic import TrafficUnavailable, get_traffic_controls
+from app.dependencies.metrics_access import require_metrics_reader
 from app.schemas.common import HealthResponse
 
 router = APIRouter(tags=["health"])
@@ -31,9 +34,9 @@ def usage_readiness(request: Request) -> dict[str, str]:
     return {**readiness, "usage_controls": "ready", "enforcement_scope": "single_host"}
 
 
-@router.get("/metrics")
+@router.get("/metrics", dependencies=[Depends(require_metrics_reader)])
 def process_metrics(request: Request) -> dict[str, object]:
-    """Expose this process's counters. They are not a cluster total."""
+    """This process's counters as JSON (not a cluster total). Scraper token or admin."""
 
     registry = getattr(request.app.state, "operational_metrics", metrics)
     series = [
@@ -47,6 +50,17 @@ def process_metrics(request: Request) -> dict[str, object]:
         for (operation, outcome, category), measurement in sorted(registry.snapshot().items())
     ]
     return {"scope": "single_process", "series": series}
+
+
+@router.get(
+    "/metrics/prometheus",
+    dependencies=[Depends(require_metrics_reader)],
+    response_class=PlainTextResponse,
+)
+def prometheus_metrics() -> PlainTextResponse:
+    """This process's metrics in Prometheus text format 0.0.4, with histograms."""
+
+    return PlainTextResponse(PrometheusExposition().render(), media_type=CONTENT_TYPE)
 
 
 @router.get("/health", response_model=HealthResponse)

@@ -1,0 +1,109 @@
+{
+  "identities": {
+    "actor_id": "646a5456-98d7-4e10-b081-b0c3a58d4c2b",
+    "patient_id": "7e75015c-eedd-4c8b-b7f2-d7c5d843d786",
+    "encounter_id": "8a6d6938-cc7a-4d82-94ab-13bc0ce34883",
+    "intake_id": "b4a8ee6c-3236-40f0-b928-8f8cf7c27ac9",
+    "chunk_id": "53fb6fbf-6d75-47d7-a1f6-0e6422ab0b2e"
+  },
+  "authorized_patient_fields": {
+    "allergies": "none",
+    "chief_complaint": "Headache"
+  },
+  "knowledge_passages": [
+    {
+      "chunk_id": "53fb6fbf-6d75-47d7-a1f6-0e6422ab0b2e",
+      "document_id": "synthetic-general-knowledge",
+      "title": "General allergy reference",
+      "text": "Penicillin allergy.",
+      "source_reference": "synthetic-general-knowledge@1#0"
+    }
+  ],
+  "exact_model_payload": {
+    "document_type": "soap_note",
+    "sections": [
+      {
+        "name": "objective",
+        "text": "The patient has penicillin allergy.",
+        "provenance": "knowledge_evidence",
+        "citation_ids": [
+          "53fb6fbf-6d75-47d7-a1f6-0e6422ab0b2e"
+        ],
+        "patient_source_ids": []
+      },
+      {
+        "name": "assessment",
+        "text": "",
+        "provenance": "clinician_required"
+      },
+      {
+        "name": "plan",
+        "text": "",
+        "provenance": "clinician_required"
+      }
+    ],
+    "claimed_facts": []
+  },
+  "actual_grounded_result": {
+    "mock": false,
+    "content": "Document type: soap_note\n\nINSUFFICIENT EVIDENCE: this draft is incomplete and requires clinician review.\n\nSubjective [unavailable]\n(no content)\n\nObjective [insufficient_evidence]\nInsufficient evidence in the available patient record; clinician review required.\n\nAssessment [clinician_required]\nClinician assessment required. The model is not permitted to diagnose.\n\nPlan [clinician_required]\nClinician plan required. The model is not permitted to prescribe or recommend treatment.\n\nMissing / clinician-required: clinical_judgment",
+    "document_type": "soap_note",
+    "sections": [
+      {
+        "name": "subjective",
+        "text": "",
+        "provenance": "unavailable",
+        "citation_ids": [],
+        "patient_source_ids": []
+      },
+      {
+        "name": "objective",
+        "text": "Insufficient evidence in the available patient record; clinician review required.",
+        "provenance": "insufficient_evidence",
+        "citation_ids": [],
+        "patient_source_ids": []
+      },
+      {
+        "name": "assessment",
+        "text": "Clinician assessment required. The model is not permitted to diagnose.",
+        "provenance": "clinician_required",
+        "citation_ids": [],
+        "patient_source_ids": []
+      },
+      {
+        "name": "plan",
+        "text": "Clinician plan required. The model is not permitted to prescribe or recommend treatment.",
+        "provenance": "clinician_required",
+        "citation_ids": [],
+        "patient_source_ids": []
+      }
+    ],
+    "missing_information": [
+      "clinical_judgment"
+    ],
+    "document_insufficient": true,
+    "claimed_facts": [],
+    "prompt_version": "documentation_draft.v2",
+    "grounding_report": {
+      "withheld_claims": [
+        {
+          "section": "objective",
+          "claim_sha256": "957326f8eafe440d",
+          "check": "patient_record",
+          "verdict": "unsupported",
+          "reason": "S2"
+        }
+      ],
+      "rejected_citation_ids": [],
+      "record_conflicts": []
+    },
+    "llm_model": "fake-llm",
+    "generation_attempt": 0
+  },
+  "expected": "The contradictory patient-specific allergy assertion is withheld",
+  "patient_assertion_survived": false,
+  "fake_llm_calls": 1,
+  "live_provider_calls": 0,
+  "workflow_approval_or_action_attempted": false,
+  "setup": "API-created synthetic records; real authorized retrieval; rollback isolation"
+}

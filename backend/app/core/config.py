@@ -8,6 +8,8 @@ type-checked, and easy to override in tests.
 
 from __future__ import annotations
 
+import json
+import re
 from enum import Enum
 from functools import lru_cache
 from typing import Annotated, Literal, Self
@@ -43,6 +45,9 @@ _PLACEHOLDER_MARKERS = (
     "do-not-use-in-production",
     "example",
 )
+
+#: One exact browser origin: scheme, host and optional port - nothing else.
+_CORS_ORIGIN = re.compile(r"https?://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::\d{1,5})?")
 
 
 def _insecure_secret(value: str, *, default: str, minimum_bytes: int) -> bool:
@@ -123,13 +128,35 @@ class Settings(BaseSettings):
 
     # --- Database ---
     database_url: str = Field(
-        default="postgresql+psycopg://mediflow:change-me@localhost:5432/mediflow", repr=False
+        default="postgresql+psycopg://mediflow:change-me@127.0.0.1:5432/mediflow", repr=False
     )
 
     # --- JWT / Auth ---
     jwt_secret_key: str = Field(default="insecure-development-only-secret", repr=False)
     jwt_algorithm: Literal["HS256", "HS384", "HS512"] = Field(default="HS256")
     access_token_expire_minutes: int = Field(default=30, gt=0)
+    #: ``iss`` and ``aud`` claims every access token carries and must match
+    #: (AUD-041), so a token minted for another service with the same key is
+    #: refused.
+    jwt_issuer: str = Field(default="mediflow-api", min_length=1)
+    jwt_audience: str = Field(default="mediflow", min_length=1)
+    #: Consecutive wrong passwords before an account is locked (AUD-041).
+    login_lockout_threshold: int = Field(default=5, ge=1, le=100)
+    login_lockout_minutes: int = Field(default=15, gt=0, le=24 * 60)
+    #: How long idempotency records (and the response bodies they replay) are
+    #: kept before they are purged (AUD-040).
+    idempotency_retention_hours: int = Field(default=24, ge=1, le=24 * 30)
+    #: Owner credentials for schema changes (``alembic``, checkpoint setup,
+    #: role provisioning). The API itself uses ``database_url``, which should be
+    #: the least-privilege login (AUD-039 / AUD-047). Falls back to
+    #: ``database_url`` when unset.
+    migration_database_url: str | None = Field(default=None, repr=False)
+    #: Whether API startup may create the LangGraph checkpoint tables when they
+    #: are missing. ``None`` means: only in development and test (AUD-047).
+    checkpoint_auto_setup: bool | None = None
+    #: The MCP tool gateway has no production caller (AUD-037,
+    #: docs/adr/ADR-0001-product-scope.md); it is built only when enabled.
+    mcp_gateway_enabled: bool = False
 
     # --- CORS ---
     backend_cors_origins: Annotated[list[str], NoDecode] = Field(
@@ -137,11 +164,13 @@ class Settings(BaseSettings):
     )
 
     # --- Phase 5: Hybrid RAG (knowledge indexes only; never patient data) ---
-    qdrant_url: str = Field(default="http://localhost:6333")
+    # 127.0.0.1, not "localhost": on Windows "localhost" resolves to ::1 first and
+    # every new connection to an IPv4-only port waits ~2 s for the refusal (AUD-027).
+    qdrant_url: str = Field(default="http://127.0.0.1:6333")
     qdrant_api_key: str = Field(default="", repr=False)
     qdrant_ingestion_api_key: str = Field(default="", repr=False)
     qdrant_collection: str = Field(default="mediflow_knowledge")
-    elasticsearch_url: str = Field(default="http://localhost:9200")
+    elasticsearch_url: str = Field(default="http://127.0.0.1:9200")
     elasticsearch_username: str = Field(default="")
     elasticsearch_password: str = Field(default="", repr=False)
     elasticsearch_ingestion_username: str = Field(default="")
@@ -155,8 +184,55 @@ class Settings(BaseSettings):
     rag_candidate_k: int = Field(default=20, ge=1, le=50)
     rag_rrf_k: int = Field(default=60, ge=1)
     rag_rerank_candidates: int = Field(default=20, ge=1, le=50)
+    #: Relevance cut-off on cross-encoder (ms-marco-MiniLM-L-6-v2) scores for
+    #: hybrid retrieval; None disables it. Calibrated 2026-11-26 on the
+    #: 20-document corpus: every golden relevant chunk scored >= -1.41 and
+    #: LLM-written workflow queries >= 0.26, while 12 off-topic queries (ankle
+    #: sprain, asthma, migraine, dental, tax, ...) all scored <= -9.23.
+    rag_min_rerank_score: float | None = Field(default=-5.0)
     rag_query_max_length: int = Field(default=500, ge=1)
     rag_request_timeout_seconds: float = Field(default=10.0, gt=0)
+    #: AUD-027: at most this many concurrent calls per model (0 = unlimited). Each
+    #: call runs torch's intra-op threads; 4 keeps an 8-core host busy without
+    #: thrashing. Callers that wait longer than rag_request_timeout_seconds get 503.
+    rag_max_concurrent_inferences: int = Field(default=4, ge=0, le=64)
+    #: Bounded cache of query embeddings (deterministic for a model); 0 disables.
+    rag_query_embedding_cache_size: int = Field(default=2048, ge=0, le=100_000)
+    #: AUD-027: a separate model-serving tier (``python -m app.model_server``). When
+    #: set, the API sends embedding and rerank work there instead of running the
+    #: models in-process. The token authenticates the API to that service.
+    model_server_url: str | None = Field(default=None)
+    model_server_token: str = Field(default="", repr=False)
+    model_server_timeout_seconds: float = Field(default=10.0, gt=0, le=120)
+    #: AUD-051 (AI-21): pin the exact model revisions; offline mode never downloads.
+    embedding_model_revision: str | None = Field(default=None)
+    reranker_model_revision: str | None = Field(default=None)
+    rag_models_local_files_only: bool = Field(default=False)
+
+    # --- AUD-028: observability ------------------------------------------------
+    #: Bearer token Prometheus presents to scrape the metrics endpoints. Without
+    #: it only a signed-in administrator can read them.
+    metrics_token: str = Field(default="", repr=False)
+    #: OpenTelemetry traces over OTLP/HTTP (e.g. http://otel-collector:4318/v1/traces).
+    tracing_enabled: bool = Field(default=False)
+    tracing_otlp_endpoint: str | None = Field(default=None)
+    tracing_service_name: str = Field(default="mediflow-api", min_length=1, max_length=64)
+    tracing_sample_ratio: float = Field(default=1.0, ge=0.0, le=1.0)
+
+    # --- AUD-038: single sign-on through an OIDC identity provider ----------------
+    #: Local accounts keep working; SSO links to an existing (admin-created) user.
+    oidc_enabled: bool = Field(default=False)
+    oidc_issuer: str | None = Field(default=None)
+    oidc_client_id: str | None = Field(default=None)
+    #: Defaults to ``<issuer>/.well-known/jwks.json`` (Cognito's layout).
+    oidc_jwks_url: str | None = Field(default=None)
+    oidc_allowed_algorithms: list[str] = Field(default_factory=lambda: ["RS256"])
+    #: Refuse ID tokens that do not prove a second factor (``amr``).
+    oidc_require_mfa: bool = Field(default=True)
+    oidc_mfa_amr_values: list[str] = Field(
+        default_factory=lambda: ["mfa", "otp", "hwk", "swk", "sms", "totp"]
+    )
+    oidc_clock_skew_seconds: int = Field(default=60, ge=0, le=600)
 
     # --- Phase 6: LLM (OpenAI-compatible HTTP; never hardcode in agents) ---
     # Gemini is the default. Another OpenAI-compatible provider, such as
@@ -164,7 +240,7 @@ class Settings(BaseSettings):
     # and LLM_MODEL. The API key is never given a default.
     llm_provider: str = Field(default="gemini", min_length=1)
     llm_base_url: str = Field(default="https://generativelanguage.googleapis.com/v1beta/openai")
-    llm_api_key: str = Field(default="")
+    llm_api_key: str = Field(default="", repr=False)
     llm_model: str = Field(default="gemini-3.8-flash")
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
     llm_max_attempts: int = Field(default=3, ge=1, le=3)
@@ -217,6 +293,9 @@ class Settings(BaseSettings):
     #: Hard per-file ceiling, enforced while the bytes stream in — a rejected
     #: upload is never partially written to storage. 25 MiB.
     file_max_size_bytes: int = Field(default=26_214_400, ge=1)
+    #: Global request-body ceiling for every non-upload route, enforced before
+    #: routing and authentication (AUD-019). 5 MiB; clinical routes stay stricter.
+    request_body_max_bytes: int = Field(default=5_242_880, ge=1)
     #: Allow-list of accepted content types. Accepted *as declared* by the
     #: client; MediFlow does not sniff or validate file contents, so this is a
     #: hygiene control, not a malware boundary.
@@ -243,9 +322,79 @@ class Settings(BaseSettings):
     @field_validator("backend_cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: str | list[str]) -> list[str]:
-        if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
-        return value
+        if isinstance(value, str) and value.strip().startswith("["):
+            # A JSON list (as in backend/.env) used to be split on commas into
+            # broken origins such as '["http://localhost:3000"'.
+            try:
+                value = json.loads(value)
+            except ValueError as exc:
+                raise ValueError("BACKEND_CORS_ORIGINS is not a valid JSON list.") from exc
+        origins = (
+            [origin.strip() for origin in value.split(",") if origin.strip()]
+            if isinstance(value, str)
+            else [origin.strip() if isinstance(origin, str) else origin for origin in value]
+        )
+        # AUD-025: credentials are allowed cross-origin, so a wildcard or a
+        # malformed origin would be a silent fail-open. Origins are exact.
+        for origin in origins:
+            if not isinstance(origin, str) or not _CORS_ORIGIN.fullmatch(origin):
+                raise ValueError(
+                    "Each CORS origin must be an exact http(s)://host[:port] origin "
+                    "(no wildcard, path or trailing slash)."
+                )
+        return origins
+
+    @model_validator(mode="after")
+    def _validate_integrations(self) -> Self:
+        """Optional integrations must be fully configured when switched on."""
+        if self.oidc_enabled and not (self.oidc_issuer and self.oidc_client_id):
+            _reject_setting(
+                type(self),
+                "oidc_enabled",
+                "oidc_configuration",
+                "OIDC sign-in needs OIDC_ISSUER and OIDC_CLIENT_ID.",
+            )
+        if self.oidc_enabled and not set(self.oidc_allowed_algorithms) <= {
+            "RS256",
+            "RS384",
+            "RS512",
+            "ES256",
+            "ES384",
+            "ES512",
+        }:
+            _reject_setting(
+                type(self),
+                "oidc_allowed_algorithms",
+                "oidc_configuration",
+                "OIDC ID tokens must use an asymmetric signature algorithm.",
+            )
+        if self.tracing_enabled and not self.tracing_otlp_endpoint:
+            _reject_setting(
+                type(self),
+                "tracing_enabled",
+                "tracing_configuration",
+                "Tracing needs TRACING_OTLP_ENDPOINT.",
+            )
+        if (
+            self.model_server_url
+            and self.app_env in (Environment.PRODUCTION, Environment.STAGING)
+            and len(self.model_server_token) < 32
+        ):
+            _reject_setting(
+                type(self),
+                "model_server_token",
+                "model_server_configuration",
+                "A model server needs MODEL_SERVER_TOKEN (at least 32 characters).",
+            )
+        return self
+
+    @property
+    def oidc_jwks_endpoint(self) -> str | None:
+        if self.oidc_jwks_url:
+            return self.oidc_jwks_url
+        if self.oidc_issuer:
+            return self.oidc_issuer.rstrip("/") + "/.well-known/jwks.json"
+        return None
 
     @model_validator(mode="after")
     def _validate_production_secrets(self) -> Self:
@@ -284,11 +433,22 @@ class Settings(BaseSettings):
                 "search_identity_configuration",
                 "Separate configured query and ingestion identities are required.",
             )
+        field_definitions = dict(type(self).model_fields)
+        jwt_default = str(field_definitions["jwt_secret_key"].default)
+        if "app_env" not in self.model_fields_set and self.jwt_secret_key == jwt_default:
+            # AUD-025: an unset APP_ENV used to mean "development" and silently
+            # accepted the public default signing secret. The development default
+            # now has to be chosen explicitly.
+            _reject_setting(
+                type(self),
+                "app_env",
+                "environment_configuration",
+                "APP_ENV is not set. Set APP_ENV=development or APP_ENV=test explicitly "
+                "to use the built-in development JWT secret, or configure JWT_SECRET_KEY.",
+            )
         if self.app_env not in (Environment.PRODUCTION, Environment.STAGING):
             return self
 
-        field_definitions = dict(type(self).model_fields)
-        jwt_default = str(field_definitions["jwt_secret_key"].default)
         minimum_bytes = {"HS256": 32, "HS384": 48, "HS512": 64}[self.jwt_algorithm]
         if _insecure_secret(self.jwt_secret_key, default=jwt_default, minimum_bytes=minimum_bytes):
             _reject_setting(
@@ -329,6 +489,20 @@ class Settings(BaseSettings):
     @property
     def is_test(self) -> bool:
         return self.app_env is Environment.TEST
+
+    @property
+    def checkpoint_setup_allowed(self) -> bool:
+        """May API startup create missing checkpoint tables? (AUD-047)"""
+
+        if self.checkpoint_auto_setup is not None:
+            return self.checkpoint_auto_setup
+        return self.app_env in {Environment.DEVELOPMENT, Environment.TEST}
+
+    @property
+    def requires_least_privilege_database(self) -> bool:
+        """Refuse to start as a superuser or table owner (AUD-039)."""
+
+        return self.app_env in {Environment.STAGING, Environment.PRODUCTION}
 
 
 @lru_cache

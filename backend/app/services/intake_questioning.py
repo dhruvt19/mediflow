@@ -20,9 +20,11 @@ questioning cannot become clinical advice.
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Protocol
 
 from app.core.exceptions import (
@@ -31,16 +33,22 @@ from app.core.exceptions import (
     LlmProviderError,
 )
 from app.core.logging import get_logger
-from app.llm.prompts import INTAKE_ANSWER_EXTRACTION_SYSTEM, wrap_data_block
+from app.llm.prompts import (
+    INTAKE_ANSWER_EXTRACTION_SYSTEM,
+    INTAKE_QUESTION_WORDING_SYSTEM,
+    wrap_data_block,
+)
 from app.llm.schemas import IntakeAnswerExtraction
 from app.llm.structured import complete_structured
-from app.llm.types import LlmRequest
-from app.schemas.patient_intake import IntakeQuestion
+from app.llm.types import GenerationProvenance, LlmRequest
+from app.schemas.patient_intake import AnswerProvenance, IntakeQuestion
 
 logger = get_logger(__name__)
 
-PROMPT_VERSION = "patient_intake_question.v1"
-EXTRACTION_VERSION = "patient_intake_extraction.v1"
+# Bumped for AUD-023: both prompts changed after v1 shipped (output schema
+# appended, field-mention planning). Pinned by tests/prompt_versions.lock.json.
+PROMPT_VERSION = "patient_intake_question.v3"  # v3: own role text (AI-22)
+EXTRACTION_VERSION = "patient_intake_extraction.v2"
 
 #: Question safety. A question may only ask for information; it may never
 #: state a clinical conclusion or a treatment recommendation.
@@ -107,17 +115,56 @@ INTAKE_PLAN: tuple[IntakeFieldPlan, ...] = (
 PLAN_FIELDS: frozenset[str] = frozenset(item.field for item in INTAKE_PLAN)
 
 
-class AnswerInterpreter(Protocol):
-    """Turns a patient's free-text answer into explicitly stated facts."""
+_NO_MENTIONS: Mapping[str, str] = MappingProxyType({})
 
-    def interpret(self, *, field: str, answer_text: str) -> dict[str, object]: ...
+
+@dataclass(frozen=True, slots=True)
+class InterpretedAnswer:
+    """One answer, interpreted for exactly the field its question targeted.
+
+    ``value`` is the only thing that may be written to the intake: an answer
+    to the allergy question records allergies and nothing else (AUD-022).
+    ``mentions`` holds other plan fields the patient happened to state. They
+    are kept for the interviewer as *unconfirmed* hints and never mark another
+    field as answered, so the planner still asks those questions.
+    """
+
+    field: str
+    value: str | None
+    provenance: AnswerProvenance
+    mentions: Mapping[str, str] = dataclasses.field(default_factory=lambda: _NO_MENTIONS)
+    #: The model and prompt that extracted ``value``; None for verbatim answers.
+    generation: GenerationProvenance | None = None
+
+    @classmethod
+    def verbatim(
+        cls, *, field: str, answer_text: str, mentions: Mapping[str, str] = _NO_MENTIONS
+    ) -> InterpretedAnswer:
+        """The patient's own words for ``field``, labelled as such."""
+
+        return cls(
+            field=field,
+            value=answer_text.strip(),
+            provenance=AnswerProvenance.VERBATIM,
+            mentions=mentions,
+        )
+
+    @property
+    def has_value(self) -> bool:
+        return bool((self.value or "").strip())
+
+
+class AnswerInterpreter(Protocol):
+    """Turns a patient's free-text answer into the value for the asked field."""
+
+    def interpret(self, *, field: str, answer_text: str) -> InterpretedAnswer: ...
 
 
 class DeterministicAnswerInterpreter:
     """Records the answer verbatim. States nothing the patient did not state."""
 
-    def interpret(self, *, field: str, answer_text: str) -> dict[str, object]:
-        return {field: answer_text.strip()}
+    def interpret(self, *, field: str, answer_text: str) -> InterpretedAnswer:
+        return InterpretedAnswer.verbatim(field=field, answer_text=answer_text)
 
 
 class LlmAnswerInterpreter:
@@ -131,27 +178,23 @@ class LlmAnswerInterpreter:
     def __init__(self, llm_client: object) -> None:
         self._llm = llm_client
 
-    def interpret(self, *, field: str, answer_text: str) -> dict[str, object]:
+    def interpret(self, *, field: str, answer_text: str) -> InterpretedAnswer:
         request = LlmRequest(
             agent_name="patient_intake",
             prompt_version=EXTRACTION_VERSION,
             system_prompt=INTAKE_ANSWER_EXTRACTION_SYSTEM,
             user_prompt=wrap_data_block("PATIENT_ANSWER", f"target_field: {field}\n{answer_text}"),
         )
-        extracted, _result = complete_structured(self._llm, request, IntakeAnswerExtraction)
-        result: dict[str, object] = {}
-        if extracted.stated_value:
-            result[field] = extracted.stated_value
-        for key, value in extracted.additional_stated_facts.items():
-            # The model may contribute values for plan fields only. Anything
-            # else - including keys that look like application state
-            # ("status", "patient_id", "demographics") - is dropped here and
-            # can never reach workflow state (P1-8).
-            if key not in PLAN_FIELDS:
-                logger.warning("intake extraction dropped non-plan field (field=%s)", key)
-                continue
-            result.setdefault(key, value)
-        return result
+        extracted, result = complete_structured(self._llm, request, IntakeAnswerExtraction)
+        return InterpretedAnswer(
+            field=field,
+            value=(extracted.stated_value or "").strip() or None,
+            provenance=AnswerProvenance.EXTRACTED,
+            mentions=MappingProxyType(
+                plan_field_mentions(extracted.additional_stated_facts, asked_field=field)
+            ),
+            generation=result.provenance,
+        )
 
 
 class FallbackAnswerInterpreter:
@@ -165,7 +208,7 @@ class FallbackAnswerInterpreter:
         self._primary = primary
         self._fallback = DeterministicAnswerInterpreter()
 
-    def interpret(self, *, field: str, answer_text: str) -> dict[str, object]:
+    def interpret(self, *, field: str, answer_text: str) -> InterpretedAnswer:
         try:
             extracted = self._primary.interpret(field=field, answer_text=answer_text)
         except _LLM_DEGRADES:
@@ -174,14 +217,34 @@ class FallbackAnswerInterpreter:
             )
             return self._fallback.interpret(field=field, answer_text=answer_text)
         # Optional extraction fields permit a valid but empty model response.
-        # Preserve the answer as reported text rather than silently dropping it
-        # and leaving an answered required question impossible to complete.
-        if not str(extracted.get(field) or "").strip():
-            extracted = {
-                **extracted,
-                **self._fallback.interpret(field=field, answer_text=answer_text),
-            }
+        # Preserve the answer as reported text - labelled as verbatim - rather
+        # than silently dropping it and leaving an answered required question
+        # impossible to complete.
+        if not extracted.has_value:
+            return InterpretedAnswer.verbatim(
+                field=field, answer_text=answer_text, mentions=extracted.mentions
+            )
         return extracted
+
+
+def plan_field_mentions(facts: Mapping[str, object], *, asked_field: str) -> dict[str, str]:
+    """Other plan fields an answer mentioned, as unconfirmed text.
+
+    The model may report values for plan fields only. Anything else -
+    including keys that look like application state ("status", "patient_id",
+    "demographics") - is dropped here and can never reach workflow state
+    (P1-8). The asked field itself is excluded: its value is the answer.
+    """
+
+    mentions: dict[str, str] = {}
+    for key, value in facts.items():
+        if key not in PLAN_FIELDS:
+            logger.warning("intake extraction dropped non-plan field (field=%s)", key)
+            continue
+        text = str(value or "").strip()
+        if key != asked_field and text:
+            mentions[key] = text
+    return mentions
 
 
 class QuestionPlanner:
@@ -300,7 +363,7 @@ class QuestionSelector:
             request = LlmRequest(
                 agent_name="patient_intake",
                 prompt_version=PROMPT_VERSION,
-                system_prompt=INTAKE_ANSWER_EXTRACTION_SYSTEM,
+                system_prompt=INTAKE_QUESTION_WORDING_SYSTEM,
                 user_prompt=wrap_data_block("QUESTION_TARGET", question.prompt),
             )
             proposal, _result = complete_structured(

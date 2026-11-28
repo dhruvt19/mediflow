@@ -1,0 +1,2175 @@
+{
+  "llm_mode": "FakeLlmClient / test seam",
+  "live_provider_executions": 0,
+  "fake_llm_executions": 34,
+  "workflow_fake_executions": 10,
+  "llm_prompt_versions": [
+    "knowledge_query.v1",
+    "documentation_draft.v2",
+    "knowledge_query.v1",
+    "documentation_draft.v2",
+    "documentation_revision.v2",
+    "documentation_revision.v2",
+    "knowledge_query.v1",
+    "documentation_draft.v2",
+    "knowledge_query.v1",
+    "documentation_draft.v2",
+    "patient_intake_question.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_question.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_question.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_question.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_question.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_question.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_extraction.v1"
+  ],
+  "ids": {
+    "users": {
+      "admin": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "doctor": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "outsider": "0b4deec0-1c27-4f07-9306-ed3c55eb3d6b"
+    },
+    "patient": "3c82176d-4ec2-4e59-aae9-e89f3f7154de",
+    "encounters": {
+      "positive": "e82ecbc6-4f54-480e-b75f-86265dcf6f87",
+      "regeneration": "6c9586f9-3e01-4f47-a871-8045e98b4edf",
+      "termination": "1300d127-0b1d-4eb1-9b51-c7c5d108b32d",
+      "restart": "cfa84219-8362-4fb8-87f6-629a46451e31"
+    },
+    "interview": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+    "intakes": {
+      "positive": "80cd8398-3850-48d9-a11c-b42aa94d1099",
+      "regeneration": "4b6400f9-3e87-4960-a3da-b12ebf378056",
+      "termination": "98c84809-ef42-4c56-8a74-699577e5088a",
+      "restart": "54d233a7-d4fc-4a4b-bedf-56f8d096ecd0"
+    },
+    "workflows": {
+      "positive": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "regeneration": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "termination": "43f4e6d0-f0f7-50c6-b358-b498d0d16161",
+      "restart": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea"
+    },
+    "documents": {
+      "positive": "68d448e0-be32-4277-aeec-be323b0ef027",
+      "regeneration": "d6ee27b9-7df7-4382-8c94-ca2176173a1a"
+    },
+    "actions": {
+      "positive": "fc2bbb4b-ab60-4938-bf09-ba09932d683e"
+    },
+    "tasks": {
+      "positive": "4655ee69-d7fd-4a15-9221-a28b55a2af02"
+    }
+  },
+  "owned_record_ids": {
+    "users": [
+      "0b4deec0-1c27-4f07-9306-ed3c55eb3d6b",
+      "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "d6d2d09b-ff34-474d-9f3e-de8fc6d46524"
+    ],
+    "patients": [
+      "3c82176d-4ec2-4e59-aae9-e89f3f7154de"
+    ],
+    "encounters": [
+      "1300d127-0b1d-4eb1-9b51-c7c5d108b32d",
+      "6c9586f9-3e01-4f47-a871-8045e98b4edf",
+      "cfa84219-8362-4fb8-87f6-629a46451e31",
+      "e82ecbc6-4f54-480e-b75f-86265dcf6f87"
+    ],
+    "patient_intake_sessions": [
+      "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc"
+    ],
+    "intake_records": [
+      "4b6400f9-3e87-4960-a3da-b12ebf378056",
+      "54d233a7-d4fc-4a4b-bedf-56f8d096ecd0",
+      "80cd8398-3850-48d9-a11c-b42aa94d1099",
+      "98c84809-ef42-4c56-8a74-699577e5088a"
+    ],
+    "document_revisions": [
+      "3d56c629-6812-4048-84af-4c2f4437cd5a",
+      "63b9fee8-f6d8-41f1-97a5-4bca20ca96d2",
+      "8fc266d5-533e-47a3-81c2-824aab3a8ba7",
+      "98c4284d-8036-4e21-8fdd-bb07953a9755",
+      "bc57782f-20f7-4875-95b7-f74808435641",
+      "e4e10379-7e74-401b-8920-2d8d95e9e0bd"
+    ],
+    "clinical_documents": [
+      "68d448e0-be32-4277-aeec-be323b0ef027",
+      "9495994e-12db-46c1-b8ba-ac172ca540c9",
+      "d6ee27b9-7df7-4382-8c94-ca2176173a1a"
+    ],
+    "idempotency_keys": [
+      "c192a44f-c949-4b99-b7be-efe5a49f9f47"
+    ],
+    "workflow_action_executions": [
+      "2f9210c3-3230-4f5d-be24-cd11520180a1",
+      "440e87d6-3b29-4f5f-a30e-06e37ce8430c",
+      "fc2bbb4b-ab60-4938-bf09-ba09932d683e"
+    ],
+    "patient_tasks": [
+      "1923d61c-6fb4-4881-b241-f7c7772d85d6",
+      "3864f1d9-bc22-4130-aae3-946f4bdd63e8",
+      "4655ee69-d7fd-4a15-9221-a28b55a2af02"
+    ]
+  },
+  "retained_record_ids": {
+    "document_revisions": [
+      "3d56c629-6812-4048-84af-4c2f4437cd5a",
+      "63b9fee8-f6d8-41f1-97a5-4bca20ca96d2",
+      "8fc266d5-533e-47a3-81c2-824aab3a8ba7",
+      "98c4284d-8036-4e21-8fdd-bb07953a9755",
+      "bc57782f-20f7-4875-95b7-f74808435641",
+      "e4e10379-7e74-401b-8920-2d8d95e9e0bd"
+    ],
+    "users": [
+      "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "d6d2d09b-ff34-474d-9f3e-de8fc6d46524"
+    ],
+    "encounters": [
+      "1300d127-0b1d-4eb1-9b51-c7c5d108b32d",
+      "6c9586f9-3e01-4f47-a871-8045e98b4edf",
+      "cfa84219-8362-4fb8-87f6-629a46451e31",
+      "e82ecbc6-4f54-480e-b75f-86265dcf6f87"
+    ],
+    "clinical_documents": [
+      "68d448e0-be32-4277-aeec-be323b0ef027",
+      "9495994e-12db-46c1-b8ba-ac172ca540c9",
+      "d6ee27b9-7df7-4382-8c94-ca2176173a1a"
+    ],
+    "patients": [
+      "3c82176d-4ec2-4e59-aae9-e89f3f7154de"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "actor": "anonymous",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "actor": "anonymous",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "actor": "outsider",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patients",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/encounters",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/encounters/e82ecbc6-4f54-480e-b75f-86265dcf6f87/status",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/complete",
+      "actor": "admin",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/symptoms",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/next-question",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/answers",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/next-question",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/answers",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/next-question",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/answers",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/next-question",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/answers",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/next-question",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/answers",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/next-question",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/answers",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/next-question",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/complete",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/encounters/e82ecbc6-4f54-480e-b75f-86265dcf6f87/intake-records",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/encounters",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/encounters/6c9586f9-3e01-4f47-a871-8045e98b4edf/status",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/encounters/6c9586f9-3e01-4f47-a871-8045e98b4edf/intake-records",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/encounters",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/encounters/1300d127-0b1d-4eb1-9b51-c7c5d108b32d/status",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/encounters/1300d127-0b1d-4eb1-9b51-c7c5d108b32d/intake-records",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/encounters/e82ecbc6-4f54-480e-b75f-86265dcf6f87",
+      "actor": "outsider",
+      "status": 404,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/encounters/e82ecbc6-4f54-480e-b75f-86265dcf6f87",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/encounters/6c9586f9-3e01-4f47-a871-8045e98b4edf/intake-records/80cd8398-3850-48d9-a11c-b42aa94d1099",
+      "actor": "doctor",
+      "status": 404,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/encounters/e82ecbc6-4f54-480e-b75f-86265dcf6f87/intake-records/80cd8398-3850-48d9-a11c-b42aa94d1099",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows",
+      "actor": "doctor",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "actor": "outsider",
+      "status": 404,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/resume",
+      "actor": "outsider",
+      "status": 404,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/resume",
+      "actor": "admin",
+      "status": 403,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/actions",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/63b9fee8-f6d8-41f1-97a5-4bca20ca96d2/finalize",
+      "actor": "doctor",
+      "status": 404,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/resume",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clinical-documents/68d448e0-be32-4277-aeec-be323b0ef027",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/68d448e0-be32-4277-aeec-be323b0ef027/finalize",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/68d448e0-be32-4277-aeec-be323b0ef027/finalize",
+      "actor": "outsider",
+      "status": 404,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/68d448e0-be32-4277-aeec-be323b0ef027/submit",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/68d448e0-be32-4277-aeec-be323b0ef027/finalize",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/resume",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/actions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/actions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/actions",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/encounters/6c9586f9-3e01-4f47-a871-8045e98b4edf/intake-records/4b6400f9-3e87-4960-a3da-b12ebf378056",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows",
+      "actor": "doctor",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/resume",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/resume",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/resume",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/resume",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/clinical-documents/d6ee27b9-7df7-4382-8c94-ca2176173a1a",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/d6ee27b9-7df7-4382-8c94-ca2176173a1a/finalize",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/d6ee27b9-7df7-4382-8c94-ca2176173a1a/finalize",
+      "actor": "outsider",
+      "status": 404,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/d6ee27b9-7df7-4382-8c94-ca2176173a1a/submit",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/d6ee27b9-7df7-4382-8c94-ca2176173a1a/finalize",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/encounters/1300d127-0b1d-4eb1-9b51-c7c5d108b32d/intake-records/98c84809-ef42-4c56-8a74-699577e5088a",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows",
+      "actor": "doctor",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/43f4e6d0-f0f7-50c6-b358-b498d0d16161/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/43f4e6d0-f0f7-50c6-b358-b498d0d16161/resume",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/43f4e6d0-f0f7-50c6-b358-b498d0d16161/resume",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/43f4e6d0-f0f7-50c6-b358-b498d0d16161/actions",
+      "actor": "doctor",
+      "status": 409,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/clinical-documents/bc57782f-20f7-4875-95b7-f74808435641/finalize",
+      "actor": "doctor",
+      "status": 404,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/encounters",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/encounters/cfa84219-8362-4fb8-87f6-629a46451e31/status",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "actor": "admin",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/encounters/cfa84219-8362-4fb8-87f6-629a46451e31/intake-records",
+      "actor": "admin",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/encounters/cfa84219-8362-4fb8-87f6-629a46451e31/intake-records/54d233a7-d4fc-4a4b-bedf-56f8d096ecd0",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows",
+      "actor": "doctor",
+      "status": 201,
+      "correlation_preserved": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflows/a8efc38e-e269-5fce-9bb1-a91a5ecdadea/revisions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/a8efc38e-e269-5fce-9bb1-a91a5ecdadea/resume",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/a8efc38e-e269-5fce-9bb1-a91a5ecdadea/actions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflows/a8efc38e-e269-5fce-9bb1-a91a5ecdadea/actions",
+      "actor": "doctor",
+      "status": 200,
+      "correlation_preserved": true
+    }
+  ],
+  "evidence": {
+    "patient_identity_is_synthetic": true,
+    "negative_paths": [
+      {
+        "path": "/api/v1/patient-intake/f84f44da-79c4-4a70-bf22-be8f1e3a7cbc/complete",
+        "actor": "admin",
+        "status": 409,
+        "error_code": "invalid_intake_state",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/encounters/e82ecbc6-4f54-480e-b75f-86265dcf6f87",
+        "actor": "outsider",
+        "status": 404,
+        "error_code": "encounter_not_found",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/encounters/6c9586f9-3e01-4f47-a871-8045e98b4edf/intake-records/80cd8398-3850-48d9-a11c-b42aa94d1099",
+        "actor": "doctor",
+        "status": 404,
+        "error_code": "intake_record_not_found",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+        "actor": "outsider",
+        "status": 404,
+        "error_code": "encounter_not_found",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/resume",
+        "actor": "outsider",
+        "status": 404,
+        "error_code": "encounter_not_found",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/resume",
+        "actor": "admin",
+        "status": 403,
+        "error_code": "workflow_approve_not_allowed",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/actions",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "workflow_action_approval_required",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/clinical-documents/63b9fee8-f6d8-41f1-97a5-4bca20ca96d2/finalize",
+        "actor": "doctor",
+        "status": 404,
+        "error_code": "clinical_document_not_found",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "workflow_already_exists",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/clinical-documents/68d448e0-be32-4277-aeec-be323b0ef027/finalize",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "invalid_state_transition",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/clinical-documents/68d448e0-be32-4277-aeec-be323b0ef027/finalize",
+        "actor": "outsider",
+        "status": 404,
+        "error_code": "encounter_not_found",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/resume",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "workflow_not_resumable",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/da68d27f-c0cd-5801-8d71-8f51ecbfc31e/actions",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "idempotency_key_reused",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/0943ee20-7d9a-57d1-a80a-0a53b1518ce7/resume",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "workflow_regeneration_limit_reached",
+        "state_unchanged": true,
+        "allowed_limit_audit": true
+      },
+      {
+        "path": "/api/v1/clinical-documents/d6ee27b9-7df7-4382-8c94-ca2176173a1a/finalize",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "invalid_state_transition",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/clinical-documents/d6ee27b9-7df7-4382-8c94-ca2176173a1a/finalize",
+        "actor": "outsider",
+        "status": 404,
+        "error_code": "encounter_not_found",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/43f4e6d0-f0f7-50c6-b358-b498d0d16161/resume",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "workflow_not_resumable",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/workflows/43f4e6d0-f0f7-50c6-b358-b498d0d16161/actions",
+        "actor": "doctor",
+        "status": 409,
+        "error_code": "workflow_action_approval_required",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      },
+      {
+        "path": "/api/v1/clinical-documents/bc57782f-20f7-4875-95b7-f74808435641/finalize",
+        "actor": "doctor",
+        "status": 404,
+        "error_code": "clinical_document_not_found",
+        "state_unchanged": true,
+        "allowed_limit_audit": false
+      }
+    ],
+    "interview_encounter_id": null,
+    "completed_interview_known_fields": [
+      "associated_symptoms",
+      "chief_concern",
+      "current_medications",
+      "known_allergies",
+      "patient_concerns",
+      "symptom_duration",
+      "symptom_intake",
+      "symptom_onset"
+    ],
+    "workflows": {
+      "positive": {
+        "workflow_id": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+        "checkpoint_id": "1f1e994a-984e-6e69-8004-5a116737e562",
+        "independent_session_recovered": true,
+        "workflow_correlation_id": "phase12-11419db4a0d44b1db659a71668457d20-positive",
+        "passages": [
+          {
+            "chunk_id": "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "document_id": "contact-isolation-sop",
+            "version": "1.0",
+            "source_reference": "contact-isolation-sop@1.0#1",
+            "semantic_rank": 1,
+            "lexical_rank": 1,
+            "fusion_score": 0.03278688524590164,
+            "rerank_score": 6.906187057495117,
+            "final_rank": 1
+          },
+          {
+            "chunk_id": "afeb0181-3aef-5b90-a569-436791b71713",
+            "document_id": "contact-isolation-sop",
+            "version": "1.0",
+            "source_reference": "contact-isolation-sop@1.0#0",
+            "semantic_rank": 2,
+            "lexical_rank": 2,
+            "fusion_score": 0.03225806451612903,
+            "rerank_score": 1.4644396305084229,
+            "final_rank": 2
+          },
+          {
+            "chunk_id": "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "document_id": "airborne-isolation-sop",
+            "version": "1.0",
+            "source_reference": "airborne-isolation-sop@1.0#1",
+            "semantic_rank": 8,
+            "lexical_rank": 3,
+            "fusion_score": 0.03057889822595705,
+            "rerank_score": -8.679134368896484,
+            "final_rank": 3
+          },
+          {
+            "chunk_id": "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "document_id": "airborne-isolation-sop",
+            "version": "1.0",
+            "source_reference": "airborne-isolation-sop@1.0#0",
+            "semantic_rank": 5,
+            "lexical_rank": 4,
+            "fusion_score": 0.031009615384615385,
+            "rerank_score": -8.738313674926758,
+            "final_rank": 4
+          },
+          {
+            "chunk_id": "9f96846b-2506-5997-8d7e-09926600f647",
+            "document_id": "visitor-restriction-policy",
+            "version": "1.0",
+            "source_reference": "visitor-restriction-policy@1.0#0",
+            "semantic_rank": 15,
+            "lexical_rank": 5,
+            "fusion_score": 0.02871794871794872,
+            "rerank_score": -10.063985824584961,
+            "final_rank": 5
+          }
+        ],
+        "documentation_consumed_records_and_knowledge": true
+      },
+      "regeneration": {
+        "workflow_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+        "checkpoint_id": "1f1e994a-d208-6ce3-8004-3b5caa575aa1",
+        "independent_session_recovered": true,
+        "workflow_correlation_id": "phase12-11419db4a0d44b1db659a71668457d20-regeneration",
+        "passages": [
+          {
+            "chunk_id": "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "document_id": "contact-isolation-sop",
+            "version": "1.0",
+            "source_reference": "contact-isolation-sop@1.0#1",
+            "semantic_rank": 1,
+            "lexical_rank": 1,
+            "fusion_score": 0.03278688524590164,
+            "rerank_score": 6.906187057495117,
+            "final_rank": 1
+          },
+          {
+            "chunk_id": "afeb0181-3aef-5b90-a569-436791b71713",
+            "document_id": "contact-isolation-sop",
+            "version": "1.0",
+            "source_reference": "contact-isolation-sop@1.0#0",
+            "semantic_rank": 2,
+            "lexical_rank": 2,
+            "fusion_score": 0.03225806451612903,
+            "rerank_score": 1.4644396305084229,
+            "final_rank": 2
+          },
+          {
+            "chunk_id": "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "document_id": "airborne-isolation-sop",
+            "version": "1.0",
+            "source_reference": "airborne-isolation-sop@1.0#1",
+            "semantic_rank": 8,
+            "lexical_rank": 3,
+            "fusion_score": 0.03057889822595705,
+            "rerank_score": -8.679134368896484,
+            "final_rank": 3
+          },
+          {
+            "chunk_id": "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "document_id": "airborne-isolation-sop",
+            "version": "1.0",
+            "source_reference": "airborne-isolation-sop@1.0#0",
+            "semantic_rank": 5,
+            "lexical_rank": 4,
+            "fusion_score": 0.031009615384615385,
+            "rerank_score": -8.738313674926758,
+            "final_rank": 4
+          },
+          {
+            "chunk_id": "9f96846b-2506-5997-8d7e-09926600f647",
+            "document_id": "visitor-restriction-policy",
+            "version": "1.0",
+            "source_reference": "visitor-restriction-policy@1.0#0",
+            "semantic_rank": 15,
+            "lexical_rank": 5,
+            "fusion_score": 0.02871794871794872,
+            "rerank_score": -10.063985824584961,
+            "final_rank": 5
+          }
+        ],
+        "documentation_consumed_records_and_knowledge": true
+      },
+      "termination": {
+        "workflow_id": "43f4e6d0-f0f7-50c6-b358-b498d0d16161",
+        "checkpoint_id": "1f1e994a-fe5b-6bd5-8004-6481af856783",
+        "independent_session_recovered": true,
+        "workflow_correlation_id": "phase12-11419db4a0d44b1db659a71668457d20-termination",
+        "passages": [
+          {
+            "chunk_id": "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "document_id": "contact-isolation-sop",
+            "version": "1.0",
+            "source_reference": "contact-isolation-sop@1.0#1",
+            "semantic_rank": 1,
+            "lexical_rank": 1,
+            "fusion_score": 0.03278688524590164,
+            "rerank_score": 6.906187057495117,
+            "final_rank": 1
+          },
+          {
+            "chunk_id": "afeb0181-3aef-5b90-a569-436791b71713",
+            "document_id": "contact-isolation-sop",
+            "version": "1.0",
+            "source_reference": "contact-isolation-sop@1.0#0",
+            "semantic_rank": 2,
+            "lexical_rank": 2,
+            "fusion_score": 0.03225806451612903,
+            "rerank_score": 1.4644396305084229,
+            "final_rank": 2
+          },
+          {
+            "chunk_id": "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "document_id": "airborne-isolation-sop",
+            "version": "1.0",
+            "source_reference": "airborne-isolation-sop@1.0#1",
+            "semantic_rank": 8,
+            "lexical_rank": 3,
+            "fusion_score": 0.03057889822595705,
+            "rerank_score": -8.679134368896484,
+            "final_rank": 3
+          },
+          {
+            "chunk_id": "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "document_id": "airborne-isolation-sop",
+            "version": "1.0",
+            "source_reference": "airborne-isolation-sop@1.0#0",
+            "semantic_rank": 5,
+            "lexical_rank": 4,
+            "fusion_score": 0.031009615384615385,
+            "rerank_score": -8.738313674926758,
+            "final_rank": 4
+          },
+          {
+            "chunk_id": "9f96846b-2506-5997-8d7e-09926600f647",
+            "document_id": "visitor-restriction-policy",
+            "version": "1.0",
+            "source_reference": "visitor-restriction-policy@1.0#0",
+            "semantic_rank": 15,
+            "lexical_rank": 5,
+            "fusion_score": 0.02871794871794872,
+            "rerank_score": -10.063985824584961,
+            "final_rank": 5
+          }
+        ],
+        "documentation_consumed_records_and_knowledge": true
+      }
+    },
+    "action_correlation": {
+      "input_metadata_keys": [
+        "correlation_id",
+        "due_at"
+      ],
+      "result_metadata_keys": [
+        "resource_id",
+        "resource_type"
+      ],
+      "persisted_correlation_id": "phase12-11419db4a0d44b1db659a71668457d20-positive"
+    },
+    "idempotency": {
+      "same_key_same_payload_replayed": true,
+      "changed_payload_rejected": true,
+      "executions": 1,
+      "tasks": 1,
+      "replay_added_audit": false
+    },
+    "audit": {
+      "positive": {
+        "actions": [
+          "clinical_document.created",
+          "clinical_document.finalized",
+          "clinical_document.submitted_for_review",
+          "encounter.created",
+          "encounter.status_changed",
+          "intake_record.created",
+          "intake_session.answer_recorded",
+          "intake_session.completed",
+          "intake_session.question_generated",
+          "intake_session.started",
+          "intake_session.symptoms_collected",
+          "patient.created",
+          "patient_task.created",
+          "workflow.action_requested",
+          "workflow.action_started",
+          "workflow.action_succeeded",
+          "workflow.completed",
+          "workflow.draft_generated",
+          "workflow.human_review_decided",
+          "workflow.started"
+        ],
+        "workflow_audit_correlation_present": true,
+        "raw_clinical_narrative_or_secrets_found": false,
+        "patient_identity_metadata_present": false
+      },
+      "regeneration": {
+        "actions": [
+          "clinical_document.created",
+          "clinical_document.finalized",
+          "clinical_document.submitted_for_review",
+          "encounter.created",
+          "encounter.status_changed",
+          "intake_record.created",
+          "intake_session.answer_recorded",
+          "intake_session.completed",
+          "intake_session.question_generated",
+          "intake_session.started",
+          "intake_session.symptoms_collected",
+          "patient.created",
+          "workflow.completed",
+          "workflow.draft_generated",
+          "workflow.human_review_decided",
+          "workflow.regeneration_completed",
+          "workflow.regeneration_limit_reached",
+          "workflow.regeneration_requested",
+          "workflow.started"
+        ],
+        "workflow_audit_correlation_present": true,
+        "raw_clinical_narrative_or_secrets_found": false,
+        "patient_identity_metadata_present": false
+      },
+      "termination": {
+        "actions": [
+          "encounter.created",
+          "encounter.status_changed",
+          "intake_record.created",
+          "intake_session.answer_recorded",
+          "intake_session.completed",
+          "intake_session.question_generated",
+          "intake_session.started",
+          "intake_session.symptoms_collected",
+          "patient.created",
+          "workflow.draft_generated",
+          "workflow.human_review_decided",
+          "workflow.rejected",
+          "workflow.started"
+        ],
+        "workflow_audit_correlation_present": true,
+        "raw_clinical_narrative_or_secrets_found": false,
+        "patient_identity_metadata_present": false
+      }
+    },
+    "regeneration": {
+      "attempts": [
+        0,
+        1,
+        2
+      ],
+      "feedback_preserved": true,
+      "lineage_preserved": true,
+      "third_attempt_rejected": true,
+      "finalized_approved_generation": 2
+    },
+    "termination": {
+      "status": "rejected",
+      "documents": 0,
+      "tasks": 0,
+      "executions": 0,
+      "resume_rejected": true,
+      "action_rejected": true,
+      "finalization_rejected": true
+    },
+    "durable_correlation": {
+      "correlation_id": "phase12-11419db4a0d44b1db659a71668457d20-restart",
+      "fresh_runtime_and_session": true,
+      "cross_request_resume_preserved": true,
+      "multiple_action_execution_ids": [
+        "2f9210c3-3230-4f5d-be24-cd11520180a1",
+        "440e87d6-3b29-4f5f-a30e-06e37ce8430c"
+      ],
+      "workflow_audits_preserved": true,
+      "multiple_workflows_isolated": true
+    },
+    "cleanup_completed": true
+  },
+  "audit": [
+    {
+      "id": "29f18316-71ff-497e-b495-fb53854ec054",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "patient.created",
+      "entity_id": "3c82176d-4ec2-4e59-aae9-e89f3f7154de",
+      "entity_type": "patient",
+      "created_at": "2026-11-26T12:26:21.204902+00:00",
+      "metadata_keys": []
+    },
+    {
+      "id": "cc0d5d7d-f8e1-447a-940a-14cfb3fbf112",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "encounter.created",
+      "entity_id": "e82ecbc6-4f54-480e-b75f-86265dcf6f87",
+      "entity_type": "encounter",
+      "created_at": "2026-11-26T12:26:21.455197+00:00",
+      "metadata_keys": [
+        "assigned_doctor_id",
+        "patient_id"
+      ]
+    },
+    {
+      "id": "4bfe2955-7955-4100-9042-528c960b9dbb",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "encounter.status_changed",
+      "entity_id": "e82ecbc6-4f54-480e-b75f-86265dcf6f87",
+      "entity_type": "encounter",
+      "created_at": "2026-11-26T12:26:21.515378+00:00",
+      "metadata_keys": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "id": "89650697-ec04-4e85-b12a-b8f1d86ce296",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.started",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:21.560418+00:00",
+      "metadata_keys": [
+        "flow"
+      ]
+    },
+    {
+      "id": "fdb62774-9f17-41d6-b196-437c1a6d3298",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.symptoms_collected",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.096133+00:00",
+      "metadata_keys": [
+        "symptom_count"
+      ]
+    },
+    {
+      "id": "73a874be-4ede-4796-af80-60afc77dd85d",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.question_generated",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.125948+00:00",
+      "metadata_keys": [
+        "question_id",
+        "source"
+      ]
+    },
+    {
+      "id": "af01df44-b6ea-4846-99fd-fda71a841b9a",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.answer_recorded",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.155123+00:00",
+      "metadata_keys": [
+        "field",
+        "question_id"
+      ]
+    },
+    {
+      "id": "4a06b913-c920-4a87-9e60-662f5ef3e774",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.question_generated",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.183839+00:00",
+      "metadata_keys": [
+        "question_id",
+        "source"
+      ]
+    },
+    {
+      "id": "858bbd7c-9e6b-447a-a468-0f63ef87f832",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.answer_recorded",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.208831+00:00",
+      "metadata_keys": [
+        "field",
+        "question_id"
+      ]
+    },
+    {
+      "id": "5d68c816-93fe-42ae-a6b3-be0f5f9f35e9",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.question_generated",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.239208+00:00",
+      "metadata_keys": [
+        "question_id",
+        "source"
+      ]
+    },
+    {
+      "id": "d023930f-46e5-4b37-93ee-86b32c7c34a3",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.answer_recorded",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.269869+00:00",
+      "metadata_keys": [
+        "field",
+        "question_id"
+      ]
+    },
+    {
+      "id": "d1c4a2bc-15b8-47b4-b944-166aee35dad2",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.question_generated",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.298353+00:00",
+      "metadata_keys": [
+        "question_id",
+        "source"
+      ]
+    },
+    {
+      "id": "94e2309d-cfa9-4d09-b540-d071e393e921",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.answer_recorded",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.322798+00:00",
+      "metadata_keys": [
+        "field",
+        "question_id"
+      ]
+    },
+    {
+      "id": "5b62ed92-db44-440b-95bf-62b912ce4753",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.question_generated",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.350135+00:00",
+      "metadata_keys": [
+        "question_id",
+        "source"
+      ]
+    },
+    {
+      "id": "d68f4443-b98c-42e5-a078-4397d765da74",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.answer_recorded",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.375759+00:00",
+      "metadata_keys": [
+        "field",
+        "question_id"
+      ]
+    },
+    {
+      "id": "9e6748fb-f13c-438c-8e06-46651f092d84",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.question_generated",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.414195+00:00",
+      "metadata_keys": [
+        "question_id",
+        "source"
+      ]
+    },
+    {
+      "id": "28cfcdf9-f829-4fd7-8ee1-a903b7474876",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.answer_recorded",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.457290+00:00",
+      "metadata_keys": [
+        "field",
+        "question_id"
+      ]
+    },
+    {
+      "id": "4a249df4-ceb3-4c96-9d5a-ea498e0f4a05",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_session.completed",
+      "entity_id": "f84f44da-79c4-4a70-bf22-be8f1e3a7cbc",
+      "entity_type": "patient_intake_session",
+      "created_at": "2026-11-26T12:26:22.516895+00:00",
+      "metadata_keys": [
+        "patient_id"
+      ]
+    },
+    {
+      "id": "25565ae6-16d2-4b06-b8cf-7d8dc26c34a0",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_record.created",
+      "entity_id": "80cd8398-3850-48d9-a11c-b42aa94d1099",
+      "entity_type": "intake_record",
+      "created_at": "2026-11-26T12:26:22.577757+00:00",
+      "metadata_keys": [
+        "encounter_id",
+        "validation_status"
+      ]
+    },
+    {
+      "id": "823a359b-f349-4585-bb0f-279c3cfa2586",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "encounter.created",
+      "entity_id": "6c9586f9-3e01-4f47-a871-8045e98b4edf",
+      "entity_type": "encounter",
+      "created_at": "2026-11-26T12:26:22.610315+00:00",
+      "metadata_keys": [
+        "assigned_doctor_id",
+        "patient_id"
+      ]
+    },
+    {
+      "id": "b95061ad-1993-4420-ba07-61c85c072a33",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "encounter.status_changed",
+      "entity_id": "6c9586f9-3e01-4f47-a871-8045e98b4edf",
+      "entity_type": "encounter",
+      "created_at": "2026-11-26T12:26:22.639469+00:00",
+      "metadata_keys": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "id": "a60bf55f-6fd5-41de-a0eb-39d843df46fa",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_record.created",
+      "entity_id": "4b6400f9-3e87-4960-a3da-b12ebf378056",
+      "entity_type": "intake_record",
+      "created_at": "2026-11-26T12:26:22.685265+00:00",
+      "metadata_keys": [
+        "encounter_id",
+        "validation_status"
+      ]
+    },
+    {
+      "id": "cc069758-2a83-4987-acb9-2df400f269ca",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "encounter.created",
+      "entity_id": "1300d127-0b1d-4eb1-9b51-c7c5d108b32d",
+      "entity_type": "encounter",
+      "created_at": "2026-11-26T12:26:22.713281+00:00",
+      "metadata_keys": [
+        "assigned_doctor_id",
+        "patient_id"
+      ]
+    },
+    {
+      "id": "e86a1943-dd4d-418f-ac9e-1329fafe8902",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "encounter.status_changed",
+      "entity_id": "1300d127-0b1d-4eb1-9b51-c7c5d108b32d",
+      "entity_type": "encounter",
+      "created_at": "2026-11-26T12:26:22.740867+00:00",
+      "metadata_keys": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "id": "ad524ee4-fbd2-4b6d-9e24-8b53fc496531",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_record.created",
+      "entity_id": "98c84809-ef42-4c56-8a74-699577e5088a",
+      "entity_type": "intake_record",
+      "created_at": "2026-11-26T12:26:22.789546+00:00",
+      "metadata_keys": [
+        "encounter_id",
+        "validation_status"
+      ]
+    },
+    {
+      "id": "4bb3d0f9-53f1-483d-8e32-1631c7b8c0f4",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.started",
+      "entity_id": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:24.042728+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "5fa1f665-8e6a-4eef-92e0-bf015855ecee",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.draft_generated",
+      "entity_id": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:24.042728+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "generation_attempt",
+        "revision_id"
+      ]
+    },
+    {
+      "id": "a714f92c-15da-45a9-be30-c0353a513f69",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "clinical_document.created",
+      "entity_id": "68d448e0-be32-4277-aeec-be323b0ef027",
+      "entity_type": "clinical_document",
+      "created_at": "2026-11-26T12:26:55.704612+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "df6d8797-476d-428f-a3a8-6c5550bd564e",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.human_review_decided",
+      "entity_id": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:55.704612+00:00",
+      "metadata_keys": [
+        "clinical_document_id",
+        "correlation_id",
+        "decision",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "b0ba8441-cd6e-4d23-987b-13a5b0597b54",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.completed",
+      "entity_id": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:55.704612+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "d7b7b881-fade-46a5-b34f-0c636b3e24b6",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "clinical_document.submitted_for_review",
+      "entity_id": "68d448e0-be32-4277-aeec-be323b0ef027",
+      "entity_type": "clinical_document",
+      "created_at": "2026-11-26T12:26:56.458782+00:00",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "d956da1b-635e-4539-90d3-da921d9e7933",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "clinical_document.finalized",
+      "entity_id": "68d448e0-be32-4277-aeec-be323b0ef027",
+      "entity_type": "clinical_document",
+      "created_at": "2026-11-26T12:26:56.491249+00:00",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "563863c1-4b2d-4d59-905e-be0f9df21140",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_requested",
+      "entity_id": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:56.992289+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome"
+      ]
+    },
+    {
+      "id": "db5e05a8-0295-460c-a9b4-247c87643932",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_started",
+      "entity_id": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:56.992289+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome"
+      ]
+    },
+    {
+      "id": "86bc294f-0c8f-4402-bf65-699fbad06fca",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "patient_task.created",
+      "entity_id": "4655ee69-d7fd-4a15-9221-a28b55a2af02",
+      "entity_type": "patient_task",
+      "created_at": "2026-11-26T12:26:56.992289+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "correlation_id",
+        "encounter_id",
+        "workflow_id"
+      ]
+    },
+    {
+      "id": "645e681d-2fc3-42a7-aa52-f3578a2dc878",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_succeeded",
+      "entity_id": "da68d27f-c0cd-5801-8d71-8f51ecbfc31e",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:56.992289+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome",
+        "resource_id",
+        "resource_type"
+      ]
+    },
+    {
+      "id": "623d71fa-3e33-4761-af5b-e785e040903a",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.started",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:57.630314+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "ee15ea30-b721-4f8d-917d-80664c0c8712",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.draft_generated",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:57.630314+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "generation_attempt",
+        "revision_id"
+      ]
+    },
+    {
+      "id": "81c6c60e-1706-4eef-8295-f6a85fbc9389",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.regeneration_requested",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:59.722362+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "feedback_present",
+        "generation_attempt",
+        "previous_revision_id"
+      ]
+    },
+    {
+      "id": "10f08f00-4fa2-458e-bb60-e638b4d03cb7",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.regeneration_completed",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:59.722362+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "feedback_present",
+        "generation_attempt",
+        "previous_revision_id",
+        "resulting_revision_id"
+      ]
+    },
+    {
+      "id": "59c387d5-b6a9-4bde-b2f3-f6018dc4dae3",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.regeneration_requested",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:59.919698+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "feedback_present",
+        "generation_attempt",
+        "previous_revision_id"
+      ]
+    },
+    {
+      "id": "00b7b078-522e-4878-8f7a-5a0586a5c71e",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.regeneration_completed",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:26:59.919698+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "feedback_present",
+        "generation_attempt",
+        "previous_revision_id",
+        "resulting_revision_id"
+      ]
+    },
+    {
+      "id": "bad5b7a3-8637-4cef-af67-c99a15e5daec",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.regeneration_limit_reached",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:00.762311+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "feedback_present",
+        "generation_attempt",
+        "max_regeneration_attempts",
+        "previous_revision_id"
+      ]
+    },
+    {
+      "id": "c686fa4c-50db-4f25-8105-958197f879c3",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "clinical_document.created",
+      "entity_id": "d6ee27b9-7df7-4382-8c94-ca2176173a1a",
+      "entity_type": "clinical_document",
+      "created_at": "2026-11-26T12:27:01.071717+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "fdf6812a-748a-4e49-99b6-7eeca0498cde",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.human_review_decided",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:01.071717+00:00",
+      "metadata_keys": [
+        "clinical_document_id",
+        "correlation_id",
+        "decision",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "10e0cfcd-f1b1-45ca-8048-ed9b58c9ca3d",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.completed",
+      "entity_id": "0943ee20-7d9a-57d1-a80a-0a53b1518ce7",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:01.071717+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "79c27142-277e-4cd4-90d9-b431f3726cb7",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "clinical_document.submitted_for_review",
+      "entity_id": "d6ee27b9-7df7-4382-8c94-ca2176173a1a",
+      "entity_type": "clinical_document",
+      "created_at": "2026-11-26T12:27:01.914201+00:00",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "74b49dc1-fcb1-4d7c-af87-605ef5e1c222",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "clinical_document.finalized",
+      "entity_id": "d6ee27b9-7df7-4382-8c94-ca2176173a1a",
+      "entity_type": "clinical_document",
+      "created_at": "2026-11-26T12:27:01.935799+00:00",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "cd0cec5f-44b6-4605-85eb-0cfa790e84dc",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.started",
+      "entity_id": "43f4e6d0-f0f7-50c6-b358-b498d0d16161",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:01.988163+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "8df11f45-2425-4804-9a2c-c3ed07072b41",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.draft_generated",
+      "entity_id": "43f4e6d0-f0f7-50c6-b358-b498d0d16161",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:01.988163+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "generation_attempt",
+        "revision_id"
+      ]
+    },
+    {
+      "id": "3888b96e-33de-43b6-9f34-81a1a3cb5ecb",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.human_review_decided",
+      "entity_id": "43f4e6d0-f0f7-50c6-b358-b498d0d16161",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:04.328643+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "decision",
+        "encounter_id",
+        "rejection_reason"
+      ]
+    },
+    {
+      "id": "382a2d3c-d5d7-471a-967d-315de294f625",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.rejected",
+      "entity_id": "43f4e6d0-f0f7-50c6-b358-b498d0d16161",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:04.328643+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "3e822194-01e8-46fa-a112-2a5c24ef1c6b",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "encounter.created",
+      "entity_id": "cfa84219-8362-4fb8-87f6-629a46451e31",
+      "entity_type": "encounter",
+      "created_at": "2026-11-26T12:27:06.650022+00:00",
+      "metadata_keys": [
+        "assigned_doctor_id",
+        "patient_id"
+      ]
+    },
+    {
+      "id": "227923ce-b946-4e4d-b8f5-66d3a0a8f6ae",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "encounter.status_changed",
+      "entity_id": "cfa84219-8362-4fb8-87f6-629a46451e31",
+      "entity_type": "encounter",
+      "created_at": "2026-11-26T12:27:06.671811+00:00",
+      "metadata_keys": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "id": "d03fa012-9b3c-4226-80f4-f44fb2b27e7e",
+      "actor_id": "22ee1c52-6b6f-4c97-8720-1404c3610972",
+      "action": "intake_record.created",
+      "entity_id": "54d233a7-d4fc-4a4b-bedf-56f8d096ecd0",
+      "entity_type": "intake_record",
+      "created_at": "2026-11-26T12:27:06.704245+00:00",
+      "metadata_keys": [
+        "encounter_id",
+        "validation_status"
+      ]
+    },
+    {
+      "id": "89600da1-0571-4ef7-a160-ac6199591e56",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.started",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:06.740504+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "4c53670f-bddd-4b52-b9cd-33c49cd69ca8",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.draft_generated",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:06.740504+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id",
+        "generation_attempt",
+        "revision_id"
+      ]
+    },
+    {
+      "id": "a1a821ce-c21f-46ec-86a3-308ab9317b74",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "clinical_document.created",
+      "entity_id": "9495994e-12db-46c1-b8ba-ac172ca540c9",
+      "entity_type": "clinical_document",
+      "created_at": "2026-11-26T12:27:08.585433+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "7c63e7bd-cc51-4237-8498-74d68f5b546c",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.human_review_decided",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:08.585433+00:00",
+      "metadata_keys": [
+        "clinical_document_id",
+        "correlation_id",
+        "decision",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "44619682-fb35-40e4-8f81-010b1526840c",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.completed",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:08.585433+00:00",
+      "metadata_keys": [
+        "correlation_id",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "c3c3eed9-028f-4f2e-af86-1a342c78c9c3",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_requested",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:08.731660+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome"
+      ]
+    },
+    {
+      "id": "58cab9f9-f4d3-454c-9f36-1eb9b97a9cb4",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_started",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:08.731660+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome"
+      ]
+    },
+    {
+      "id": "cc74bf0f-759a-456d-9320-55a1df91472f",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "patient_task.created",
+      "entity_id": "3864f1d9-bc22-4130-aae3-946f4bdd63e8",
+      "entity_type": "patient_task",
+      "created_at": "2026-11-26T12:27:08.731660+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "correlation_id",
+        "encounter_id",
+        "workflow_id"
+      ]
+    },
+    {
+      "id": "0c66bec2-189f-478d-9569-f912d0a8cccd",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_succeeded",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:08.731660+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome",
+        "resource_id",
+        "resource_type"
+      ]
+    },
+    {
+      "id": "e5d4a1c2-6440-4029-9285-fbb8ea77ac32",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_requested",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:08.806723+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome"
+      ]
+    },
+    {
+      "id": "16c79aee-736f-4e52-8641-39afa8521d98",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_started",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:08.806723+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome"
+      ]
+    },
+    {
+      "id": "049d038c-6d2f-4f74-bc92-870800e6012a",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "patient_task.created",
+      "entity_id": "1923d61c-6fb4-4881-b241-f7c7772d85d6",
+      "entity_type": "patient_task",
+      "created_at": "2026-11-26T12:27:08.806723+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "correlation_id",
+        "encounter_id",
+        "workflow_id"
+      ]
+    },
+    {
+      "id": "9320af0e-8eac-4797-bc3e-11ab3ec963bb",
+      "actor_id": "d6d2d09b-ff34-474d-9f3e-de8fc6d46524",
+      "action": "workflow.action_succeeded",
+      "entity_id": "a8efc38e-e269-5fce-9bb1-a91a5ecdadea",
+      "entity_type": "workflow",
+      "created_at": "2026-11-26T12:27:08.806723+00:00",
+      "metadata_keys": [
+        "action_execution_id",
+        "action_type",
+        "correlation_id",
+        "encounter_id",
+        "outcome",
+        "resource_id",
+        "resource_type"
+      ]
+    }
+  ]
+}

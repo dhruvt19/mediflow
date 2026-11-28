@@ -110,7 +110,18 @@ def register(client: TestClient, records: OwnedRecords, suffix: str, role: str =
                 AuthService(session).provision_admin(UserCreate(**payload))
             ).model_dump(mode="json")
     else:
-        response = client.post("/api/v1/auth/register", json=payload)
+        # AUD-006: only an authenticated administrator can create accounts.
+        admin = register(client, records, f"{suffix}-admin", "admin")
+        login = client.post(
+            "/api/v1/auth/login",
+            data={"username": admin["email"], "password": payload["password"]},
+        )
+        assert login.status_code == 200, login.text
+        response = client.post(
+            "/api/v1/auth/register",
+            json=payload,
+            headers={"Authorization": f"Bearer {login.json()['access_token']}"},
+        )
         assert response.status_code == 201, response.text
         user = response.json()
     records.track("users", user["id"])

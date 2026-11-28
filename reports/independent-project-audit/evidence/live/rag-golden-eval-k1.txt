@@ -1,0 +1,1008 @@
+{
+  "corpus_version": "1.0.0",
+  "dataset_version": "1.0.0",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embedding_dimension": 384,
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "k": 1,
+  "strategies": {
+    "lexical": {
+      "precision_at_k": 0.8,
+      "recall_at_k": 0.7,
+      "mrr_at_k": 0.8,
+      "queries": [
+        {
+          "query_id": "q01_cdiff_soap",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "hits": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc"
+          ],
+          "hits": [],
+          "misses": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ]
+        },
+        {
+          "query_id": "q03_visitor_outbreak_isolation",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "hits": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "8018e6bd-2911-5f79-9226-b35bada3d78b"
+          ],
+          "hits": [],
+          "misses": [
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ]
+        },
+        {
+          "query_id": "q05_five_rights_barcode",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "hits": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q06_refuse_procedure",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "hits": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q07_face_droop",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "hits": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "misses": [
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ]
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "hits": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "misses": [
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ]
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33"
+          ],
+          "hits": [],
+          "misses": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ]
+        },
+        {
+          "query_id": "q10_night_toileting_floor",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "hits": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "hits": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q12_staff_concern_rrt",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "hits": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "hits": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ],
+          "hits": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ],
+          "misses": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ]
+        },
+        {
+          "query_id": "q15_clear_liquids_fasting",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "hits": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "misses": []
+        }
+      ],
+      "misses": [
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "misses": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ]
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "misses": [
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ]
+        },
+        {
+          "query_id": "q07_face_droop",
+          "misses": [
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ]
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "misses": [
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ]
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "misses": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ]
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "misses": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ]
+        }
+      ]
+    },
+    "semantic": {
+      "precision_at_k": 0.8666666666666667,
+      "recall_at_k": 0.7333333333333333,
+      "mrr_at_k": 0.8666666666666667,
+      "queries": [
+        {
+          "query_id": "q01_cdiff_soap",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "hits": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc"
+          ],
+          "hits": [],
+          "misses": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ]
+        },
+        {
+          "query_id": "q03_visitor_outbreak_isolation",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "hits": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ],
+          "hits": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ],
+          "misses": [
+            "62c584c9-14ec-5c21-a964-4e9d2588db90"
+          ]
+        },
+        {
+          "query_id": "q05_five_rights_barcode",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "hits": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q06_refuse_procedure",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "hits": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q07_face_droop",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "hits": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "misses": [
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ]
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "hits": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "misses": [
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ]
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ],
+          "hits": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q10_night_toileting_floor",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "hits": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7"
+          ],
+          "hits": [],
+          "misses": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ]
+        },
+        {
+          "query_id": "q12_staff_concern_rrt",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "hits": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "hits": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ],
+          "hits": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ],
+          "misses": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ]
+        },
+        {
+          "query_id": "q15_clear_liquids_fasting",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "hits": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "misses": []
+        }
+      ],
+      "misses": [
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "misses": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ]
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "misses": [
+            "62c584c9-14ec-5c21-a964-4e9d2588db90"
+          ]
+        },
+        {
+          "query_id": "q07_face_droop",
+          "misses": [
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ]
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "misses": [
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ]
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "misses": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ]
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "misses": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "precision_at_k": 0.8,
+      "recall_at_k": 0.7,
+      "mrr_at_k": 0.8,
+      "queries": [
+        {
+          "query_id": "q01_cdiff_soap",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "hits": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc"
+          ],
+          "hits": [],
+          "misses": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ]
+        },
+        {
+          "query_id": "q03_visitor_outbreak_isolation",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "hits": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "8018e6bd-2911-5f79-9226-b35bada3d78b"
+          ],
+          "hits": [],
+          "misses": [
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ]
+        },
+        {
+          "query_id": "q05_five_rights_barcode",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "hits": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q06_refuse_procedure",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "hits": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q07_face_droop",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "hits": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "misses": [
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ]
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "hits": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "misses": [
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ]
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33"
+          ],
+          "hits": [],
+          "misses": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ]
+        },
+        {
+          "query_id": "q10_night_toileting_floor",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "hits": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "hits": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q12_staff_concern_rrt",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "hits": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "hits": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ],
+          "hits": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ],
+          "misses": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ]
+        },
+        {
+          "query_id": "q15_clear_liquids_fasting",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "hits": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "misses": []
+        }
+      ],
+      "misses": [
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "misses": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ]
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "misses": [
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ]
+        },
+        {
+          "query_id": "q07_face_droop",
+          "misses": [
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ]
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "misses": [
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ]
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "misses": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ]
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "misses": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ]
+        }
+      ]
+    },
+    "hybrid_rerank": {
+      "precision_at_k": 0.8,
+      "recall_at_k": 0.6666666666666666,
+      "mrr_at_k": 0.8,
+      "queries": [
+        {
+          "query_id": "q01_cdiff_soap",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "hits": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc"
+          ],
+          "hits": [],
+          "misses": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ]
+        },
+        {
+          "query_id": "q03_visitor_outbreak_isolation",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "hits": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ],
+          "hits": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ],
+          "misses": [
+            "62c584c9-14ec-5c21-a964-4e9d2588db90"
+          ]
+        },
+        {
+          "query_id": "q05_five_rights_barcode",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "hits": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q06_refuse_procedure",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "hits": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q07_face_droop",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "hits": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "misses": [
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ]
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "hits": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "misses": [
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ]
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33"
+          ],
+          "hits": [],
+          "misses": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ]
+        },
+        {
+          "query_id": "q10_night_toileting_floor",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "hits": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "hits": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q12_staff_concern_rrt",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "hits": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "mrr_at_k": 0.0,
+          "retrieved_ids": [
+            "e6413957-3e95-564d-b590-6e9941de2022"
+          ],
+          "hits": [],
+          "misses": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ]
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ],
+          "hits": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ],
+          "misses": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ]
+        },
+        {
+          "query_id": "q15_clear_liquids_fasting",
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "hits": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "misses": []
+        }
+      ],
+      "misses": [
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "misses": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ]
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "misses": [
+            "62c584c9-14ec-5c21-a964-4e9d2588db90"
+          ]
+        },
+        {
+          "query_id": "q07_face_droop",
+          "misses": [
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ]
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "misses": [
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ]
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "misses": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ]
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "misses": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ]
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "misses": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ]
+        }
+      ]
+    }
+  }
+}

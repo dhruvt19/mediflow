@@ -37,7 +37,11 @@ class ReferenceValidator:
         self._users = UserRepository(session)
 
     def require_encounter_for_patient(
-        self, encounter_id: uuid.UUID | None, *, patient_id: uuid.UUID
+        self,
+        encounter_id: uuid.UUID | None,
+        *,
+        patient_id: uuid.UUID,
+        linked_by: User | None = None,
     ) -> Encounter | None:
         """Return the encounter, or ``None`` when no encounter was referenced.
 
@@ -45,14 +49,29 @@ class ReferenceValidator:
         to a different patient. The second case matters more than the first: it
         is how a record gets filed under one patient while carrying another
         patient's encounter id, which would then surface in two charts.
+
+        ``linked_by`` (AUD-045 / BE-22): a doctor may file a record only under
+        a visit assigned to them - seeing a patient does not make another
+        doctor's visit theirs to add to. Administrators may link any visit of
+        the patient. The same 400 is returned for every refused reference, so
+        the response does not reveal whose visit it was.
         """
 
         if encounter_id is None:
             return None
         encounter = self._encounters.get_by_id(encounter_id)
-        if encounter is None or encounter.patient_id != patient_id:
+        refused = encounter is None or encounter.patient_id != patient_id
+        if (
+            not refused
+            and encounter is not None
+            and linked_by is not None
+            and linked_by.role is UserRole.DOCTOR
+            and encounter.assigned_doctor_id != linked_by.id
+        ):
+            refused = True
+        if refused:
             raise InvalidEncounterReferenceError(
-                "encounter_id must reference an encounter belonging to this patient."
+                "encounter_id must reference one of your encounters for this patient."
             )
         return encounter
 

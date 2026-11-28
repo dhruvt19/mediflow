@@ -21,6 +21,9 @@ Rules this service enforces:
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -36,10 +39,13 @@ from app.core.exceptions import (
 from app.core.logging import get_logger
 from app.llm.assertion_lexicon import ASSERTION_LEXICON_VERSION
 from app.llm.fact_assertion import FactEvidence
+from app.llm.schemas import DraftSectionOutput
+from app.llm.types import GenerationProvenance
 from app.models.enums import AuditAction
+from app.models.pre_visit_summary import PreVisitSummary as PreVisitSummaryRecord
 from app.models.user import User
 from app.repositories.pre_visit_summary_repository import PreVisitSummaryRepository
-from app.schemas.patient_intake import HistoricalFact
+from app.schemas.patient_intake import HistoricalFact, PatientHistory
 from app.schemas.pre_visit_summary import (
     GenerationStatus,
     HistoryBounds,
@@ -49,9 +55,11 @@ from app.schemas.pre_visit_summary import (
     PreVisitSummaryRequest,
     PreVisitSummarySection,
     SummaryClaim,
+    SummaryConflict,
 )
 from app.services.audit_service import AuditService
 from app.services.document_fact_extractor import DocumentFactExtractor
+from app.services.encounter_reference import require_patient_encounter
 from app.services.intake_questioning import PLAN_FIELDS
 from app.services.patient_access import PatientAccessService
 from app.services.patient_history_service import PatientHistoryService
@@ -72,6 +80,18 @@ logger = get_logger(__name__)
 #: complete deterministic context. Timeouts and malformed output are "failed"
 #: and persist nothing, so a retry is unambiguous.
 _DEGRADES = (LlmNotConfiguredError, LlmProviderError, LlmFatalProviderError)
+
+
+@dataclass(frozen=True)
+class _GroundedNarrative:
+    """Narrative sections that survived grounding, and how many sentences did not."""
+
+    sections: tuple[PreVisitSummarySection, ...] = ()
+    withheld: int = 0
+
+    @property
+    def narrative(self) -> str | None:
+        return "\n\n".join(section.text for section in self.sections) or None
 
 
 class PreVisitSummaryService:
@@ -109,6 +129,10 @@ class PreVisitSummaryService:
         self._generator = generator
         self._extractor = extractor
 
+    def may_read_patient(self, patient_id: uuid.UUID, *, current_user: User) -> bool:
+        """Whether ``current_user`` may read this patient (same policy as ``generate``)."""
+        return self._access.may_read(patient_id, current_user=current_user)
+
     # -- generation -----------------------------------------------------
 
     def generate(
@@ -131,6 +155,9 @@ class PreVisitSummaryService:
         if not self._access.may_read(request.patient_id, current_user=current_user):
             # Same 404 as "does not exist": no existence signal.
             raise PatientNotFoundError()
+        require_patient_encounter(
+            self._session, request.encounter_id, patient_id=request.patient_id
+        )
 
         history = self._history.get_history(
             request.patient_id,
@@ -156,10 +183,10 @@ class PreVisitSummaryService:
 
         claims: tuple[SummaryClaim, ...] = ()
         dropped: tuple[SummaryClaim, ...] = ()
-        sections: tuple[PreVisitSummarySection, ...] = ()
-        narrative: str | None = None
+        grounded = _GroundedNarrative()
         status = GenerationStatus.DEGRADED
         prompt_version: str | None = None
+        provenance: GenerationProvenance | None = None
 
         if self._generator is None:
             logger.info("pre-visit generation degraded (generator not configured)")
@@ -186,19 +213,13 @@ class PreVisitSummaryService:
                     draft.claimed_facts,
                     evidence=evidence,
                     facts=self._all_facts(grouped),
+                    conflicted_fields=tuple(item.field for item in conflicts),
                 )
-                sections = tuple(
-                    PreVisitSummarySection(
-                        name=section.name,
-                        text=section.text,
-                        provenance=section.provenance,
-                        citation_ids=tuple(section.citation_ids),
-                        patient_source_ids=tuple(section.patient_source_ids),
-                    )
-                    for section in draft.sections
+                grounded = self._ground_sections(
+                    draft.sections, evidence=evidence, grouped=grouped, conflicts=conflicts
                 )
-                narrative = "\n\n".join(section.text for section in sections if section.text)
                 status = GenerationStatus.GENERATED
+                provenance = getattr(self._generator, "last_provenance", None)
 
         if status is not GenerationStatus.GENERATED and dropped:
             self._audit.record(
@@ -211,8 +232,8 @@ class PreVisitSummaryService:
 
         payload = PreVisitSummaryPayload(
             generation_status=status,
-            narrative=narrative,
-            sections=sections,
+            narrative=grounded.narrative,
+            sections=grounded.sections,
             claims=claims,
             dropped_claims=dropped,
             conflicts=conflicts,
@@ -220,6 +241,7 @@ class PreVisitSummaryService:
             facts=tuple(self._all_facts(grouped)),
             has_history=history.has_history,
             history_bounds=bounds,
+            withheld_narrative_sentences=grounded.withheld,
         )
         record = self._summaries.create(
             patient_id=request.patient_id,
@@ -227,7 +249,11 @@ class PreVisitSummaryService:
             version=self._summaries.next_version(patient_id=request.patient_id),
             generation_status=status.value,
             payload=payload.model_dump(mode="json"),
-            prompt_version=prompt_version,
+            # A degraded summary still records the prompt version it attempted.
+            provenance=provenance
+            or GenerationProvenance(
+                provider=None, model=None, prompt_version=prompt_version, prompt_sha256=None
+            ),
             assertion_lexicon_version=ASSERTION_LEXICON_VERSION,
             correlation_id=correlation_id,
             created_by_id=current_user.id,
@@ -292,7 +318,7 @@ class PreVisitSummaryService:
 
     # -- internals ------------------------------------------------------
 
-    def _collect_facts(self, history) -> list[HistoricalFact]:
+    def _collect_facts(self, history: PatientHistory) -> list[HistoricalFact]:
         """Authoritative facts from intake fields, plus verified document facts.
 
         Document extraction is best-effort: a provider failure there only means
@@ -325,7 +351,7 @@ class PreVisitSummaryService:
 
     def _derive_gaps(
         self,
-        grouped: dict,
+        grouped: dict[str, Any],
         known_information: dict[str, object] | None,
         asked: tuple[str, ...],
         declines: tuple[dict[str, object], ...],
@@ -343,14 +369,44 @@ class PreVisitSummaryService:
             record_fields=tuple(record_fields),
         )
 
-    def _all_facts(self, grouped: dict) -> tuple[HistoricalFact, ...]:
+    def _all_facts(self, grouped: dict[str, Any]) -> tuple[HistoricalFact, ...]:
         merged: list[HistoricalFact] = []
         for items in grouped.values():
             merged.extend(items)
         return tuple(merged)
 
+    def _ground_sections(
+        self,
+        sections: Sequence[DraftSectionOutput],
+        *,
+        evidence: FactEvidence,
+        grouped: dict[str, Any],
+        conflicts: Sequence[SummaryConflict],
+    ) -> _GroundedNarrative:
+        """Keep only narrative sentences the record supports (AUD-010)."""
+        facts = self._all_facts(grouped)
+        conflicted = tuple(item.field for item in conflicts)
+        kept: list[PreVisitSummarySection] = []
+        withheld = 0
+        for section in sections:
+            text, removed = self._validator.ground_narrative(
+                section.text, evidence=evidence, facts=facts, conflicted_fields=conflicted
+            )
+            withheld += removed
+            if text:
+                kept.append(
+                    PreVisitSummarySection(
+                        name=section.name,
+                        text=text,
+                        provenance=section.provenance,
+                        citation_ids=tuple(section.citation_ids),
+                        patient_source_ids=tuple(section.patient_source_ids),
+                    )
+                )
+        return _GroundedNarrative(sections=tuple(kept), withheld=withheld)
+
     @staticmethod
-    def _to_view(record) -> PreVisitSummary:
+    def _to_view(record: PreVisitSummaryRecord) -> PreVisitSummary:
         return PreVisitSummary(
             id=record.id,
             patient_id=record.patient_id,
@@ -358,6 +414,9 @@ class PreVisitSummaryService:
             version=record.version,
             payload=PreVisitSummaryPayload.model_validate(record.payload),
             prompt_version=record.prompt_version,
+            llm_provider=record.llm_provider,
+            llm_model=record.llm_model,
+            prompt_sha256=record.prompt_sha256,
             assertion_lexicon_version=record.assertion_lexicon_version,
             correlation_id=record.correlation_id,
             created_by_id=record.created_by_id,

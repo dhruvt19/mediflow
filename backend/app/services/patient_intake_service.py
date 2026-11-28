@@ -25,15 +25,13 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
     AmbiguousPatientMatchError,
-    ConcurrentModificationError,
     DemographicsRequiredError,
-    DuplicatePatientError,
-    IntakeSessionNotFoundError,
     InvalidIntakeStateError,
     InvalidStateTransitionError,
     PatientNotFoundError,
@@ -51,12 +49,9 @@ from app.repositories.patient_intake_session_repository import (
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient_intake import (
     Demographics,
-    DemographicsReview,
     IntakeAnswer,
     IntakeDecline,
-    IntakeQuestion,
     IntakeStartRequest,
-    IntakeState,
     IntakeStateView,
     PatientHistory,
     PatientIdentity,
@@ -67,115 +62,36 @@ from app.schemas.patient_intake import (
 )
 from app.services.audit_service import AuditService
 from app.services.encounter_service import ACTIVE_ENCOUNTER_STATUSES, EncounterService
+from app.services.intake_interview import IntakeInterview
 from app.services.intake_questioning import (
-    PLAN_FIELDS,
     AnswerInterpreter,
     DeterministicAnswerInterpreter,
     QuestionPlanner,
     QuestionSelector,
 )
-from app.services.intake_service import REQUIRED_INTAKE_FIELDS, _compute_validation_status
+from app.services.intake_registration import IntakePatientRegistration
+from app.services.intake_session_store import IntakeSessionStore
+from app.services.intake_state_codec import IntakeStateCodec
+from app.services.intake_transfer import IntakeTransfer, structured_fields_from_session
+from app.services.intake_transitions import (
+    ALLOWED_INTAKE_TRANSITIONS,
+    require_operation_allowed,
+    require_transition,
+    transition_allowed,
+)
 from app.services.patient_history_service import (
     DEFAULT_ENCOUNTER_LIMIT,
     PatientHistoryService,
 )
 from app.services.patient_matching_service import PatientMatchingService
 
+__all__ = ["ALLOWED_INTAKE_TRANSITIONS", "PatientIntakeService", "transition_allowed"]
+
 logger = get_logger(__name__)
-
-#: Every demographic field the ``Patient`` model carries. Used to report what
-#: is known, what is missing, and what just changed.
-_DEMOGRAPHIC_FIELDS: tuple[str, ...] = (
-    "first_name",
-    "last_name",
-    "date_of_birth",
-    "sex",
-    "phone_number",
-    "email",
-    "address",
-)
-
-#: The subset that must be present before a patient record may be created.
-_REQUIRED_DEMOGRAPHIC_FIELDS: tuple[str, ...] = (
-    "first_name",
-    "last_name",
-    "date_of_birth",
-    "sex",
-    "phone_number",
-)
-
-#: Keys that only their own workflow step may write. An ``AnswerInterpreter``
-#: can never populate them, whatever it returns. The filter below cannot be the
-#: thing that keeps them safe - they are not plan fields - so the invariant is
-#: asserted explicitly at import time instead of being relied on silently.
-_PROTECTED_STATE_KEYS = frozenset({"demographics", "symptom_intake", "chief_concern"})
-
-if not PLAN_FIELDS.isdisjoint(_PROTECTED_STATE_KEYS):
-    raise RuntimeError(
-        "PLAN_FIELDS and _PROTECTED_STATE_KEYS overlap: a plan field would also be a "
-        f"protected key ({sorted(PLAN_FIELDS & _PROTECTED_STATE_KEYS)}). Decide which "
-        "wins before shipping - the answer must never be implicit."
-    )
-
-#: The single authoritative intake transition policy (P1-11). Every
-#: state-changing operation validates against this table; there is no second
-#: rule set. Self-transitions are permitted so a later step can *correct*
-#: earlier data without moving the workflow backwards. Terminal states accept
-#: nothing.
-ALLOWED_INTAKE_TRANSITIONS: dict[
-    PatientIntakeSessionStatus, frozenset[PatientIntakeSessionStatus]
-] = {
-    PatientIntakeSessionStatus.IDENTIFYING: frozenset(
-        {
-            PatientIntakeSessionStatus.IDENTIFYING,
-            PatientIntakeSessionStatus.NEEDS_DEMOGRAPHICS,
-            PatientIntakeSessionStatus.NEEDS_SYMPTOMS,
-            PatientIntakeSessionStatus.ABANDONED,
-        }
-    ),
-    PatientIntakeSessionStatus.NEEDS_DEMOGRAPHICS: frozenset(
-        {
-            PatientIntakeSessionStatus.NEEDS_DEMOGRAPHICS,
-            PatientIntakeSessionStatus.NEEDS_SYMPTOMS,
-            PatientIntakeSessionStatus.ABANDONED,
-        }
-    ),
-    PatientIntakeSessionStatus.NEEDS_SYMPTOMS: frozenset(
-        {
-            PatientIntakeSessionStatus.NEEDS_SYMPTOMS,
-            PatientIntakeSessionStatus.QUESTIONING,
-            PatientIntakeSessionStatus.ABANDONED,
-        }
-    ),
-    PatientIntakeSessionStatus.QUESTIONING: frozenset(
-        {
-            PatientIntakeSessionStatus.QUESTIONING,
-            PatientIntakeSessionStatus.READY_FOR_REVIEW,
-            PatientIntakeSessionStatus.ABANDONED,
-        }
-    ),
-    PatientIntakeSessionStatus.READY_FOR_REVIEW: frozenset(
-        {
-            PatientIntakeSessionStatus.READY_FOR_REVIEW,
-            PatientIntakeSessionStatus.COMPLETED,
-            PatientIntakeSessionStatus.ABANDONED,
-        }
-    ),
-    PatientIntakeSessionStatus.COMPLETED: frozenset(),
-    PatientIntakeSessionStatus.ABANDONED: frozenset(),
-}
 
 #: Stateless planner shared by the mutation paths and the view projection so
 #: "what is missing" and "what comes next" can never disagree.
 _PLANNER = QuestionPlanner()
-
-
-def transition_allowed(
-    current: PatientIntakeSessionStatus, target: PatientIntakeSessionStatus
-) -> bool:
-    """True when ``current -> target`` is declared by the policy."""
-
-    return target in ALLOWED_INTAKE_TRANSITIONS[current]
 
 
 class PatientIntakeService:
@@ -186,6 +102,15 @@ class PatientIntakeService:
     boundary (the API layer, via ``IdempotencyService.run``) so the idempotency
     placeholder, the intake mutation, the created patient and the audit events
     commit or roll back as one atomic unit.
+
+    This class owns the interview's sequence and the authorization of each
+    step. Delegated: patient registration and demographics
+    (:mod:`app.services.intake_registration`), progressive questioning
+    (:mod:`app.services.intake_interview`), the transfer onto a visit
+    (:mod:`app.services.intake_transfer`), scoped reads and guarded writes
+    (:mod:`app.services.intake_session_store`), the transition policy
+    (:mod:`app.services.intake_transitions`) and the state codec
+    (:mod:`app.services.intake_state_codec`).
     """
 
     def __init__(
@@ -204,8 +129,28 @@ class PatientIntakeService:
         self._matching = PatientMatchingService(session)
         self._history = PatientHistoryService(session)
         self._planner = _PLANNER
-        self._questions = question_selector or QuestionSelector(self._planner)
-        self._interpreter = answer_interpreter or DeterministicAnswerInterpreter()
+        self._codec = IntakeStateCodec(self._planner)
+        self._store = IntakeSessionStore(self._sessions)
+        self._registration = IntakePatientRegistration(
+            store=self._store,
+            codec=self._codec,
+            patients=self._patients,
+            matching=self._matching,
+            audit=self._audit,
+        )
+        self._interview = IntakeInterview(
+            store=self._store,
+            codec=self._codec,
+            questions=question_selector or QuestionSelector(self._planner),
+            interpreter=answer_interpreter or DeterministicAnswerInterpreter(),
+            audit=self._audit,
+        )
+        self._transfer = IntakeTransfer(
+            sessions=self._sessions,
+            intake_records=self._intake_records,
+            audit=self._audit,
+            codec=self._codec,
+        )
 
     # -- 1. patient identification -------------------------------------
 
@@ -296,22 +241,17 @@ class PatientIntakeService:
         )
         # Creation is a transition like any other: the same policy decides it,
         # so there is exactly one transition mechanism in this service.
-        self._require_transition(PatientIntakeSessionStatus.IDENTIFYING, status)
+        require_transition(PatientIntakeSessionStatus.IDENTIFYING, status)
 
         record = self._sessions.create(
             status=status.value,
             correlation_id=correlation_id,
-            state={
-                "flow": flow,
-                "identity": request.identity.model_dump(mode="json"),
-                "reason_for_visit": request.reason_for_visit,
-                "known_information": known,
-                "questions_asked": [],
-                "answers": [],
-                "skipped_questions": [],
-                "current_question": None,
-                "completion_status": "in_progress",
-            },
+            state=self._codec.new_state(
+                flow=flow,
+                identity=request.identity,
+                reason_for_visit=request.reason_for_visit,
+                known=known,
+            ),
             created_by_id=current_user.id,
             patient_id=patient_id,
         )
@@ -328,7 +268,7 @@ class PatientIntakeService:
             flow,
             status.value,
         )
-        return self._view(record, match=match)
+        return self._codec.view(record, match=match)
 
     def register_patient(
         self, demographics: Demographics, *, current_user: User
@@ -345,50 +285,7 @@ class PatientIntakeService:
         ``"reused"``.
         """
 
-        identity = PatientIdentity(
-            first_name=demographics.first_name,
-            last_name=demographics.last_name,
-            date_of_birth=demographics.date_of_birth,
-            phone_number=demographics.phone_number,
-            email=demographics.email,
-        )
-        self._patients.acquire_identity_lock(
-            last_name=demographics.last_name,
-            date_of_birth=demographics.date_of_birth,
-            phone_number=demographics.phone_number,
-        )
-
-        duplicates = self._matching.find_confirmed_duplicates(identity)
-        if len(duplicates) == 1:
-            # The same person is already registered - resolve to that record
-            # instead of creating a second one.
-            logger.info(
-                "registration resolved to an existing patient (patient_id=%s)", duplicates[0].id
-            )
-            return duplicates[0], "reused"
-        if len(duplicates) > 1:
-            raise DuplicatePatientError(
-                "More than one existing patient has these identifying details; "
-                "manual resolution is required before registration."
-            )
-
-        patient = self._patients.create(
-            first_name=demographics.first_name,
-            last_name=demographics.last_name,
-            date_of_birth=demographics.date_of_birth,
-            sex=demographics.sex,
-            phone_number=demographics.phone_number,
-            email=demographics.email,
-            address=demographics.address,
-            created_by_id=current_user.id,
-        )
-        self._audit.record(
-            actor_id=current_user.id,
-            action=AuditAction.PATIENT_CREATED.value,
-            entity_type="patient",
-            entity_id=patient.id,
-        )
-        return patient, "created"
+        return self._registration.register(demographics, current_user=current_user)
 
     # -- 2. demographics ------------------------------------------------
 
@@ -406,61 +303,9 @@ class PatientIntakeService:
         audited with the fields that actually changed.
         """
 
-        record = self._get_scoped_session(session_id, current_user=current_user)
-        expected_version = record.version
-        state = dict(record.state)
-        creating_patient = record.patient_id is None
-        if creating_patient:
-            prior: dict[str, object] = {}
-            patient, origin = self.register_patient(demographics, current_user=current_user)
-            target = PatientIntakeSessionStatus.NEEDS_SYMPTOMS
-        else:
-            existing = self._patients.get_by_id(record.patient_id)
-            if existing is None:
-                raise PatientNotFoundError()
-            prior = self._demographic_snapshot(existing)
-            patient = self._patients.update(
-                existing,
-                first_name=demographics.first_name,
-                last_name=demographics.last_name,
-                date_of_birth=demographics.date_of_birth,
-                sex=demographics.sex,
-                phone_number=demographics.phone_number,
-                email=demographics.email,
-                address=demographics.address,
-            )
-            origin = "updated"
-            self._audit.record(
-                actor_id=current_user.id,
-                action=AuditAction.PATIENT_UPDATED.value,
-                entity_type="patient",
-                entity_id=patient.id,
-                metadata={"source": "intake_demographics_review"},
-            )
-            # A demographics correction never moves the workflow backwards.
-            target = record.status
-
-        supplied = demographics.model_dump(mode="json")
-        state["known_information"] = {
-            **state.get("known_information", {}),
-            "demographics": supplied,
-        }
-        state["demographics_review"] = self._demographic_changes(prior, supplied)
-        self._write_state(
-            record,
-            expected_version=expected_version,
-            target=target,
-            state=state,
-            patient_id=patient.id,
+        return self._registration.collect_demographics(
+            session_id, demographics, current_user=current_user
         )
-        self._audit.record(
-            actor_id=current_user.id,
-            action=AuditAction.INTAKE_DEMOGRAPHICS_COLLECTED.value,
-            entity_type="patient_intake_session",
-            entity_id=record.id,
-            metadata={"patient_id": str(patient.id), "origin": origin},
-        )
-        return self._view(record)
 
     # -- 3. new-patient symptom intake -----------------------------------
 
@@ -474,7 +319,7 @@ class PatientIntakeService:
             **state.get("known_information", {}),
             "symptom_intake": symptoms.model_dump(mode="json"),
         }
-        self._write_state(
+        self._store.write(
             record,
             expected_version=expected_version,
             target=PatientIntakeSessionStatus.QUESTIONING,
@@ -487,7 +332,7 @@ class PatientIntakeService:
             entity_id=record.id,
             metadata={"symptom_count": len(symptoms.symptoms)},
         )
-        return self._view(record)
+        return self._codec.view(record)
 
     # -- 4. progressive questioning --------------------------------------
 
@@ -499,89 +344,12 @@ class PatientIntakeService:
         question and skip to the next one.
         """
 
-        record = self._get_scoped_session(session_id, current_user=current_user)
-        self._require_operation_allowed(
-            record,
-            PatientIntakeSessionStatus.QUESTIONING,
-            PatientIntakeSessionStatus.READY_FOR_REVIEW,
-        )
-        state = dict(record.state)
-        if state.get("current_question"):
-            return self._view(record)
-
-        question = self._select_question(state)
-        if question is None:
-            # The planner only returns None when every required field is
-            # present, so this is a genuine completion of the interview.
-            state["current_question"] = None
-            state["completion_status"] = "ready_for_review"
-            self._write_state(
-                record,
-                expected_version=record.version,
-                target=PatientIntakeSessionStatus.READY_FOR_REVIEW,
-                state=state,
-            )
-            return self._view(record)
-
-        state["current_question"] = question.model_dump(mode="json")
-        state["questions_asked"] = [
-            *state.get("questions_asked", []),
-            question.model_dump(mode="json"),
-        ]
-        state["completion_status"] = "awaiting_answer"
-        self._write_state(
-            record, expected_version=record.version, target=record.status, state=state
-        )
-        self._audit.record(
-            actor_id=current_user.id,
-            action=AuditAction.INTAKE_QUESTION_GENERATED.value,
-            entity_type="patient_intake_session",
-            entity_id=record.id,
-            metadata={"question_id": question.question_id, "source": question.source},
-        )
-        return self._view(record)
+        return self._interview.next_question(session_id, current_user=current_user)
 
     def submit_answer(
         self, session_id: uuid.UUID, answer: IntakeAnswer, *, current_user: User
     ) -> IntakeStateView:
-        record = self._get_scoped_session(session_id, current_user=current_user)
-        self._require_operation_allowed(record, PatientIntakeSessionStatus.QUESTIONING)
-        state = dict(record.state)
-        answers = list(state.get("answers") or [])
-
-        if any(item.get("question_id") == answer.question_id for item in answers):
-            # Already recorded (duplicate submission). First write wins; the
-            # client gets the current state rather than a spurious conflict.
-            return self._view(record)
-
-        current = state.get("current_question") or {}
-        if not current or current.get("question_id") != answer.question_id:
-            raise InvalidIntakeStateError(
-                "The submitted answer does not match the current question."
-            )
-
-        field = str(current.get("targets_field"))
-        extracted = self._interpreter.interpret(field=field, answer_text=answer.answer_text)
-        known = dict(state.get("known_information") or {})
-        for key, value in self._authoritative_only(extracted).items():
-            known[key] = value
-        state["known_information"] = known
-        state["answers"] = [
-            *answers,
-            {"question_id": answer.question_id, "answer_text": answer.answer_text},
-        ]
-        state["current_question"] = None
-        self._write_state(
-            record, expected_version=record.version, target=record.status, state=state
-        )
-        self._audit.record(
-            actor_id=current_user.id,
-            action=AuditAction.INTAKE_ANSWER_RECORDED.value,
-            entity_type="patient_intake_session",
-            entity_id=record.id,
-            metadata={"question_id": answer.question_id, "field": field},
-        )
-        return self._view(record)
+        return self._interview.submit_answer(session_id, answer, current_user=current_user)
 
     def decline_question(
         self,
@@ -600,44 +368,7 @@ class PatientIntakeService:
         required information.
         """
 
-        record = self._get_scoped_session(session_id, current_user=current_user)
-        self._require_operation_allowed(record, PatientIntakeSessionStatus.QUESTIONING)
-        state = dict(record.state)
-        skipped = list(state.get("skipped_questions") or [])
-
-        if any(item.get("question_id") == decline.question_id for item in skipped):
-            return self._view(record)
-
-        current = state.get("current_question") or {}
-        if not current or current.get("question_id") != decline.question_id:
-            raise InvalidIntakeStateError(
-                "The declined question does not match the current question."
-            )
-
-        skipped.append(
-            {
-                "question_id": decline.question_id,
-                "targets_field": current.get("targets_field"),
-                "reason": decline.reason,
-            }
-        )
-        state["skipped_questions"] = skipped
-        state["current_question"] = None
-        self._write_state(
-            record, expected_version=record.version, target=record.status, state=state
-        )
-        self._audit.record(
-            actor_id=current_user.id,
-            action=AuditAction.INTAKE_ANSWER_RECORDED.value,
-            entity_type="patient_intake_session",
-            entity_id=record.id,
-            metadata={
-                "question_id": decline.question_id,
-                "field": str(current.get("targets_field")),
-                "declined": decline.reason,
-            },
-        )
-        return self._view(record)
+        return self._interview.decline_question(session_id, decline, current_user=current_user)
 
     # -- 5. returning-patient history ------------------------------------
 
@@ -675,8 +406,8 @@ class PatientIntakeService:
         record = self._get_scoped_session(session_id, current_user=current_user)
         if record.status is PatientIntakeSessionStatus.COMPLETED:
             # Completion is idempotent: a retry returns the terminal state.
-            return self._view(record)
-        self._require_operation_allowed(record, PatientIntakeSessionStatus.READY_FOR_REVIEW)
+            return self._codec.view(record)
+        require_operation_allowed(record, PatientIntakeSessionStatus.READY_FOR_REVIEW)
         if record.patient_id is None:
             raise DemographicsRequiredError(
                 "An intake cannot complete without required demographics."
@@ -688,7 +419,7 @@ class PatientIntakeService:
                 "Required intake information is still missing; the interview is not sufficient."
             )
         state["completion_status"] = "completed"
-        self._write_state(
+        self._store.write(
             record,
             expected_version=record.version,
             target=PatientIntakeSessionStatus.COMPLETED,
@@ -706,7 +437,7 @@ class PatientIntakeService:
             record.id,
             record.patient_id,
         )
-        return self._view(record)
+        return self._codec.view(record)
 
     def transfer_to_encounter(
         self,
@@ -727,7 +458,7 @@ class PatientIntakeService:
                 "Only an administrator can transfer a completed interview into encounter intake."
             )
         record = self._get_scoped_session(session_id, current_user=current_user)
-        self._require_operation_allowed(record, PatientIntakeSessionStatus.COMPLETED)
+        require_operation_allowed(record, PatientIntakeSessionStatus.COMPLETED)
         if record.patient_id is None:
             raise DemographicsRequiredError(
                 "An intake cannot transfer without required demographics."
@@ -743,119 +474,27 @@ class PatientIntakeService:
                 "Intake cannot be recorded for a completed or cancelled encounter."
             )
 
-        state = dict(record.state)
-        prior_id = state.get("transferred_intake_record_id")
-        if record.encounter_id is not None and record.encounter_id != encounter_id:
-            raise InvalidIntakeStateError(
-                "This interview was already transferred to a different encounter."
-            )
-        if record.encounter_id == encounter_id and isinstance(prior_id, str) and prior_id:
-            existing = self._intake_records.get_by_id(uuid.UUID(prior_id))
-            if existing is not None and existing.encounter_id == encounter_id:
-                return TransferIntakeToEncounterResponse(
-                    session_id=record.id,
-                    encounter_id=encounter_id,
-                    intake_record_id=existing.id,
-                    patient_id=record.patient_id,
-                    replayed=True,
-                    view=self._view(record),
-                )
-
-        _, total = self._intake_records.list_for_encounter(encounter_id, limit=1, offset=0)
-        if total > 0:
-            raise InvalidIntakeStateError(
-                "The encounter already has an intake record; refusing a duplicate transfer."
-            )
-
-        structured = self._structured_fields_from_session(state)
-        if not REQUIRED_INTAKE_FIELDS.issubset(
-            {key for key, value in structured.items() if str(value).strip()}
-        ):
-            raise InvalidIntakeStateError(
-                "The completed interview does not contain a chief complaint to transfer."
-            )
-        validation_status = _compute_validation_status(structured)
-        intake = self._intake_records.create(
-            encounter_id=encounter.id,
-            structured_fields=structured,
-            validation_status=validation_status,
-            recorded_by_id=current_user.id,
-        )
-        state["transferred_intake_record_id"] = str(intake.id)
-        state["transferred_encounter_id"] = str(encounter.id)
-        expected_version = record.version
-        updated = self._sessions.update(
+        return self._transfer.transfer(
             record,
-            expected_version=expected_version,
-            state=state,
-            encounter_id=encounter.id,
-        )
-        if not updated:
-            raise ConcurrentModificationError(
-                "This intake session was modified by another request. Reload and try again."
-            )
-        record.version = expected_version + 1
-        record.state = state
-        record.encounter_id = encounter.id
-        self._audit.record(
-            actor_id=current_user.id,
-            action=AuditAction.INTAKE_RECORD_CREATED.value,
-            entity_type="intake_record",
-            entity_id=intake.id,
-            metadata={
-                "encounter_id": str(encounter.id),
-                "validation_status": validation_status.value,
-                "source": "interview_transfer",
-                "intake_session_id": str(record.id),
-            },
-        )
-        self._audit.record(
-            actor_id=current_user.id,
-            action=AuditAction.INTAKE_SESSION_TRANSFERRED_TO_ENCOUNTER.value,
-            entity_type="patient_intake_session",
-            entity_id=record.id,
-            metadata={
-                "encounter_id": str(encounter.id),
-                "intake_record_id": str(intake.id),
-                "patient_id": str(record.patient_id),
-            },
-        )
-        return TransferIntakeToEncounterResponse(
-            session_id=record.id,
-            encounter_id=encounter.id,
-            intake_record_id=intake.id,
+            encounter_id,
+            encounter,
             patient_id=record.patient_id,
-            replayed=False,
-            view=self._view(record),
+            current_user=current_user,
         )
 
     @staticmethod
-    def _structured_fields_from_session(state: dict) -> dict[str, object]:
-        """Map interview known_information onto IntakeRecord structured_fields."""
-
-        known = dict(state.get("known_information") or {})
-        symptom = dict(known.get("symptom_intake") or {})
-        fields: dict[str, object] = {}
-        concern = symptom.get("chief_concern") or known.get("chief_concern")
-        if isinstance(concern, str) and concern.strip():
-            fields["chief_complaint"] = concern.strip()
-        allergies = known.get("known_allergies")
-        if isinstance(allergies, str) and allergies.strip():
-            fields["allergies"] = allergies.strip()
-        medications = known.get("current_medications")
-        if isinstance(medications, str) and medications.strip():
-            fields["current_medications"] = medications.strip()
-        return fields
+    def _structured_fields_from_session(state: dict[str, Any]) -> dict[str, object]:
+        return structured_fields_from_session(state)
 
     def abandon(self, session_id: uuid.UUID, *, current_user: User) -> IntakeStateView:
         """Explicitly close an interview. Never an accidental side effect."""
 
         record = self._get_scoped_session(session_id, current_user=current_user)
         if record.status is PatientIntakeSessionStatus.ABANDONED:
-            return self._view(record)
+            return self._codec.view(record)
         state = dict(record.state)
         state["completion_status"] = "abandoned"
-        self._write_state(
+        self._store.write(
             record,
             expected_version=record.version,
             target=PatientIntakeSessionStatus.ABANDONED,
@@ -868,199 +507,42 @@ class PatientIntakeService:
             entity_id=record.id,
             metadata={"outcome": "abandoned"},
         )
-        return self._view(record)
+        return self._codec.view(record)
 
     # -- reads -----------------------------------------------------------
 
     def get_state(self, session_id: uuid.UUID, *, current_user: User) -> IntakeStateView:
-        return self._view(self._get_scoped_session(session_id, current_user=current_user))
+        return self._codec.view(self._get_scoped_session(session_id, current_user=current_user))
+
+    def latest_session_for_encounter(
+        self, encounter_id: uuid.UUID, *, patient_id: uuid.UUID
+    ) -> uuid.UUID | None:
+        """The interview attached to a visit, so callers need not pass its id."""
+        return self._sessions.latest_id_for_encounter(encounter_id, patient_id=patient_id)
+
+    def attached_state_for_encounter(
+        self, encounter_id: uuid.UUID, *, patient_id: uuid.UUID
+    ) -> IntakeStateView | None:
+        """Read the interview attached to a visit, whoever ran it.
+
+        ``get_state`` is limited to the interviewer (or an admin), but the
+        doctor caring for the patient reads the same visit: an admin usually
+        runs the intake and the doctor opens the visit. The caller MUST have
+        authorized read access to ``patient_id`` before calling this; the
+        lookup itself is pinned to that patient and that visit.
+        """
+        session_id = self._sessions.latest_id_for_encounter(encounter_id, patient_id=patient_id)
+        if session_id is None:
+            return None
+        record = self._sessions.get_by_id(session_id)
+        if record is None or record.patient_id != patient_id:
+            return None
+        return self._codec.view(record)
 
     # -- internals -------------------------------------------------------
-
-    @staticmethod
-    def _authoritative_only(extracted: dict[str, object]) -> dict[str, object]:
-        """Drop anything that is not an allowlisted plan field (P1-8).
-
-        This is the enforcement point where application code takes ownership
-        of workflow state: even a rogue ``AnswerInterpreter`` cannot write
-        ``demographics``, ``status`` or any other key. Protected keys are kept
-        out by the allowlist itself - the module-level invariant asserts they
-        can never become plan fields.
-        """
-
-        dropped = [key for key in extracted if key not in PLAN_FIELDS]
-        if dropped:
-            logger.warning(
-                "intake answer interpreter returned non-plan keys; dropped (keys=%s)",
-                sorted(dropped),
-            )
-        return {key: value for key, value in extracted.items() if key in PLAN_FIELDS}
-
-    def _select_question(self, state: dict) -> IntakeQuestion | None:
-        known = dict(state.get("known_information") or {})
-        asked = tuple(str(item.get("question_id")) for item in state.get("questions_asked") or [])
-        skipped = tuple(
-            str(item.get("question_id")) for item in state.get("skipped_questions") or []
-        )
-        return self._questions.select(known=known, asked=asked, skipped=skipped)
-
-    def _write_state(
-        self,
-        record: PatientIntakeSession,
-        *,
-        expected_version: int,
-        target: PatientIntakeSessionStatus,
-        state: dict,
-        patient_id: uuid.UUID | None = None,
-    ) -> None:
-        """Validate the transition and apply it under optimistic concurrency.
-
-        Every state-changing operation goes through here, so the transition
-        policy and the version guard are each enforced in exactly one place.
-        """
-
-        self._require_transition(record.status, target)
-        updated = self._sessions.update(
-            record,
-            expected_version=expected_version,
-            status=target.value,
-            state=state,
-            patient_id=patient_id,
-        )
-        if not updated:
-            raise ConcurrentModificationError(
-                "This intake session was modified by another request. Reload and try again."
-            )
-        record.status = target
-        record.version = expected_version + 1
-        record.state = state
-        if patient_id is not None:
-            record.patient_id = patient_id
 
     def _get_scoped_session(
         self, session_id: uuid.UUID, *, current_user: User
     ) -> PatientIntakeSession:
-        record = self._sessions.get_by_id(session_id)
-        if record is None:
-            raise IntakeSessionNotFoundError()
-        if record.created_by_id != current_user.id and current_user.role is not UserRole.ADMIN:
-            # Same 404 as "does not exist": never confirm that an unauthorized
-            # id names a real session.
-            raise IntakeSessionNotFoundError()
-        return record
-
-    @staticmethod
-    def _require_transition(
-        current: PatientIntakeSessionStatus, target: PatientIntakeSessionStatus
-    ) -> None:
-        """The single state-transition gate.
-
-        Session creation (``start_session``) and every state mutation
-        (``_write_state``) validate through here and nowhere else, so
-        ``ALLOWED_INTAKE_TRANSITIONS`` is genuinely the one transition policy.
-        """
-
-        if not transition_allowed(current, target):
-            raise InvalidIntakeStateError(
-                f"Intake session is '{current.value}' and cannot move to '{target.value}'."
-            )
-
-    @staticmethod
-    def _require_operation_allowed(
-        record: PatientIntakeSession, *allowed: PatientIntakeSessionStatus
-    ) -> None:
-        """Operation **precondition** - not a transition check.
-
-        Some *actions* only make sense in certain states (answering a question
-        while demographics are still missing, for instance). This rejects those
-        without touching the transition policy; state *changes* are decided
-        exclusively by :meth:`_require_transition`.
-        """
-
-        if record.status not in allowed:
-            raise InvalidIntakeStateError(
-                f"Intake session is '{record.status.value}' and cannot perform this step."
-            )
-
-    @staticmethod
-    def _demographic_snapshot(patient: Patient | None) -> dict[str, object]:
-        """The demographic values on file before this step, as plain values."""
-
-        if patient is None:
-            return {}
-        return {
-            "first_name": patient.first_name,
-            "last_name": patient.last_name,
-            "date_of_birth": patient.date_of_birth.isoformat(),
-            "sex": patient.sex,
-            "phone_number": patient.phone_number,
-            "email": patient.email,
-            "address": patient.address,
-        }
-
-    @staticmethod
-    def _demographic_changes(
-        prior: dict[str, object], supplied: dict[str, object]
-    ) -> dict[str, object]:
-        """Distinguish known, missing, newly supplied and updated fields.
-
-        Nothing is inferred: a field counts as newly supplied only when there
-        was no previous value, and as updated only when a previous value
-        actually differs.
-        """
-
-        newly_supplied: list[str] = []
-        updated: dict[str, list[object]] = {}
-        for field in _DEMOGRAPHIC_FIELDS:
-            before = prior.get(field)
-            after = supplied.get(field)
-            if after is None or str(after).strip() == "":
-                continue
-            if before is None or str(before).strip() == "":
-                newly_supplied.append(field)
-            elif str(before) != str(after):
-                updated[field] = [before, after]
-        return {"newly_supplied": newly_supplied, "updated": updated}
-
-    def _view(
-        self, record: PatientIntakeSession, *, match: PatientMatchResult | None = None
-    ) -> IntakeStateView:
-        raw = record.state or {}
-        known = dict(raw.get("known_information") or {})
-        state = IntakeState(
-            session_id=record.id,
-            patient_id=record.patient_id,
-            encounter_id=record.encounter_id,
-            flow=raw.get("flow", "new_patient"),
-            known_information=known,
-            missing_information=self._planner.missing_required(known=known),
-            questions_asked=tuple(
-                IntakeQuestion(**item) for item in (raw.get("questions_asked") or [])
-            ),
-            answers=tuple(IntakeAnswer(**item) for item in (raw.get("answers") or ())),
-            skipped_questions=tuple(
-                IntakeDecline(**item) for item in (raw.get("skipped_questions") or ())
-            ),
-            current_question=(
-                IntakeQuestion(**raw["current_question"]) if raw.get("current_question") else None
-            ),
-            completion_status=raw.get("completion_status", "in_progress"),
-        )
-        demographics_now = dict(known.get("demographics") or {})
-        review_raw = raw.get("demographics_review") or {}
-        review = DemographicsReview(
-            known=demographics_now,
-            missing=tuple(
-                field
-                for field in _REQUIRED_DEMOGRAPHIC_FIELDS
-                if not str(demographics_now.get(field) or "").strip()
-            ),
-            newly_supplied=tuple(review_raw.get("newly_supplied") or ()),
-            updated=review_raw.get("updated") or {},
-        )
-        return IntakeStateView(
-            status=record.status.value,
-            state=state,
-            demographics_review=review,
-            match=match,
-        )
+        """The session, if this user ran it or is an administrator (404 otherwise)."""
+        return self._store.get_scoped(session_id, current_user=current_user)

@@ -11,9 +11,10 @@ Grounding vocabulary and the shared grounding cascade are not modified here.
 from __future__ import annotations
 
 import contextlib
+import secrets
 import threading
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select, text
@@ -29,6 +30,7 @@ from app.llm.assertion_lexicon import ASSERTION_LEXICON_VERSION
 from app.llm.fact_assertion import FactVerdict, VerdictReason
 from app.llm.schemas import ProposalDraft, ProposalDraftBatch
 from app.models.audit_event import AuditEvent
+from app.models.user import User
 from app.repositories.clinical_proposal_repository import ClinicalProposalRepository
 from app.repositories.proposal_decision_repository import ProposalDecisionRepository
 from app.schemas.clinical_proposal import (
@@ -41,8 +43,8 @@ from app.services.clinical_proposal_service import (
     ClinicalProposalService,
 )
 from app.services.proposal_validation import ProposalSafetyError, ProposalSafetyValidator
-from tests.committed_cleanup import shared_admin
-from tests.raw_factories import make_patient
+from tests.committed_cleanup import shared_admin, shared_doctor
+from tests.raw_factories import make_appointment, make_patient
 
 _PROVENANCE = ProposalProvenance(
     llm_provider="stub",
@@ -80,6 +82,26 @@ def _draft(**overrides) -> ProposalDraft:
     }
     values.update(overrides)
     return ProposalDraft(**values)
+
+
+def _clinician_for(session: Session, patient_id: uuid.UUID) -> User:
+    """The shared committed doctor, given access to the patient (AUD-015).
+
+    Only a clinician may decide. Access comes from an appointment, not an
+    encounter: Attack L asserts that proposals never create encounters.
+    """
+
+    doctor = shared_doctor()
+    start = datetime(2031, 1, 1, tzinfo=UTC) + timedelta(minutes=30 * secrets.randbelow(2_000_000))
+    make_appointment(
+        session,
+        patient_id=patient_id,
+        doctor_id=doctor.id,
+        created_by_id=shared_admin().id,
+        scheduled_start=start,
+        scheduled_end=start + timedelta(minutes=15),
+    )
+    return doctor
 
 
 def _decision_request(decision: str, **overrides) -> ProposalDecisionRequest:
@@ -295,6 +317,7 @@ def test_e_concurrent_decisions_one_winner_one_stale(raw_session_factory) -> Non
         setup = raw_session_factory()
         admin = shared_admin()
         patient = make_patient(setup, created_by_id=admin.id)
+        doctor = _clinician_for(setup, patient.id)
         proposal = ClinicalProposalRepository(setup).create(
             patient_id=patient.id,
             encounter_id=None,
@@ -323,7 +346,7 @@ def test_e_concurrent_decisions_one_winner_one_stale(raw_session_factory) -> Non
             decision: str,
             extra: dict,
             *,
-            _admin=admin,
+            _admin=doctor,
             _barrier=barrier,
             _proposal_id=proposal_id,
             _results=results,
@@ -389,6 +412,7 @@ def test_g_raw_sql_cannot_mutate_append_only_history(raw_session_factory, table:
     try:
         admin = shared_admin()
         patient = make_patient(session, created_by_id=admin.id)
+        doctor = _clinician_for(session, patient.id)
         proposal = ClinicalProposalRepository(session).create(
             patient_id=patient.id,
             encounter_id=None,
@@ -406,7 +430,7 @@ def test_g_raw_sql_cannot_mutate_append_only_history(raw_session_factory, table:
             created_by_id=admin.id,
         )
         ClinicalProposalDecisionService(session).decide(
-            proposal.id, _decision_request("accepted"), current_user=admin
+            proposal.id, _decision_request("accepted"), current_user=doctor
         )
         # pre_visit_summaries needs a row too, or its trigger never fires
         # (BEFORE UPDATE FOR EACH ROW only runs for matched rows).
@@ -420,7 +444,7 @@ def test_g_raw_sql_cannot_mutate_append_only_history(raw_session_factory, table:
             version=1,
             generation_status="degraded",
             payload={"generation_status": "degraded"},
-            prompt_version=None,
+            provenance=None,
             assertion_lexicon_version=ASSERTION_LEXICON_VERSION,
             correlation_id=None,
             created_by_id=admin.id,
@@ -540,6 +564,7 @@ def test_k_stale_and_future_versions_cannot_commit(raw_session_factory) -> None:
     try:
         admin = shared_admin()
         patient = make_patient(session, created_by_id=admin.id)
+        doctor = _clinician_for(session, patient.id)
         proposal = ClinicalProposalRepository(session).create(
             patient_id=patient.id,
             encounter_id=None,
@@ -558,7 +583,7 @@ def test_k_stale_and_future_versions_cannot_commit(raw_session_factory) -> None:
         )
         session.commit()
         service = ClinicalProposalDecisionService(session)
-        service.decide(proposal.id, _decision_request("accepted"), current_user=admin)
+        service.decide(proposal.id, _decision_request("accepted"), current_user=doctor)
 
         for stale_version in (1, 3, 99, -5):
             with pytest.raises((ConcurrentModificationError, Exception)):
@@ -569,7 +594,7 @@ def test_k_stale_and_future_versions_cannot_commit(raw_session_factory) -> None:
                         expected_version=stale_version,
                         decision_reason="attempt",
                     ),
-                    current_user=admin,
+                    current_user=doctor,
                 )
         session.rollback()
     finally:
@@ -587,6 +612,7 @@ def test_l_no_patient_or_encounter_state_is_mutated(raw_session_factory) -> None
     try:
         admin = shared_admin()
         patient = make_patient(session, created_by_id=admin.id)
+        doctor = _clinician_for(session, patient.id)
         session.commit()
         before = session.get(Patient, patient.id)
         snapshot = (before.updated_at, before.first_name, before.last_name, before.phone_number)
@@ -611,7 +637,7 @@ def test_l_no_patient_or_encounter_state_is_mutated(raw_session_factory) -> None
                         .version,
                         **extra,
                     ),
-                    current_user=admin,
+                    current_user=doctor,
                 )
         session.commit()
 
@@ -647,11 +673,12 @@ def test_n_audit_records_identity_not_content(raw_session_factory) -> None:
     try:
         admin = shared_admin()
         patient = make_patient(session, created_by_id=admin.id)
+        doctor = _clinician_for(session, patient.id)
         proposals = _service(session, ProposalDraftBatch(proposals=[_draft()])).generate_proposals(
             patient.id, current_user=admin
         )
         ClinicalProposalDecisionService(session).decide(
-            proposals[0].id, _decision_request("accepted"), current_user=admin
+            proposals[0].id, _decision_request("accepted"), current_user=doctor
         )
         session.commit()
 
@@ -680,6 +707,7 @@ def test_o_replayed_decision_cannot_resurrect_a_terminal_proposal(
     try:
         admin = shared_admin()
         patient = make_patient(session, created_by_id=admin.id)
+        doctor = _clinician_for(session, patient.id)
         proposal = ClinicalProposalRepository(session).create(
             patient_id=patient.id,
             encounter_id=None,
@@ -698,12 +726,12 @@ def test_o_replayed_decision_cannot_resurrect_a_terminal_proposal(
         )
         session.commit()
         service = ClinicalProposalDecisionService(session)
-        service.decide(proposal.id, _decision_request("accepted"), current_user=admin)
+        service.decide(proposal.id, _decision_request("accepted"), current_user=doctor)
         session.commit()
 
         # Replay the original payload verbatim.
         with pytest.raises((ConcurrentModificationError, Exception)):
-            service.decide(proposal.id, _decision_request("accepted"), current_user=admin)
+            service.decide(proposal.id, _decision_request("accepted"), current_user=doctor)
         session.rollback()
 
         record = ClinicalProposalRepository(session).get_by_id(proposal.id)

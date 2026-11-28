@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.v1.idempotency_helper import run_idempotent
 from app.core.config import get_settings
-from app.core.exceptions import register_exception_handlers
+from app.core.exception_handlers import register_exception_handlers
 from app.core.traffic import (
     ProviderInputTooLarge,
     TrafficControls,
@@ -41,14 +41,22 @@ from app.orchestration.runtime import GraphRuntime
 from app.schemas.patient import PatientCreate
 from app.services.idempotency_service import IdempotencyService
 from app.services.patient_service import PatientService
-from tests.conftest import auth_header
+from tests.committed_cleanup import (
+    committed_state,  # noqa: F401  (pytest fixture, used by name)
+    shared_admin,
+)
+from tests.conftest import auth_header, test_engine
 from tests.test_orchestration_workflow import _ready_encounter
 
 
-def test_traffic_postgres_replay_concurrent_duplicates_and_budget_rollback(
-    db_session: Session, admin_user: User, tmp_path
-) -> None:
-    db_session.commit()  # Independent request sessions must see this owned user.
+@pytest.mark.usefixtures("committed_state")
+def test_traffic_postgres_replay_concurrent_duplicates_and_budget_rollback(tmp_path) -> None:
+    # Each request gets its own connection and really commits, so the two
+    # duplicates race on PostgreSQL's unique reservation. One shared connection
+    # (``db_session``) cannot do that: both threads would run inside a single
+    # transaction, the loser would see the winner's uncommitted placeholder and
+    # its rollback would undo the winner's work.
+    admin_user = shared_admin()
     s = get_settings().model_copy(
         update={
             "traffic_controls_enabled": True,
@@ -74,7 +82,7 @@ def test_traffic_postgres_replay_concurrent_duplicates_and_budget_rollback(
         http_client=httpx.Client(transport=httpx.MockTransport(handler)),
         controls=controls,
     )
-    factory = sessionmaker(bind=db_session.get_bind(), expire_on_commit=False)
+    factory = sessionmaker(bind=test_engine, expire_on_commit=False)
     app = FastAPI()
     register_exception_handlers(app)
     app.add_middleware(TrafficLimitMiddleware, controls=controls)

@@ -26,6 +26,7 @@ const CLINICIANS = [{ id: COUNSELLOR_ID, full_name: "Dr. Test Doctor" }];
 function session(overrides: Partial<CounsellingSession> = {}): CounsellingSession {
   return {
     id: "11111111-1111-1111-1111-111111111111",
+    version: 1,
     patient_id: PATIENT_ID,
     encounter_id: null,
     topic: "Metformin administration",
@@ -158,5 +159,34 @@ describe("CounsellingSessionForm", () => {
     expect(body.follow_up_required).toBe(false);
     expect(body.follow_up_notes).toBeNull();
     expect(body.duration_minutes).toBeNull();
+  });
+});
+
+describe("CounsellingSessionForm time zone (AUD-032)", () => {
+  const originalTz = process.env.TZ;
+
+  beforeEach(() => {
+    process.env.TZ = "Asia/Kolkata";
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-27T06:30:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    process.env.TZ = originalTz;
+  });
+
+  it("pre-fills the local wall-clock time, not UTC", () => {
+    renderForm();
+    expect(screen.getByLabelText("When it happened")).toHaveProperty("value", "2026-11-27T12:00");
+  });
+
+  it("sends the pre-filled local time as the same instant", () => {
+    renderForm();
+    fillRequiredFields();
+    fireEvent.click(screen.getByRole("button", { name: /Record counselling session/ }));
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.session_date).toBe("2026-11-27T06:30:00.000Z");
   });
 });

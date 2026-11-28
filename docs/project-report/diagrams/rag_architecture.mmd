@@ -1,0 +1,17 @@
+flowchart TD
+  N0["Controlled Markdown/text corpus"]
+  N1["Parse metadata and chunk with deterministic IDs"]
+  N2["Local embeddings / dual index ingestion"]
+  N3["Qdrant semantic candidates"]
+  N4["Elasticsearch lexical candidates"]
+  N5["RRF and optional cross-encoder rerank"]
+  N6["Versioned top-K passages"]
+  N7["Draft prompt and citation grounding"]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N2 --> N4
+  N3 --> N5
+  N4 --> N5
+  N5 --> N6
+  N6 --> N7

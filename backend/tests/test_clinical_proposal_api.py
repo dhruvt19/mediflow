@@ -29,7 +29,7 @@ from app.services.clinical_proposal_service import (
 )
 from app.services.proposal_validation import ProposalSafetyError
 from tests.conftest import auth_header
-from tests.raw_factories import make_patient, make_user
+from tests.raw_factories import make_encounter, make_patient, make_user
 
 BASE = "/api/v1/clinical-proposals"
 
@@ -156,8 +156,13 @@ def test_forbidden_clinical_action_fails_the_generation(
     patient = make_patient(db_session, created_by_id=admin_user.id)
     db_session.commit()
 
-    with pytest.raises(ProposalSafetyError):
-        api_client.post(BASE, json={"patient_id": str(patient.id)}, headers=auth_header(admin_user))
+    # AUD-042: a typed 502, not an unhandled ProposalSafetyError (HTTP 500).
+    response = api_client.post(
+        BASE, json={"patient_id": str(patient.id)}, headers=auth_header(admin_user)
+    )
+    assert response.status_code == 502, response.text
+    assert response.json()["error_code"] == "proposal_output_rejected"
+    assert issubclass(ProposalSafetyError, ValueError)
 
     assert (
         ClinicalProposalRepository(db_session).list_for_patient(
@@ -174,8 +179,12 @@ def test_unbounded_generation_is_rejected(
     patient = make_patient(db_session, created_by_id=admin_user.id)
     db_session.commit()
 
-    with pytest.raises(ProposalGenerationError):
-        api_client.post(BASE, json={"patient_id": str(patient.id)}, headers=auth_header(admin_user))
+    response = api_client.post(
+        BASE, json={"patient_id": str(patient.id)}, headers=auth_header(admin_user)
+    )
+    assert response.status_code == 502, response.text
+    assert response.json()["error_code"] == "proposal_output_rejected"
+    assert issubclass(ProposalGenerationError, RuntimeError)
 
 
 def test_unauthorized_patient_produces_no_proposals_and_no_detail(
@@ -239,10 +248,26 @@ def test_list_filters_by_encounter_and_status(
     fetched = api_client.get(f"{BASE}/{proposal_id}", headers=auth_header(admin_user))
     assert fetched.status_code == 200, fetched.text
 
-    decision = api_client.post(
+    # AUD-015: an administrator may read but not decide; the patient's doctor may.
+    admin_decision = api_client.post(
         f"{BASE}/{proposal_id}/decision",
         json={"decision": "accepted", "expected_version": 1},
         headers=auth_header(admin_user),
+    )
+    assert admin_decision.status_code == 403, admin_decision.text
+    assert admin_decision.json()["error_code"] == "clinical_proposal_decision_not_allowed"
+    clinician = make_user(db_session, role=UserRole.DOCTOR)
+    make_encounter(
+        db_session,
+        patient_id=patient.id,
+        assigned_doctor_id=clinician.id,
+        created_by_id=admin_user.id,
+    )
+    db_session.commit()
+    decision = api_client.post(
+        f"{BASE}/{proposal_id}/decision",
+        json={"decision": "accepted", "expected_version": 1},
+        headers=auth_header(clinician),
     )
     assert decision.status_code == 200, decision.text
 

@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor U as Staff
+  participant UI as Next.js UI and proxy
+  participant API as FastAPI
+  participant S as Application service
+  participant DB as PostgreSQL
+  participant Store as Local file store
+  U->>UI: File upload and download
+  UI->>API: /api/v1/patients
+  API->>S: Validate DTO and current actor
+  S->>S: Scope parent and validate state
+  S->>Store: Bounded opaque byte stream
+  Store-->>S: Hash, size and stored identity
+  S->>DB: Scoped reads and permitted transactional writes
+  DB-->>S: Record / state
+  S-->>API: Public result or typed error
+  API-->>UI: HTTP contract
+  UI-->>U: Visible result; no implied external delivery

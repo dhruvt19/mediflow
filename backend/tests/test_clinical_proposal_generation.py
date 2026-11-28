@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import PatientNotFoundError
 from app.llm.assertion_lexicon import ASSERTION_LEXICON_VERSION
 from app.llm.fact_assertion import FactEvidence
+from app.llm.prompts import CLINICAL_PROPOSAL_VERSION
 from app.llm.schemas import ProposalDraft, ProposalDraftBatch
 from app.models.user import User
 from app.repositories.clinical_proposal_repository import ClinicalProposalRepository
@@ -63,7 +64,7 @@ class _StubGenerator:
 
     provider_name = "stub"
     model_name = "stub-model"
-    prompt_version = "clinical_proposal.v1"
+    prompt_version = CLINICAL_PROPOSAL_VERSION
 
     def __init__(self, batch: ProposalDraftBatch | Exception) -> None:
         self._batch = batch
@@ -134,6 +135,84 @@ def _service(session, history, batch) -> ClinicalProposalService:
         history=_StubHistory(history),
         generator=_StubGenerator(batch),
     )
+
+
+# --- AUD-042 / AUD-049 ---------------------------------------------------------
+
+
+def test_a_directive_rationale_drops_only_that_proposal(raw_session_factory) -> None:
+    """AUD-042: the rationale used to bypass every check."""
+
+    session = raw_session_factory()
+    try:
+        admin = shared_admin()
+        patient = make_patient(session, created_by_id=admin.id)
+        unsafe = _draft(rationale="The patient should start taking an antihistamine.")
+        batch = ProposalDraftBatch(proposals=[unsafe, _draft()])
+        proposals = _service(session, _history(), batch).generate_proposals(
+            patient.id, current_user=admin
+        )
+        session.rollback()
+        assert len(proposals) == 1
+        assert proposals[0].rationale == "Allergy history is not established in the record."
+    finally:
+        session.close()
+
+
+def test_rationale_check_allows_cited_evidence() -> None:
+    safety = ProposalSafetyValidator()
+    assert safety.rationale_is_safe("Metformin 500 mg twice daily is recorded; therapy unclear.")
+    assert not safety.rationale_is_safe("Prescribe metformin 500 mg.")
+    assert not safety.rationale_is_safe("The patient likely has diabetes.")
+
+
+def test_evidence_can_be_scoped_to_one_visit(raw_session_factory, monkeypatch) -> None:
+    """AUD-049: encounter_id narrows the evidence the model sees."""
+
+    from app.services import clinical_proposal_service as module
+
+    # The stub facts name synthetic visits; the visit-ownership rule has its own tests.
+    monkeypatch.setattr(module, "require_patient_encounter", lambda *args, **kwargs: None)
+    session = raw_session_factory()
+    try:
+        admin = shared_admin()
+        patient = make_patient(session, created_by_id=admin.id)
+        this_visit, other_visit = _fact("Metformin 500 mg"), _fact("Warfarin 5 mg")
+        history = _history(facts=(this_visit, other_visit))
+        seen: list[str] = []
+
+        class _Recording(_StubGenerator):
+            def generate(self, *, evidence_payload: str) -> ProposalDraftBatch:
+                seen.append(evidence_payload)
+                return ProposalDraftBatch(proposals=[])
+
+        service = ClinicalProposalService(
+            session, history=_StubHistory(history), generator=_Recording(ProposalDraftBatch())
+        )
+        service.generate_proposals(
+            patient.id, current_user=admin, encounter_id=this_visit.encounter_id
+        )
+        service.generate_proposals(patient.id, current_user=admin)
+        session.rollback()
+        assert "Metformin" in seen[0] and "Warfarin" not in seen[0]
+        assert "Metformin" in seen[1] and "Warfarin" in seen[1]
+    finally:
+        session.close()
+
+
+def test_long_evidence_is_shortened_with_an_explicit_note() -> None:
+    from app.services.clinical_proposal_generator import MAX_EVIDENCE_CHARS
+    from app.services.evidence_bounds import TRUNCATION_NOTE, join_within
+
+    lines = ["<RECORD_EVIDENCE>", *[f"- fact:{i} | " + "x" * 90 for i in range(400)]]
+    lines.append("</RECORD_EVIDENCE>")
+    payload = join_within(lines, MAX_EVIDENCE_CHARS, closing="</RECORD_EVIDENCE>")
+    assert len(payload) <= MAX_EVIDENCE_CHARS
+    assert TRUNCATION_NOTE in payload
+    assert payload.endswith("</RECORD_EVIDENCE>")
+    assert all(line in lines or line in ("", TRUNCATION_NOTE) for line in payload.split("\n"))
+    short = ["a", "b"]
+    assert join_within(short, 100) == "a\nb"
 
 
 # --- A / N: valid workflow proposal grounded in an information gap ----------
@@ -427,7 +506,7 @@ def test_persisted_proposal_preserves_model_provenance(raw_session_factory) -> N
 
         assert proposal.proposer.llm_model == "stub-model"
         assert proposal.proposer.llm_provider == "stub"
-        assert proposal.proposer.prompt_version == "clinical_proposal.v1"
+        assert proposal.proposer.prompt_version == CLINICAL_PROPOSAL_VERSION
         assert proposal.proposer.assertion_lexicon_version == ASSERTION_LEXICON_VERSION
         assert proposal.version == 1
         assert proposal.status is ProposalStatus.PROPOSED

@@ -76,7 +76,7 @@ class BillingService:
     def create_invoice(self, payload: InvoiceCreate, *, current_user: User) -> Invoice:
         self._access.require_read(payload.patient_id, current_user=current_user)
         self._references.require_encounter_for_patient(
-            payload.encounter_id, patient_id=payload.patient_id
+            payload.encounter_id, patient_id=payload.patient_id, linked_by=current_user
         )
 
         invoice = self._invoices.create(
@@ -147,7 +147,7 @@ class BillingService:
         because a payment must be strictly positive.
         """
 
-        invoice = self._get_visible(invoice_id, current_user=current_user)
+        invoice = self._get_visible(invoice_id, current_user=current_user, for_update=True)
         self._require_issueable(invoice)
 
         if self._invoices.count_lines(invoice.id) == 0:
@@ -183,13 +183,19 @@ class BillingService:
         payment exists the invoice is part of the money trail and cannot be
         removed from it — a real correction at that point happens outside the
         invoice (a refund) and is not modelled here.
+
+        The invoice row is locked first, exactly as ``post_payment`` locks it,
+        so a void and a payment racing on the same invoice are serialized: the
+        loser sees the winner's committed state (AUD-012). The paid amount is
+        read from the payment rows, not only from the cached column.
         """
 
-        invoice = self._get_visible(invoice_id, current_user=current_user)
-        if invoice.status not in VOIDABLE_STATUSES or invoice.amount_paid_minor != 0:
+        invoice = self._get_visible(invoice_id, current_user=current_user, for_update=True)
+        paid_minor = max(invoice.amount_paid_minor, self._payments.sum_for_invoice(invoice.id))
+        if invoice.status not in VOIDABLE_STATUSES or paid_minor != 0:
             raise InvalidStateTransitionError(
                 f"Cannot void a '{invoice.status.value}' invoice with "
-                f"{invoice.amount_paid_minor} minor units already paid."
+                f"{paid_minor} minor units already paid."
             )
 
         updated = self._invoices.update(invoice, status=InvoiceStatus.VOID)
@@ -270,8 +276,10 @@ class BillingService:
 
     # --- internals -------------------------------------------------------
 
-    def _get_visible(self, invoice_id: uuid.UUID, *, current_user: User) -> Invoice:
-        invoice = self._invoices.get_by_id(invoice_id)
+    def _get_visible(
+        self, invoice_id: uuid.UUID, *, current_user: User, for_update: bool = False
+    ) -> Invoice:
+        invoice = self._invoices.get_by_id(invoice_id, for_update=for_update)
         if invoice is None or not self._access.may_read(
             invoice.patient_id, current_user=current_user
         ):

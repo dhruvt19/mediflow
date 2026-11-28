@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal, TypeGuard
 
 from pydantic import BaseModel, Field
 
@@ -17,7 +17,7 @@ NOT_APPLICABLE = "n/a"
 MetricValue = float | str
 
 
-def is_number(value: MetricValue) -> bool:
+def is_number(value: object) -> TypeGuard[float]:
     """True when a metric value may participate in numeric aggregation."""
 
     return isinstance(value, int | float) and not isinstance(value, bool)
@@ -74,8 +74,9 @@ class EvaluationRunReport(BaseModel):
     suites: list[str]
     metrics: dict[str, MetricValue]
     failures: list[EvaluationFailure]
-    summary: dict[str, object]
-    observations: list[dict[str, object]]
+    #: Free-form JSON sections written by the runner and read by the reports.
+    summary: dict[str, Any]
+    observations: list[dict[str, Any]]
     #: Content hash of the evaluation dataset. Optional so pre-Step-8 artifacts
     #: still parse; its absence makes a regression comparison incomparable
     #: rather than silently assuming two datasets with the same name and

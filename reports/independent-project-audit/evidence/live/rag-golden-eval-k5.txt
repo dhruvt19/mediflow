@@ -1,0 +1,1077 @@
+{
+  "corpus_version": "1.0.0",
+  "dataset_version": "1.0.0",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embedding_dimension": 384,
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "k": 5,
+  "strategies": {
+    "lexical": {
+      "precision_at_k": 0.25666666666666665,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.9,
+      "queries": [
+        {
+          "query_id": "q01_cdiff_soap",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "afeb0181-3aef-5b90-a569-436791b71713",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "hits": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc",
+            "6c6033bc-048d-531f-a03d-82f08b925077",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a",
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "hits": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q03_visitor_outbreak_isolation",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "9f96846b-2506-5997-8d7e-09926600f647",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6",
+            "5a0795cc-522b-59a1-b616-1929b7142160",
+            "94fdcd29-95db-59fc-a4b6-3ccb3339d8d1"
+          ],
+          "hits": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "8018e6bd-2911-5f79-9226-b35bada3d78b",
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "78236e70-ef89-5f6c-8d00-84ac54be6637"
+          ],
+          "hits": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q05_five_rights_barcode",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9",
+            "49976e59-d044-5fef-88bf-69e165ece849",
+            "3369704e-6760-5678-8752-21f211e1fb83",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127"
+          ],
+          "hits": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q06_refuse_procedure",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9",
+            "49976e59-d044-5fef-88bf-69e165ece849",
+            "8ff7af23-0a2e-50b8-b03c-1c3da6b716b4",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "hits": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q07_face_droop",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127",
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc"
+          ],
+          "hits": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a",
+            "c63eeab1-82d1-5a3b-91e1-ca27daa56a13",
+            "949b144d-7a80-5083-b05d-f9adf04f7a4a",
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "hits": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33",
+            "46d46a6c-cc49-5076-ab45-68f034208b68",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "0a9481c2-4ece-545c-bd11-f4de26ccec95",
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "hits": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q10_night_toileting_floor",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "1b34d025-d824-510f-8475-bf62ac6da996",
+            "9f96846b-2506-5997-8d7e-09926600f647",
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "hits": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "5a0795cc-522b-59a1-b616-1929b7142160",
+            "8ff7af23-0a2e-50b8-b03c-1c3da6b716b4",
+            "3369704e-6760-5678-8752-21f211e1fb83",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127",
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "hits": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q12_staff_concern_rrt",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a",
+            "0188e34f-59b4-5cbd-9771-92ba8c94f456",
+            "8018e6bd-2911-5f79-9226-b35bada3d78b",
+            "8ff7af23-0a2e-50b8-b03c-1c3da6b716b4",
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc"
+          ],
+          "hits": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "precision_at_k": 0.25,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf",
+            "e6413957-3e95-564d-b590-6e9941de2022",
+            "abb66501-d8b1-51d8-a509-dfb1489affa1",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ],
+          "hits": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "8018e6bd-2911-5f79-9226-b35bada3d78b",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "1a7fd259-eb90-5fde-91c5-502337fe5953"
+          ],
+          "hits": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q15_clear_liquids_fasting",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04",
+            "46d46a6c-cc49-5076-ab45-68f034208b68",
+            "5a0795cc-522b-59a1-b616-1929b7142160",
+            "8ff7af23-0a2e-50b8-b03c-1c3da6b716b4",
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33"
+          ],
+          "hits": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "misses": []
+        }
+      ],
+      "misses": []
+    },
+    "semantic": {
+      "precision_at_k": 0.25333333333333335,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.9333333333333333,
+      "queries": [
+        {
+          "query_id": "q01_cdiff_soap",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "afeb0181-3aef-5b90-a569-436791b71713",
+            "8342b51b-c720-53ad-9d95-b48cd04438ea",
+            "a79b0b55-bd13-5f91-b713-e48bcb99e408",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ],
+          "hits": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc",
+            "6c6033bc-048d-531f-a03d-82f08b925077",
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127"
+          ],
+          "hits": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q03_visitor_outbreak_isolation",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "9f96846b-2506-5997-8d7e-09926600f647",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "94fdcd29-95db-59fc-a4b6-3ccb3339d8d1"
+          ],
+          "hits": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+            "8018e6bd-2911-5f79-9226-b35bada3d78b",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6"
+          ],
+          "hits": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q05_five_rights_barcode",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9",
+            "49976e59-d044-5fef-88bf-69e165ece849",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "3369704e-6760-5678-8752-21f211e1fb83",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127"
+          ],
+          "hits": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q06_refuse_procedure",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9",
+            "0a9481c2-4ece-545c-bd11-f4de26ccec95",
+            "8018e6bd-2911-5f79-9226-b35bada3d78b",
+            "49976e59-d044-5fef-88bf-69e165ece849"
+          ],
+          "hits": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q07_face_droop",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8",
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6",
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ],
+          "hits": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127",
+            "949b144d-7a80-5083-b05d-f9adf04f7a4a",
+            "3369704e-6760-5678-8752-21f211e1fb83"
+          ],
+          "hits": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68",
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "0a9481c2-4ece-545c-bd11-f4de26ccec95",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6"
+          ],
+          "hits": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q10_night_toileting_floor",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "1b34d025-d824-510f-8475-bf62ac6da996",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6",
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7"
+          ],
+          "hits": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "5a0795cc-522b-59a1-b616-1929b7142160",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6",
+            "49976e59-d044-5fef-88bf-69e165ece849",
+            "94fdcd29-95db-59fc-a4b6-3ccb3339d8d1"
+          ],
+          "hits": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q12_staff_concern_rrt",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a",
+            "8ff7af23-0a2e-50b8-b03c-1c3da6b716b4",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "0188e34f-59b4-5cbd-9771-92ba8c94f456",
+            "1b34d025-d824-510f-8475-bf62ac6da996"
+          ],
+          "hits": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf",
+            "e6413957-3e95-564d-b590-6e9941de2022",
+            "abb66501-d8b1-51d8-a509-dfb1489affa1",
+            "0188e34f-59b4-5cbd-9771-92ba8c94f456",
+            "ea282220-4b2c-5a36-9196-23ab2e75c1b0"
+          ],
+          "hits": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33"
+          ],
+          "hits": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q15_clear_liquids_fasting",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04",
+            "6c6033bc-048d-531f-a03d-82f08b925077",
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "ea282220-4b2c-5a36-9196-23ab2e75c1b0"
+          ],
+          "hits": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "misses": []
+        }
+      ],
+      "misses": []
+    },
+    "hybrid": {
+      "precision_at_k": 0.25333333333333335,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.9,
+      "queries": [
+        {
+          "query_id": "q01_cdiff_soap",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "afeb0181-3aef-5b90-a569-436791b71713",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7"
+          ],
+          "hits": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc",
+            "6c6033bc-048d-531f-a03d-82f08b925077",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6"
+          ],
+          "hits": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q03_visitor_outbreak_isolation",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "9f96846b-2506-5997-8d7e-09926600f647",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "94fdcd29-95db-59fc-a4b6-3ccb3339d8d1",
+            "949b144d-7a80-5083-b05d-f9adf04f7a4a",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "hits": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "8018e6bd-2911-5f79-9226-b35bada3d78b",
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ],
+          "hits": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q05_five_rights_barcode",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9",
+            "49976e59-d044-5fef-88bf-69e165ece849",
+            "3369704e-6760-5678-8752-21f211e1fb83",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127"
+          ],
+          "hits": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q06_refuse_procedure",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9",
+            "49976e59-d044-5fef-88bf-69e165ece849",
+            "0a9481c2-4ece-545c-bd11-f4de26ccec95",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "hits": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q07_face_droop",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8",
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127",
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364"
+          ],
+          "hits": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a",
+            "949b144d-7a80-5083-b05d-f9adf04f7a4a",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127",
+            "3369704e-6760-5678-8752-21f211e1fb83"
+          ],
+          "hits": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33",
+            "46d46a6c-cc49-5076-ab45-68f034208b68",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "0a9481c2-4ece-545c-bd11-f4de26ccec95",
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "hits": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q10_night_toileting_floor",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "1b34d025-d824-510f-8475-bf62ac6da996",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6",
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "hits": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "5a0795cc-522b-59a1-b616-1929b7142160",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "8ff7af23-0a2e-50b8-b03c-1c3da6b716b4",
+            "3369704e-6760-5678-8752-21f211e1fb83"
+          ],
+          "hits": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q12_staff_concern_rrt",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a",
+            "8ff7af23-0a2e-50b8-b03c-1c3da6b716b4",
+            "0188e34f-59b4-5cbd-9771-92ba8c94f456",
+            "ea282220-4b2c-5a36-9196-23ab2e75c1b0",
+            "ee9672f2-2a8e-51df-9eab-c1194fe4e9b6"
+          ],
+          "hits": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf",
+            "e6413957-3e95-564d-b590-6e9941de2022",
+            "abb66501-d8b1-51d8-a509-dfb1489affa1",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8",
+            "0188e34f-59b4-5cbd-9771-92ba8c94f456"
+          ],
+          "hits": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "hits": [
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q15_clear_liquids_fasting",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04",
+            "46d46a6c-cc49-5076-ab45-68f034208b68",
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "94fdcd29-95db-59fc-a4b6-3ccb3339d8d1"
+          ],
+          "hits": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "misses": []
+        }
+      ],
+      "misses": []
+    },
+    "hybrid_rerank": {
+      "precision_at_k": 0.25333333333333335,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.9,
+      "queries": [
+        {
+          "query_id": "q01_cdiff_soap",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "afeb0181-3aef-5b90-a569-436791b71713",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "hits": [
+            "239d5668-8f00-51d7-8971-4949ac4d03f8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q02_low_blood_sugar_npo",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc",
+            "6c6033bc-048d-531f-a03d-82f08b925077",
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ],
+          "hits": [
+            "6c6033bc-048d-531f-a03d-82f08b925077"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q03_visitor_outbreak_isolation",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "9f96846b-2506-5997-8d7e-09926600f647",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7",
+            "949b144d-7a80-5083-b05d-f9adf04f7a4a",
+            "94fdcd29-95db-59fc-a4b6-3ccb3339d8d1",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ],
+          "hits": [
+            "9f96846b-2506-5997-8d7e-09926600f647"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q04_assisted_walking",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+            "8018e6bd-2911-5f79-9226-b35bada3d78b",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "8342b51b-c720-53ad-9d95-b48cd04438ea"
+          ],
+          "hits": [
+            "a618736e-8540-5d0d-a74d-082c25d7c5b7",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q05_five_rights_barcode",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9",
+            "49976e59-d044-5fef-88bf-69e165ece849",
+            "3369704e-6760-5678-8752-21f211e1fb83",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "bebf838c-43e4-5e0a-a1f7-6b59b8461127"
+          ],
+          "hits": [
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q06_refuse_procedure",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "0a9481c2-4ece-545c-bd11-f4de26ccec95",
+            "49976e59-d044-5fef-88bf-69e165ece849",
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "hits": [
+            "125af52c-33a3-5e7c-b681-583791d054aa"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q07_face_droop",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8",
+            "70321879-b1cf-5b47-ab48-fcdeb180c2bc",
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "ea282220-4b2c-5a36-9196-23ab2e75c1b0"
+          ],
+          "hits": [
+            "1a7fd259-eb90-5fde-91c5-502337fe5953",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q08_fever_during_transfusion",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a",
+            "c63eeab1-82d1-5a3b-91e1-ca27daa56a13",
+            "a79b0b55-bd13-5f91-b713-e48bcb99e408",
+            "3369704e-6760-5678-8752-21f211e1fb83"
+          ],
+          "hits": [
+            "a530e2b8-0dc7-529a-a5ad-b59646e5d364",
+            "26ccce66-4318-5f92-abc8-085fd1abc31a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q09_pause_before_incision",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33",
+            "46d46a6c-cc49-5076-ab45-68f034208b68",
+            "0a9481c2-4ece-545c-bd11-f4de26ccec95",
+            "125af52c-33a3-5e7c-b681-583791d054aa",
+            "b4cbe3bc-8078-5210-842f-e2bfea6e38c9"
+          ],
+          "hits": [
+            "46d46a6c-cc49-5076-ab45-68f034208b68"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q10_night_toileting_floor",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b",
+            "1b34d025-d824-510f-8475-bf62ac6da996",
+            "62c584c9-14ec-5c21-a964-4e9d2588db90",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "1b9aca5c-c24f-5597-9330-3dbdbbd9d2b8"
+          ],
+          "hits": [
+            "b7dca4e4-5f5a-54a2-845f-28fc562a2f7b"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q11_pca_by_proxy",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "5a0795cc-522b-59a1-b616-1929b7142160",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "3369704e-6760-5678-8752-21f211e1fb83",
+            "6e8d1a14-e7a6-5cb2-aea7-a811fbfeb5f6"
+          ],
+          "hits": [
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q12_staff_concern_rrt",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a",
+            "0188e34f-59b4-5cbd-9771-92ba8c94f456",
+            "8ff7af23-0a2e-50b8-b03c-1c3da6b716b4",
+            "ee9672f2-2a8e-51df-9eab-c1194fe4e9b6",
+            "8018e6bd-2911-5f79-9226-b35bada3d78b"
+          ],
+          "hits": [
+            "eefb720e-3641-55bc-ae17-463d22829c9a"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q13_defibrillator_daily_check",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 0.5,
+          "retrieved_ids": [
+            "e6413957-3e95-564d-b590-6e9941de2022",
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf",
+            "abb66501-d8b1-51d8-a509-dfb1489affa1",
+            "ea282220-4b2c-5a36-9196-23ab2e75c1b0",
+            "0188e34f-59b4-5cbd-9771-92ba8c94f456"
+          ],
+          "hits": [
+            "fe2f234c-8104-560e-8aff-07c6c38c69bf"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q14_respirator_not_surgical_mask",
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33",
+            "fe996b24-d43e-5e73-b489-cf3fc83442a7"
+          ],
+          "hits": [
+            "6d3d652d-cabe-5329-bef2-0ee1c804078f",
+            "317a50aa-f570-584b-a15b-ac2b4fe135f7"
+          ],
+          "misses": []
+        },
+        {
+          "query_id": "q15_clear_liquids_fasting",
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "mrr_at_k": 1.0,
+          "retrieved_ids": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04",
+            "ea282220-4b2c-5a36-9196-23ab2e75c1b0",
+            "239d5668-8f00-51d7-8971-4949ac4d03f8",
+            "04ac0cc7-8878-5d57-9a11-bf7bc4b94e33",
+            "5a0795cc-522b-59a1-b616-1929b7142160"
+          ],
+          "hits": [
+            "8a862fec-abad-52bb-a2e0-fc659f1c9d04"
+          ],
+          "misses": []
+        }
+      ],
+      "misses": []
+    }
+  }
+}

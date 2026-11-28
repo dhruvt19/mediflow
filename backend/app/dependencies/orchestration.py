@@ -20,7 +20,8 @@ from app.services.workflow_orchestration_service import WorkflowOrchestrationSer
 
 
 def get_graph_runtime(request: Request) -> GraphRuntime:
-    return request.app.state.graph_runtime
+    runtime: GraphRuntime = request.app.state.graph_runtime
+    return runtime
 
 
 def get_workflow_orchestration_service(

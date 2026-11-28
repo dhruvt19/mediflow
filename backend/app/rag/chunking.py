@@ -20,13 +20,15 @@ from __future__ import annotations
 
 import re
 
-from app.rag.ids import make_chunk_id
+from app.rag.ids import content_sha256, make_chunk_id
 from app.rag.models import DocumentChunk, SourceDocument
 
 TARGET_CHARS = 1800
 MIN_CHARS = 400
 MAX_CHARS = 3200
 OVERLAP_CHARS = 300
+#: Joins the labels of every section a merged chunk spans.
+SECTION_SEPARATOR = "; "
 
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 _NUMBERED = re.compile(r"^\s*\d+[.)]\s+")
@@ -55,6 +57,7 @@ def chunk_document(document: SourceDocument) -> list[DocumentChunk]:
             source=document.source,
             tags=document.tags,
             source_reference=f"{document.document_id}@{document.version}#{index}",
+            content_sha256=content_sha256(text),
         )
         for index, (section, text) in enumerate(packed)
     ]
@@ -186,15 +189,24 @@ def _hard_split(text: str, size: int) -> list[str]:
 
 
 def _merge_tiny(packed: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Fold chunks under ``MIN_CHARS`` into their predecessor.
+
+    The merged chunk keeps every section it spans, in order and without
+    repeats (AUD-051, AI-20): ``"Purpose; Scope; Procedure"``. Its text, and so
+    its id and content hash, is unchanged by the labelling.
+    """
+
     if len(packed) <= 1:
         return packed
-    cleaned: list[tuple[str, str]] = []
+    cleaned: list[tuple[list[str], str]] = []
     for section, text in packed:
         if cleaned and len(text) < MIN_CHARS:
-            prev_section, prev_text = cleaned[-1]
+            prev_sections, prev_text = cleaned[-1]
             merged = f"{prev_text}\n\n{text}"
             if len(merged) <= MAX_CHARS:
-                cleaned[-1] = (prev_section, merged)
+                if section not in prev_sections:
+                    prev_sections.append(section)
+                cleaned[-1] = (prev_sections, merged)
                 continue
-        cleaned.append((section, text))
-    return cleaned
+        cleaned.append(([section], text))
+    return [(SECTION_SEPARATOR.join(sections), text) for sections, text in cleaned]

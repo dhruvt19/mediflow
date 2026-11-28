@@ -11,6 +11,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.llm.types import GenerationProvenance
 from app.models.document_revision import DocumentRevision
 from app.repositories.document_revision_repository import DocumentRevisionRepository
 
@@ -55,8 +56,12 @@ class DocumentRevisionService:
             generation_attempt=generation_attempt,
             content=str(draft.get("content") or ""),
             structured_payload=payload,
-            prompt_version=draft.get("prompt_version"),
-            llm_model=draft.get("llm_model"),
+            provenance=GenerationProvenance(
+                provider=draft.get("llm_provider"),
+                model=draft.get("llm_model"),
+                prompt_version=draft.get("prompt_version"),
+                prompt_sha256=draft.get("prompt_sha256"),
+            ),
             source_revision_id=source_revision_id,
             reviewer_feedback=reviewer_feedback,
             reviewer_id=reviewer_id,
@@ -80,6 +85,9 @@ def _structured_payload(draft: dict[str, Any]) -> dict[str, Any]:
         "missing_information": draft.get("missing_information") or [],
         "document_insufficient": bool(draft.get("document_insufficient")),
         "claimed_facts": draft.get("claimed_facts") or [],
+        # Hash-pinned citations (AUD-021): the revision stays verifiable after
+        # the knowledge base is re-ingested.
+        "cited_passages": draft.get("cited_passages") or [],
         "prompt_version": draft.get("prompt_version"),
         "llm_model": draft.get("llm_model"),
     }

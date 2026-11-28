@@ -22,7 +22,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -544,7 +544,12 @@ def _compare_metric(
     delta = float(current) - float(previous)
     status = _status(delta, contract.direction)
     rule = configuration.threshold_for(name)
-    regressed = _exceeds_regression(rule, previous, current) if rule is not None else False
+    # Both values passed ``is_number`` above (the n/a cases returned early).
+    regressed = (
+        _exceeds_regression(rule, cast(float, previous), cast(float, current))
+        if rule is not None
+        else False
+    )
     return MetricComparison(
         metric=name,
         baseline=previous,
@@ -736,7 +741,7 @@ def _status(delta: float, direction: MetricDirection) -> ComparisonStatus:
 
 
 def _exceeds_regression(rule: object, previous: float, current: float) -> bool:
-    maximum = getattr(rule, "maximum_regression", None)
+    maximum: float | None = getattr(rule, "maximum_regression", None)
     direction = getattr(rule, "direction", None)
     if maximum is None or direction is None:
         return False

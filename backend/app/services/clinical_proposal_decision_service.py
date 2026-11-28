@@ -19,16 +19,20 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
+    ClinicalProposalDecisionNotAllowedError,
     ClinicalProposalNotFoundError,
     ConcurrentModificationError,
     InvalidProposalModificationError,
 )
 from app.core.logging import get_logger
-from app.models.enums import AuditAction
+from app.models.clinical_proposal import ClinicalProposal as ClinicalProposalRecord
+from app.models.enums import AuditAction, UserRole
+from app.models.proposal_decision import ProposalDecision as ProposalDecisionRecord
 from app.models.user import User
 from app.repositories.clinical_proposal_repository import ClinicalProposalRepository
 from app.repositories.proposal_decision_repository import ProposalDecisionRepository
@@ -79,6 +83,10 @@ class ClinicalProposalDecisionService:
         ):
             # Identical 404 for "does not exist" and "not yours".
             raise ClinicalProposalNotFoundError()
+        if current_user.role is not UserRole.DOCTOR:
+            # AUD-015: access scope alone let an administrator decide a clinical
+            # proposal. Reading it is fine; deciding it is a clinician's act.
+            raise ClinicalProposalDecisionNotAllowedError()
 
         snapshot = self._snapshot(proposal)
 
@@ -200,7 +208,7 @@ class ClinicalProposalDecisionService:
     # -- internals ------------------------------------------------------
 
     @staticmethod
-    def _snapshot(proposal) -> dict:
+    def _snapshot(proposal: ClinicalProposalRecord) -> dict[str, Any]:
         """The proposal exactly as the clinician saw it.
 
         Identity and ownership travel with the snapshot because "what was
@@ -231,7 +239,7 @@ class ClinicalProposalDecisionService:
         }
 
     @staticmethod
-    def _decision_projection(record) -> ProposalDecision:
+    def _decision_projection(record: ProposalDecisionRecord) -> ProposalDecision:
         """ORM row -> schema value object.
 
         The repository speaks in the persistence model; the API contract is the
@@ -253,7 +261,7 @@ class ClinicalProposalDecisionService:
         )
 
     @staticmethod
-    def _projection(record) -> ClinicalProposal:
+    def _projection(record: ClinicalProposalRecord) -> ClinicalProposal:
         from app.llm.fact_assertion import FactVerdict, VerdictReason
         from app.schemas.clinical_proposal import ProposalKind, ProposalProvenance
         from app.schemas.pre_visit_summary import ClaimSource, InformationGap, SummaryConflict

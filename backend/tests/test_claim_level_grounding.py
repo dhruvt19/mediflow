@@ -23,7 +23,7 @@ from app.evaluation.evaluators.documentation import candidate_from_grounded
 from app.evaluation.evidence import knowledge_from_evidence, records_from_evidence
 from app.llm.fake import FakeLlmClient
 from app.llm.grounding import claim_fingerprint, ground_documentation_draft
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT
 from app.llm.schemas import DocumentationDraftOutput, DraftSectionOutput, FieldProvenance
 from app.orchestration.state import KnowledgeRetrievalResult, WorkflowState
 from app.services.documentation_agent import DocumentationAgent
@@ -113,7 +113,7 @@ def captured() -> dict[str, Any]:
 def captured_grounded(captured: dict[str, Any]) -> dict[str, Any]:
     evidence = captured["case"]["evidence"]
     client = FakeLlmClient(
-        responses={PROMPT_DOCUMENTATION_DRAFT_V2: captured["raw_content"]},
+        responses={PROMPT_DOCUMENTATION_DRAFT: captured["raw_content"]},
         model_name=captured["provenance"]["model"],
     )
     state = WorkflowState(
@@ -132,22 +132,28 @@ def captured_grounded(captured: dict[str, Any]) -> dict[str, Any]:
 
 def test_captured_response_keeps_independently_verified_facts(captured_grounded):
     subjective = _section(captured_grounded, "subjective")
-    assert subjective["text"] == "Patient reports headache."
+    # "Chief complaint: Headache." restates the intake entry word for word.
+    assert subjective["text"] == "Patient reports headache. Chief complaint: Headache."
     assert subjective["provenance"] == "patient_record"
     assert subjective["patient_source_ids"] == [INTAKE_SOURCE]
     assert captured_grounded["document_insufficient"] is True
 
 
-def test_captured_label_style_sentences_stay_withheld_as_unverifiable(captured_grounded):
-    """The bounded grammar does not parse 'Label: value' prose. That stays strict."""
+def test_captured_label_style_sentences_keep_only_verbatim_entries(captured_grounded):
+    """'Label: value' prose is kept only when it restates its own field word for word.
+
+    The record says "medications: lisinopril 10 mg" without a temporal scope, so
+    "Current medications: ..." asserts a currentness the record does not
+    establish and stays withheld (AUD-001 fix keeps this strict).
+    """
     withheld = {
         item["claim_sha256"]: item
         for item in captured_grounded["grounding_report"]["withheld_claims"]
     }
+    assert claim_fingerprint("Chief complaint: Headache.") not in withheld
     # The section speaks about the patient, so every claim in it is judged by the record.
-    for claim in ("Chief complaint: Headache.", "Current medications: lisinopril 10 mg."):
-        item = withheld[claim_fingerprint(claim)]
-        assert (item["check"], item["verdict"]) == ("patient_record", "unverifiable")
+    item = withheld[claim_fingerprint("Current medications: lisinopril 10 mg.")]
+    assert (item["check"], item["verdict"]) == ("patient_record", "unverifiable")
     assert [fact["field"] for fact in captured_grounded["claimed_facts"]] == ["medications"]
 
 

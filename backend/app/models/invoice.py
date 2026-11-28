@@ -82,7 +82,7 @@ class Invoice(Base):
     #: The encounter the charges arose from, when the invoice is raised for a
     #: specific visit. Null for account-level billing.
     encounter_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True, index=True
     )
 
     #: Monotonic per-database sequence, exposed to clients as the formatted
@@ -114,7 +114,7 @@ class Invoice(Base):
     notes: Mapped[str | None] = mapped_column(String(2000), nullable=True)
 
     created_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(

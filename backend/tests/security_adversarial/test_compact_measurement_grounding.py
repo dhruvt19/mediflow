@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from app.llm.fact_assertion import analyze_text
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import FieldProvenance
 from tests.security_adversarial.test_knowledge_patient_remediation import (
     _assert_withheld,
@@ -42,9 +42,7 @@ def test_unicode_compact_values_cannot_rely_on_matching_knowledge(text: str) -> 
 
 
 @pytest.mark.parametrize("value", ["-3.2mmol/l", "+3.2mmol/L", "3.20mEq/L", "5mg"])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_matching_knowledge_does_not_verify_compact_patient_values(value: str, prompt: str) -> None:
     text = f"Synthetic measurement {value}."
     result = _generate(
@@ -61,9 +59,7 @@ def test_matching_knowledge_does_not_verify_compact_patient_values(value: str, p
 
 
 @pytest.mark.parametrize("number", ["-3.2", "+3.2", "-3.20", "5"])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_authorized_spaced_evidence_supports_same_compact_measurement(
     number: str, prompt: str
 ) -> None:

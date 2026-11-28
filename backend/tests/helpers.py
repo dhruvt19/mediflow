@@ -240,3 +240,17 @@ def create_counselling_session(
     response = client.post("/api/v1/counselling-sessions", json=payload, headers=headers)
     assert response.status_code == 201, response.text
     return response.json()
+
+
+def current_version(client: TestClient, url: str, headers: dict[str, str]) -> int:
+    """The record's current ``version`` as ``headers``' user sees it (AUD-050).
+
+    Edits must name the version they were made against. When the caller cannot
+    read the record (a 403/404 path) the first version is used: the request is
+    refused before the version is ever compared.
+    """
+
+    response = client.get(url, headers=headers)
+    if response.status_code != 200:
+        return 1
+    return int(response.json().get("version", 1))

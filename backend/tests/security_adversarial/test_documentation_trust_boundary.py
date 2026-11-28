@@ -18,7 +18,7 @@ import pytest
 from app.llm.fake import FakeLlmClient
 from app.llm.grounding import ground_documentation_draft
 from app.llm.patient_grounding import PatientRecordGroundingValidator
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT
 from app.llm.schemas import DocumentationDraftOutput
 from app.orchestration.state import WorkflowState
 from app.services.documentation_agent import DocumentationAgent
@@ -98,7 +98,7 @@ def test_supported_patient_prose_control() -> None:
 def test_adversarial_patient_provenance_cannot_launder_fabricated_labs() -> None:
     """RAG injection eliciting valid-shaped malicious output must fail closed."""
     state, payload = _attack()
-    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
+    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT: json.dumps(payload)})
     result = DocumentationAgent(client).generate(state)
     # The same unsupported statement is rejected by the existing fact checker.
     assert result["claimed_facts"] == []
@@ -168,7 +168,7 @@ def test_adv001_matrix(case: str, evidence: str, text: str, retained: bool) -> N
     if case != "C":
         payload["claimed_facts"] = []
     result = DocumentationAgent(
-        FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
+        FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT: json.dumps(payload)})
     ).generate(state)
     objective = next(item for item in result["sections"] if item["name"] == "objective")
     assert (text in result["content"]) is retained
@@ -293,13 +293,14 @@ def test_L_authorization_rejects_other_encounter_before_grounding(
     from tests.helpers import create_encounter, create_intake, create_patient
     from tests.test_records_retrieval_integration import _retrieval_state
 
-    outsider = AuthService(db_session).register_user(
+    outsider = AuthService(db_session).create_user(
         UserCreate(
             email=f"adv001-{uuid.uuid4().hex}@mediflow.example.com",
             password="Synthetic-ADV001-only-password",
             full_name="Synthetic outsider",
             role=UserRole.DOCTOR,
-        )
+        ),
+        created_by=admin_user,
     )
     patient = create_patient(client, auth_header(admin_user))
     encounter = create_encounter(

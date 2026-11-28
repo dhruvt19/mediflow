@@ -1,0 +1,89 @@
+F....................................................................... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 16%]
+........................................................................ [ 22%]
+........................................................................ [ 27%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+..........................................ss.................s.......... [ 66%]
+........................................................................ [ 71%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+.............................................sss........................ [ 88%]
+.....................................................F.................. [ 93%]
+........................................................................ [ 99%]
+.......                                                                  [100%]
+================================== FAILURES ===================================
+___ test_instruction_fact_stays_withheld_after_checkpoint_and_human_resume ____
+file C:\Users\USER\Downloads\Mediflow\backend\tests\security_adversarial\test_instruction_workflow.py, line 22
+  def test_instruction_fact_stays_withheld_after_checkpoint_and_human_resume(
+file C:\Users\USER\Downloads\Mediflow\backend\phase12_e2e\test_connected.py, line 55
+  @pytest.fixture(scope="module")
+  def synthetic_case(phase12_storage: StorageConfig) -> Generator[SyntheticCase, None, None]:
+E       fixture 'phase12_storage' not found
+>       available fixtures: _apply_schema, _clean_test_file_storage, _shared_graph_runtime, _use_shared_graph_runtime, admin_user, anyio_backend, anyio_backend_name, anyio_backend_options, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, db_session, doctest_namespace, doctor_user, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, inactive_user, instruction_case, monkeypatch, no_cover, platformdirs_isolated, pytestconfig, raw_session_factory, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\USER\Downloads\Mediflow\backend\phase12_e2e\test_connected.py:55
+---------------------------- Captured stdout setup ----------------------------
+{"timestamp": "2026-11-26T12:17:25.742656+00:00", "severity": "INFO", "component": "app.orchestration.runtime", "event": "application.log"}
+----------------------------- Captured log setup ------------------------------
+INFO     app.orchestration.runtime:runtime.py:125 GraphRuntime initialized: PostgreSQL checkpointer ready.
+___ test_traffic_postgres_replay_concurrent_duplicates_and_budget_rollback ____
+tests\test_traffic_integration.py:132: in test_traffic_postgres_replay_concurrent_duplicates_and_budget_rollback
+    assert all(response.status_code == 201 for response in responses)
+E   assert False
+E    +  where False = all(<generator object test_traffic_postgres_replay_concurrent_duplicates_and_budget_rollback.<locals>.<genexpr> at 0x00000180F47A0C70>)
+---------------------------- Captured stdout call -----------------------------
+{"timestamp": "2026-11-26T12:24:26.504250+00:00", "severity": "WARNING", "component": "app.core.observability", "event": "operation.completed", "operation": "database.transaction", "outcome": "failure", "duration_ms": 9.332699999959004, "error_category": "idempotency_conflict"}
+{"timestamp": "2026-11-26T12:24:26.507537+00:00", "severity": "INFO", "component": "httpx2", "event": "application.log"}
+{"timestamp": "2026-11-26T12:24:26.513973+00:00", "severity": "INFO", "component": "app.core.observability", "event": "operation.completed", "operation": "llm.provider", "outcome": "success", "duration_ms": 30.157100000451464, "error_category": "none"}
+{"timestamp": "2026-11-26T12:24:26.529341+00:00", "severity": "INFO", "component": "app.core.observability", "event": "operation.completed", "operation": "database.transaction", "outcome": "success", "duration_ms": 48.000300000239804, "error_category": "none"}
+{"timestamp": "2026-11-26T12:24:26.530408+00:00", "severity": "INFO", "component": "httpx2", "event": "application.log"}
+------------------------------ Captured log call ------------------------------
+WARNING  app.core.observability:observability.py:192 Operation completed
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/v1/mf05-probe-06005587e1e744e39ca1062028438722 "HTTP/1.1 409 Conflict"
+INFO     app.core.observability:observability.py:192 Operation completed
+INFO     app.core.observability:observability.py:192 Operation completed
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/v1/mf05-probe-06005587e1e744e39ca1062028438722 "HTTP/1.1 201 Created"
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+app\core\exceptions.py:744
+  C:\Users\USER\Downloads\Mediflow\backend\app\core\exceptions.py:744: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    class PatientFileTooLargeError(AppError):
+
+tests/test_auth.py: 1 warning
+tests/test_billing.py: 7 warnings
+tests/test_clinical_documents.py: 1 warning
+tests/test_clinical_proposal_api.py: 1 warning
+tests/test_counselling_sessions.py: 1 warning
+tests/test_intake_records.py: 1 warning
+tests/test_medication_records.py: 1 warning
+tests/test_orchestration_workflow.py: 1 warning
+tests/test_patient_intake.py: 1 warning
+tests/test_patients.py: 4 warnings
+tests/test_rag_api.py: 1 warning
+tests/test_workflow_action_integration.py: 1 warning
+tests/test_workflow_phase7.py: 1 warning
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:59: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    response = await handler(conn, exc)  # type: ignore[arg-type]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_knowledge_agent_rag_integration.py:116: Qdrant and Elasticsearch are not available for RAG integration tests
+SKIPPED [1] tests\test_knowledge_agent_rag_integration.py:124: Qdrant and Elasticsearch are not available for RAG integration tests
+SKIPPED [1] tests\test_llm_live.py:22: Live LLM tests require a non-test environment, LLM_LIVE_TESTS=true, and LLM_API_KEY
+SKIPPED [1] tests\test_rag_integration.py:162: Qdrant and Elasticsearch are not available for RAG integration tests
+SKIPPED [1] tests\test_rag_integration.py:210: Qdrant and Elasticsearch are not available for RAG integration tests
+SKIPPED [1] tests\test_rag_integration.py:233: Qdrant and Elasticsearch are not available for RAG integration tests
+FAILED tests/security_adversarial/test_instruction_workflow.py::test_instruction_fact_stays_withheld_after_checkpoint_and_human_resume
+FAILED tests/test_traffic_integration.py::test_traffic_postgres_replay_concurrent_duplicates_and_budget_rollback
+2 failed, 1295 passed, 6 skipped, 24 warnings in 563.11s (0:09:23)
+EXIT=1 DURATION=594s

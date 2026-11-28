@@ -4,17 +4,32 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { IntakeAnswerReview } from "@/components/intake/IntakeAnswerReview";
 import { PatientForm } from "@/components/PatientForm";
 import { PatientHistoryPanel } from "@/components/PatientHistoryPanel";
 import { ProgressiveQuestion } from "@/components/ProgressiveQuestion";
 import { SymptomIntakeForm } from "@/components/SymptomIntakeForm";
 import { Button } from "@/components/ui/Button";
+import { confirmAction } from "@/lib/alerts";
 import { INTAKE_STEP_LABELS, intakeStepNumber, isTerminalStatus } from "@/lib/intake-steps";
 import { IdempotentSubmitter, jsonSubmissionFingerprint } from "@/lib/idempotent-submission";
 import { clientFetch } from "@/lib/client-transport";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import { formatDateTime } from "@/lib/format";
 import type { Encounter, Page, IntakeStateView, PatientHistory } from "@/lib/types";
+
+/** Identify-step details as PatientForm starting values (AUD-048). */
+function prefillDemographics(view: IntakeStateView) {
+  const prefill = view.prefill;
+  if (!prefill) return undefined;
+  return {
+    first_name: prefill.first_name ?? undefined,
+    last_name: prefill.last_name ?? undefined,
+    date_of_birth: prefill.date_of_birth ?? undefined,
+    phone_number: prefill.phone_number ?? undefined,
+    email: prefill.email ?? undefined,
+  };
+}
 
 interface PatientIntakeWorkflowProps {
   sessionId: string;
@@ -72,6 +87,15 @@ export function PatientIntakeWorkflow({ sessionId, initialView, canAttachVisit =
   }
 
   async function handleAbandon() {
+    // AUD-043: abandoning closes the interview for good, so ask first.
+    const confirmed = await confirmAction({
+      title: "Abandon this intake?",
+      text: "The interview is closed and cannot be continued. Answers given so far are not recorded as complete.",
+      confirmLabel: "Abandon intake",
+      cancelLabel: "Keep interviewing",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     const result = await abandonMutation.mutate(
       `/api/patient-intake/${sessionId}/abandon`,
       "POST",
@@ -117,6 +141,7 @@ export function PatientIntakeWorkflow({ sessionId, initialView, canAttachVisit =
             submitPath={`/api/patient-intake/${sessionId}/demographics`}
             submitLabel="Save demographics"
             onSaved={() => void refresh()}
+            initialValues={prefillDemographics(view)}
           />
         </section>
       )}
@@ -124,7 +149,11 @@ export function PatientIntakeWorkflow({ sessionId, initialView, canAttachVisit =
       {view.status === "needs_symptoms" && (
         <>
           {returning && <HistorySection sessionId={sessionId} />}
-          <SymptomIntakeForm sessionId={sessionId} onSubmitted={(next) => setView(next)} />
+          <SymptomIntakeForm
+            sessionId={sessionId}
+            onSubmitted={(next) => setView(next)}
+            initialChiefConcern={view.prefill?.reason_for_visit}
+          />
         </>
       )}
 
@@ -157,6 +186,7 @@ export function PatientIntakeWorkflow({ sessionId, initialView, canAttachVisit =
             <dt>Chief concern</dt>
             <dd>{String(view.state.known_information["chief_concern"] ?? "—")}</dd>
           </dl>
+          <IntakeAnswerReview state={view.state} />
           <div className="button-row">
             <button
               type="button"
@@ -199,7 +229,9 @@ export function PatientIntakeWorkflow({ sessionId, initialView, canAttachVisit =
         </section>
       )}
 
-      {!isTerminalStatus(view.status) && view.status !== "identifying" && (
+      {!isTerminalStatus(view.status) &&
+        view.status !== "identifying" &&
+        view.status !== "ready_for_review" && (
         <button
           type="button"
           className="secondary"

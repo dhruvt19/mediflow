@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
     DDL,
@@ -56,6 +57,8 @@ BEGIN
        OR NEW.structured_payload IS DISTINCT FROM OLD.structured_payload
        OR NEW.prompt_version IS DISTINCT FROM OLD.prompt_version
        OR NEW.llm_model IS DISTINCT FROM OLD.llm_model
+       OR NEW.llm_provider IS DISTINCT FROM OLD.llm_provider
+       OR NEW.prompt_sha256 IS DISTINCT FROM OLD.prompt_sha256
        OR NEW.source_revision_id IS DISTINCT FROM OLD.source_revision_id
        OR NEW.reviewer_feedback IS DISTINCT FROM OLD.reviewer_feedback
        OR NEW.reviewer_id IS DISTINCT FROM OLD.reviewer_id
@@ -114,15 +117,19 @@ class DocumentRevision(Base):
     version_number: Mapped[int] = mapped_column(Integer, nullable=False)
     generation_attempt: Mapped[int] = mapped_column(Integer, nullable=False)
     content: Mapped[str] = mapped_column(String, nullable=False)
-    structured_payload: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    structured_payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     prompt_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
     llm_model: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    #: AUD-051: which provider answered and the SHA-256 of the prompt template
+    #: (system text + output schema) the draft was generated with.
+    llm_provider: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    prompt_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     source_revision_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("document_revisions.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("document_revisions.id"), nullable=True, index=True
     )
     reviewer_feedback: Mapped[str | None] = mapped_column(String(2000), nullable=True)
     reviewer_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

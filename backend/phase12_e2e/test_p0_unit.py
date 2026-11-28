@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import uuid
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -13,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from app.core.exceptions import IdempotencyKeyReusedError, PermissionDeniedError
 from app.dependencies.rbac import require_admin
 from app.models.enums import UserRole
+from app.models.user import User
 from app.schemas.user import UserCreate
 from app.services.auth_service import AuthService
 from app.services.idempotency_service import IdempotencyService
@@ -87,6 +89,7 @@ def _cached_service() -> IdempotencyService:
     service = IdempotencyService(Mock())
     service._repository = Mock()
     service._repository.create_placeholder.side_effect = IntegrityError("", {}, Exception())
+    service._repository.delete_expired_key.return_value = 0  # the reservation is current
     service._repository.get.return_value = SimpleNamespace(
         request_fingerprint="same",
         response_status_code=200,
@@ -157,26 +160,40 @@ def test_failed_operation_never_commits_a_partial_response(key: str | None) -> N
 def _payload(role: UserRole) -> UserCreate:
     return UserCreate(
         email="synthetic-p0@example.com",
-        password="Synthetic-only-p0-password",
+        password="Synthetic-only-p0-password-12",
         full_name="Synthetic",
         role=role,
     )
 
 
-def test_public_admin_request_never_reaches_user_persistence() -> None:
+def _caller(role: UserRole) -> User:
+    return User(
+        id=uuid.uuid4(),
+        email=f"synthetic-p0-{role.value}@example.com",
+        password_hash="unused",
+        full_name="Synthetic caller",
+        role=role,
+        is_active=True,
+    )
+
+
+@pytest.mark.parametrize("role", [UserRole.ADMIN, UserRole.DOCTOR])
+def test_non_admin_account_creation_never_reaches_user_persistence(role: UserRole) -> None:
+    # AUD-006: there is no self-service registration; only administrators create accounts.
     service = AuthService(Mock())
     service._users = Mock()
     with pytest.raises(PermissionDeniedError):
-        service.register_user(_payload(UserRole.ADMIN))
+        service.create_user(_payload(role), created_by=_caller(UserRole.DOCTOR))
     service._users.create.assert_not_called()
     service._session.commit.assert_not_called()
 
 
-def test_public_doctor_role_is_assigned_on_the_server() -> None:
+@pytest.mark.parametrize("role", [UserRole.DOCTOR, UserRole.ADMIN])
+def test_administrator_assigns_the_requested_role_on_the_server(role: UserRole) -> None:
     service = AuthService(Mock())
     service._users = Mock()
-    service.register_user(_payload(UserRole.DOCTOR))
-    assert service._users.create.call_args.kwargs["role"] is UserRole.DOCTOR
+    service.create_user(_payload(role), created_by=_caller(UserRole.ADMIN))
+    assert service._users.create.call_args.kwargs["role"] is role
 
 
 def test_trusted_provisioning_assigns_admin_independently_of_payload_role() -> None:

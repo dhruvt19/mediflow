@@ -164,8 +164,9 @@ class SyntheticRebuild:
 
         get_settings.cache_clear()
         assert get_settings().database_url == url
-        admin_password = secrets.token_urlsafe(24)
-        doctor_password = secrets.token_urlsafe(24)
+        # The "-a1" suffix guarantees a letter and a digit (AUD-006 password policy).
+        admin_password = secrets.token_urlsafe(24) + "-a1"
+        doctor_password = secrets.token_urlsafe(24) + "-a1"
         admin_email = "synthetic-admin@example.com"
         doctor_email = "synthetic-doctor@example.com"
         with SessionLocal() as session:
@@ -180,8 +181,14 @@ class SyntheticRebuild:
         statuses = {}
         with TestClient(create_app()) as client:
             statuses["health"] = client.get("/api/v1/health").status_code
+            login = client.post(
+                "/api/v1/auth/login", data={"username": admin_email, "password": admin_password}
+            )
+            assert login.status_code == 200
+            # AUD-006: only an authenticated administrator can create accounts.
             registered = client.post(
                 "/api/v1/auth/register",
+                headers={"Authorization": f"Bearer {login.json()['access_token']}"},
                 json={
                     "email": doctor_email,
                     "password": doctor_password,
@@ -191,10 +198,6 @@ class SyntheticRebuild:
             )
             assert registered.status_code == 201
             statuses["doctor_registration"] = registered.status_code
-            login = client.post(
-                "/api/v1/auth/login", data={"username": admin_email, "password": admin_password}
-            )
-            assert login.status_code == 200
             headers = {
                 "Authorization": f"Bearer {login.json()['access_token']}",
                 "Idempotency-Key": "synthetic-recovery-patient",

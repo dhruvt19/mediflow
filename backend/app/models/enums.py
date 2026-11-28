@@ -97,6 +97,14 @@ class AuditAction(str, Enum):
     magic strings from creeping into audit metadata across services.
     """
 
+    AUTH_LOGGED_OUT = "auth.logged_out"
+    AUTH_SESSIONS_REVOKED = "auth.sessions_revoked"
+    AUTH_ACCOUNT_LOCKED = "auth.account_locked"
+    # AUD-038: single sign-on. ``auth_method`` in the metadata says how the
+    # user signed in; a refusal is recorded only once the account is known.
+    AUTH_SIGNED_IN = "auth.signed_in"
+    AUTH_SIGN_IN_REFUSED = "auth.sign_in_refused"
+
     PATIENT_CREATED = "patient.created"
     PATIENT_UPDATED = "patient.updated"
     PATIENT_ACCESS_DENIED = "patient.access_denied"
@@ -185,6 +193,37 @@ class AuditAction(str, Enum):
 
     COUNSELLING_SESSION_CREATED = "counselling_session.created"
     COUNSELLING_SESSION_UPDATED = "counselling_session.updated"
+
+    # AUD-007: reads of patient health information, access denials and audit
+    # exports (see ``app.core.access_audit`` for when each one fires). Reads
+    # are recorded once per request; lists are recorded only when scoped to
+    # one patient or encounter, as one event carrying a result count.
+    PATIENT_VIEWED = "patient.viewed"
+    ENCOUNTER_VIEWED = "encounter.viewed"
+    CLINICAL_DOCUMENT_VIEWED = "clinical_document.viewed"
+    INTAKE_RECORD_VIEWED = "intake_record.viewed"
+    MEDICATION_RECORD_VIEWED = "medication_record.viewed"
+    COUNSELLING_SESSION_VIEWED = "counselling_session.viewed"
+    PATIENT_FILE_METADATA_VIEWED = "patient_file.metadata_viewed"
+    PATIENT_FILE_DOWNLOADED = "patient_file.downloaded"
+
+    PATIENT_MEDICATION_HISTORY_VIEWED = "patient.medication_history_viewed"
+    PATIENT_COUNSELLING_HISTORY_VIEWED = "patient.counselling_history_viewed"
+    PATIENT_FILES_LISTED = "patient.files_listed"
+    ENCOUNTER_INTAKE_RECORDS_LISTED = "encounter.intake_records_listed"
+    ENCOUNTER_CLINICAL_DOCUMENTS_LISTED = "encounter.clinical_documents_listed"
+
+    # A 403: the caller's role may never perform this request.
+    ACCESS_PERMISSION_DENIED = "access.permission_denied"
+    # The non-disclosing 404 for a row that exists but is outside the
+    # caller's scope (PATIENT_ACCESS_DENIED / ENCOUNTER_ACCESS_DENIED above
+    # are the same kind of event for patients and encounters).
+    CLINICAL_DOCUMENT_ACCESS_DENIED = "clinical_document.access_denied"
+    MEDICATION_RECORD_ACCESS_DENIED = "medication_record.access_denied"
+    COUNSELLING_SESSION_ACCESS_DENIED = "counselling_session.access_denied"
+    PATIENT_FILE_ACCESS_DENIED = "patient_file.access_denied"
+
+    AUDIT_LOG_EXPORTED = "audit_log.exported"
 
 
 class WorkflowActionType(str, Enum):

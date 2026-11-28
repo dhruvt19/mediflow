@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { Button } from "@/components/ui/Button";
+import { confirmAction, notifySuccess } from "@/lib/alerts";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { Encounter, EncounterStatus } from "@/lib/types";
 
@@ -28,6 +29,29 @@ const NEXT_TRANSITIONS: Record<EncounterStatus, { label: string; status: Encount
   cancelled: [],
 };
 
+/** Terminal transitions ask first: neither can be undone. */
+const CONFIRMATIONS: Partial<Record<EncounterStatus, Parameters<typeof confirmAction>[0]>> = {
+  completed: {
+    title: "Complete this encounter?",
+    text: "It moves to Completed and its status can no longer change.",
+    confirmLabel: "Complete encounter",
+  },
+  cancelled: {
+    title: "Cancel this encounter?",
+    text: "A cancelled encounter cannot be reopened.",
+    confirmLabel: "Cancel encounter",
+    cancelLabel: "Keep encounter",
+    tone: "danger",
+  },
+};
+
+const SUCCESS_MESSAGE: Record<EncounterStatus, string> = {
+  scheduled: "Encounter scheduled",
+  in_progress: "Encounter started",
+  completed: "Encounter completed",
+  cancelled: "Encounter cancelled",
+};
+
 export function EncounterStatusActions({
   encounterId,
   status,
@@ -42,10 +66,15 @@ export function EncounterStatusActions({
   if (options.length === 0) return null;
 
   async function handleTransition(newStatus: EncounterStatus) {
+    const confirmation = CONFIRMATIONS[newStatus];
+    if (confirmation && !(await confirmAction(confirmation))) return;
     const result = await mutate(`/api/encounters/${encounterId}/status`, "PATCH", {
       status: newStatus,
     });
-    if (result) router.refresh();
+    if (result) {
+      void notifySuccess(SUCCESS_MESSAGE[newStatus]);
+      router.refresh();
+    }
   }
 
   return (

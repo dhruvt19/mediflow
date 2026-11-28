@@ -1,8 +1,12 @@
-"""Privacy-safe operation telemetry, using only the standard library.
+"""Privacy-safe operation telemetry.
 
-Counters are process-local and reset at restart. `/api/v1/metrics` exposes
-JSON snapshots; there is no cross-worker aggregation or Prometheus exporter.
-Only closed operation/outcome/category vocabularies are stored as labels.
+Counters and duration histograms are process-local and reset at restart.
+``/api/v1/metrics`` (JSON) and ``/api/v1/metrics/prometheus`` (text format,
+AUD-028) expose them to authorized readers only; each process is scraped as
+its own target. Only closed operation/outcome/category vocabularies, route
+templates, methods and status codes are labels. Each instrumented operation is
+also an OpenTelemetry span (a no-op unless tracing is configured) carrying the
+same closed vocabulary - never arguments, results or exception messages.
 Durable workflow identity continues to belong to LangGraph state.
 """
 
@@ -10,14 +14,17 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import wraps
 from inspect import signature
 from threading import Lock
-from typing import ParamSpec, TypeVar
+from typing import Any, ParamSpec, TypeVar
+
+from opentelemetry import trace
+from opentelemetry.trace import Status, StatusCode
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -28,6 +35,7 @@ _TELEMETRY_MARKER = "_telemetry_logged"
 OPERATIONS = frozenset(
     {
         "api.request",
+        "workflow.prepare",
         "workflow.start",
         "workflow.resume",
         "workflow.regenerate",
@@ -136,6 +144,32 @@ def error_category(exc: BaseException) -> str:
     return "dependency_unavailable" if backend_unavailable else "internal"
 
 
+#: Histogram bucket upper bounds in milliseconds (Prometheus ``le`` in seconds).
+DURATION_BUCKETS_MS: tuple[float, ...] = (
+    5,
+    10,
+    25,
+    50,
+    100,
+    250,
+    500,
+    1000,
+    2000,
+    5000,
+    10000,
+    30000,
+    60000,
+)
+
+
+def _bucket_index(duration_ms: float) -> int | None:
+    """Index of the first bucket holding ``duration_ms``; None above the last bound."""
+    for index, bound in enumerate(DURATION_BUCKETS_MS):
+        if duration_ms <= bound:
+            return index
+    return None
+
+
 @dataclass(frozen=True)
 class Measurement:
     count: int = 0
@@ -143,28 +177,93 @@ class Measurement:
 
 
 class OperationalMetrics:
-    """Thread-safe bounded counters and monotonic elapsed-duration totals."""
+    """Thread-safe bounded counters, duration totals and duration histograms."""
 
     def __init__(self) -> None:
         self._lock = Lock()
         self._values: dict[tuple[str, str, str], Measurement] = {}
+        self._buckets: dict[tuple[str, str, str], list[int]] = {}
 
     def record(self, operation: str, outcome: str, category: str, duration_ms: float) -> None:
         if operation not in OPERATIONS or outcome not in OUTCOMES or category not in CATEGORIES:
             raise ValueError("Telemetry labels must use the closed vocabulary")
         key = (operation, outcome, category)
+        elapsed = max(0.0, duration_ms)
+        index = _bucket_index(elapsed)
         with self._lock:
             previous = self._values.get(key, Measurement())
             self._values[key] = Measurement(
-                previous.count + 1, previous.duration_ms_total + max(0.0, duration_ms)
+                previous.count + 1, previous.duration_ms_total + elapsed
             )
+            counts = self._buckets.setdefault(key, [0] * len(DURATION_BUCKETS_MS))
+            if index is not None:
+                counts[index] += 1
 
     def snapshot(self) -> dict[tuple[str, str, str], Measurement]:
         with self._lock:
             return dict(self._values)
 
+    def histogram_snapshot(self) -> dict[tuple[str, str, str], tuple[int, ...]]:
+        """Per-bucket (non-cumulative) counts for each series."""
+        with self._lock:
+            return {key: tuple(counts) for key, counts in self._buckets.items()}
+
+
+@dataclass(frozen=True)
+class RequestCount:
+    count: int = 0
+
+
+@dataclass(frozen=True)
+class RequestDuration:
+    count: int = 0
+    duration_ms_total: float = 0.0
+    buckets: tuple[int, ...] = (0,) * len(DURATION_BUCKETS_MS)
+
+
+_HTTP_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
+
+
+class HttpRequestMetrics:
+    """Request counts by (method, route template, status) and durations by route.
+
+    The route is the matched *template* (``/api/v1/patients/{patient_id}``) or
+    ``unmatched``; ids and query strings never become labels.
+    """
+
+    def __init__(self) -> None:
+        self._lock = Lock()
+        self._counts: dict[tuple[str, str, str], RequestCount] = {}
+        self._durations: dict[tuple[str, str], RequestDuration] = {}
+
+    def record(self, method: str, route: str, status_code: int, duration_ms: float) -> None:
+        method = method if method in _HTTP_METHODS else "OTHER"
+        status = str(status_code) if 100 <= status_code <= 599 else "000"
+        elapsed = max(0.0, duration_ms)
+        index = _bucket_index(elapsed)
+        with self._lock:
+            key = (method, route, status)
+            self._counts[key] = RequestCount(self._counts.get(key, RequestCount()).count + 1)
+            previous = self._durations.get((method, route), RequestDuration())
+            buckets = list(previous.buckets)
+            if index is not None:
+                buckets[index] += 1
+            self._durations[(method, route)] = RequestDuration(
+                previous.count + 1, previous.duration_ms_total + elapsed, tuple(buckets)
+            )
+
+    def snapshot(self) -> dict[tuple[str, str, str], RequestCount]:
+        with self._lock:
+            return dict(self._counts)
+
+    def duration_snapshot(self) -> dict[tuple[str, str], RequestDuration]:
+        with self._lock:
+            return dict(self._durations)
+
 
 metrics = OperationalMetrics()
+http_metrics = HttpRequestMetrics()
+_tracer = trace.get_tracer("mediflow")
 
 
 @contextmanager
@@ -219,58 +318,26 @@ def observed(operation: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
 
         @wraps(function)
         def wrapped(*args: P.args, **kwargs: P.kwargs) -> R:
-            bound = parameters.bind(*args, **kwargs).arguments
-            state = bound.get("state") or bound.get("initial_state")
-            context = bound.get("context")
-            identifiers: dict[str, str | None] = {}
-            if isinstance(state, dict):
-                identifiers = {key: state.get(key) for key in ("correlation_id", "workflow_id")}
-            elif context is not None:
-                identifiers = {
-                    key: str(value) if value is not None else None
-                    for key in ("correlation_id", "workflow_id")
-                    if (value := getattr(context, key, None)) is not None
-                }
-            elif bound.get("workflow_id") is not None:
-                identifiers["workflow_id"] = str(bound["workflow_id"])
-            with trace_scope(**identifiers):
+            identifiers = _trace_identifiers(parameters.bind(*args, **kwargs).arguments)
+            with (
+                trace_scope(**identifiers),
+                _tracer.start_as_current_span(
+                    operation, record_exception=False, set_status_on_exception=False
+                ) as span,
+            ):
                 started = time.perf_counter()
                 outcome, category = "success", "none"
                 emit_log = operation != "llm.complete"
                 try:
                     result = function(*args, **kwargs)
-                    persisted = getattr(result, "values", None)
-                    if not isinstance(persisted, dict):
-                        persisted = getattr(result, "input_metadata", None)
-                    if isinstance(persisted, dict) and "correlation_id" in persisted:
-                        identifiers["correlation_id"] = persisted["correlation_id"]
-                    status = getattr(result, "status", None)
-                    if getattr(status, "value", status) in ("failed", "rejected"):
-                        outcome = str(getattr(status, "value", status))
-                        if outcome == "failed":
-                            category = (
-                                "state_conflict"
-                                if getattr(result, "error_code", None) == "appointment_overlap"
-                                else "internal"
-                            )
-                    if isinstance(result, dict) and result.get("current_stage") == "rejected":
-                        outcome = "rejected"
-                    if isinstance(result, dict) and result.get("error"):
-                        outcome, category = "failure", "validation"
+                    outcome, category = _result_outcome(result, identifiers)
                     return result
                 except Exception as exc:
-                    outcome, category = "failure", error_category(exc)
-                    if category == "internal" and operation == "llm.complete":
-                        emit_log = True
-                    if category == "internal" and operation.startswith("retrieval."):
-                        category = "retrieval"
-                    for cause in _exception_chain(exc):
-                        if getattr(cause, _TELEMETRY_MARKER, False):
-                            emit_log = False
-                    if emit_log:
-                        setattr(exc, _TELEMETRY_MARKER, True)
+                    outcome = "failure"
+                    category, emit_log = _failure_outcome(exc, operation, emit_log)
                     raise
                 finally:
+                    _close_span(span, outcome, category)
                     with trace_scope(**identifiers):
                         record_operation(
                             operation,
@@ -283,3 +350,62 @@ def observed(operation: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
         return wrapped
 
     return decorate
+
+
+def _trace_identifiers(bound: Mapping[str, Any]) -> dict[str, str | None]:
+    """Durable trace identity from a call's ``state``/``context``/``workflow_id`` argument."""
+    state = bound.get("state") or bound.get("initial_state")
+    context = bound.get("context")
+    if isinstance(state, dict):
+        return {key: state.get(key) for key in ("correlation_id", "workflow_id")}
+    if context is not None:
+        return {
+            key: str(value) if value is not None else None
+            for key in ("correlation_id", "workflow_id")
+            if (value := getattr(context, key, None)) is not None
+        }
+    if bound.get("workflow_id") is not None:
+        return {"workflow_id": str(bound["workflow_id"])}
+    return {}
+
+
+def _result_outcome(result: object, identifiers: dict[str, str | None]) -> tuple[str, str]:
+    """Outcome and category of a call that returned (it may still report failure)."""
+    persisted = getattr(result, "values", None)
+    if not isinstance(persisted, dict):
+        persisted = getattr(result, "input_metadata", None)
+    if isinstance(persisted, dict) and "correlation_id" in persisted:
+        identifiers["correlation_id"] = persisted["correlation_id"]
+    outcome, category = "success", "none"
+    status = getattr(result, "status", None)
+    if getattr(status, "value", status) in ("failed", "rejected"):
+        outcome = str(getattr(status, "value", status))
+        if outcome == "failed":
+            overlap = getattr(result, "error_code", None) == "appointment_overlap"
+            category = "state_conflict" if overlap else "internal"
+    if isinstance(result, dict) and result.get("current_stage") == "rejected":
+        outcome = "rejected"
+    if isinstance(result, dict) and result.get("error"):
+        outcome, category = "failure", "validation"
+    return outcome, category
+
+
+def _failure_outcome(exc: Exception, operation: str, emit_log: bool) -> tuple[str, bool]:
+    """Category of a raised error, and whether this layer logs it (only once per chain)."""
+    category = error_category(exc)
+    if category == "internal" and operation == "llm.complete":
+        emit_log = True
+    if category == "internal" and operation.startswith("retrieval."):
+        category = "retrieval"
+    if any(getattr(cause, _TELEMETRY_MARKER, False) for cause in _exception_chain(exc)):
+        emit_log = False
+    if emit_log:
+        setattr(exc, _TELEMETRY_MARKER, True)
+    return category, emit_log
+
+
+def _close_span(span: trace.Span, outcome: str, category: str) -> None:
+    span.set_attribute("mediflow.outcome", outcome)
+    span.set_attribute("mediflow.error_category", category)
+    if category != "none":
+        span.set_status(Status(StatusCode.ERROR))

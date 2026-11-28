@@ -1,0 +1,357 @@
+erDiagram
+  appointments {
+    UUID id PK
+    UUID patient_id FK
+    UUID doctor_id FK
+    UUID encounter_id FK
+    TIMESTAMP_WITH_TIME_ZONE scheduled_start
+    TIMESTAMP_WITH_TIME_ZONE scheduled_end
+    VARCHAR_20_ status
+    VARCHAR_1000_ reason
+    UUID created_by_id FK
+    UUID action_execution_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  audit_events {
+    UUID id PK
+    UUID actor_id FK
+    VARCHAR_100_ action
+    VARCHAR_50_ entity_type
+    UUID entity_id
+    VARCHAR_20_ outcome
+    JSONB event_metadata
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  clinical_documents {
+    UUID id PK
+    UUID encounter_id FK
+    VARCHAR_30_ document_type
+    VARCHAR_20_ status
+    VARCHAR content
+    INTEGER version
+    VARCHAR_2000_ rejection_reason
+    UUID authored_by_id FK
+    UUID reviewed_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  clinical_proposals {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    VARCHAR_64_ kind
+    VARCHAR_1000_ action
+    VARCHAR_2000_ rationale
+    VARCHAR_32_ grounding_verdict
+    VARCHAR_32_ grounding_reason
+    JSONB evidence
+    JSONB evidence_refs
+    JSONB conflicts
+    JSONB information_gaps
+    JSONB proposer
+    VARCHAR_32_ status
+    INTEGER version
+    VARCHAR_64_ correlation_id
+    UUID created_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  communication_drafts {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    UUID workflow_id
+    UUID action_execution_id FK
+    VARCHAR_40_ communication_type
+    VARCHAR_200_ subject
+    VARCHAR_8000_ body
+    VARCHAR_20_ status
+    UUID created_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  counselling_sessions {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    VARCHAR_255_ topic
+    VARCHAR_30_ category
+    VARCHAR_20_ format
+    TIMESTAMP_WITH_TIME_ZONE session_date
+    INTEGER duration_minutes
+    UUID counsellor_id FK
+    VARCHAR_4000_ summary
+    VARCHAR_30_ understanding
+    VARCHAR_1000_ materials_provided
+    BOOLEAN follow_up_required
+    VARCHAR_2000_ follow_up_notes
+    UUID recorded_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  document_revisions {
+    UUID id PK
+    UUID workflow_id
+    UUID encounter_id FK
+    UUID clinical_document_id FK
+    INTEGER version_number
+    INTEGER generation_attempt
+    VARCHAR content
+    JSONB structured_payload
+    VARCHAR_100_ prompt_version
+    VARCHAR_200_ llm_model
+    UUID source_revision_id FK
+    VARCHAR_2000_ reviewer_feedback
+    UUID reviewer_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  encounters {
+    UUID id PK
+    UUID patient_id FK
+    UUID assigned_doctor_id FK
+    UUID created_by_id FK
+    VARCHAR_20_ status
+    VARCHAR_1000_ reason
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  idempotency_keys {
+    UUID id PK
+    VARCHAR_255_ idempotency_key
+    VARCHAR_255_ endpoint
+    VARCHAR_64_ request_fingerprint
+    INTEGER response_status_code
+    JSONB response_body
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  intake_records {
+    UUID id PK
+    UUID encounter_id FK
+    JSONB structured_fields
+    VARCHAR_20_ validation_status
+    UUID recorded_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  invoice_lines {
+    UUID id PK
+    UUID invoice_id FK
+    VARCHAR_500_ description
+    INTEGER quantity
+    BIGINT unit_price_minor
+    BIGINT line_total_minor
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  invoices {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    INTEGER sequence_number
+    VARCHAR_20_ status
+    DATE issue_date
+    DATE due_date
+    VARCHAR_3_ currency
+    BIGINT subtotal_minor
+    BIGINT tax_minor
+    BIGINT total_minor
+    BIGINT amount_paid_minor
+    VARCHAR_2000_ notes
+    UUID created_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  medication_records {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    VARCHAR_255_ name
+    VARCHAR_100_ strength
+    VARCHAR_255_ dose
+    VARCHAR_50_ route
+    VARCHAR_100_ frequency
+    VARCHAR_500_ indication
+    VARCHAR_20_ status
+    DATE start_date
+    DATE end_date
+    UUID prescribed_by_id FK
+    VARCHAR_2000_ notes
+    UUID created_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  patient_files {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    VARCHAR_20_ category
+    VARCHAR_255_ original_filename
+    VARCHAR_255_ stored_filename
+    VARCHAR_100_ content_type
+    BIGINT size_bytes
+    VARCHAR_64_ sha256
+    VARCHAR_1000_ description
+    UUID uploaded_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  patient_intake_sessions {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    VARCHAR_30_ status
+    INTEGER version
+    JSONB state
+    UUID created_by_id FK
+    VARCHAR_64_ correlation_id
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  patient_tasks {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    UUID workflow_id
+    UUID action_execution_id FK
+    VARCHAR_200_ title
+    VARCHAR_4000_ description
+    VARCHAR_20_ status
+    TIMESTAMP_WITH_TIME_ZONE due_at
+    UUID created_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  patients {
+    UUID id PK
+    VARCHAR_255_ first_name
+    VARCHAR_255_ last_name
+    DATE date_of_birth
+    VARCHAR_20_ sex
+    VARCHAR_30_ phone_number
+    VARCHAR_255_ email
+    VARCHAR_500_ address
+    UUID created_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  payments {
+    UUID id PK
+    UUID invoice_id FK
+    BIGINT amount_minor
+    VARCHAR_20_ method
+    VARCHAR_100_ reference
+    TIMESTAMP_WITH_TIME_ZONE paid_at
+    UUID recorded_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  pre_visit_summaries {
+    UUID id PK
+    UUID patient_id FK
+    UUID encounter_id FK
+    INTEGER version
+    VARCHAR_32_ generation_status
+    JSONB payload
+    VARCHAR_64_ prompt_version
+    VARCHAR_32_ assertion_lexicon_version
+    VARCHAR_64_ correlation_id
+    UUID created_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  proposal_decisions {
+    UUID id PK
+    UUID proposal_id FK
+    INTEGER proposal_version
+    VARCHAR_32_ decision
+    VARCHAR_2000_ decision_reason
+    VARCHAR_1000_ modification
+    JSONB proposal_snapshot
+    UUID decided_by FK
+    TIMESTAMP_WITH_TIME_ZONE decided_at
+    VARCHAR_64_ correlation_id
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  users {
+    UUID id PK
+    VARCHAR_255_ email
+    VARCHAR_255_ password_hash
+    VARCHAR_255_ full_name
+    VARCHAR_20_ role
+    BOOLEAN is_active
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  workflow_action_executions {
+    UUID id PK
+    UUID workflow_id
+    UUID encounter_id FK
+    UUID patient_id FK
+    VARCHAR_64_ action_type
+    VARCHAR_20_ status
+    VARCHAR_64_ idempotency_key
+    JSONB input_metadata
+    JSONB result_metadata
+    VARCHAR_64_ error_code
+    VARCHAR_500_ error_message
+    UUID created_by_id FK
+    TIMESTAMP_WITH_TIME_ZONE created_at
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+    TIMESTAMP_WITH_TIME_ZONE started_at
+    TIMESTAMP_WITH_TIME_ZONE completed_at
+  }
+  clinical_documents o|--o{ document_revisions : "clinical_document_id"
+  clinical_proposals ||--o{ proposal_decisions : "proposal_id"
+  encounters o|--o{ appointments : "encounter_id"
+  encounters o|--o{ clinical_proposals : "encounter_id"
+  encounters o|--o{ counselling_sessions : "encounter_id"
+  encounters o|--o{ invoices : "encounter_id"
+  encounters o|--o{ medication_records : "encounter_id"
+  encounters o|--o{ patient_files : "encounter_id"
+  encounters o|--o{ patient_intake_sessions : "encounter_id"
+  encounters o|--o{ pre_visit_summaries : "encounter_id"
+  encounters ||--o{ clinical_documents : "encounter_id"
+  encounters ||--o{ communication_drafts : "encounter_id"
+  encounters ||--o{ document_revisions : "encounter_id"
+  encounters ||--o{ intake_records : "encounter_id"
+  encounters ||--o{ patient_tasks : "encounter_id"
+  encounters ||--o{ workflow_action_executions : "encounter_id"
+  invoices ||--o{ invoice_lines : "invoice_id"
+  invoices ||--o{ payments : "invoice_id"
+  patients o|--o{ patient_intake_sessions : "patient_id"
+  patients ||--o{ appointments : "patient_id"
+  patients ||--o{ clinical_proposals : "patient_id"
+  patients ||--o{ communication_drafts : "patient_id"
+  patients ||--o{ counselling_sessions : "patient_id"
+  patients ||--o{ encounters : "patient_id"
+  patients ||--o{ invoices : "patient_id"
+  patients ||--o{ medication_records : "patient_id"
+  patients ||--o{ patient_files : "patient_id"
+  patients ||--o{ patient_tasks : "patient_id"
+  patients ||--o{ pre_visit_summaries : "patient_id"
+  patients ||--o{ workflow_action_executions : "patient_id"
+  users o|--o{ audit_events : "actor_id"
+  users o|--o{ clinical_documents : "reviewed_by_id"
+  users o|--o{ document_revisions : "reviewer_id"
+  users o|--o{ medication_records : "prescribed_by_id"
+  users ||--o{ appointments : "created_by_id"
+  users ||--o{ appointments : "doctor_id"
+  users ||--o{ clinical_documents : "authored_by_id"
+  users ||--o{ clinical_proposals : "created_by_id"
+  users ||--o{ communication_drafts : "created_by_id"
+  users ||--o{ counselling_sessions : "counsellor_id"
+  users ||--o{ counselling_sessions : "recorded_by_id"
+  users ||--o{ encounters : "assigned_doctor_id"
+  users ||--o{ encounters : "created_by_id"
+  users ||--o{ intake_records : "recorded_by_id"
+  users ||--o{ invoices : "created_by_id"
+  users ||--o{ medication_records : "created_by_id"
+  users ||--o{ patient_files : "uploaded_by_id"
+  users ||--o{ patient_intake_sessions : "created_by_id"
+  users ||--o{ patient_tasks : "created_by_id"
+  users ||--o{ patients : "created_by_id"
+  users ||--o{ payments : "recorded_by_id"
+  users ||--o{ pre_visit_summaries : "created_by_id"
+  users ||--o{ proposal_decisions : "decided_by"
+  users ||--o{ workflow_action_executions : "created_by_id"
+  workflow_action_executions o|--o{ appointments : "action_execution_id"
+  workflow_action_executions ||--o{ communication_drafts : "action_execution_id"
+  workflow_action_executions ||--o{ patient_tasks : "action_execution_id"

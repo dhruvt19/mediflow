@@ -26,7 +26,7 @@ from app.models.user import User
 from tests.conftest import auth_header
 from tests.helpers import create_encounter, create_patient
 from tests.mcp_support import (
-    audit_rows,
+    audit_rows_by_action,
     call_tool_error,
     caller_for,
     list_tool_names,
@@ -277,8 +277,8 @@ def test_configured_limit_above_settings_is_rejected(
         {"patient_id": patient["id"], "limit": 21},
     )
     assert error.code is McpErrorCode.INVALID_ARGUMENT
-    rows = audit_rows(db_session, caller.request_id)
-    assert [row.action for row in rows] == ["mcp.tool.requested", "mcp.tool.failed"]
+    rows = audit_rows_by_action(db_session, caller.request_id)
+    assert rows.keys() == {"mcp.tool.requested", "mcp.tool.failed"}
 
 
 class _SqlState(Exception):

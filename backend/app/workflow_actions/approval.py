@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -20,6 +21,7 @@ from app.core.exceptions import (
     WorkflowNotFoundError,
 )
 from app.core.logging import get_logger
+from app.models.encounter import Encounter
 from app.models.enums import UserRole
 from app.models.user import User
 from app.orchestration.runtime import GraphRuntime
@@ -92,7 +94,9 @@ class WorkflowActionGate:
         encounter = self._scoped_encounter(values, workflow_id, current_user=current_user)
         return encounter.id
 
-    def _scoped_encounter(self, values: dict, workflow_id: uuid.UUID, *, current_user: User):
+    def _scoped_encounter(
+        self, values: dict[str, Any], workflow_id: uuid.UUID, *, current_user: User
+    ) -> Encounter:
         if not values:
             raise WorkflowNotFoundError()
         encounter_id = _uuid_or_none(values.get("encounter_id"))
@@ -101,7 +105,7 @@ class WorkflowActionGate:
             raise WorkflowNotFoundError()
         return self._encounters.get_scoped_encounter(encounter_id, current_user=current_user)
 
-    def _values(self, workflow_id: uuid.UUID) -> dict:
+    def _values(self, workflow_id: uuid.UUID) -> dict[str, Any]:
         try:
             snapshot = self._runtime.get_state(workflow_id=workflow_id)
         except Exception as exc:  # noqa: BLE001 - checkpoint failures stay server-side

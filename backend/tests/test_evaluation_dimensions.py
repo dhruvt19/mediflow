@@ -41,7 +41,7 @@ from app.evaluation.runner import (
     manifest_from_settings,
 )
 from app.evaluation.taxonomy import MetricDirection
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT
 from app.llm.schemas import DocumentationDraftOutput
 
 # --- fixtures -----------------------------------------------------------------------
@@ -775,7 +775,7 @@ def test_cli_gating_does_not_depend_on_the_legacy_composite(
     )
     # The fake must return *this* payload, not the canned draft: the canned one
     # declares "vitals" as missing and would satisfy the disclosure requirement.
-    fake = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(payload)})
+    fake = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT: json.dumps(payload)})
     settings = Settings(
         _env_file=None,
         app_env="test",

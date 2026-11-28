@@ -85,3 +85,55 @@ def evaluate_ranked_lists(
         mrr_at_k=sum(item.mrr_at_k for item in per_query) / count,
         queries=tuple(per_query),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class NegativeQueryResult:
+    """One query no corpus passage answers, and what retrieval returned for it."""
+
+    query_id: str
+    kind: str
+    retrieved_ids: tuple[str, ...]
+    top_rerank_score: float | None
+
+    @property
+    def false_evidence(self) -> bool:
+        return bool(self.retrieved_ids)
+
+
+@dataclass(frozen=True, slots=True)
+class NegativeQueryMetrics:
+    """Negative retrieval (AUD-023): reporting evidence for these is always wrong."""
+
+    strategy: str
+    min_rerank_score: float | None
+    results: tuple[NegativeQueryResult, ...]
+
+    @property
+    def false_evidence_rate(self) -> float:
+        if not self.results:
+            return 0.0
+        return sum(1 for item in self.results if item.false_evidence) / len(self.results)
+
+    @property
+    def offenders(self) -> tuple[str, ...]:
+        return tuple(item.query_id for item in self.results if item.false_evidence)
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "strategy": self.strategy,
+            "min_rerank_score": self.min_rerank_score,
+            "query_count": len(self.results),
+            "false_evidence_rate": self.false_evidence_rate,
+            "offenders": list(self.offenders),
+            "queries": [
+                {
+                    "query_id": item.query_id,
+                    "kind": item.kind,
+                    "false_evidence": item.false_evidence,
+                    "retrieved_ids": list(item.retrieved_ids),
+                    "top_rerank_score": item.top_rerank_score,
+                }
+                for item in self.results
+            ],
+        }

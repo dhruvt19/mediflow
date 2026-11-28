@@ -25,6 +25,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import (
+    ClinicalProposalDecisionNotAllowedError,
     ClinicalProposalNotFoundError,
     ConcurrentModificationError,
     InvalidProposalModificationError,
@@ -44,7 +45,7 @@ from app.schemas.clinical_proposal import (
     require_transition,
 )
 from app.services.clinical_proposal_decision_service import ClinicalProposalDecisionService
-from tests.raw_factories import make_patient, make_user
+from tests.raw_factories import make_encounter, make_patient, make_user
 
 _PROVENANCE = ProposalProvenance(
     llm_provider="test",
@@ -79,6 +80,19 @@ def _make_proposal(session: Session, *, created_by: User, patient=None):
     return repository, proposal
 
 
+def _clinician_for(session: Session, proposal, admin: User) -> User:
+    """A doctor caring for the proposal's patient: only clinicians decide (AUD-015)."""
+    doctor = make_user(session, role=UserRole.DOCTOR)
+    make_encounter(
+        session,
+        patient_id=proposal.patient_id,
+        assigned_doctor_id=doctor.id,
+        created_by_id=admin.id,
+    )
+    session.commit()
+    return doctor
+
+
 def _request(decision: ProposalStatus, **overrides) -> ProposalDecisionRequest:
     values = {
         "decision": decision,
@@ -103,8 +117,9 @@ def _request(decision: ProposalStatus, **overrides) -> ProposalDecisionRequest:
 )
 def test_proposed_may_be_decided(db_session: Session, admin_user: User, decision, extra) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     result = ClinicalProposalDecisionService(db_session).decide(
-        proposal.id, _request(decision, **extra), current_user=admin_user
+        proposal.id, _request(decision, **extra), current_user=clinician
     )
 
     assert result.proposal.status is decision
@@ -114,14 +129,15 @@ def test_proposed_may_be_decided(db_session: Session, admin_user: User, decision
 
 def test_terminal_proposals_cannot_be_redecided(db_session: Session, admin_user: User) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     service = ClinicalProposalDecisionService(db_session)
-    service.decide(proposal.id, _request(ProposalStatus.ACCEPTED), current_user=admin_user)
+    service.decide(proposal.id, _request(ProposalStatus.ACCEPTED), current_user=clinician)
 
     with pytest.raises(InvalidProposalTransitionError):
         service.decide(
             proposal.id,
             _request(ProposalStatus.REJECTED, expected_version=2, decision_reason="later"),
-            current_user=admin_user,
+            current_user=clinician,
         )
 
 
@@ -171,13 +187,14 @@ def test_accepted_with_modification_fails() -> None:
 
 def test_modification_may_not_be_a_record_command(db_session: Session, admin_user: User) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     service = ClinicalProposalDecisionService(db_session)
 
     with pytest.raises(InvalidProposalModificationError):
         service.decide(
             proposal.id,
             _request(ProposalStatus.MODIFIED, modification="update patient record now"),
-            current_user=admin_user,
+            current_user=clinician,
         )
 
 
@@ -188,14 +205,15 @@ def test_stale_decision_is_rejected_and_writes_nothing(
     db_session: Session, admin_user: User
 ) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     service = ClinicalProposalDecisionService(db_session)
-    service.decide(proposal.id, _request(ProposalStatus.ACCEPTED), current_user=admin_user)
+    service.decide(proposal.id, _request(ProposalStatus.ACCEPTED), current_user=clinician)
 
     with pytest.raises(ConcurrentModificationError):
         service.decide(
             proposal.id,
             _request(ProposalStatus.REJECTED, expected_version=1, decision_reason="stale attempt"),
-            current_user=admin_user,
+            current_user=clinician,
         )
 
     decisions, total = ProposalDecisionRepository(db_session).list_for_proposal(
@@ -209,8 +227,9 @@ def test_decision_records_the_version_it_was_made_against(
     db_session: Session, admin_user: User
 ) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     result = ClinicalProposalDecisionService(db_session).decide(
-        proposal.id, _request(ProposalStatus.ACCEPTED), current_user=admin_user
+        proposal.id, _request(ProposalStatus.ACCEPTED), current_user=clinician
     )
     assert result.decision.proposal_version == 1
     assert result.proposal.version == 2
@@ -223,8 +242,9 @@ def test_decision_history_is_append_only_at_the_database(
     db_session: Session, admin_user: User
 ) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     result = ClinicalProposalDecisionService(db_session).decide(
-        proposal.id, _request(ProposalStatus.ACCEPTED), current_user=admin_user
+        proposal.id, _request(ProposalStatus.ACCEPTED), current_user=clinician
     )
     # Committed first: the rollback the UPDATE forces below must not discard
     # the very row the DELETE is meant to prove immutable.
@@ -252,9 +272,10 @@ def test_snapshot_is_what_the_clinician_saw_not_what_it_became(
     db_session: Session, admin_user: User
 ) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     original_action = proposal.action
     result = ClinicalProposalDecisionService(db_session).decide(
-        proposal.id, _request(ProposalStatus.ACCEPTED), current_user=admin_user
+        proposal.id, _request(ProposalStatus.ACCEPTED), current_user=clinician
     )
 
     # Move the living projection on, exactly as a later status change would.
@@ -286,6 +307,25 @@ def test_unauthorized_doctor_gets_404_not_403(db_session: Session, admin_user: U
         )
 
 
+def test_an_administrator_may_read_but_not_decide(db_session: Session, admin_user: User) -> None:
+    """AUD-015: an admin's decision used to return 200."""
+
+    repository, proposal = _make_proposal(db_session, created_by=admin_user)
+    service = ClinicalProposalDecisionService(db_session)
+
+    assert service.get_proposal(proposal.id, current_user=admin_user).id == proposal.id
+    with pytest.raises(ClinicalProposalDecisionNotAllowedError):
+        service.decide(proposal.id, _request(ProposalStatus.ACCEPTED), current_user=admin_user)
+    db_session.rollback()
+    assert repository.get_by_id(proposal.id).status == ProposalStatus.PROPOSED.value
+    assert (
+        ProposalDecisionRepository(db_session).list_for_proposal(
+            proposal_id=proposal.id, limit=10, offset=0
+        )[1]
+        == 0
+    )
+
+
 def test_nonexistent_proposal_is_indistinguishable_from_unauthorized(
     db_session: Session, admin_user: User
 ) -> None:
@@ -302,10 +342,11 @@ def test_audit_records_who_what_when_and_which_version(
     db_session: Session, admin_user: User
 ) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     result = ClinicalProposalDecisionService(db_session).decide(
         proposal.id,
         _request(ProposalStatus.REJECTED, decision_reason="already discussed"),
-        current_user=admin_user,
+        current_user=clinician,
         correlation_id="corr-9",
     )
 
@@ -321,7 +362,7 @@ def test_audit_records_who_what_when_and_which_version(
     assert metadata["decision"] == "rejected"
     assert metadata["proposal_version"] == 1
     assert metadata["correlation_id"] == "corr-9"
-    assert decided[0].actor_id == admin_user.id
+    assert decided[0].actor_id == clinician.id
     # Identifiers and counts only - never proposal content.
     assert "action" not in metadata
     assert "rationale" not in metadata
@@ -337,9 +378,10 @@ def test_same_idempotency_key_records_one_decision(
     from tests.conftest import auth_header
 
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     db_session.commit()
     headers = {
-        **auth_header(admin_user),
+        **auth_header(clinician),
         "Idempotency-Key": "decision-replay",
         "Content-Type": "application/json",
     }
@@ -371,6 +413,7 @@ def test_same_idempotency_key_records_one_decision(
 
 def test_a_failed_decision_leaves_no_partial_state(db_session: Session, admin_user: User) -> None:
     _repo, proposal = _make_proposal(db_session, created_by=admin_user)
+    clinician = _clinician_for(db_session, proposal, admin_user)
     service = ClinicalProposalDecisionService(db_session)
     before = (proposal.status, proposal.version)
 
@@ -378,7 +421,7 @@ def test_a_failed_decision_leaves_no_partial_state(db_session: Session, admin_us
         service.decide(
             proposal.id,
             _request(ProposalStatus.MODIFIED, modification="delete allergy record"),
-            current_user=admin_user,
+            current_user=clinician,
         )
 
     db_session.rollback()

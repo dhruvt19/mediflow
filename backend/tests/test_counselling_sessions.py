@@ -15,6 +15,7 @@ from tests.helpers import (
     create_counselling_session,
     create_encounter,
     create_patient,
+    current_version,
 )
 
 # --- create ------------------------------------------------------------------
@@ -249,7 +250,12 @@ def test_the_recorder_may_correct_their_own_session(client: TestClient, admin_us
 
     response = client.patch(
         f"/api/v1/counselling-sessions/{body['id']}",
-        json={"understanding": "partially_understood"},
+        json={
+            **{"understanding": "partially_understood"},
+            "version": current_version(
+                client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -277,7 +283,12 @@ def test_another_clinician_may_not_rewrite_the_session(
 
     response = client.patch(
         f"/api/v1/counselling-sessions/{body['id']}",
-        json={"summary": "Something else entirely."},
+        json={
+            **{"summary": "Something else entirely."},
+            "version": current_version(
+                client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(doctor_user)
+            ),
+        },
         headers=auth_header(doctor_user),
     )
 
@@ -304,7 +315,12 @@ def test_an_admin_may_correct_any_session(
 
     response = client.patch(
         f"/api/v1/counselling-sessions/{body['id']}",
-        json={"topic": "Metformin administration (corrected)"},
+        json={
+            **{"topic": "Metformin administration (corrected)"},
+            "version": current_version(
+                client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -320,7 +336,12 @@ def test_partial_update_leaves_untouched_fields_alone(client: TestClient, admin_
 
     response = client.patch(
         f"/api/v1/counselling-sessions/{body['id']}",
-        json={"duration_minutes": 30},
+        json={
+            **{"duration_minutes": 30},
+            "version": current_version(
+                client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -343,7 +364,12 @@ def test_a_required_field_cannot_be_cleared(client: TestClient, admin_user: User
     for payload in ({"topic": None}, {"summary": None}, {"counsellor_id": None}):
         response = client.patch(
             f"/api/v1/counselling-sessions/{body['id']}",
-            json=payload,
+            json={
+                **payload,
+                "version": current_version(
+                    client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(admin_user)
+                ),
+            },
             headers=auth_header(admin_user),
         )
         assert response.status_code == 400, payload
@@ -358,7 +384,12 @@ def test_clearing_an_optional_field_is_allowed(client: TestClient, admin_user: U
 
     response = client.patch(
         f"/api/v1/counselling-sessions/{body['id']}",
-        json={"materials_provided": None, "duration_minutes": None},
+        json={
+            **{"materials_provided": None, "duration_minutes": None},
+            "version": current_version(
+                client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -384,13 +415,23 @@ def test_turning_on_follow_up_reuses_the_notes_already_stored(
     )
     client.patch(
         f"/api/v1/counselling-sessions/{body['id']}",
-        json={"follow_up_required": False},
+        json={
+            **{"follow_up_required": False},
+            "version": current_version(
+                client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
     response = client.patch(
         f"/api/v1/counselling-sessions/{body['id']}",
-        json={"follow_up_required": True},
+        json={
+            **{"follow_up_required": True},
+            "version": current_version(
+                client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -413,7 +454,12 @@ def test_clearing_the_follow_up_notes_while_flagged_is_rejected(
 
     response = client.patch(
         f"/api/v1/counselling-sessions/{body['id']}",
-        json={"follow_up_notes": None},
+        json={
+            **{"follow_up_notes": None},
+            "version": current_version(
+                client, f"/api/v1/counselling-sessions/{body['id']}", auth_header(admin_user)
+            ),
+        },
         headers=auth_header(admin_user),
     )
 

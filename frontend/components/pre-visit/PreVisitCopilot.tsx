@@ -148,10 +148,14 @@ export function PreVisitCopilot({
 
       {view.kind === "failed" && (
         <div>
-          <ErrorBanner message={view.message} />
+          {/* Read the error at render time: the closure in handleGenerate still
+              holds the value from before the request, which dropped the
+              backend's message (AUD-030). */}
+          <ErrorBanner message={generate.error ?? view.message} />
           <p className="muted">
-            No summary was created. Nothing was saved and nothing below should be read as
-            generated content. You can try again.
+            No summary is shown, and nothing below should be read as generated content. If the
+            request timed out, a summary may still have been saved: reload the page to check
+            before generating again.
           </p>
         </div>
       )}

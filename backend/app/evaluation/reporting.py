@@ -643,8 +643,8 @@ def _text_regression(view: ReportView) -> list[str]:
             lines.append(f"    {reason}")
     if r.experimental_differences:
         lines.append("  experimental differences (declared change, does not block comparison)")
-        for item in r.experimental_differences:
-            lines.append(f"    {item}")
+        for difference in r.experimental_differences:
+            lines.append(f"    {difference}")
     if r.acceptance_changed:
         lines.append("  acceptance thresholds differ (never affects measurement comparability)")
     lines.append("  counts   " + "  ".join(f"{k}={v}" for k, v in r.counts))
@@ -666,17 +666,17 @@ def _text_regression(view: ReportView) -> list[str]:
                 f" ({item.direction.value}, n={item.baseline_n}/{item.candidate_n}"
                 f" {item.sample_size_unit}){reason}{gating}"
             )
-    for label, items in (
+    for label, signatures in (
         ("Introduced failures", r.introduced_failures),
         ("Fixed failures", r.fixed_failures),
         ("Persistent failures", r.persistent_failures),
         ("Reintroduced (retired) failures", r.reintroduced_failures),
     ):
         lines.append(f"  {label}")
-        if not items:
+        if not signatures:
             lines.append("    none")
         else:
-            lines.extend(f"    {item}" for item in items)
+            lines.extend(f"    {signature}" for signature in signatures)
     return [*lines, ""]
 
 
@@ -921,15 +921,15 @@ def _md_regression(view: ReportView) -> list[str]:
         for item in items:
             reason = f" — `{item.reason}`" if item.reason else ""
             lines.append(f"- `{item.metric}`: {_format_metric(item.current)}{reason}")
-    for label, items in (
+    for label, signatures in (
         ("Introduced failures", r.introduced_failures),
         ("Fixed failures", r.fixed_failures),
         ("Persistent failures", r.persistent_failures),
         ("Reintroduced failures", r.reintroduced_failures),
     ):
         lines += ["", f"### {label}", ""]
-        if items:
-            lines.extend(f"- `{item}`" for item in items)
+        if signatures:
+            lines.extend(f"- `{signature}`" for signature in signatures)
         else:
             lines.append("none")
     return [*lines, ""]

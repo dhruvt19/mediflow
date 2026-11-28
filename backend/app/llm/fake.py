@@ -7,11 +7,11 @@ import time
 
 from app.core.exceptions import LlmProviderError
 from app.llm.prompts import (
+    PROMPT_DOCUMENTATION_DRAFT,
     PROMPT_DOCUMENTATION_DRAFT_V1,
-    PROMPT_DOCUMENTATION_DRAFT_V2,
+    PROMPT_DOCUMENTATION_REVISION,
     PROMPT_DOCUMENTATION_REVISION_V1,
-    PROMPT_DOCUMENTATION_REVISION_V2,
-    PROMPT_KNOWLEDGE_QUERY_V1,
+    PROMPT_KNOWLEDGE_QUERY,
 )
 from app.llm.types import LlmRequest, LlmResult, LlmUsage
 
@@ -67,6 +67,7 @@ class FakeLlmClient:
         failure: Exception | None = None,
     ) -> None:
         self.model_name = model_name
+        self.provider_name = "fake"
         self.responses = dict(responses or {})
         self.calls: list[LlmRequest] = []
         self.fail_times = fail_times
@@ -105,13 +106,13 @@ class FakeLlmClient:
 
 
 def _default_body(prompt_version: str) -> str:
-    if prompt_version == PROMPT_KNOWLEDGE_QUERY_V1:
+    if prompt_version == PROMPT_KNOWLEDGE_QUERY:
         return json.dumps(DEFAULT_KNOWLEDGE_QUERY)
     if prompt_version in {
         PROMPT_DOCUMENTATION_DRAFT_V1,
-        PROMPT_DOCUMENTATION_DRAFT_V2,
+        PROMPT_DOCUMENTATION_DRAFT,
         PROMPT_DOCUMENTATION_REVISION_V1,
-        PROMPT_DOCUMENTATION_REVISION_V2,
+        PROMPT_DOCUMENTATION_REVISION,
     }:
         return json.dumps(DEFAULT_DOCUMENTATION_DRAFT)
     raise LlmProviderError(f"FakeLlmClient has no default for {prompt_version}.")

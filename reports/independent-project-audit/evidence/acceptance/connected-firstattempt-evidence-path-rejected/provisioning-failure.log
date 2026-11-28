@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\USER\Downloads\Mediflow\backend\phase12_e2e\ephemeral_environment.py", line 387, in main
+    environment.initialize_rag()
+  File "C:\Users\USER\Downloads\Mediflow\backend\phase12_e2e\ephemeral_environment.py", line 228, in initialize_rag
+    subprocess.run(
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\Users\\USER\\Downloads\\Mediflow\\backend\\.venv\\Scripts\\python.exe', '-m', 'phase12_e2e.prepare_models', '--destination', 'C:\\Users\\USER\\AppData\\Local\\Temp\\mediflow-stage2-mze18x9x\\models', '--evidence', 'C:\\Users\\USER\\Downloads\\Mediflow\\reports\\independent-project-audit\\evidence\\acceptance\\connected\\model-integrity.json', '--paths', 'C:\\Users\\USER\\AppData\\Local\\Temp\\mediflow-stage2-mze18x9x\\model-paths.json']' returned non-zero exit status 1.
