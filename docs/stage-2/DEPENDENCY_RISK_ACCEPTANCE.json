@@ -17,7 +17,7 @@
     },
     "approved_high_severity_instances": 52,
     "critical_instances": 0,
-    "registry_before_approval_sha256": "6bcebb4f5acca481e6e4a2818810fe0fdc35873f8665f13d331bf94164d13742",
+    "registry_before_approval_sha256": "74a76368fd960c642968cef8606238c07c0f7578317a1db6b48c6534ab782b7d",
     "review_document_before_approval_sha256": "4566cac69c9031240b857c3509e18cb9bf38321875a86c720f7ac9792baa4fbe",
     "proposal_exceptions_sha256": "168edcdc7ba6a6bc28b0ef58ede13671c6da54cceed65a6daaf97531ebe22c4a",
     "added_after_proposal": [
