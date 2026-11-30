@@ -155,3 +155,23 @@ The image was rebuilt as `mediflow-backend:aud036-psycopg33`.
 The risk ledger is unchanged and still **`PENDING_OWNER_RECONFIRMATION`**: the residual list
 (`reports/ci/aud036/proposed-exceptions-aud036.json`) needs the owner's review before the image
 gate can pass.
+
+## Owner reconfirmation, 30 November 2026
+
+The owner approved the ledger in chat. Question asked: "Do you approve the engineering-only risk
+acceptance for these 279 findings?" Response, recorded verbatim in `approval.actual_response`:
+"Yes, approve it".
+
+- `docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json` is now `ACCEPTED_ENGINEERING_ONLY` with 279 entries:
+  the 275 proposed entries above (proposal digest `168edcdc…`, verified unchanged) plus 4 found by the
+  CI image scan of 30 November, all one advisory: CVE-2026-137898, LOW, in Debian `libpam-modules`,
+  `libpam-modules-bin`, `libpam-runtime` and `libpam0g` 1.7.0-5, with no fixed version published. They
+  carry the same rationale as the other vendor-unfixed OS entries. No rationale was edited.
+- Totals: backend 223 (50 HIGH, 79 MEDIUM, 81 LOW, 13 UNKNOWN), frontend 56 (2 HIGH, 35 MEDIUM,
+  17 LOW, 2 UNKNOWN); 52 HIGH, 0 CRITICAL. The only advertised fixes are the 3 setuptools 70.3.0
+  records in pip's vendored SBOM (H8).
+- Scope and dates are unchanged: engineering only, review by 2026-12-15, expiry 2026-12-22. Production,
+  clinical use and internet exposure are not authorized. The 2026-11-21 receipt is kept verbatim as
+  `superseded_approval_2026_11_21`.
+- `scripts/security_gates.py` with the new ledger and the CI scans of commit `f8e91e8`: PASS for both
+  profiles, 223/223 and 56/56 accepted.
