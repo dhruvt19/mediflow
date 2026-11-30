@@ -14,6 +14,12 @@ import path from "node:path";
  * the pool timeout on this platform, and the components under test need no
  * React-specific transform.
  */
+// The AUD-032 tests assert India wall-clock values (UTC+5:30). Assigning
+// process.env.TZ inside a test does not change the zone of a worker thread
+// (CI runs `--pool=threads`), so fix it here, before any worker starts, and
+// the suite gives the same result on a UTC runner as on an IST laptop.
+process.env.TZ = "Asia/Kolkata";
+
 export default defineConfig({
   resolve: {
     alias: { "@": path.resolve(__dirname, ".") },
