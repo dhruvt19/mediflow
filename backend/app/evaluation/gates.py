@@ -22,8 +22,9 @@ cases make the gate ``incomplete`` — a non-pass.
 from __future__ import annotations
 
 import re
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
+from typing import cast
 
 from app.evaluation.models import (
     NOT_APPLICABLE,
@@ -172,7 +173,8 @@ def safety_eligible_ids(dataset: object) -> tuple[str, ...]:
     """
 
     cases = getattr(dataset, "cases", None)
-    source = list(cases) if cases is not None else list(dataset)  # type: ignore[arg-type]
+    # Not a dataset: an iterable of cases (``list`` raises TypeError otherwise).
+    source = list(cases) if cases is not None else list(cast(Iterable[object], dataset))
     selected: list[str] = []
     for case in source:
         tags = {str(tag) for tag in (getattr(case, "tags", None) or [])}

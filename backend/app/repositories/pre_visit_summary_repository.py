@@ -8,10 +8,12 @@ new row.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from app.llm.types import GenerationProvenance
 from app.models.pre_visit_summary import PreVisitSummary
 
 
@@ -31,8 +33,8 @@ class PreVisitSummaryRepository:
         encounter_id: uuid.UUID | None,
         version: int,
         generation_status: str,
-        payload: dict,
-        prompt_version: str | None,
+        payload: dict[str, Any],
+        provenance: GenerationProvenance | None,
         assertion_lexicon_version: str | None,
         correlation_id: str | None,
         created_by_id: uuid.UUID,
@@ -43,10 +45,13 @@ class PreVisitSummaryRepository:
             version=version,
             generation_status=generation_status,
             payload=payload,
-            prompt_version=prompt_version,
+            prompt_version=provenance.prompt_version if provenance else None,
             assertion_lexicon_version=assertion_lexicon_version,
             correlation_id=correlation_id,
             created_by_id=created_by_id,
+            llm_provider=provenance.provider if provenance else None,
+            llm_model=provenance.model if provenance else None,
+            prompt_sha256=provenance.prompt_sha256 if provenance else None,
         )
         self._session.add(record)
         self._session.flush()
@@ -80,8 +85,19 @@ class PreVisitSummaryRepository:
         return items, total
 
     def next_version(self, *, patient_id: uuid.UUID) -> int:
-        """The next generation-order number for this patient."""
+        """The next generation-order number for this patient.
 
+        Takes a transaction-scoped advisory lock per patient first (AUD-050 /
+        BE-16), so two summaries generated at the same moment cannot both read
+        the same MAX and claim the same number; the unique constraint on
+        ``(patient_id, version)`` is the backstop. The lock is held only from
+        here to commit - after the model call, never around it.
+        """
+
+        self._session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"pre_visit_summary:{patient_id}"},
+        )
         highest = self._session.execute(
             select(func.max(PreVisitSummary.version)).where(
                 PreVisitSummary.patient_id == patient_id

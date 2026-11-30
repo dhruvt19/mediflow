@@ -23,8 +23,8 @@ from app.rag.ingestion import IngestionService
 from app.rag.models import RetrievalFilters, SourceDocument
 from app.rag.retrievers import LexicalRetriever, SemanticRetriever
 
-QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
-ES_URL = os.environ.get("ELASTICSEARCH_URL", "http://localhost:9200")
+QDRANT_URL = os.environ.get("QDRANT_URL", "http://127.0.0.1:6333")
+ES_URL = os.environ.get("ELASTICSEARCH_URL", "http://127.0.0.1:9200")
 
 
 def qdrant_client(*, timeout: float, collection: str | None = None):

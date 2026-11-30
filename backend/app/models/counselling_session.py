@@ -33,6 +33,7 @@ from sqlalchemy import (
     String,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -87,7 +88,7 @@ class CounsellingSession(Base):
     #: Null for counselling delivered outside any encounter (e.g. a telephone
     #: follow-up between visits).
     encounter_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True, index=True
     )
 
     #: Short headline, e.g. "Metformin administration and hypoglycaemia".
@@ -102,7 +103,7 @@ class CounsellingSession(Base):
     duration_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     counsellor_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     #: What was discussed and taught. The substance of the record.
@@ -117,12 +118,19 @@ class CounsellingSession(Base):
     follow_up_notes: Mapped[str | None] = mapped_column(String(2000), nullable=True)
 
     recorded_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    #: Optimistic-concurrency version (AUD-050): edits must name the version
+    #: they were made against, and every UPDATE is ``WHERE version = :read``.
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default=text("1")
+    )
+    __mapper_args__ = {"version_id_col": version}
+
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

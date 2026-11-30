@@ -14,19 +14,24 @@ real actions from this graph.
 
 from __future__ import annotations
 
+from typing import Any, TypeAlias
+
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from app.core.config import get_settings
 from app.llm.client import create_llm_client
+from app.models.enums import ClinicalDocumentType
 from app.orchestration import nodes
+from app.orchestration.approval_completion import ApprovalCompletionService
 from app.orchestration.contracts import (
     DocumentationService,
     KnowledgeRetrievalService,
     RecordsRetrievalService,
     WorkflowActionService,
 )
-from app.orchestration.mocks import MockWorkflowActionService
+from app.orchestration.preparation import GenerationPreparer
 from app.orchestration.state import WorkflowStage, WorkflowState
 from app.services.documentation_agent import DocumentationAgent
 from app.services.knowledge_retrieval_agent import (
@@ -35,6 +40,11 @@ from app.services.knowledge_retrieval_agent import (
 )
 from app.services.knowledge_retrieval_service import KnowledgeRetrievalApplicationService
 from app.services.records_retrieval_service import RealRecordsRetrievalService
+
+#: The compiled workflow graph: ``WorkflowState`` in and out, no runtime context.
+CompiledWorkflowGraph: TypeAlias = CompiledStateGraph[
+    WorkflowState, None, WorkflowState, WorkflowState
+]
 
 
 def default_knowledge_retrieval_service(
@@ -51,7 +61,11 @@ def default_knowledge_retrieval_service(
 
 
 def default_documentation_service(*, llm_client: object | None = None) -> DocumentationAgent:
-    return DocumentationAgent(llm_client or create_llm_client(get_settings()))
+    # The prompt requests a SOAP note; the model cannot change the type (AI-19).
+    return DocumentationAgent(
+        llm_client or create_llm_client(get_settings()),
+        required_document_type=ClinicalDocumentType.SOAP_NOTE,
+    )
 
 
 class GraphFactory:
@@ -83,14 +97,27 @@ class GraphFactory:
         self._documentation_service = documentation_service or default_documentation_service(
             llm_client=client
         )
-        self._workflow_action_service = workflow_action_service or MockWorkflowActionService()
+        # No mock in the production graph (AUD-037): approval completes the
+        # workflow; follow-up actions run only through the Workflow Action API.
+        self._workflow_action_service = workflow_action_service or ApprovalCompletionService()
 
     @property
     def documentation_service(self) -> DocumentationService:
         return self._documentation_service
 
-    def build(self, *, checkpointer) -> CompiledStateGraph:  # noqa: ANN001 - BaseCheckpointSaver
-        graph: StateGraph = StateGraph(WorkflowState)
+    def preparer(self) -> GenerationPreparer:
+        """The AI steps of a new workflow, runnable outside a transaction (AUD-026)."""
+
+        return GenerationPreparer(
+            records_retrieval_service=self._records_retrieval_service,
+            knowledge_retrieval_service=self._knowledge_retrieval_service,
+            documentation_service=self._documentation_service,
+        )
+
+    def build(self, *, checkpointer: BaseCheckpointSaver[Any]) -> CompiledWorkflowGraph:
+        graph: StateGraph[WorkflowState, None, WorkflowState, WorkflowState] = StateGraph(
+            WorkflowState
+        )
 
         graph.add_node(WorkflowStage.INTAKE.value, nodes.intake_node)
         graph.add_node(

@@ -24,6 +24,8 @@ export type Sex = "male" | "female" | "other" | "unspecified";
 
 export interface Patient {
   id: string;
+  /** Optimistic-concurrency version; edits must send it back (AUD-050). */
+  version: number;
   first_name: string;
   last_name: string;
   date_of_birth: string;
@@ -51,6 +53,8 @@ export type IntakeValidationStatus = "complete" | "incomplete";
 
 export interface IntakeRecord {
   id: string;
+  /** Optimistic-concurrency version; edits must send it back (AUD-050). */
+  version: number;
   encounter_id: string;
   structured_fields: Record<string, unknown>;
   validation_status: IntakeValidationStatus;
@@ -161,6 +165,48 @@ export interface KnowledgeEvidence {
   passages: KnowledgePassage[];
 }
 
+/** `POST /api/v1/knowledge/retrieve` — the full ranking signals for one search. */
+export type KnowledgeStrategy = "hybrid" | "semantic" | "lexical";
+
+export interface RankedKnowledgePassage {
+  chunk_id: string;
+  document_id: string;
+  title: string;
+  text: string;
+  section: string;
+  source_reference: string;
+  semantic_score: number | null;
+  lexical_score: number | null;
+  fusion_score: number;
+  rerank_score: number | null;
+  final_rank: number;
+}
+
+export interface KnowledgeRetrievalMetadata {
+  query: string;
+  strategy: string;
+  top_k: number;
+  semantic_candidate_count: number;
+  lexical_candidate_count: number;
+  fused_candidate_count: number;
+  reranked: boolean;
+  final_result_count: number;
+  evidence_found: boolean;
+  embedding_model: string;
+  embedding_dimension: number;
+  reranker_model: string | null;
+  rrf_k: number;
+  latency_ms: number;
+  min_rerank_score?: number | null;
+  below_threshold_count?: number;
+}
+
+export interface KnowledgeRetrieveResponse {
+  query: string;
+  results: RankedKnowledgePassage[];
+  retrieval_metadata: KnowledgeRetrievalMetadata;
+}
+
 export interface HumanReviewRequest {
   type: string;
   workflow_id: string;
@@ -183,6 +229,8 @@ export interface Workflow {
   max_regeneration_attempts: number;
   regeneration_limit_reached: boolean;
   current_revision_id: string | null;
+  /** The checkpoint implies records that are missing; POST /reconcile repairs them (BE-17). */
+  needs_reconciliation?: boolean;
 }
 
 /** One immutable generated draft version. Not a ClinicalDocument. */
@@ -306,7 +354,17 @@ export interface IntakeState {
     | "ready_for_review"
     | "completed"
     | "abandoned";
+  /** Where each answered field's value came from (AUD-022). */
+  field_provenance?: Record<string, IntakeAnswerProvenance>;
+  /** Fields the patient mentioned while answering another question; never answers. */
+  unconfirmed_mentions?: Record<string, string>;
 }
+
+/**
+ * `model_extracted`: the AI read the value out of the answer.
+ * `verbatim_answer`: the patient's own words, recorded as typed.
+ */
+export type IntakeAnswerProvenance = "model_extracted" | "verbatim_answer";
 
 export interface DemographicsReview {
   known: Record<string, unknown>;
@@ -321,6 +379,18 @@ export interface IntakeStateView {
   demographics_review: DemographicsReview | null;
   history: PatientHistory | null;
   match: PatientMatchResult | null;
+  /** Identify-step details offered back to later steps (AUD-048). */
+  prefill?: IntakePrefill | null;
+}
+
+/** What was typed when identifying the patient; pre-fills, never records. */
+export interface IntakePrefill {
+  first_name: string | null;
+  last_name: string | null;
+  date_of_birth: string | null;
+  phone_number: string | null;
+  email: string | null;
+  reason_for_visit: string | null;
 }
 
 export type HistoricalFactStatus = "current" | "superseded" | "unknown";
@@ -500,6 +570,8 @@ export interface PreVisitSummaryPayload {
   facts: HistoricalFact[];
   has_history: boolean;
   history_bounds: HistoryBounds;
+  /** Generated sentences withheld because the record does not support them (absent on old rows). */
+  withheld_narrative_sentences?: number;
 }
 
 export interface PreVisitSummary {
@@ -617,6 +689,8 @@ export type MedicationStatus = "active" | "on_hold" | "stopped" | "completed";
 
 export interface MedicationRecord {
   id: string;
+  /** Optimistic-concurrency version; edits must send it back (AUD-050). */
+  version: number;
   patient_id: string;
   encounter_id: string | null;
   name: string;
@@ -735,6 +809,8 @@ export type CounsellingOutcome = "understood" | "partially_understood" | "needs_
 
 export interface CounsellingSession {
   id: string;
+  /** Optimistic-concurrency version; edits must send it back (AUD-050). */
+  version: number;
   patient_id: string;
   encounter_id: string | null;
   topic: string;

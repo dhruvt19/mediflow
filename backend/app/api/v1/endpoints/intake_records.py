@@ -8,16 +8,21 @@ assigned doctor may read it (scoping enforced in ``IntakeService`` via
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
+from app.dependencies.access_audit import get_access_audit_service
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.rbac import require_admin, require_any_role
 from app.dependencies.services import get_idempotency_service, get_intake_service
+from app.models.enums import AuditAction
 from app.models.user import User
 from app.schemas.intake_record import IntakeRecordCreate, IntakeRecordPublic, IntakeRecordUpdate
 from app.schemas.pagination import Page, PaginationParams, pagination_params
+from app.services.access_audit_service import AccessAuditService
 from app.services.idempotency_service import IdempotencyService
 from app.services.intake_service import IntakeService
 
@@ -32,8 +37,8 @@ def create_intake_record(
     intake_service: IntakeService = Depends(get_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         record = intake_service.create_intake_record(
             encounter_id, payload, current_user=current_user
         )
@@ -56,9 +61,17 @@ def list_intake_records(
     pagination: PaginationParams = Depends(pagination_params),
     current_user: User = Depends(require_any_role),
     intake_service: IntakeService = Depends(get_intake_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> Page[IntakeRecordPublic]:
     items, total = intake_service.list_intake_records(
         encounter_id, limit=pagination.limit, offset=pagination.offset, current_user=current_user
+    )
+    access_audit.record_list(
+        actor=current_user,
+        action=AuditAction.ENCOUNTER_INTAKE_RECORDS_LISTED,
+        entity_type="encounter",
+        entity_id=encounter_id,
+        result_count=len(items),
     )
     return Page(
         items=[IntakeRecordPublic.model_validate(item) for item in items],
@@ -74,8 +87,16 @@ def get_intake_record(
     intake_id: uuid.UUID,
     current_user: User = Depends(require_any_role),
     intake_service: IntakeService = Depends(get_intake_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> IntakeRecordPublic:
     record = intake_service.get_intake_record(encounter_id, intake_id, current_user=current_user)
+    access_audit.record_read(
+        actor=current_user,
+        action=AuditAction.INTAKE_RECORD_VIEWED,
+        entity_type="intake_record",
+        entity_id=record.id,
+        metadata={"encounter_id": str(record.encounter_id)},
+    )
     return IntakeRecordPublic.model_validate(record)
 
 
@@ -88,8 +109,8 @@ def update_intake_record(
     intake_service: IntakeService = Depends(get_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         record = intake_service.update_intake_record(
             encounter_id, intake_id, payload, current_user=current_user
         )

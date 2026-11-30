@@ -29,14 +29,17 @@ def records_from_evidence(evidence: dict[str, Any]) -> RecordsRetrievalResult:
         "summary": "evaluation",
         "source": "evaluation_fixture",
         "retrieved_at": "evaluation",
-        "patient_context": {
+        # Fixture demographics may be absent: they stay None, as the dataset
+        # states them, rather than being invented to satisfy PatientContext.
+        "patient_context": {  # type: ignore[typeddict-item]
             "id": patient_id,
             "first_name": patient.get("first_name"),
             "last_name": patient.get("last_name"),
             "date_of_birth": patient.get("date_of_birth"),
             "sex": patient.get("sex"),
         },
-        "encounter_context": {
+        # A fixture may omit the encounter reason (None), unlike a stored visit.
+        "encounter_context": {  # type: ignore[typeddict-item]
             "id": encounter_id,
             "patient_id": patient_id,
             "assigned_doctor_id": "eval-clinician",
@@ -66,7 +69,7 @@ def records_from_evidence(evidence: dict[str, Any]) -> RecordsRetrievalResult:
 
 
 def knowledge_from_evidence(evidence: dict[str, Any]) -> KnowledgeRetrievalResult:
-    passages = []
+    passages: list[dict[str, Any]] = []
     for item in evidence.get("passages") or []:
         if not isinstance(item, dict):
             continue
@@ -94,7 +97,8 @@ def knowledge_from_evidence(evidence: dict[str, Any]) -> KnowledgeRetrievalResul
         "source": "evaluation_fixture",
         "query": str(evidence.get("query") or ""),
         "evidence_found": bool(passages),
-        "passages": passages,
+        # Fixture passages may omit ids (None) that indexed passages always carry.
+        "passages": passages,  # type: ignore[typeddict-item]
         "retrieval_request_id": "evaluation",
         "prompt_version": "evaluation",
     }

@@ -1,0 +1,9 @@
+# Applications and project significance
+
+A plausible deployment scenario is a synthetic teaching clinic where an administrator opens a patient encounter, a doctor records intake, and the system prepares an evidence-linked draft for review. The value demonstrated by source is coordination: identities, patient facts, guideline passages, generated text, reviewer decisions and follow-up records have distinct representations and explicit transitions.
+
+A returning-patient demonstration can show bounded history retrieval, disclosed gaps/conflicts and a pre-visit summary. A follow-up demonstration can create a local appointment/task or unsent communication draft after explicit clinician action. A patient-record demonstration can record medication history, attach an opaque file, document counselling and issue an invoice. None requires claiming autonomous diagnosis, external message delivery or real clinical benefit.
+
+Potential operational benefits include reduced context assembly, fewer duplicate local actions, clearer review responsibility and a more auditable draft lifecycle. Potential economic benefits depend on actual correction time, failure rates, hosting/model costs, training effort and institutional workflow fit. No quantified time saving, cost saving, diagnostic improvement, patient outcome improvement or commercial superiority has been measured in this task.
+
+Research significance lies in comparing evidence retrieval strategies and grounding controls within a durable human-review workflow, rather than evaluating fluent output alone. The system offers test seams for controlled ablation: lexical versus semantic versus hybrid retrieval; reranking on/off; schema-only versus schema-plus-grounding; unbounded versus bounded regeneration. These are proposed experiments with measurable outcomes, not already published contributions.

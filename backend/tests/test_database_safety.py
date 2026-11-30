@@ -158,15 +158,20 @@ def test_graph_runtime_create_still_initializes_safe_targets(
 ) -> None:
     from app.orchestration import runtime
 
-    pool, saver, factory = Mock(), Mock(), Mock()
+    pool, saver, factory, ensure = Mock(), Mock(), Mock(), Mock()
     monkeypatch.setattr(runtime, "ConnectionPool", pool)
     monkeypatch.setattr(runtime, "PostgresSaver", saver)
     monkeypatch.setattr(runtime, "GraphFactory", factory)
+    monkeypatch.setattr(runtime, "ensure_checkpoint_schema", ensure)
     safe = f"postgresql+psycopg://{USER}:{SECRET}@127.0.0.1:5545/mediflow_recovery"
     runtime.GraphRuntime.create(safe, llm_client=object())
     pool.assert_called_once()
     assert pool.call_args.kwargs["conninfo"].startswith("postgresql://")
-    saver.return_value.setup.assert_called_once_with()
+    # AUD-047: the schema is verified; creating it is only allowed by default
+    # for direct callers (tests). The API passes its own environment's policy.
+    ensure.assert_called_once_with(pool.return_value, saver.return_value, allow_setup=True)
+    runtime.GraphRuntime.create(safe, llm_client=object(), allow_checkpoint_setup=False)
+    assert ensure.call_args.kwargs == {"allow_setup": False}
 
 
 def _isolated_env(**extra: str) -> dict[str, str]:

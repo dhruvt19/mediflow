@@ -12,8 +12,9 @@ export default async function NewAppointmentPage() {
 
   const [patientsResult, doctorsResult] = await Promise.all([
     // Capped at 100 by the backend pagination contract - see encounters/new.
-    apiGet<ApiPage<Patient>>("/api/v1/patients", { limit: 100 }),
-    apiGet<ApiPage<UserSummary>>("/api/v1/users", { role: "doctor", limit: 100 }),
+    // The first page only seeds the searchable pickers (AUD-033).
+    apiGet<ApiPage<Patient>>("/api/v1/patients", { limit: 20 }),
+    apiGet<ApiPage<UserSummary>>("/api/v1/users", { role: "doctor", limit: 20 }),
   ]);
 
   return (

@@ -17,7 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.v1.router import api_router
-from app.core.exceptions import register_exception_handlers
+from app.core.exception_handlers import register_exception_handlers
 from app.dependencies.db import get_db
 from app.models.audit_event import AuditEvent
 from app.models.patient import Patient

@@ -38,6 +38,7 @@ from app.repositories.patient_repository import PatientRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.appointment import AppointmentCreate
 from app.services.audit_service import AuditService
+from app.services.encounter_reference import require_patient_encounter
 
 _ALLOWED_TRANSITIONS: dict[AppointmentStatus, set[AppointmentStatus]] = {
     AppointmentStatus.SCHEDULED: {AppointmentStatus.COMPLETED, AppointmentStatus.CANCELLED},
@@ -101,6 +102,8 @@ class AppointmentService:
                 "doctor_id must reference an active user with the doctor role."
             )
 
+        require_patient_encounter(self._session, payload.encounter_id, patient_id=patient.id)
+
         conflict = self._appointments.find_overlapping(
             doctor_id=payload.doctor_id,
             scheduled_start=payload.scheduled_start,
@@ -152,7 +155,11 @@ class AppointmentService:
     def transition_status(
         self, appointment_id: uuid.UUID, new_status: AppointmentStatus, *, current_user: User
     ) -> Appointment:
-        appointment = self.get_appointment(appointment_id, current_user=current_user)
+        self.get_appointment(appointment_id, current_user=current_user)
+        # Authorized above; now decide on the locked, current row (BE-16).
+        appointment = self._appointments.lock_for_update(appointment_id)
+        if appointment is None:
+            raise AppointmentNotFoundError()
 
         allowed = _ALLOWED_TRANSITIONS.get(appointment.status, set())
         if new_status not in allowed:

@@ -591,6 +591,34 @@ def test_unauthorized_doctor_gets_404_not_403(client, admin_user, doctor_user, d
     assert response.json()["error_code"] == "pre_visit_summary_not_found"
 
 
+def test_reading_a_summary_keeps_its_audit_row(client, admin_user, db_session) -> None:
+    """AUD-007 follow-up: the access row used to be written and never committed."""
+
+    from app.models.audit_event import AuditEvent
+    from app.models.enums import AuditAction
+    from app.services.pre_visit_summary_service import PreVisitSummaryService as Svc
+    from tests.conftest import auth_header
+
+    patient = make_patient(db_session, created_by_id=admin_user.id)
+    summary = Svc(db_session, generator=None).generate(
+        PreVisitSummaryRequest(patient_id=patient.id), current_user=admin_user
+    )
+    db_session.commit()
+
+    response = client.get(
+        f"/api/v1/pre-visit-summaries/{summary.id}", headers=auth_header(admin_user)
+    )
+    assert response.status_code == 200
+    db_session.rollback()  # discards anything the endpoint left uncommitted
+    rows = db_session.scalars(
+        select(AuditEvent).where(
+            AuditEvent.action == AuditAction.PRE_VISIT_SUMMARY_ACCESSED.value,
+            AuditEvent.entity_id == patient.id,
+        )
+    ).all()
+    assert len(rows) == 1
+
+
 def test_nonexistent_summary_is_indistinguishable_from_unauthorized(client, doctor_user):
     from tests.conftest import auth_header
 
@@ -1015,6 +1043,35 @@ def test_provider_outage_degrades_but_keeps_the_context(db_session) -> None:
     assert view.payload.narrative is None
     assert view.payload.gaps
     assert view.payload.history_bounds.encounter_limit > 0
+
+
+def test_summary_visit_must_belong_to_the_patient(db_session) -> None:
+    """AUD-013: a foreign or missing visit is a 4xx before any AI call."""
+
+    from app.core.exceptions import InvalidEncounterReferenceError
+    from app.models.enums import UserRole
+    from tests.raw_factories import make_encounter, make_user
+
+    class _NeverCalled:
+        prompt_version = "test.v1"
+
+        def generate(self, *, evidence_payload: str):
+            raise AssertionError("the model must not be called for an invalid visit")
+
+    admin_id = _admin_id(db_session)
+    doctor = make_user(db_session, role=UserRole.DOCTOR)
+    patient = make_patient(db_session, created_by_id=admin_id)
+    other = make_patient(db_session, created_by_id=admin_id)
+    foreign = make_encounter(
+        db_session, patient_id=other.id, assigned_doctor_id=doctor.id, created_by_id=admin_id
+    )
+    service = PreVisitSummaryService(db_session, generator=_NeverCalled())
+    for encounter_id in (foreign.id, uuid.uuid4()):
+        with pytest.raises(InvalidEncounterReferenceError):
+            service.generate(
+                PreVisitSummaryRequest(patient_id=patient.id, encounter_id=encounter_id),
+                current_user=_admin(db_session),
+            )
 
 
 def test_schema_failure_is_typed_and_leaves_no_row(raw_session_factory) -> None:

@@ -26,22 +26,23 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
-from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
 from app.core.exceptions import PatientFileTooLargeError
-from app.dependencies.db import get_db
+from app.dependencies.access_audit import get_access_audit_service
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.rbac import require_admin, require_any_role
 from app.dependencies.services import get_idempotency_service, get_patient_file_service
-from app.models.enums import PatientFileCategory
+from app.models.enums import AuditAction, PatientFileCategory
 from app.models.user import User
 from app.schemas.pagination import Page, PaginationParams, pagination_params
 from app.schemas.patient_file import PatientFilePublic, PatientFileUploadMeta
+from app.services.access_audit_service import AccessAuditService
 from app.services.file_storage import iter_file_chunks
 from app.services.idempotency_service import IdempotencyService
 from app.services.patient_file_service import PatientFileService
@@ -65,7 +66,7 @@ def upload_patient_file(
     patient_file_service: PatientFileService = Depends(get_patient_file_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
+) -> JSONResponse:
     meta = PatientFileUploadMeta(
         category=category,
         encounter_id=encounter_id,
@@ -76,7 +77,7 @@ def upload_patient_file(
     digest, size_bytes = _hash_upload(file, max_bytes=patient_file_service.max_size_bytes)
     stream = file.file
 
-    def _operation() -> tuple[int, dict]:
+    def _operation() -> tuple[int, dict[str, Any]]:
         patient_file = patient_file_service.upload_file(
             patient_id,
             meta=meta,
@@ -117,6 +118,7 @@ def list_patient_files(
     pagination: PaginationParams = Depends(pagination_params),
     current_user: User = Depends(require_any_role),
     patient_file_service: PatientFileService = Depends(get_patient_file_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> Page[PatientFilePublic]:
     items, total = patient_file_service.list_files(
         patient_id=patient_id,
@@ -124,6 +126,13 @@ def list_patient_files(
         offset=pagination.offset,
         current_user=current_user,
         category=category,
+    )
+    access_audit.record_list(
+        actor=current_user,
+        action=AuditAction.PATIENT_FILES_LISTED,
+        entity_type="patient",
+        entity_id=patient_id,
+        result_count=len(items),
     )
     return Page(
         items=[PatientFilePublic.model_validate(item) for item in items],
@@ -138,8 +147,16 @@ def get_patient_file(
     file_id: uuid.UUID,
     current_user: User = Depends(require_any_role),
     patient_file_service: PatientFileService = Depends(get_patient_file_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> PatientFilePublic:
     patient_file = patient_file_service.get_file(file_id, current_user=current_user)
+    access_audit.record_read(
+        actor=current_user,
+        action=AuditAction.PATIENT_FILE_METADATA_VIEWED,
+        entity_type="patient_file",
+        entity_id=patient_file.id,
+        metadata={"patient_id": str(patient_file.patient_id)},
+    )
     return PatientFilePublic.model_validate(patient_file)
 
 
@@ -148,17 +165,16 @@ def download_patient_file(
     file_id: uuid.UUID,
     current_user: User = Depends(require_any_role),
     patient_file_service: PatientFileService = Depends(get_patient_file_service),
-    db: Session = Depends(get_db),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> StreamingResponse:
     """Stream a file's bytes.
 
-    This is the one endpoint that commits its own transaction. Every other
-    write is committed by ``IdempotencyService`` as the single boundary for a
-    mutation, but a download is a *read* with no mutation to be atomic with —
-    and the access record must survive the request, not be rolled back when
-    the session closes. The record is therefore written and committed before
-    the stream opens, and everything read off the ORM row is captured first so
-    the commit cannot expire it mid-response.
+    A download is a *read* with no mutation to be atomic with, and the access
+    record must survive the request rather than be rolled back when the
+    session closes. ``record_read`` therefore writes and commits the
+    ``patient_file.downloaded`` event before the stream opens (if it fails, no
+    byte is sent), and everything read off the ORM row is captured first so the
+    commit cannot expire it mid-response.
     """
 
     patient_file, chunks = patient_file_service.open_content(file_id, current_user=current_user)
@@ -166,7 +182,13 @@ def download_patient_file(
     filename = patient_file.original_filename
     size_bytes = patient_file.size_bytes
 
-    db.commit()
+    access_audit.record_read(
+        actor=current_user,
+        action=AuditAction.PATIENT_FILE_DOWNLOADED,
+        entity_type="patient_file",
+        entity_id=patient_file.id,
+        metadata={"patient_id": str(patient_file.patient_id)},
+    )
 
     return StreamingResponse(
         chunks,
@@ -186,8 +208,8 @@ def delete_patient_file(
     patient_file_service: PatientFileService = Depends(get_patient_file_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         # Snapshot the metadata before the row goes: a deleted ORM instance is
         # expired, so the response must be built from what is still readable.
         patient_file = patient_file_service.get_file(file_id, current_user=current_user)

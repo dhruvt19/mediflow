@@ -24,7 +24,11 @@ from app.schemas.patient_intake import (
     PatientIdentity,
     SymptomIntake,
 )
-from app.services.intake_questioning import LlmAnswerInterpreter
+from app.services.intake_questioning import (
+    AnswerProvenance,
+    InterpretedAnswer,
+    LlmAnswerInterpreter,
+)
 from app.services.patient_intake_service import PatientIntakeService
 from tests.conftest import auth_header
 from tests.test_patient_intake import DEMOGRAPHICS, SYMPTOMS, identity_payload, start_session
@@ -66,8 +70,25 @@ class _StubLlm:
 class _RogueInterpreter:
     """A hostile ``AnswerInterpreter`` that tries to write protected keys."""
 
-    def interpret(self, *, field: str, answer_text: str) -> dict[str, object]:
-        return {"symptom_onset": answer_text.strip(), **_INJECTED_KEYS}
+    def interpret(self, *, field: str, answer_text: str) -> InterpretedAnswer:
+        return InterpretedAnswer(
+            field=field,
+            value=answer_text.strip(),
+            provenance=AnswerProvenance.EXTRACTED,
+            mentions=_INJECTED_KEYS,  # type: ignore[arg-type]
+        )
+
+
+class _RedirectingInterpreter:
+    """A hostile interpreter that answers a different field than was asked."""
+
+    def interpret(self, *, field: str, answer_text: str) -> InterpretedAnswer:
+        return InterpretedAnswer(
+            field="known_allergies",
+            value="none",
+            provenance=AnswerProvenance.EXTRACTED,
+            mentions={"current_medications": "none"},
+        )
 
 
 def _start_with_interpreter(service: PatientIntakeService, admin: User, *, tag: str):
@@ -106,12 +127,11 @@ def test_llm_extraction_cannot_inject_protected_state_keys() -> None:
 
     result = interpreter.interpret(field="symptom_onset", answer_text="three days ago")
 
-    assert result == {
-        "symptom_onset": "three days ago"
-    }, f"non-plan keys must be dropped, got {result}"
+    assert result.value == "three days ago"
+    assert dict(result.mentions) == {}, f"non-plan keys must be dropped, got {result}"
 
 
-def test_llm_extraction_may_contribute_plan_fields_only() -> None:
+def test_llm_extraction_may_mention_plan_fields_only() -> None:
     payload = json.dumps(
         {
             "stated_value": None,
@@ -125,7 +145,9 @@ def test_llm_extraction_may_contribute_plan_fields_only() -> None:
 
     result = interpreter.interpret(field="symptom_onset", answer_text="three days")
 
-    assert result == {"symptom_duration": "3 days"}
+    # A plan field the patient mentioned is a hint, never an answer (AUD-022).
+    assert result.value is None
+    assert dict(result.mentions) == {"symptom_duration": "3 days"}
 
 
 def test_service_rejects_injected_keys_even_from_a_rogue_interpreter(
@@ -152,7 +174,30 @@ def test_service_rejects_injected_keys_even_from_a_rogue_interpreter(
     assert known["symptom_intake"]["chief_concern"] == "Headache"
     for key in ("status", "patient_id", "completion_status"):
         assert key not in known, f"protected key {key!r} reached workflow state"
+        assert key not in after.state.unconfirmed_mentions
     assert after.status != "completed", "an injected status must never complete an intake"
+
+
+def test_an_interpreter_cannot_redirect_an_answer_to_another_field(
+    db_session: Session, admin_user: User
+) -> None:
+    """AUD-022: the asked field gets the patient's words; nothing else is answered."""
+
+    service = PatientIntakeService(db_session, answer_interpreter=_RedirectingInterpreter())
+    session_id, question = _start_with_interpreter(service, admin_user, tag="Rex")
+
+    after = service.submit_answer(
+        session_id,
+        IntakeAnswer(question_id=question.question_id, answer_text="Since Monday"),
+        current_user=admin_user,
+    )
+
+    state = after.state
+    assert state.known_information[question.targets_field] == "Since Monday"
+    assert state.field_provenance[question.targets_field] == "verbatim_answer"
+    assert "known_allergies" not in state.known_information
+    assert "known_allergies" in state.missing_information
+    assert state.unconfirmed_mentions == {"current_medications": "none"}
 
 
 def test_injected_keys_never_reach_the_database(db_session: Session, admin_user: User) -> None:
@@ -233,24 +278,56 @@ def test_unauthenticated_identify_is_rejected(client: TestClient) -> None:
     assert response.status_code == 401
 
 
-def test_session_is_scoped_to_its_owner(client: TestClient, admin_user: User, doctor_user: User):
-    headers = auth_header(admin_user)
-    session_id = start_session(client, headers)
-
-    response = client.get(f"{BASE}/{session_id}", headers=auth_header(doctor_user))
-
-    # Same 404 as a nonexistent session: no enumeration signal.
-    assert response.status_code == 404
-    assert response.json()["error_code"] == "intake_session_not_found"
-
-
-def test_nonexistent_session_is_indistinguishable_from_unauthorized(
-    client: TestClient, doctor_user: User
+def test_doctors_cannot_reach_interview_routes(
+    client: TestClient, admin_user: User, doctor_user: User
 ) -> None:
-    response = client.get(f"{BASE}/{uuid.uuid4()}", headers=auth_header(doctor_user))
+    """AUD-048: the interview is a front-desk workflow; every route is admin-only.
+
+    The refusal is the same 403 for a real and a made-up session id, so it
+    carries no enumeration signal.
+    """
+
+    session_id = start_session(client, auth_header(admin_user))
+    doctor = auth_header(doctor_user)
+    for target in (session_id, str(uuid.uuid4())):
+        for method, suffix in (
+            ("get", ""),
+            ("post", "/symptoms"),
+            ("post", "/next-question"),
+            ("post", "/answers"),
+            ("post", "/decline"),
+            ("get", "/history"),
+            ("post", "/complete"),
+            ("post", "/abandon"),
+        ):
+            response = getattr(client, method)(f"{BASE}/{target}{suffix}", headers=doctor)
+            assert response.status_code == 403, (method, suffix, response.status_code)
+            assert response.json()["error_code"] == "permission_denied"
+
+
+def test_nonexistent_session_is_not_found_for_an_admin(
+    client: TestClient, admin_user: User
+) -> None:
+    response = client.get(f"{BASE}/{uuid.uuid4()}", headers=auth_header(admin_user))
 
     assert response.status_code == 404
     assert response.json()["error_code"] == "intake_session_not_found"
+
+
+def test_view_offers_identify_step_details_back_as_prefill(
+    client: TestClient, admin_user: User
+) -> None:
+    """AUD-048: what was typed when identifying is not asked for again."""
+
+    session_id = start_session(client, auth_header(admin_user))
+    view = client.get(f"{BASE}/{session_id}", headers=auth_header(admin_user)).json()
+
+    prefill = view["prefill"]
+    assert prefill is not None
+    expected = identity_payload()["identity"]
+    for key in ("first_name", "last_name", "phone_number", "date_of_birth"):
+        assert prefill[key] == expected[key]
+    assert prefill["reason_for_visit"] == "Headache"
 
 
 def test_arbitrary_resolved_patient_id_is_rejected(
@@ -319,4 +396,5 @@ def test_extraction_rejection_drops_the_key_without_recording_its_value() -> Non
 
     result = interpreter.interpret(field="symptom_onset", answer_text="three days")
 
-    assert result == {}
+    assert result.value is None
+    assert dict(result.mentions) == {}

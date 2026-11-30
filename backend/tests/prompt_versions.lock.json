@@ -1,0 +1,28 @@
+{
+  "description": "SHA-256 of every production prompt as rendered by tests/test_prompt_version_lock.py. Pins are immutable (AUD-023).",
+  "pins": {
+    "clinical_proposal.v2": "1979316596c84f5fae0d2569073a95053158d663d5eac6a8354a17a8ce52d2bf",
+    "documentation_draft.v3": "1eb8c125ad0d3678812c74314d5886f3924bd86b4de28edcf5d690a20dcbeb80",
+    "documentation_revision.v3": "09d1a3525f4cdbcd29a4b48df7581399745daa41884c6581300cbfdeb59aba30",
+    "knowledge_query.v2": "f18c1e00990d7d5a7116e64506cf32c51d0ae7d30b55348145a2d4cbad139965",
+    "patient_intake_extraction.v2": "850c15c668375b9989388a70fc8d0d1e47036e1a7d5ce7367f9089687122204c",
+    "patient_intake_question.v3": "69fd2bd5acf60ded66808b8d6121783bc5254271c48f7e22f64250ba5aa93f3d",
+    "pre_visit_document_extraction.v2": "007cedbb6458b896268a70efdabec2470115609f92f57133bccdee3ad6925134",
+    "pre_visit_summary.v4": "db8c698f58de9312ad2568cf16f765e22ef664afd3616b3b4370fbb567245936"
+  },
+  "retired": [
+    "clinical_proposal.v1",
+    "documentation_draft.v1",
+    "documentation_draft.v2",
+    "documentation_revision.v1",
+    "documentation_revision.v2",
+    "knowledge_query.v1",
+    "patient_intake_extraction.v1",
+    "patient_intake_question.v1",
+    "patient_intake_question.v2",
+    "pre_visit_document_extraction.v1",
+    "pre_visit_summary.v1",
+    "pre_visit_summary.v2",
+    "pre_visit_summary.v3"
+  ]
+}

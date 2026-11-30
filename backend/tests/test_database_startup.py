@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api.v1.endpoints import health
-from app.core.exceptions import register_exception_handlers
+from app.core.exception_handlers import register_exception_handlers
 from app.core.logging import StructuredFormatter
 from app.db import startup
 from app.db.safety import ProtectedDatabaseError
@@ -33,10 +33,11 @@ class _Rows:
 
 
 class _Connection:
-    def __init__(self, revisions, *, has_table=True, sysid_error=False):
+    def __init__(self, revisions, *, has_table=True, sysid_error=False, privileged=False):
         self._revisions = revisions
         self._has_table = has_table
         self._sysid_error = sysid_error
+        self._privileged = privileged
         self.statements: list[str] = []
 
     def __enter__(self):
@@ -57,6 +58,8 @@ class _Connection:
             return _Rows([(self._has_table,)])
         if "alembic_version" in sql:
             return _Rows([(revision,) for revision in self._revisions])
+        if "rolsuper" in sql:  # AUD-039 least-privilege check (read-only)
+            return _Rows([(self._privileged,)])
         raise AssertionError(f"unexpected statement: {sql}")
 
 

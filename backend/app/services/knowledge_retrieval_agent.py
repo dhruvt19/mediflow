@@ -7,20 +7,26 @@ retrieves. This agent never queries Elasticsearch, Qdrant, or PostgreSQL.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from typing import Any
 
 from app.core.config import get_settings
 from app.core.exceptions import KnowledgeBackendUnavailableError, KnowledgeNotInitializedError
 from app.core.logging import get_logger
+from app.llm.minimisation import age_in_years
 from app.llm.prompts import (
     KNOWLEDGE_QUERY_SYSTEM,
-    PROMPT_KNOWLEDGE_QUERY_V1,
+    PROMPT_KNOWLEDGE_QUERY,
     wrap_data_block,
 )
 from app.llm.schemas import KnowledgeQueryOutput
 from app.llm.structured import complete_structured
 from app.llm.types import LlmRequest
-from app.orchestration.state import KnowledgeRetrievalResult, WorkflowState
+from app.orchestration.state import (
+    KnowledgePassageState,
+    KnowledgeRetrievalResult,
+    WorkflowState,
+)
 from app.rag.models import RankedPassage, RetrievalResult
 from app.services.knowledge_retrieval_service import KnowledgeSearchService
 
@@ -83,7 +89,7 @@ class KnowledgeRetrievalAgent:
             self._llm,
             LlmRequest(
                 agent_name=AGENT_NAME,
-                prompt_version=PROMPT_KNOWLEDGE_QUERY_V1,
+                prompt_version=PROMPT_KNOWLEDGE_QUERY,
                 system_prompt=KNOWLEDGE_QUERY_SYSTEM,
                 user_prompt=_build_user_prompt(state),
                 workflow_id=state.get("workflow_id"),
@@ -101,7 +107,7 @@ class KnowledgeRetrievalAgent:
             logger.warning(
                 "Knowledge retrieval backend failed (workflow_id=%s, prompt_version=%s)",
                 state.get("workflow_id"),
-                PROMPT_KNOWLEDGE_QUERY_V1,
+                PROMPT_KNOWLEDGE_QUERY,
             )
             raise
 
@@ -109,7 +115,7 @@ class KnowledgeRetrievalAgent:
 
 
 def _build_user_prompt(state: WorkflowState) -> str:
-    records = state.get("records_context") or {}
+    records: Mapping[str, Any] = state.get("records_context") or {}
     patient = records.get("patient_context") or {}
     encounter = records.get("encounter_context") or {}
     intake = records.get("intake_context") or {}
@@ -125,8 +131,10 @@ def _build_user_prompt(state: WorkflowState) -> str:
     patient_block = json.dumps(
         {
             "sex": patient.get("sex") if isinstance(patient, dict) else None,
-            # Demographics needed for query context; identifiers stay as ids only.
-            "date_of_birth": patient.get("date_of_birth") if isinstance(patient, dict) else None,
+            # Demographics needed for query context; age, never the exact birth date (AUD-008).
+            "age_years": age_in_years(patient.get("date_of_birth"))
+            if isinstance(patient, dict)
+            else None,
         },
         default=str,
     )
@@ -159,7 +167,7 @@ def _to_state_result(
     )
 
 
-def _passage_dict(passage: RankedPassage) -> dict[str, Any]:
+def _passage_dict(passage: RankedPassage) -> KnowledgePassageState:
     return {
         "chunk_id": passage.chunk_id,
         "document_id": passage.document_id,
@@ -181,4 +189,6 @@ def _passage_dict(passage: RankedPassage) -> dict[str, Any]:
         "fusion_score": passage.fusion_score,
         "rerank_score": passage.rerank_score,
         "final_rank": passage.final_rank,
+        "content_sha256": passage.content_sha256,
+        "index_generation": passage.index_generation,
     }

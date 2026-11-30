@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import uuid
 
 import pytest
 from fastapi import Depends
@@ -318,6 +319,52 @@ def test_deleting_removes_the_row_and_its_bytes(client: TestClient, admin_user: 
     assert _stored_names(storage) == []
     gone = client.get(f"/api/v1/patient-files/{body['id']}", headers=auth_header(admin_user))
     assert gone.status_code == 404
+
+
+def test_an_executable_declared_as_pdf_is_refused(client: TestClient, admin_user: User) -> None:
+    """AUD-018: the declared type alone used to decide (201 for an MZ 'PDF')."""
+
+    patient = create_patient(client, auth_header(admin_user))
+    response = client.post(
+        f"/api/v1/patients/{patient['id']}/files",
+        headers=auth_header(admin_user),
+        files={
+            "file": ("report.pdf", b"MZ\x90\x00\x03\x00\x00\x00" + b"\x00" * 64, "application/pdf")
+        },
+        data={"category": "other", "original_filename": "report.pdf"},
+    )
+
+    assert response.status_code == 400, response.text
+    assert response.json()["error_code"] == "unsupported_file_type"
+    assert _stored_names(LocalFileStorage(os.environ["FILE_STORAGE_ROOT"])) == []
+
+
+def test_a_rolled_back_delete_keeps_the_row_and_its_bytes(
+    client: TestClient, admin_user: User, db_session: Session
+) -> None:
+    """AUD-018: bytes are removed only after the row delete commits."""
+
+    from app.core.config import get_settings
+
+    patient = create_patient(client, auth_header(admin_user))
+    body = upload_patient_file(client, auth_header(admin_user), patient_id=patient["id"])
+    storage = LocalFileStorage(os.environ["FILE_STORAGE_ROOT"])
+    before = _stored_names(storage)
+    assert before
+
+    service = PatientFileService(
+        db_session,
+        storage,
+        max_size_bytes=get_settings().file_max_size_bytes,
+        allowed_content_types=get_settings().file_allowed_content_types,
+    )
+    service.delete_file(uuid.UUID(body["id"]), current_user=admin_user)
+    assert _stored_names(storage) == before  # nothing removed before the commit
+    db_session.rollback()
+
+    assert _stored_names(storage) == before
+    still_there = client.get(f"/api/v1/patient-files/{body['id']}", headers=auth_header(admin_user))
+    assert still_there.status_code == 200
 
 
 # --- helpers -----------------------------------------------------------------

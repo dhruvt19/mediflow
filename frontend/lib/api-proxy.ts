@@ -2,7 +2,7 @@
 import "server-only";
 
 import { NextRequest, NextResponse } from "next/server";
-import { backendFetch, readBackendJson, type RequestClass } from "@/lib/backend";
+import { backendFetch, forwardedForHeaders, readBackendJson, type RequestClass } from "@/lib/backend";
 import { getSessionToken } from "@/lib/session";
 import { BackendTransportError } from "@/lib/transport-errors";
 
@@ -45,7 +45,9 @@ export async function proxyMutation(
 ): Promise<NextResponse> {
   const token = await getSessionToken();
   if (!token) return NextResponse.json(NOT_AUTHENTICATED_BODY, { status: 401 });
-  const headers: Record<string, string> = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...forwardedForHeaders(request.headers),
+  };
   const key = request.headers.get("Idempotency-Key");
   if (key) headers["Idempotency-Key"] = key;
   let body: string;
@@ -68,7 +70,7 @@ export async function proxyQuery(
 export async function proxyUpload(request: NextRequest, backendPath: string): Promise<NextResponse> {
   const token = await getSessionToken();
   if (!token) return NextResponse.json(NOT_AUTHENTICATED_BODY, { status: 401 });
-  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}`, ...forwardedForHeaders(request.headers) };
   const key = request.headers.get("Idempotency-Key");
   if (key) headers["Idempotency-Key"] = key;
   let form: FormData;

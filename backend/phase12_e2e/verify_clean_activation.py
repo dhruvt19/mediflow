@@ -13,6 +13,7 @@ from sqlalchemy.engine import make_url
 
 import app.models  # noqa: F401 - metadata only
 from app.db.base import Base
+from phase12_e2e.storage import ALEMBIC_HEAD
 
 
 def main() -> None:
@@ -73,7 +74,7 @@ def main() -> None:
         expected = {table.name for table in Base.metadata.sorted_tables}
         assert expected <= tables
         marker = conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-        assert marker == "5a1f8c3b7d29"
+        assert marker == ALEMBIC_HEAD
         count = conn.execute(
             "SELECT count(*) FROM idempotency_keys WHERE idempotency_key=%s",
             (headers["Idempotency-Key"],),

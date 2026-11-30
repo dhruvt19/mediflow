@@ -23,7 +23,19 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, Date, DateTime, Enum, ForeignKey, Index, String, Uuid, func
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Uuid,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -65,7 +77,7 @@ class MedicationRecord(Base):
     #: history entry added outside any encounter (e.g. a reconciliation done
     #: ahead of a visit).
     encounter_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True, index=True
     )
 
     #: Medication name as recorded. Free text on purpose: MediFlow does not
@@ -96,17 +108,24 @@ class MedicationRecord(Base):
     #: The clinician the record attributes the medication to, if known. This is
     #: an attribution, not a foreign-key assertion that the user prescribed it.
     prescribed_by_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True, index=True
     )
     notes: Mapped[str | None] = mapped_column(String(2000), nullable=True)
 
     created_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    #: Optimistic-concurrency version (AUD-050): edits must name the version
+    #: they were made against, and every UPDATE is ``WHERE version = :read``.
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default=text("1")
+    )
+    __mapper_args__ = {"version_id_col": version}
+
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

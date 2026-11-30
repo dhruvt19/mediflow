@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import FieldProvenance
 from tests.security_adversarial.test_knowledge_patient_remediation import (
     _assert_withheld,
@@ -47,9 +47,7 @@ def test_later_unsupported_quantity_never_survives(
 
 
 @pytest.mark.parametrize("separator", ["; ", ". ", " and "])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_all_independently_supported_measurements_remain_renderable(
     separator: str, prompt: str
 ) -> None:
@@ -174,9 +172,7 @@ def test_second_measurement_cannot_change_supported_units(unit: str) -> None:
         "Headache (WBC 99.9); Base excess -3.2 mmol/l.",
     ],
 )
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_mixed_qualifiers_and_parentheses_do_not_authorize_unchecked_values(
     text: str, prompt: str
 ) -> None:

@@ -22,6 +22,11 @@ class UserService:
         self._users = UserRepository(session)
 
     def list_users(
-        self, *, limit: int, offset: int, role: UserRole | None = None
+        self,
+        *,
+        limit: int,
+        offset: int,
+        role: UserRole | None = None,
+        search: str | None = None,
     ) -> tuple[list[User], int]:
-        return self._users.list_paginated(limit=limit, offset=offset, role=role)
+        return self._users.list_paginated(limit=limit, offset=offset, role=role, search=search)

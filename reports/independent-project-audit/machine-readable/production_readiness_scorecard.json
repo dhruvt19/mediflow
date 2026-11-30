@@ -1,0 +1,235 @@
+{
+  "method": "Weighted category scores (0-100) per dimension I/E/P; weights from the audit brief; FR-004 weighted x2 and FR-003 x1.5 inside Core.",
+  "weights": [
+    {
+      "category": "Core functionality",
+      "weight_pct": 25,
+      "I": 81.3,
+      "E": 61.8,
+      "P": 39.5,
+      "justification": "FR-001..FR-008 weighted (FR-004 ×2, FR-003 ×1.5) from the traceability matrix"
+    },
+    {
+      "category": "AI and RAG reliability",
+      "weight_pct": 20,
+      "I": 80,
+      "E": 45,
+      "P": 20,
+      "justification": "Real integration; output quality/reliability defects (AUD-001..005)"
+    },
+    {
+      "category": "Backend and data integrity",
+      "weight_pct": 15,
+      "I": 88,
+      "E": 85,
+      "P": 55,
+      "justification": "2,700+ backend tests pass; migrations reversible; integrity races"
+    },
+    {
+      "category": "Frontend and integration",
+      "weight_pct": 10,
+      "I": 88,
+      "E": 80,
+      "P": 50,
+      "justification": "Build/lint/types/213 tests; browser flows verified"
+    },
+    {
+      "category": "Testing and QA",
+      "weight_pct": 10,
+      "I": 75,
+      "E": 60,
+      "P": 45,
+      "justification": "Large suites but CI excludes 1,303 DB tests; no E2E"
+    },
+    {
+      "category": "Security and privacy",
+      "weight_pct": 10,
+      "I": 70,
+      "E": 65,
+      "P": 30,
+      "justification": "RBAC/JWT/XSS/SQLi verified; registration/audit/PHI/infra gaps"
+    },
+    {
+      "category": "DevOps and reliability",
+      "weight_pct": 5,
+      "I": 65,
+      "E": 55,
+      "P": 25,
+      "justification": "Hardened images/CI; no production platform"
+    },
+    {
+      "category": "Code quality and documentation",
+      "weight_pct": 5,
+      "I": 75,
+      "E": 70,
+      "P": 50,
+      "justification": "Ruff clean; mypy debt; doc drift"
+    }
+  ],
+  "overall": {
+    "implementation": 79.8,
+    "verified": 64.0,
+    "production": 38.4
+  },
+  "ranges": {
+    "implementation": [
+      78,
+      82
+    ],
+    "verified": [
+      60,
+      67
+    ],
+    "production": [
+      34,
+      42
+    ]
+  },
+  "components": [
+    {
+      "component": "Frontend",
+      "implementation": 88,
+      "verified": 80,
+      "production": 50,
+      "status": "WORKING WITH LIMITATIONS",
+      "major_issues": "No security headers/CSRF origin checks; error-as-empty; cross-patient detail pages"
+    },
+    {
+      "component": "Backend",
+      "implementation": 90,
+      "verified": 85,
+      "production": 55,
+      "status": "WORKING WITH LIMITATIONS",
+      "major_issues": "Lease lockout; header 500s; void/payment race; LLM calls inside transactions"
+    },
+    {
+      "component": "API integration (FE↔BE)",
+      "implementation": 92,
+      "verified": 85,
+      "production": 60,
+      "status": "WORKING WITH LIMITATIONS",
+      "major_issues": "No contract tests; hand-written TS types; BFF IP not forwarded"
+    },
+    {
+      "component": "Database",
+      "implementation": 90,
+      "verified": 88,
+      "production": 55,
+      "status": "WORKING WITH LIMITATIONS",
+      "major_issues": "TRUNCATE bypass; owner role; 27 unindexed FKs; no automated backups"
+    },
+    {
+      "component": "Authentication",
+      "implementation": 80,
+      "verified": 85,
+      "production": 35,
+      "status": "WORKING WITH LIMITATIONS",
+      "major_issues": "Open registration; weak passwords; no MFA/SSO/revocation"
+    },
+    {
+      "component": "Authorization",
+      "implementation": 85,
+      "verified": 80,
+      "production": 50,
+      "status": "WORKING WITH LIMITATIONS",
+      "major_issues": "Admin clinical decisions; divergent patient rules; cross-patient refs"
+    },
+    {
+      "component": "AI & LLM integration",
+      "implementation": 85,
+      "verified": 55,
+      "production": 20,
+      "status": "PARTIAL",
+      "major_issues": "Drafts lose/corrupt content; 6/31 provider failures w/o backoff; PHI sent"
+    },
+    {
+      "component": "RAG pipeline",
+      "implementation": 85,
+      "verified": 65,
+      "production": 30,
+      "status": "WORKING WITH LIMITATIONS",
+      "major_issues": "No relevance threshold; knowledge not cited in drafts; CPU-bound"
+    },
+    {
+      "component": "Vector database (Qdrant)",
+      "implementation": 90,
+      "verified": 90,
+      "production": 50,
+      "status": "WORKING",
+      "major_issues": "JWT RBAC + API keys verified; tmpfs/test-only persistence; no backup/HA"
+    },
+    {
+      "component": "Search infrastructure (Elasticsearch)",
+      "implementation": 90,
+      "verified": 90,
+      "production": 50,
+      "status": "WORKING",
+      "major_issues": "Auth + least-privilege roles verified; single node; no snapshots"
+    },
+    {
+      "component": "Document processing",
+      "implementation": 45,
+      "verified": 40,
+      "production": 20,
+      "status": "PARTIAL",
+      "major_issues": "Markdown corpus only; uploads opaque; no PDF/OCR/VLM"
+    },
+    {
+      "component": "Core functionality (FR-001..008)",
+      "implementation": 81,
+      "verified": 62,
+      "production": 40,
+      "status": "PARTIAL",
+      "major_issues": "FR-004 broken; FR-006/FR-008 partial"
+    },
+    {
+      "component": "Testing",
+      "implementation": 75,
+      "verified": 60,
+      "production": 45,
+      "status": "PARTIAL",
+      "major_issues": "1,303 DB tests outside CI; no browser E2E; mocks hide contract drift"
+    },
+    {
+      "component": "Security",
+      "implementation": 70,
+      "verified": 65,
+      "production": 30,
+      "status": "PARTIAL",
+      "major_issues": "108 HIGH image advisories accepted; no TLS/MFA; audit gaps"
+    },
+    {
+      "component": "Performance",
+      "implementation": 60,
+      "verified": 50,
+      "production": 25,
+      "status": "PARTIAL",
+      "major_issues": "RAG 0.8 req/s; p95 12.6 s at 10 concurrent"
+    },
+    {
+      "component": "Code quality",
+      "implementation": 75,
+      "verified": 70,
+      "production": 50,
+      "status": "WORKING WITH LIMITATIONS",
+      "major_issues": "316 mypy errors; god classes; ruff clean; 73 tracked pylint debts"
+    },
+    {
+      "component": "DevOps",
+      "implementation": 65,
+      "verified": 55,
+      "production": 25,
+      "status": "PARTIAL",
+      "major_issues": "Strong CI; no deployment target, monitoring, alerting, DR automation"
+    },
+    {
+      "component": "Documentation",
+      "implementation": 70,
+      "verified": 40,
+      "production": 35,
+      "status": "PARTIAL",
+      "major_issues": "Very extensive but historical/contradictory; low verified accuracy"
+    }
+  ],
+  "confidence": "Medium"
+}

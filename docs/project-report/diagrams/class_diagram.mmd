@@ -1,0 +1,46 @@
+classDiagram
+  class GraphFactory {
+    +build(checkpointer)
+  }
+  class DocumentationService {
+    <<interface>>
+    +generate(state)
+  }
+  class DocumentationAgent {
+    +generate(state)
+  }
+  class LlmClient {
+    <<interface>>
+    +complete(request)
+  }
+  class OpenAICompatibleLlmClient {
+    +complete(request)
+  }
+  class FakeLlmClient {
+    +complete(request)
+  }
+  class WorkflowActionService {
+    +execute(workflow_id, payload)
+  }
+  class ActionDispatcher {
+    +dispatch(action_type, context)
+  }
+  class WorkflowActionHandler {
+    <<interface>>
+    +execute(context)
+  }
+  class LocalFileStorage {
+    +store(stream)
+  }
+  class FileStorage {
+    <<interface>>
+    +store(stream)
+  }
+  GraphFactory --> DocumentationService : composes
+  DocumentationService <|.. DocumentationAgent
+  DocumentationAgent --> LlmClient : uses
+  LlmClient <|.. OpenAICompatibleLlmClient
+  LlmClient <|.. FakeLlmClient
+  WorkflowActionService --> ActionDispatcher
+  ActionDispatcher --> WorkflowActionHandler
+  FileStorage <|.. LocalFileStorage

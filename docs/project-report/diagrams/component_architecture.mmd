@@ -1,0 +1,12 @@
+flowchart TD
+  N0["Endpoint and auth dependencies"]
+  N1["Application service"]
+  N2["Repository or bounded AI service"]
+  N3["SQLAlchemy or structured LLM adapter"]
+  N4["PostgreSQL or provider response"]
+  N5["Public schema / error handler"]
+  N0 -->|"actor / DTO"| N1
+  N1 -->|"authorize and validate"| N2
+  N2 -->|"typed operation"| N3
+  N3 -->|"bounded execution"| N4
+  N4 -->|"serialize / normalize"| N5

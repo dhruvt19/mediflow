@@ -211,6 +211,9 @@ class PreVisitSummaryPayload(BaseModel):
     facts: tuple[HistoricalFact, ...] = ()
     has_history: bool = False
     history_bounds: HistoryBounds
+    #: Generated narrative sentences withheld because the record does not
+    #: support them (AUD-010). Older summaries default to 0.
+    withheld_narrative_sentences: int = 0
 
 
 class PreVisitSummary(BaseModel):
@@ -230,6 +233,10 @@ class PreVisitSummary(BaseModel):
     version: int
     payload: PreVisitSummaryPayload
     prompt_version: str | None = None
+    #: AUD-051: which provider/model answered, and the prompt template's SHA-256.
+    llm_provider: str | None = None
+    llm_model: str | None = None
+    prompt_sha256: str | None = None
     assertion_lexicon_version: str | None = None
     correlation_id: str | None = None
     created_by_id: uuid.UUID

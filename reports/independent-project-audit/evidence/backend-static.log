@@ -1,0 +1,8 @@
+== ruff check ==
+EXIT=0
+== ruff format --check ==
+520 files already formatted
+EXIT=0
+== mypy (configured strict subset) ==
+Success: no issues found in 4 source files
+EXIT=0

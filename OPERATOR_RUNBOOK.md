@@ -151,4 +151,4 @@ binary in a minimal nonroot image with no shell or package manager; perform chan
 through a reviewed rebuild, rather than an interactive runtime package installation.
 Historical Stage 4 commands and results below retain their original scope.
 
-Fresh containers and dedicated storage are used for the Stage 4 checks. Historical synthetic E2E and guarded acceptance evidence are prerequisite evidence, not a claim that a new engineer completed this runbook. Final execution outcomes and any unverified clean-machine steps are recorded in `STAGE4_TEST_EXECUTION_REPORT.md`.
+Fresh containers and dedicated storage are used for the Stage 4 checks. Historical synthetic E2E and guarded acceptance evidence are prerequisite evidence, not a claim that a new engineer completed this runbook. Final execution outcomes and any unverified clean-machine steps are recorded in `docs/history/reports/STAGE4_TEST_EXECUTION_REPORT.md`.

@@ -6,12 +6,48 @@ import argparse
 import json
 import secrets
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 from sqlalchemy.engine import make_url
 
-from phase12_e2e.ephemeral_environment import PURPOSE, EphemeralEnvironment
+from phase12_e2e.ephemeral_environment import PURPOSE, ROOT, EphemeralEnvironment
+
+#: The DML-only login a production API must use (AUD-039).
+APP_ROLE = "mediflow_app"
+
+
+def run_deploy_steps(environment: EphemeralEnvironment, owner_url: str) -> str:
+    """Run the owner-side deploy steps a production API now requires.
+
+    In staging/production the API refuses to start as a superuser or table
+    owner (AUD-039) and no longer creates checkpoint tables itself (AUD-047),
+    so, as in a real deploy, the owner login creates the checkpoint tables
+    and the least-privilege login. Returns that login's generated password.
+    """
+    password = secrets.token_hex(32)
+    deploy_environment = dict(
+        environment.environment,
+        DATABASE_URL=owner_url,
+        MIGRATION_DATABASE_URL=owner_url,
+        MEDIFLOW_APP_DB_PASSWORD=password,
+    )
+    with (environment.evidence / "deploy-steps.log").open("w", encoding="utf-8") as log:
+        for command in (
+            ["app.db.setup_checkpoints"],
+            ["app.db.provision_roles", "--role", APP_ROLE],
+        ):
+            subprocess.run(
+                [sys.executable, "-m", *command],
+                cwd=ROOT,
+                env=deploy_environment,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                check=True,
+                timeout=180,
+            )
+    return password
 
 
 def verify(backend: str, frontend: str, evidence: Path) -> None:
@@ -34,14 +70,26 @@ def verify(backend: str, frontend: str, evidence: Path) -> None:
             network,
         ).strip()
         environment.docker("network", "connect", network_id, environment.container_id)
+        # Application tables and the API's checkpoint tables both live in public.
+        owner_url = (
+            make_url(environment.environment["DATABASE_URL"])
+            .set(query={})
+            .render_as_string(hide_password=False)
+        )
+        app_password = run_deploy_steps(environment, owner_url)
         environment.environment.update(
             APP_ENV="production",
             TRAFFIC_CONTROLS_ENABLED="true",
             TRAFFIC_KEY_SECRET=secrets.token_hex(32),
             TRAFFIC_STORE_PATH="/var/lib/mediflow/traffic-control.sqlite3",
             FILE_STORAGE_ROOT="/var/lib/mediflow/files",
-            DATABASE_URL=make_url(environment.environment["DATABASE_URL"])
-            .set(host=environment.name, port=5432, query={})
+            DATABASE_URL=make_url(owner_url)
+            .set(
+                username=APP_ROLE,
+                password=app_password,
+                host=environment.name,
+                port=5432,
+            )
             .render_as_string(hide_password=False),
         )
         options = []
@@ -134,6 +182,7 @@ def verify(backend: str, frontend: str, evidence: Path) -> None:
                     "backend_image": backend,
                     "frontend_image": frontend,
                     "probes": results,
+                    "api_database_role": APP_ROLE,
                     "real_provider_calls": 0,
                     "provider_key_supplied": False,
                     "backend_network_internal": True,

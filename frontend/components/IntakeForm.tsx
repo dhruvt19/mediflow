@@ -53,6 +53,8 @@ export function IntakeForm({ encounterId, mode, intake }: IntakeFormProps) {
           })
         : await mutate(`/api/encounters/${encounterId}/intake-records/${intake?.id}`, "PATCH", {
             structured_fields: structuredFields,
+            // The version this edit was made against; a stale one is a 409 (AUD-050).
+            version: intake?.version,
           });
 
     if (result) {

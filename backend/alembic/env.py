@@ -18,7 +18,7 @@ import app.models  # noqa: F401
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
-from app.db.safety import ensure_unprotected_database
+from app.db.safety import ensure_unprotected_database, schema_change_url
 
 config = context.config
 
@@ -27,13 +27,29 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+
+def _schema_change_url(*, connect: bool) -> str:
+    """The owner URL for the database ``DATABASE_URL`` names (AUD-039).
+
+    Schema changes run with the owner credentials; the API's own login is
+    least-privilege and cannot run DDL. Before anything connects, a protected
+    target is refused first, so the refusal names the real reason; then a
+    ``MIGRATION_DATABASE_URL`` for any other database is refused. ``%`` is
+    escaped for the ConfigParser interpolation Alembic applies to options.
+    """
+
+    settings = get_settings()
+    if connect:
+        ensure_unprotected_database(settings.database_url, operation="run Alembic migrations")
+    url = schema_change_url(settings.database_url, settings.migration_database_url)
+    config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
+    return url
 
 
 def run_migrations_offline() -> None:
     """Run migrations without a live DB connection (generates raw SQL)."""
 
-    url = config.get_main_option("sqlalchemy.url")
+    url = _schema_change_url(connect=False)
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -48,9 +64,8 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     """Run migrations against a live database connection."""
 
-    ensure_unprotected_database(
-        config.get_main_option("sqlalchemy.url"), operation="run Alembic migrations"
-    )
+    url = _schema_change_url(connect=True)
+    ensure_unprotected_database(url, operation="run Alembic migrations")
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

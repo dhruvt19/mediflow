@@ -12,7 +12,8 @@ dependencies = [
     "uvicorn[standard]>=0.54,<0.55",
     "sqlalchemy>=2.0,<2.1",
     "alembic>=1.13,<1.14",
-    "psycopg[binary]>=3.2,<3.3",
+    # 3.3 bundles OpenSSL 3.5.9 (3.2.13 bundled 3.5.4) - AUD-036.
+    "psycopg[binary]>=3.3.9,<3.4",
     "pydantic>=2.7,<3.0",
     "pydantic[email]>=2.7,<3.0",
     "pydantic-settings>=2.3,<3.0",
@@ -36,6 +37,10 @@ dependencies = [
     # Uvicorn and SSE updates remove the old security-patch constraints.
     "mcp>=1.30,<2.0",
     "sse-starlette>=3.6,<3.7",
+    # --- AUD-028: OpenTelemetry traces over OTLP/HTTP (API already a dependency) ---
+    "opentelemetry-api>=1.45,<1.46",
+    "opentelemetry-sdk>=1.45,<1.46",
+    "opentelemetry-exporter-otlp-proto-http>=1.45,<1.46",
 ]
 
 [project.optional-dependencies]
@@ -136,15 +141,13 @@ score = true
 [tool.pylint.format]
 max-line-length = 100
 
-# Initial strict boundary: provider DTOs and vendor-independent RAG contracts.
-# Expand this set with reviewed fixes; do not hide errors in imported modules.
+# Strict typing for the whole application package (AUD-034). Fix errors with
+# real annotations; an unavoidable ignore names its error code and a reason.
 [tool.mypy]
 python_version = "3.12"
 strict = true
 follow_imports = "normal"
-files = [
-    "app/llm/types.py",
-    "app/rag/models.py",
-    "app/rag/contracts.py",
-    "app/rag/infrastructure/health.py",
-]
+files = ["app"]
+# SQLAlchemy's ``DDL`` construct has no annotations; calling it is the only
+# untyped call the models make (immutability triggers, the btree_gist DDL).
+untyped_calls_exclude = ["sqlalchemy.sql.ddl"]

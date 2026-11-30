@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Protocol
 
 from app.rag.filters import filters_from_mapping
-from app.rag.models import RetrievalResult, RetrievalStrategy
+from app.rag.models import BackendHealth, RetrievalResult, RetrievalStrategy
 from app.rag.runtime import RagRuntime
 
 
@@ -46,5 +46,5 @@ class KnowledgeRetrievalApplicationService:
             candidate_k=candidate_k,
         )
 
-    def health(self):
+    def health(self) -> tuple[BackendHealth, BackendHealth]:
         return self._runtime.health()

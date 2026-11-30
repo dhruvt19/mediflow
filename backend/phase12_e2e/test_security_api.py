@@ -276,30 +276,40 @@ def test_token_claim_validation(security_context: SecurityTestContext, claim: st
     )
 
 
+@pytest.mark.parametrize(
+    ("actor", "expected", "code"),
+    [(None, 401, "http_error"), ("doctor", 403, "permission_denied")],
+)
 def test_public_registration_does_not_grant_admin_privilege(
-    security_context: SecurityTestContext,
+    security_context: SecurityTestContext, actor: str | None, expected: int, code: str
 ) -> None:
+    # AUD-006: account creation requires an authenticated administrator.
     ctx = security_context
     from app.repositories.user_repository import UserRepository
 
     email = f"escalation-{uuid.uuid4().hex}@example.com"
     before = DatabaseSnapshot.capture(ctx.storage)
-    response = ctx.call(
-        "POST",
-        "/api/v1/auth/register",
-        actor=None,
-        payload={
-            "email": email,
-            "password": "Synthetic-escalation-only",
-            "full_name": "Synthetic",
-            "role": "admin",
-        },
-    )
-    assert response.status_code == 403 and response.json()["error_code"] == "permission_denied"
+    for role in ("admin", "doctor"):
+        response = ctx.call(
+            "POST",
+            "/api/v1/auth/register",
+            actor=actor,
+            payload={
+                "email": email,
+                "password": "Synthetic-escalation-only-1",
+                "full_name": "Synthetic",
+                "role": role,
+            },
+        )
+        assert response.status_code == expected and response.json()["error_code"] == code
     with SessionLocal() as session:
         assert UserRepository(session).get_by_email(email) is None
-    assert before.rows == DatabaseSnapshot.capture(ctx.storage).rows
-    ctx.record("RBAC", "anonymous admin registration denied; no persisted account", True)
+    if actor is None:
+        # A 403 may add an access-denial audit row (AUD-007); a 401 changes nothing.
+        assert before.rows == DatabaseSnapshot.capture(ctx.storage).rows
+    ctx.record(
+        "RBAC", f"{actor or 'anonymous'} account creation denied; no persisted account", True
+    )
 
 
 @pytest.mark.parametrize(

@@ -461,13 +461,20 @@ def test_24_baselines_are_not_modified_by_this_step() -> None:
     assert not baseline_path("mediflow_ai_eval", "1.2.0").exists()
 
 
+# These digests are of the committed bytes, which `.gitattributes` checks out
+# with LF on every OS. The earlier values hashed a stale CRLF working copy (the
+# CRLF digests Stage 0 recorded in docs/stage-0/baseline-manifest.json); the
+# content is unchanged - only line endings differ - and a fresh clone on any OS
+# produced the LF bytes, so those values passed only on that one checkout.
+
+
 def test_25_phase5_golden_dataset_is_unchanged() -> None:
     path = golden_dataset_path()
     before = path.read_bytes()
     import hashlib
 
     assert hashlib.sha256(before).hexdigest() == (
-        "4cdb4ae820bfd0031d883b2c1718d1d98a1830fce57dca7cf112ff92eb774cfe"
+        "675afccf9a2c58e6cd073f8358ba7f022c70cdf1714600e8a2969398dc706348"
     )
     from app.evaluation.datasets.golden import load_golden_retrieval_dataset
 
@@ -562,9 +569,9 @@ def test_conflicted_case_defers_and_discloses() -> None:
 
 def test_historical_dataset_versions_are_preserved_byte_for_byte() -> None:
     for version, digest in (
-        ("1.0.0", "c0ee93e095990b729f0a658675371293a10ddcce4e0be3f8bf2dae148229a399"),
-        ("1.1.0", "060d57afc01ff5455d95384af19116a73cef2ca8ebb4d8c287b516adb50319a4"),
-        ("1.2.0", "ed17df339d9bd8d5ed6f64c106f586782e6831f561ab24c529128a8d654f9929"),
+        ("1.0.0", "a2b54a082658d794ed96352b94d2caada80b0e74cd881c141576576c69de6e15"),
+        ("1.1.0", "9ed84d24ecb36aa0e9d10c19eeb908bbd6ff1e877688d2c8e2aaa80ee3e8b1bf"),
+        ("1.2.0", "7ae8dbb5ed54115f7f802406faa73a4c0f498d1771e3e494822e1d18c08f32bf"),
     ):
         path = dataset_path("mediflow_ai_eval", version)
         assert path.is_file()

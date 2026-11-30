@@ -1,0 +1,35 @@
+{
+  "ready_before": [
+    200,
+    "{\"database\":\"ready\",\"usage_controls\":\"ready\",\"enforcement_scope\":\"single_host\"}"
+  ],
+  "timeout_workflow": {
+    "status": 429,
+    "body": "{\"error_code\":\"usage_limit_exceeded\",\"message\":\"Usage limit reached. Try again in 60 seconds.\",\"correlation_id\":\"a4fc628f-5ff5-47ca-833b-93560dd35d61\",\"details\":null}"
+  },
+  "ready_after_timeout_main_instance": [
+    503,
+    "{\"error_code\":\"usage_controls_unavailable\",\"message\":\"Usage controls are unavailable. Try again later.\",\"correlation_id\":\"2ed1ff10-cd9b-4479-902b-8825fe6e3f6f\","
+  ],
+  "leases_after": [
+    {
+      "expires_utc_epoch": 1793781614,
+      "uncertain": true,
+      "expired": true
+    },
+    {
+      "expires_utc_epoch": 1793772877,
+      "uncertain": true,
+      "expired": true
+    },
+    {
+      "expires_utc_epoch": 1794982896,
+      "uncertain": true,
+      "expired": true
+    }
+  ],
+  "same_user_on_healthy_instance": {
+    "status": 429,
+    "body": "{\"error_code\":\"usage_limit_exceeded\",\"message\":\"Usage limit reached. Try again in 60 seconds.\",\"correlation_id\":\"5d278644-53e4-41d3-ab7f-8d931f3f6d9c\",\"details\":null}"
+  }
+}

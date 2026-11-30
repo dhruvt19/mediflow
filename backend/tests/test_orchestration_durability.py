@@ -134,7 +134,8 @@ def test_process_restart_durability_survives_full_runtime_teardown_and_rebuild(
         final_snapshot = rebuilt_runtime.get_state(workflow_id=workflow_id)
         assert final_snapshot.values["correlation_id"] == correlation_id
         assert final_snapshot.next == ()
-        assert final_snapshot.values["workflow_action_result"]["mock"] is True
+        # AUD-037: no mock node in the production graph.
+        assert final_snapshot.values["workflow_action_result"]["mock"] is False
         assert final_snapshot.values.get("clinical_document_id") == body["clinical_document_id"]
     finally:
         rebuilt_runtime.close()

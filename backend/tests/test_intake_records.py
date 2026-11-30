@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.models.user import User
 from tests.conftest import auth_header
-from tests.helpers import create_encounter, create_intake, create_patient
+from tests.helpers import create_encounter, create_intake, create_patient, current_version
 
 
 def _make_encounter(client: TestClient, admin_user: User, doctor_user: User) -> dict:
@@ -158,6 +158,7 @@ def test_unassigned_doctor_cannot_access_intake_idor(
 
     register_response = client.post(
         "/api/v1/auth/register",
+        headers=auth_header(admin_user),
         json={
             "email": f"doctor.b.{uuid.uuid4().hex[:8]}@mediflow.example.com",
             "password": "AnotherStrongPass1",
@@ -188,7 +189,14 @@ def test_admin_can_update_intake_record(
 
     response = client.patch(
         f"/api/v1/encounters/{encounter['id']}/intake-records/{intake['id']}",
-        json={"structured_fields": {"chief_complaint": "Updated complaint"}},
+        json={
+            **{"structured_fields": {"chief_complaint": "Updated complaint"}},
+            "version": current_version(
+                client,
+                f"/api/v1/encounters/{encounter['id']}/intake-records/{intake['id']}",
+                auth_header(admin_user),
+            ),
+        },
         headers=auth_header(admin_user),
     )
 
@@ -204,7 +212,14 @@ def test_doctor_cannot_update_intake_record(
 
     response = client.patch(
         f"/api/v1/encounters/{encounter['id']}/intake-records/{intake['id']}",
-        json={"structured_fields": {"chief_complaint": "Updated"}},
+        json={
+            **{"structured_fields": {"chief_complaint": "Updated"}},
+            "version": current_version(
+                client,
+                f"/api/v1/encounters/{encounter['id']}/intake-records/{intake['id']}",
+                auth_header(doctor_user),
+            ),
+        },
         headers=auth_header(doctor_user),
     )
 

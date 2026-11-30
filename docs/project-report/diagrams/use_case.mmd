@@ -1,0 +1,13 @@
+flowchart TD
+  N0["Administrator"]
+  N1["Manage patients, encounters, appointments"]
+  N2["Inspect audit and operational records"]
+  N3["Assigned doctor"]
+  N4["Author and review clinical documents"]
+  N5["Review summaries/proposals and create explicit local actions"]
+  N6["Record patient history extensions"]
+  N0 --> N1
+  N0 --> N2
+  N3 --> N4
+  N3 --> N5
+  N3 -->|"role and resource rules apply"| N6

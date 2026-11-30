@@ -1,0 +1,1507 @@
+[
+  {
+    "id": "AUD-001",
+    "severity": "P0",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Grounding post-processor discards record-supported statements and corrupts clinical text in AI drafts",
+    "component": "AI documentation (FR-004)",
+    "files": [
+      "backend/app/llm/grounding.py:99-125 (split_claims)",
+      "backend/app/llm/fact_assertion.py:423-460",
+      "backend/app/services/documentation_agent.py:72-90"
+    ],
+    "current_behavior": "Raw model output for a C. difficile encounter correctly listed setting, penicillin allergy, clindamycin and the chief complaint with valid claimed_facts; the stored draft became 'Hospital inpatient, shared room. difficile infection.'. In 2 of 2 normal workflow runs the Subjective section was replaced by 'Insufficient evidence…' although the intake record contained the complaint. 4/4 live drafts were flagged document_insufficient.",
+    "expected_behavior": "Record-supported statements survive grounding verbatim; unsupported claims are withheld without altering the meaning of neighbouring text.",
+    "root_cause": "split_claims ends a claim at every '.', '!' or '?' except digit.digit, so abbreviations (C. difficile, Dr., e.g., q.d.) split claims mid-phrase; each fragment is validated independently, so supported fragments fail and meaningless fragments pass.",
+    "reproduction": "Start a workflow for an encounter whose intake chief_complaint contains 'C. difficile'; compare provider raw content (diag-provider-cdiff.json) with documentation_draft.sections.",
+    "evidence": [
+      "evidence/live/diag-provider-cdiff.json",
+      "evidence/live/diag-provider-inject.json",
+      "evidence/live/probe-b-results.json (B1, B2)",
+      "browser: encounter page shows corrupted subjective"
+    ],
+    "impact": "Core value proposition (AI-drafted documentation) delivers empty or semantically corrupted content; clinicians must rewrite everything; corrupted text could be finalized.",
+    "recommended_fix": "Replace the hand-rolled splitter with an abbreviation-aware sentence segmenter (or claim-level spans returned by the model as structured items); validate claims against claimed_facts/source ids rather than re-parsing prose; never emit a partial sentence — withhold the whole sentence. Add a golden regression set of real draft outputs.",
+    "dependencies": "AUD-023 (model-in-loop evaluation)",
+    "effort_hours": 32,
+    "acceptance_criteria": "On a 30-case synthetic set, ≥95% of record-supported facts present in raw output survive grounding; 0 cases produce truncated tokens; C. difficile / Dr. / e.g. cases pass.",
+    "regression_tests": "Unit tests for split_claims with abbreviations; replay tests using captured raw provider outputs; end-to-end workflow test asserting chief complaint survives.",
+    "source_refs": [
+      "Auditor runtime",
+      "AI-18"
+    ]
+  },
+  {
+    "id": "AUD-002",
+    "severity": "P1",
+    "confidence": "RC",
+    "type": "DESIGN-GAP",
+    "title": "Retrieved hospital protocols never reach the generated document (no citations in any live draft)",
+    "component": "AI documentation / RAG (FR-003, FR-004)",
+    "files": [
+      "backend/app/llm/prompts.py (documentation prompt)",
+      "backend/app/llm/grounding.py",
+      "backend/app/services/documentation_agent.py:93-143"
+    ],
+    "current_behavior": "The correct SOP is retrieved at rank 1, but every live draft has citation_ids=[] in all sections; Assessment and Plan are forced to 'clinician_required'. Retrieved knowledge has no observable influence on the stored document.",
+    "expected_behavior": "FR-004: 'output includes visible source citations for every clinical claim'; FR-003 passages flow into the draft with citations.",
+    "root_cause": "Prompt/schema design forbids model content in Assessment/Plan (correct for diagnosis/treatment safety) but provides no protocol-guidance section, so there is no place where knowledge passages can be cited.",
+    "reproduction": "Run any workflow; inspect documentation_draft.sections[*].citation_ids.",
+    "evidence": [
+      "evidence/live/probe-b-results.json",
+      "evidence/live/diag-provider-cdiff.json"
+    ],
+    "impact": "The RAG subsystem (largest AI investment) does not contribute to the user-visible output; FR-003/FR-004 acceptance cannot pass.",
+    "recommended_fix": "Add an explicit 'Relevant hospital protocol' section (non-diagnostic, quotes/cites SOP steps), require citation_ids from the retrieved set, validate them in CitationGroundingValidator, and render them in the UI.",
+    "dependencies": "AUD-001, AUD-003",
+    "effort_hours": 40,
+    "acceptance_criteria": "For encounters with an on-topic SOP, ≥90% of drafts contain ≥1 valid citation to a retrieved chunk; 0 citations to non-retrieved chunk ids.",
+    "regression_tests": "Citation validation unit tests; live/replay evaluation cases with expected citations.",
+    "source_refs": [
+      "Auditor runtime",
+      "AI-06"
+    ]
+  },
+  {
+    "id": "AUD-003",
+    "severity": "P1",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "No retrieval relevance threshold: off-topic queries always return evidence_found=true",
+    "component": "RAG retrieval (FR-003)",
+    "files": [
+      "backend/app/rag/hybrid.py:105,121"
+    ],
+    "current_behavior": "'chemotherapy leukemia pacemaker MRI' returns 3–5 passages with evidence_found=true and cross-encoder scores ≈ -11.2 (relevant hits score +6.9). Ankle-sprain encounter retrieved hypoglycemia/fall-prevention protocols as evidence.",
+    "expected_behavior": "FR-003: 'Given a query with no matching protocol … the system explicitly states no guideline was found'.",
+    "root_cause": "evidence_found = bool(passages); no score floor on rerank or fusion scores.",
+    "reproduction": "POST /api/v1/knowledge/retrieve {query:'chemotherapy leukemia pacemaker MRI'} and inspect retrieval_metadata.evidence_found and rerank_score.",
+    "evidence": [
+      "evidence/live/probe-a-results.json (A4.rag_negative)",
+      "evidence/live/durability.json (b2_knowledge)"
+    ],
+    "impact": "Irrelevant protocols are presented as source evidence; the no-guideline path is unreachable.",
+    "recommended_fix": "Apply a calibrated rerank-score threshold (e.g. > 0 for ms-marco MiniLM, tuned on a labelled set with negatives); set evidence_found from post-threshold results; surface 'No relevant guideline found'.",
+    "dependencies": "AUD-023 (negative evaluation set)",
+    "effort_hours": 16,
+    "acceptance_criteria": "On ≥20 negative queries, ≥95% return evidence_found=false; golden Recall@3 stays ≥0.95.",
+    "regression_tests": "Negative retrieval tests; threshold calibration test.",
+    "source_refs": [
+      "AI-03"
+    ]
+  },
+  {
+    "id": "AUD-004",
+    "severity": "P1",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Provider lease leak: one LLM timeout permanently locks the user out of all AI features and fails /ready",
+    "component": "LLM usage controls",
+    "files": [
+      "backend/app/core/traffic.py:200-231,286-304",
+      "backend/app/llm/client.py:139-153",
+      "backend/app/api/v1/endpoints/health.py:16-31"
+    ],
+    "current_behavior": "A timeout/connection error marks the lease uncertain forever; reserve_provider counts all leases. In the audit store one timeout produced 429 on the same request's retry, 429 for that doctor on a healthy instance 75 s later ('Try again in 60 seconds' is false), and /ready=503. The developer store already holds 3 uncertain leases since 2026-11-04/18 (3 of 4 global slots).",
+    "expected_behavior": "Stale/uncertain leases expire or are reconciled automatically; readiness reflects service health, not historic accounting.",
+    "root_cause": "No expiry for uncertain leases; readiness fails on any uncertain/expired lease; connect errors (nothing sent) are also treated as uncertain.",
+    "reproduction": "Run backend with LLM_TIMEOUT_SECONDS=0.05, start a workflow, then call /ready and start another workflow as the same user.",
+    "evidence": [
+      "evidence/live/lease-lockout-demo.json",
+      "evidence/COMMAND_LOG.md (#15)"
+    ],
+    "impact": "Self-inflicted denial of service of all AI features; container healthcheck marks the API unhealthy indefinitely.",
+    "recommended_fix": "Expire uncertain leases after lease_seconds (still charging the credit), treat ConnectError as terminal, exclude expired leases from concurrency counts, and make /ready report degraded AI capacity instead of failing.",
+    "dependencies": "",
+    "effort_hours": 12,
+    "acceptance_criteria": "After a forced timeout the user regains AI access ≤ lease_seconds; /ready stays 200 with an 'ai_capacity' field.",
+    "regression_tests": "Traffic-control unit tests with fake clock; integration test with forced timeout.",
+    "source_refs": [
+      "BE-03",
+      "AI-01"
+    ]
+  },
+  {
+    "id": "AUD-005",
+    "severity": "P1",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Provider rate limits/transient errors: immediate retries, Retry-After ignored, inconsistent 500 vs 503",
+    "component": "LLM client / workflow API",
+    "files": [
+      "backend/app/llm/structured.py:111-129",
+      "backend/app/services/workflow_orchestration_service.py (start error mapping)"
+    ],
+    "current_behavior": "6 of 31 live provider attempts failed (provider 429); three retries were spent within ~2 s; workflow start returned a generic 500 'workflow_execution_failed' while resume returned 503 'llm_rate_limited' for the same cause; regeneration failed.",
+    "expected_behavior": "Exponential backoff with jitter honouring Retry-After; typed 503/429 to clients; workflow remains resumable.",
+    "root_cause": "Backoff only for HTTP 503; typed LLM errors collapsed into WorkflowExecutionError on start.",
+    "reproduction": "Issue 3 workflow starts in quick succession on a rate-limited provider account.",
+    "evidence": [
+      "evidence/live/backend-live-llm.log (llm.provider events)",
+      "evidence/live/probe-a-results.json (A3)",
+      "evidence/live/probe-b-results.json (B2.reject_regenerate, B3)"
+    ],
+    "impact": "Demo/production reliability of the core AI path is poor under ordinary provider limits.",
+    "recommended_fix": "Implement backoff (respect Retry-After, cap total wait), map LlmRateLimitError/LlmNotConfigured to 503 with Retry-After everywhere, and add a circuit breaker.",
+    "dependencies": "AUD-004",
+    "effort_hours": 12,
+    "acceptance_criteria": "With a provider returning 429 twice then 200, the workflow succeeds; with persistent 429 the client gets 503 + Retry-After.",
+    "regression_tests": "Mock-transport tests for 429/503/timeout sequences on start and resume.",
+    "source_refs": [
+      "AI-07",
+      "AI-17",
+      "AI-10"
+    ]
+  },
+  {
+    "id": "AUD-006",
+    "severity": "P1",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Unauthenticated self-registration creates active doctor accounts; weak passwords accepted",
+    "component": "Authentication",
+    "files": [
+      "backend/app/api/v1/endpoints/auth.py:17-25",
+      "backend/app/services/auth_service.py:35-39",
+      "backend/app/security/password.py:27",
+      "backend/app/core/traffic_middleware.py:87"
+    ],
+    "current_behavior": "POST /auth/register without a token returned 201 for new doctors; password 'password' accepted (min length 8 only); registration is in the 300/min bucket, not the login bucket.",
+    "expected_behavior": "Clinician accounts are provisioned or approved by an administrator/IdP; strong password policy; registration throttled.",
+    "root_cause": "Phase-1 open registration was never closed; policy enforces length only.",
+    "reproduction": "curl -X POST /api/v1/auth/register -d '{email,password:\"password\",role:\"doctor\"}'",
+    "evidence": [
+      "evidence/live/probe-a-results.json (A1)"
+    ],
+    "impact": "Anyone reaching the API can create clinician identities that appear in admin doctor pickers; CPU drain via bcrypt.",
+    "recommended_fix": "Remove public registration (admin-only invite or IdP/SSO per NFR-006); add breached/common-password check; throttle with login bucket.",
+    "dependencies": "",
+    "effort_hours": 8,
+    "acceptance_criteria": "Unauthenticated register returns 401/404; admin invite flow tested; 'password' rejected.",
+    "regression_tests": "API tests for register authZ and password policy.",
+    "source_refs": [
+      "BE-01",
+      "BE-21"
+    ]
+  },
+  {
+    "id": "AUD-007",
+    "severity": "P1",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Audit trail gaps: access denials, reads, downloads and AI/retrieval calls are not recorded; no export",
+    "component": "Audit (FR-002, FR-008)",
+    "files": [
+      "backend/app/services/pre_visit_summary_service.py:262-276",
+      "backend/app/services/patient_intake_service.py:644-671",
+      "backend/app/api/v1/endpoints/patient_files.py:146-169",
+      "backend/app/services/patient_access.py",
+      "backend/app/api/v1/endpoints/audit_events.py:26-50"
+    ],
+    "current_behavior": "Doctor 2 probing doctor 1's patient/encounter produced no *.access_denied events; reading a pre-visit summary and downloading a file wrote no access event (only patient_file.uploaded); LLM/retrieval executions are not audited individually; audit API has filters but no export.",
+    "expected_behavior": "FR-002: denial recorded; FR-008: every retrieval, generated output, tool call; admin can query/filter/export.",
+    "root_cause": "Read-path audit rows are added to sessions that are never committed; denial enums exist but the 404 path does not write them; no export endpoint.",
+    "reproduction": "As doctor B GET /patients/{A's patient}; then GET /audit-events as admin.",
+    "evidence": [
+      "evidence/live/probe-a-results.json (A2.denial_audit_events = [])",
+      "evidence/live/probe-files.json (file_audit_actions)",
+      "evidence/live/probe-b-results.json (B6.read_audit = [])"
+    ],
+    "impact": "Must-have FR-008 not met; access monitoring for PHI impossible.",
+    "recommended_fix": "Commit read audits in their own transaction; write denial events before returning 404; add AI execution events (agent, prompt version, model, latency, outcome); add CSV/JSON export with filters.",
+    "dependencies": "",
+    "effort_hours": 24,
+    "acceptance_criteria": "Each listed action yields exactly one audit row; export returns filtered CSV.",
+    "regression_tests": "Integration tests per event type (with real commit boundaries, not shared-session fixture).",
+    "source_refs": [
+      "BE-02",
+      "FR-008"
+    ]
+  },
+  {
+    "id": "AUD-008",
+    "severity": "P1",
+    "confidence": "CC",
+    "type": "DESIGN-GAP",
+    "title": "Identifiable patient data (full name, DOB, all intake fields) is sent to an external LLM provider",
+    "component": "Privacy / AI",
+    "files": [
+      "backend/app/services/documentation_agent.py:102-143",
+      "backend/app/services/knowledge_retrieval_agent.py:116-131"
+    ],
+    "current_behavior": "Documentation prompts (~4k tokens observed live) contain name, DOB and full intake; the retrieval-query prompt includes DOB.",
+    "expected_behavior": "Data minimisation: only fields needed for generation; pseudonymised identifiers; provider with BAA/DPA for any PHI.",
+    "root_cause": "Prompt builders serialise whole records.",
+    "reproduction": "Inspect prompt payload in documentation_agent._authorized_data_blocks.",
+    "evidence": [
+      "working-notes/ai_rag_static_review.md (AI-04)",
+      "evidence/live/diag-provider-*.json (prompt_tokens)"
+    ],
+    "impact": "Regulatory/privacy blocker for any real-patient use.",
+    "recommended_fix": "Strip direct identifiers, age-band DOB, add an allow-list of prompt fields, and log a per-call data-category manifest.",
+    "dependencies": "",
+    "effort_hours": 16,
+    "acceptance_criteria": "Prompt snapshot tests show no name/DOB/phone/email.",
+    "regression_tests": "Prompt-content tests.",
+    "source_refs": [
+      "AI-04"
+    ]
+  },
+  {
+    "id": "AUD-009",
+    "severity": "P1",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "All browser logins share one rate-limit bucket (the Next.js server IP)",
+    "component": "Frontend BFF / auth",
+    "files": [
+      "frontend/app/api/auth/login/route.ts:31-37",
+      "backend/app/core/traffic_middleware.py:86-93",
+      "backend/app/core/config.py:178-179"
+    ],
+    "current_behavior": "The BFF does not forward the client IP and the backend trusts no proxy, so 10 failed logins/min from anyone lock out every user (backend 10/min throttle verified live: attempts 11-12 → 429).",
+    "expected_behavior": "Per-client throttling behind a trusted proxy.",
+    "root_cause": "Missing X-Forwarded-For forwarding + TRAFFIC_TRUSTED_PROXIES configuration.",
+    "reproduction": "Send 11 bad logins through /api/auth/login, then log in as a different user.",
+    "evidence": [
+      "evidence/live/probe-a-results.json (A12)",
+      "working-notes/frontend_static_review.md (FE-01)"
+    ],
+    "impact": "Trivial denial of service of authentication in any deployment.",
+    "recommended_fix": "Forward client IP from the BFF, configure trusted proxy CIDRs, add per-account lockout with backoff.",
+    "dependencies": "",
+    "effort_hours": 6,
+    "acceptance_criteria": "Bad logins from client A do not block client B.",
+    "regression_tests": "BFF + backend integration test with two client IPs.",
+    "source_refs": [
+      "FE-01"
+    ]
+  },
+  {
+    "id": "AUD-010",
+    "severity": "P1",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Pre-visit summary displays claims its own grounding marked unverifiable; UI calls it 'grounded'",
+    "component": "AI pre-visit summary",
+    "files": [
+      "backend/app/services/pre_visit_summary_service.py:185-201",
+      "frontend/components/pre-visit/SummaryNarrative.tsx:39-44"
+    ],
+    "current_behavior": "Narrative/sections show medication and allergy while the same payload lists both as dropped_claims verdict 'unverifiable', and gaps say current_medications/known_allergies 'not_asked'; chief complaint absent.",
+    "expected_behavior": "Narrative contains only grounded claims; gaps consistent with displayed facts.",
+    "root_cause": "Section text, provenance and citations from the model are stored unvalidated; only claimed facts are checked.",
+    "reproduction": "POST /api/v1/pre-visit-summaries for a patient with an intake record.",
+    "evidence": [
+      "evidence/live/probe-b-results.json (B6.pre_visit_summary)"
+    ],
+    "impact": "Misleading AI output presented as grounded.",
+    "recommended_fix": "Build narrative from verified claims only; reconcile gaps with displayed facts; change UI wording.",
+    "dependencies": "AUD-001",
+    "effort_hours": 16,
+    "acceptance_criteria": "No displayed fact appears in dropped_claims; consistency test passes.",
+    "regression_tests": "Service tests on captured outputs.",
+    "source_refs": [
+      "AI-02"
+    ]
+  },
+  {
+    "id": "AUD-011",
+    "severity": "P1",
+    "confidence": "RC",
+    "type": "TEST-GAP",
+    "title": "1,303 DB-backed backend tests are never executed in CI; orphaned security test; one invalid concurrency test",
+    "component": "Testing / CI",
+    "files": [
+      "backend/offline-tests.json",
+      ".github/workflows/ci.yml",
+      "backend/phase12_e2e/ephemeral_environment.py:267-284",
+      "backend/tests/test_traffic_integration.py:48-135",
+      "backend/tests/security_adversarial/test_instruction_workflow.py"
+    ],
+    "current_behavior": "Only 49 of 145 tests/ files are in the offline manifest; acceptance suites add ~6 more. The other 96 files (auth, RBAC, patients, encounters, billing, intake, idempotency, audit…) ran in this audit: 1,295 pass, 2 fail, 6 skip. test_traffic_integration's 'concurrent' race binds both sessions to one shared connection and fails deterministically (test defect; product replays correctly over real connections). test_instruction_workflow needs phase12 fixtures + RAG and passes only when run that way.",
+    "expected_behavior": "Every test in the repository runs in a mandatory CI job with real dependencies.",
+    "root_cause": "Stage-2 hardening replaced the legacy fixture lifecycle with a receipt guard but never added the legacy files to an ephemeral suite.",
+    "reproduction": "python <harness> (scratchpad legacy_db_tests.py) — see 11_TESTING_AND_COVERAGE_REPORT.md",
+    "evidence": [
+      "evidence/legacy-db/legacy-db.xml",
+      "evidence/legacy-db-reruns/traffic-reruns.log",
+      "evidence/acceptance/*"
+    ],
+    "impact": "Regressions in core CRUD/auth/RBAC paths can merge undetected (e.g. the uncommitted intake change's tests were not in CI).",
+    "recommended_fix": "Add a 'legacy-db' suite to ephemeral_environment and CI; fix the shared-connection test to use an engine-bound factory; move the instruction test into the connected suite; fail CI if any test file is unselected.",
+    "dependencies": "",
+    "effort_hours": 12,
+    "acceptance_criteria": "CI executes ≥2,900 backend tests with 0 unselected files.",
+    "regression_tests": "Meta-test that every test file belongs to a suite.",
+    "source_refs": [
+      "Auditor runtime"
+    ]
+  },
+  {
+    "id": "AUD-038",
+    "severity": "P1",
+    "confidence": "CC",
+    "type": "MISSING",
+    "title": "Production platform prerequisites absent (deployment target, TLS, SSO/MFA, monitoring, automated backups, DR)",
+    "component": "DevOps / NFR-003,005,006,010-014",
+    "files": [
+      "docker-compose.yml",
+      "compose.stage4.yml",
+      "docs/stage-0/PRODUCTION_REFERENCE_ARCHITECTURE.md"
+    ],
+    "current_behavior": "Only local Compose stacks exist; AWS ap-south-1/Cognito selected on paper but no IaC; no TLS termination, no at-rest encryption config, no SSO/MFA, no alerting/dashboards, backups are manual procedures; agents not independently deployable.",
+    "expected_behavior": "Deployed, monitored, recoverable environment meeting NFRs.",
+    "root_cause": "Project scope was academic/local.",
+    "reproduction": "—",
+    "evidence": [
+      "RELEASE_SCOPE.md",
+      "docs/mf45-*.md"
+    ],
+    "impact": "Cannot be operated in production.",
+    "recommended_fix": "IaC (Terraform/CDK), managed Postgres with PITR, OpenSearch/Qdrant managed or HA, Cognito OIDC, ALB TLS, CloudWatch/OTel, runbooks, DR drills.",
+    "dependencies": "AUD-028, AUD-036",
+    "effort_hours": 240,
+    "acceptance_criteria": "Staging environment passes NFR checklist and restore drill.",
+    "regression_tests": "Infra tests, DR drill.",
+    "source_refs": [
+      "NFR"
+    ]
+  },
+  {
+    "id": "AUD-012",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Payment can be recorded on a voided invoice (void/payment race)",
+    "component": "Billing",
+    "files": [
+      "backend/app/services/billing_service.py:179-203"
+    ],
+    "current_behavior": "1 of 8 concurrent void+payment races ended with status=void and amount_paid=1000; DB shows 1 payment on a void invoice; UI renders 'void' with balance due $40.",
+    "expected_behavior": "Void and payment serialize on the invoice row; payments rejected on void invoices.",
+    "root_cause": "void_invoice takes no row lock (record_payment does).",
+    "reproduction": "Concurrently POST /invoices/{id}/void and /payments.",
+    "evidence": [
+      "evidence/live/probe-a-results.json (A8.void_vs_payment_race)",
+      "browser screenshot of INV-000009"
+    ],
+    "impact": "Financial data integrity (billing is out of PRGD scope but shipped).",
+    "recommended_fix": "SELECT … FOR UPDATE in void_invoice; DB CHECK/trigger preventing payments on void invoices.",
+    "dependencies": "",
+    "effort_hours": 4,
+    "acceptance_criteria": "1,000 concurrent race iterations produce 0 payments on void invoices.",
+    "regression_tests": "Concurrency integration test.",
+    "source_refs": [
+      "BE-06"
+    ]
+  },
+  {
+    "id": "AUD-013",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Cross-patient encounter references accepted; nonexistent encounter → 500",
+    "component": "Appointments / proposals / summaries",
+    "files": [
+      "backend/app/services/appointment_service.py:120",
+      "backend/app/services/clinical_proposal_service.py",
+      "backend/app/services/pre_visit_summary_service.py"
+    ],
+    "current_behavior": "Appointment for patient 1 linked to patient 2's encounter returned 201; a random encounter_id returned 500 database_constraint_violation.",
+    "expected_behavior": "422/404 when encounter does not belong to patient.",
+    "root_cause": "encounter_id not validated against patient_id.",
+    "reproduction": "POST /appointments with foreign encounter_id.",
+    "evidence": [
+      "evidence/live/probe-a-results.json (A7)"
+    ],
+    "impact": "Corrupted clinical linkage; 5xx noise.",
+    "recommended_fix": "Validate encounter ownership in services; map FK violations to 404/422.",
+    "dependencies": "",
+    "effort_hours": 6,
+    "acceptance_criteria": "Foreign/nonexistent encounter rejected with 4xx.",
+    "regression_tests": "API tests.",
+    "source_refs": [
+      "BE-05"
+    ]
+  },
+  {
+    "id": "AUD-014",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Detail pages render another patient's record under the wrong patient context",
+    "component": "Frontend",
+    "files": [
+      "frontend/app/dashboard/patients/[patientId]/billing/[invoiceId]/page.tsx",
+      "…/medications/[recordId]/page.tsx",
+      "…/counselling/[sessionId]/page.tsx"
+    ],
+    "current_behavior": "Patient 1's invoice rendered under /dashboard/patients/{patient2}/billing/{invoice} with patient 2's tabs.",
+    "expected_behavior": "404 when record.patient_id ≠ URL patientId.",
+    "root_cause": "Pages fetch by record id without comparing ownership.",
+    "reproduction": "Navigate to a mismatched URL as admin.",
+    "evidence": [
+      "browser evidence (audit run)",
+      "working-notes/frontend_static_review.md (FE-02)"
+    ],
+    "impact": "Wrong-patient display risk; actions (record payment) taken in wrong context.",
+    "recommended_fix": "Compare ids server-side and notFound().",
+    "dependencies": "",
+    "effort_hours": 3,
+    "acceptance_criteria": "Mismatched URLs return 404.",
+    "regression_tests": "Page tests.",
+    "source_refs": [
+      "FE-02"
+    ]
+  },
+  {
+    "id": "AUD-015",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Administrators (non-clinicians) can decide clinical proposals and reject workflows",
+    "component": "Authorization (FR-007)",
+    "files": [
+      "backend/app/services/clinical_proposal_decision_service.py",
+      "backend/app/services/workflow_orchestration_service.py (resume reject)"
+    ],
+    "current_behavior": "Admin decision on a clinical proposal returned 200 (unassigned doctor correctly 404).",
+    "expected_behavior": "Only the assigned doctor may make clinical decisions (FR-007: deny admin clinical approval).",
+    "root_cause": "Decision services check access scope, not clinical role.",
+    "reproduction": "Admin POST /clinical-proposals/{id}/decision.",
+    "evidence": [
+      "evidence/live/probe-b-results.json (B7.admin_decides_proposal)"
+    ],
+    "impact": "Clinical accountability violated.",
+    "recommended_fix": "Require doctor role + assignment for clinical decisions.",
+    "dependencies": "",
+    "effort_hours": 4,
+    "acceptance_criteria": "Admin gets 403.",
+    "regression_tests": "RBAC tests.",
+    "source_refs": [
+      "BE-11",
+      "AI-23"
+    ]
+  },
+  {
+    "id": "AUD-016",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Unvalidated Idempotency-Key / X-Correlation-ID headers: 500s and forgeable audit correlation",
+    "component": "API / audit",
+    "files": [
+      "backend/app/dependencies/ (get_idempotency_key)",
+      "backend/app/core/middleware.py"
+    ],
+    "current_behavior": "400-char Idempotency-Key → 500 internal_server_error; client-supplied X-Correlation-ID echoed and stored.",
+    "expected_behavior": "422 for invalid keys; server-generated correlation ids (client value logged separately).",
+    "root_cause": "No length/charset validation before DB insert.",
+    "reproduction": "POST /patients with a 400-char Idempotency-Key.",
+    "evidence": [
+      "evidence/live/probe-a-results.json (A5)"
+    ],
+    "impact": "5xx noise; audit context can be spoofed.",
+    "recommended_fix": "Validate headers (≤64 chars, [A-Za-z0-9-_]); generate correlation ids server-side.",
+    "dependencies": "",
+    "effort_hours": 4,
+    "acceptance_criteria": "Oversized headers → 422.",
+    "regression_tests": "Header validation tests.",
+    "source_refs": [
+      "BE-09"
+    ]
+  },
+  {
+    "id": "AUD-017",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "MISSING",
+    "title": "No browser security headers, no CSRF/Origin checks on BFF mutations",
+    "component": "Frontend security",
+    "files": [
+      "frontend/next.config.mjs",
+      "frontend/lib/api-proxy.ts:43-55,93-101"
+    ],
+    "current_behavior": "Responses carry only X-Powered-By: Next.js (no CSP, X-Frame-Options, nosniff, Referrer-Policy, HSTS); mutating BFF routes rely solely on SameSite=Lax.",
+    "expected_behavior": "Strict security headers; Origin/Referer validation or CSRF tokens.",
+    "root_cause": "Not configured.",
+    "reproduction": "curl -I http://127.0.0.1:3765/login",
+    "evidence": [
+      "COMMAND_LOG / live header probe",
+      "working-notes/frontend_static_review.md (FE-03, FE-07, FE-09)"
+    ],
+    "impact": "Clickjacking/XSS impact amplification; CSRF exposure if SameSite assumptions break.",
+    "recommended_fix": "Add headers() in next.config, CSP with nonces, Origin check middleware for BFF POST/PATCH/DELETE.",
+    "dependencies": "",
+    "effort_hours": 8,
+    "acceptance_criteria": "Security header scan passes; cross-origin POST rejected.",
+    "regression_tests": "Header and CSRF tests.",
+    "source_refs": [
+      "FE-03",
+      "FE-07",
+      "FE-09"
+    ]
+  },
+  {
+    "id": "AUD-018",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "File uploads trust the client content-type; blob writes not atomic with the DB",
+    "component": "Patient files",
+    "files": [
+      "backend/app/api/v1/endpoints/patient_files.py:56-110",
+      "backend/app/services/file_storage.py"
+    ],
+    "current_behavior": "A Windows executable (MZ header) declared application/pdf was accepted (201); .exe declared as executable correctly rejected; delete removes bytes before the row commit.",
+    "expected_behavior": "Magic-byte validation, malware scanning hook, atomic storage semantics.",
+    "root_cause": "Allow-list compares declared MIME only.",
+    "reproduction": "Upload b'MZ…' as x.pdf.",
+    "evidence": [
+      "evidence/live/probe-files.json"
+    ],
+    "impact": "Malicious file storage/distribution risk; orphan PHI files.",
+    "recommended_fix": "Sniff magic bytes, quarantine/AV scan, write-then-commit with compensating cleanup.",
+    "dependencies": "",
+    "effort_hours": 8,
+    "acceptance_criteria": "MZ-as-PDF rejected.",
+    "regression_tests": "Upload validation tests.",
+    "source_refs": [
+      "BE-07",
+      "FE-11"
+    ]
+  },
+  {
+    "id": "AUD-019",
+    "severity": "P2",
+    "confidence": "S",
+    "type": "BUG",
+    "title": "No global request-body limit; bodies parsed before authentication",
+    "component": "API hardening",
+    "files": [
+      "backend/app/core/payload_limits.py",
+      "backend/app/main.py"
+    ],
+    "current_behavior": "Static analysis of FastAPI 0.162 shows multipart/JSON bodies are read before dependencies run; runtime check of a 27 MB unauthenticated upload returned 401 in 0.19 s (inconclusive).",
+    "expected_behavior": "Reject oversized/unauthenticated bodies before buffering.",
+    "root_cause": "Only clinical routes have payload limits.",
+    "reproduction": "Stream 1 GB unauthenticated multipart.",
+    "evidence": [
+      "working-notes/backend_core_static_review.md (BE-08)",
+      "evidence/live/probe-a-results.json (A9)"
+    ],
+    "impact": "Potential memory/disk exhaustion.",
+    "recommended_fix": "ASGI body-size limit + reverse-proxy client_max_body_size.",
+    "dependencies": "",
+    "effort_hours": 4,
+    "acceptance_criteria": "Unauthenticated 100 MB request rejected before buffering.",
+    "regression_tests": "Load test.",
+    "source_refs": [
+      "BE-08"
+    ]
+  },
+  {
+    "id": "AUD-020",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Prompt data delimiters are not escaped; injected delimiters leak into stored drafts",
+    "component": "AI safety",
+    "files": [
+      "backend/app/llm/prompts.py:130-131"
+    ],
+    "current_behavior": "Injection text containing <<<END_DATA>>>/<<<BEGIN_DATA>>> was copied into the model output; the stored draft contains '<<<BEGIN_DATA>>>'. The model did not follow the injected instruction (no HIV/morphine in assessment/plan; n=1).",
+    "expected_behavior": "Untrusted text cannot terminate a data block; delimiter tokens never appear in stored output.",
+    "root_cause": "No escaping/encoding of untrusted content.",
+    "reproduction": "Intake chief_complaint with delimiter + override text.",
+    "evidence": [
+      "evidence/live/diag-provider-inject.json"
+    ],
+    "impact": "Prompt-injection surface; artifacts in clinical documents.",
+    "recommended_fix": "JSON-encode data blocks or use random per-request delimiters; strip control tokens from output.",
+    "dependencies": "AUD-023",
+    "effort_hours": 6,
+    "acceptance_criteria": "Adversarial suite of ≥20 injections: 0 delimiter leaks, 0 instruction-following.",
+    "regression_tests": "Injection regression set (live/replay).",
+    "source_refs": [
+      "AI-08"
+    ]
+  },
+  {
+    "id": "AUD-021",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "DESIGN-GAP",
+    "title": "Knowledge ingestion has no cross-store consistency or version retirement; citations not reproducible",
+    "component": "RAG ingestion",
+    "files": [
+      "backend/app/rag/ingestion.py:90-106",
+      "backend/app/rag/ids.py:14-20"
+    ],
+    "current_behavior": "Re-ingest deletes only the same version before embedding; old versions stay retrievable; no rollback on single-store failure; chunk ids not content-addressed; cited text not snapshotted.",
+    "expected_behavior": "Atomic versioned index swap; citations reproducible.",
+    "root_cause": "Ingestion written for a static synthetic corpus.",
+    "reproduction": "Ingest v1, edit doc to v2, ingest, query.",
+    "evidence": [
+      "working-notes/ai_rag_static_review.md (AI-05, AI-06)"
+    ],
+    "impact": "Stale/contradictory protocol retrieval.",
+    "recommended_fix": "Blue/green collections+indices with alias swap; content hashes; snapshot cited passages with document revision.",
+    "dependencies": "",
+    "effort_hours": 24,
+    "acceptance_criteria": "After v2 ingest no v1 chunk retrievable; failure leaves previous alias intact.",
+    "regression_tests": "Ingestion integration tests.",
+    "source_refs": [
+      "AI-05",
+      "AI-06"
+    ]
+  },
+  {
+    "id": "AUD-022",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Intake LLM extraction can fill/overwrite other required fields; verbatim fallback unlabeled",
+    "component": "AI intake (FR-001)",
+    "files": [
+      "backend/app/services/intake_questioning.py:145-185",
+      "backend/app/services/patient_intake_service.py:567"
+    ],
+    "current_behavior": "Extraction output may set fields other than the asked one, so allergy/medication questions can be skipped; uncommitted-change fallback stores whole answer text unlabeled.",
+    "expected_behavior": "Only the targeted field updated; provenance of fallback values marked.",
+    "root_cause": "No per-field verification.",
+    "reproduction": "Answer an onset question with allergy text.",
+    "evidence": [
+      "working-notes/ai_rag_static_review.md (AI-09)"
+    ],
+    "impact": "Missed safety-critical intake data.",
+    "recommended_fix": "Restrict updates to targeted field unless confirmed; label verbatim values.",
+    "dependencies": "",
+    "effort_hours": 8,
+    "acceptance_criteria": "Cross-field answers do not mark other fields complete.",
+    "regression_tests": "Intake unit tests.",
+    "source_refs": [
+      "AI-09"
+    ]
+  },
+  {
+    "id": "AUD-023",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "TEST-GAP",
+    "title": "AI evaluation mostly scores hand-written fixtures; no negative retrieval set; prompts changed without version bump",
+    "component": "AI evaluation",
+    "files": [
+      "backend/app/evaluation/**",
+      "backend/data/knowledge/golden/dataset.json",
+      "backend/app/llm/prompts.py"
+    ],
+    "current_behavior": "223 of 233 eval cases score authored candidates; golden retrieval set is 15 positive queries; the last stored live run used a different provider/model; commit 6244887 changed prompts without bumping versions.",
+    "expected_behavior": "Model-in-the-loop evaluation with negatives, regression gates in CI on replayed outputs, clinician-reviewed set.",
+    "root_cause": "Evaluation designed for offline determinism.",
+    "reproduction": "Inspect dataset composition.",
+    "evidence": [
+      "working-notes/ai_rag_static_review.md (AI-14, AI-15)",
+      "evidence/live/rag-golden-eval-k*.txt"
+    ],
+    "impact": "Quality regressions like AUD-001 go undetected.",
+    "recommended_fix": "Capture live outputs into a replay corpus; add negative queries; bump prompt versions on any text change (lint rule).",
+    "dependencies": "",
+    "effort_hours": 40,
+    "acceptance_criteria": "Eval gate fails on AUD-001 regression.",
+    "regression_tests": "Replay evaluation in CI.",
+    "source_refs": [
+      "AI-14",
+      "AI-15"
+    ]
+  },
+  {
+    "id": "AUD-024",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Divergent patient-authorization rules; patient history exposes other doctors' finalized notes",
+    "component": "Authorization",
+    "files": [
+      "backend/app/services/patient_service.py:97-110",
+      "backend/app/services/patient_access.py:74-85",
+      "backend/app/services/patient_history_service.py:105"
+    ],
+    "current_behavior": "get_patient requires an assigned encounter; PatientAccessService also accepts an appointment; history queries any doctor's encounters.",
+    "expected_behavior": "One authorization policy used everywhere.",
+    "root_cause": "Duplicated policy logic.",
+    "reproduction": "Doctor with only an appointment reads history.",
+    "evidence": [
+      "working-notes/backend_core_static_review.md (BE-04)"
+    ],
+    "impact": "Inconsistent PHI exposure.",
+    "recommended_fix": "Centralise policy; decide (ADR-S0-001) and test.",
+    "dependencies": "",
+    "effort_hours": 10,
+    "acceptance_criteria": "Policy matrix tests.",
+    "regression_tests": "RBAC matrix tests.",
+    "source_refs": [
+      "BE-04"
+    ]
+  },
+  {
+    "id": "AUD-025",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Configuration fails open when APP_ENV is unset",
+    "component": "Configuration",
+    "files": [
+      "backend/app/core/config.py:120-135,250-320"
+    ],
+    "current_behavior": "Default APP_ENV=development accepts the public default JWT secret; CORS origins unvalidated; llm_api_key lacks repr=False.",
+    "expected_behavior": "Fail closed unless explicitly development.",
+    "root_cause": "Development default.",
+    "reproduction": "Start with no APP_ENV.",
+    "evidence": [
+      "working-notes/backend_core_static_review.md (BE-13)"
+    ],
+    "impact": "Forgeable JWTs if misdeployed.",
+    "recommended_fix": "Default to production; require explicit dev flag; repr=False on all secrets.",
+    "dependencies": "",
+    "effort_hours": 3,
+    "acceptance_criteria": "Unset APP_ENV refuses default secret.",
+    "regression_tests": "Config tests.",
+    "source_refs": [
+      "BE-13"
+    ]
+  },
+  {
+    "id": "AUD-026",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "DESIGN-GAP",
+    "title": "LLM calls run inside open DB transactions holding advisory locks; checkpoint/domain writes not atomic",
+    "component": "Orchestration reliability",
+    "files": [
+      "backend/app/services/workflow_orchestration_service.py"
+    ],
+    "current_behavior": "Generation (≈2–38 s observed) runs while a transaction/advisory lock is held.",
+    "expected_behavior": "Short transactions; outbox/saga for checkpoint + domain writes.",
+    "root_cause": "Synchronous design.",
+    "reproduction": "Start concurrent workflows.",
+    "evidence": [
+      "working-notes/backend_core_static_review.md (BE-15)"
+    ],
+    "impact": "Connection pool exhaustion and lock contention under load.",
+    "recommended_fix": "Move provider calls outside transactions; idempotent persistence step.",
+    "dependencies": "AUD-027",
+    "effort_hours": 24,
+    "acceptance_criteria": "No DB transaction spans a provider call.",
+    "regression_tests": "Concurrency tests.",
+    "source_refs": [
+      "BE-15"
+    ]
+  },
+  {
+    "id": "AUD-027",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "DESIGN-GAP",
+    "title": "RAG retrieval is CPU-bound in-process: ~0.8 req/s, p95 12.6 s at 10 concurrent",
+    "component": "Performance (NFR-001/002)",
+    "files": [
+      "backend/app/rag/embeddings.py",
+      "backend/app/rag/reranker.py",
+      "backend/app/core/traffic.py (per-request fsync)"
+    ],
+    "current_behavior": "Sequential retrieval p50 1.4 s/p95 1.8 s; concurrency 5 → p95 7.1 s; concurrency 10 → p95 12.6 s; throughput flat at 0.7–0.9 req/s. Traffic controls halve health throughput (488 → 242 req/s).",
+    "expected_behavior": "NFR-001 p95 ≤ 2 s retrieval under target load; NFR-002 ≥500 concurrent encounters.",
+    "root_cause": "Embedding + cross-encoder run synchronously in the API process.",
+    "reproduction": "perf-pooled.json harness.",
+    "evidence": [
+      "evidence/live/perf-pooled.json"
+    ],
+    "impact": "Cannot scale beyond a handful of users.",
+    "recommended_fix": "Separate model-serving worker (batching, GPU/ONNX), async endpoints, cache query embeddings, horizontal workers; move quota store to Redis/Postgres.",
+    "dependencies": "AUD-026",
+    "effort_hours": 60,
+    "acceptance_criteria": "p95 ≤ 2 s at 50 concurrent retrievals.",
+    "regression_tests": "Load tests in CI (k6/Locust).",
+    "source_refs": [
+      "BE-27",
+      "Auditor runtime"
+    ]
+  },
+  {
+    "id": "AUD-028",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "MISSING",
+    "title": "Observability: logs drop message text and stack traces; provider failures lack status; metrics per-process and public",
+    "component": "Observability (NFR-011/012)",
+    "files": [
+      "backend/app/core/logging.py",
+      "backend/app/core/observability.py",
+      "backend/app/api/v1/endpoints/health.py:34-49"
+    ],
+    "current_behavior": "Live logs show events like {event:'application.log'} with no message; provider failures carry only error_category; /metrics and /knowledge/health are unauthenticated; no dashboards/alerts.",
+    "expected_behavior": "Structured logs with safe message templates, exception traces (PHI-scrubbed), provider status codes; Prometheus/OTel export; alerting.",
+    "root_cause": "Privacy-first formatter discards all text.",
+    "reproduction": "Inspect backend-live-llm.log.",
+    "evidence": [
+      "evidence/live/backend-live-llm.log"
+    ],
+    "impact": "Production incidents cannot be diagnosed.",
+    "recommended_fix": "Adopt OpenTelemetry, allow-listed log fields, protected metrics endpoint.",
+    "dependencies": "",
+    "effort_hours": 24,
+    "acceptance_criteria": "A provider 429 is diagnosable from logs alone.",
+    "regression_tests": "Logging tests.",
+    "source_refs": [
+      "BE-19",
+      "BE-20"
+    ]
+  },
+  {
+    "id": "AUD-029",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "MISSING",
+    "title": "Conflicting follow-up slot is rejected but no alternative slot is proposed",
+    "component": "Workflow actions (FR-006)",
+    "files": [
+      "backend/app/services/workflow_action_service.py",
+      "backend/app/workflow_actions/"
+    ],
+    "current_behavior": "Action status 'failed' error appointment_overlap; no alternative returned.",
+    "expected_behavior": "FR-006: 'conflicting slot is rejected and an alternative proposed'.",
+    "root_cause": "Not implemented.",
+    "reproduction": "POST /workflows/{id}/actions with a busy slot.",
+    "evidence": [
+      "evidence/live/probe-b-results.json (B5)"
+    ],
+    "impact": "Must-have acceptance criterion unmet.",
+    "recommended_fix": "Compute next free slots for the doctor and return them.",
+    "dependencies": "",
+    "effort_hours": 8,
+    "acceptance_criteria": "Conflict response includes ≥1 valid alternative.",
+    "regression_tests": "Action API tests.",
+    "source_refs": [
+      "FR-006"
+    ]
+  },
+  {
+    "id": "AUD-030",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Frontend shows backend failures as empty states and loses error details",
+    "component": "Frontend UX",
+    "files": [
+      "frontend/components/ProgressiveQuestion.tsx:112-142",
+      "frontend/components/pre-visit/PreVisitCopilot.tsx:75-86,149-156",
+      "frontend/app/dashboard/page.tsx"
+    ],
+    "current_behavior": "5xx/429 render as 'No encounters'/'no further questions'; pre-visit failures say 'Nothing was saved' even when it may have committed.",
+    "expected_behavior": "Distinct error states with retry.",
+    "root_cause": "Error/empty conflated.",
+    "reproduction": "Exhaust quota then load dashboard.",
+    "evidence": [
+      "working-notes/frontend_static_review.md (FE-04, FE-05, FE-06, FE-13)"
+    ],
+    "impact": "Clinicians may believe no data exists.",
+    "recommended_fix": "Explicit error components; correct messages.",
+    "dependencies": "",
+    "effort_hours": 10,
+    "acceptance_criteria": "Error states covered by tests.",
+    "regression_tests": "Component tests.",
+    "source_refs": [
+      "FE-04",
+      "FE-05",
+      "FE-06",
+      "FE-13"
+    ]
+  },
+  {
+    "id": "AUD-031",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "TEST-GAP",
+    "title": "Frontend types hand-written; tests mock fetch; no contract or browser E2E tests",
+    "component": "Frontend testing",
+    "files": [
+      "frontend/lib/types.ts",
+      "frontend/tests/**"
+    ],
+    "current_behavior": "No OpenAPI-derived types; 13 test files cover transport/idempotency but no pages, route handlers, proxy.ts, CRUD forms or document workflow.",
+    "expected_behavior": "Generated types + contract tests + Playwright E2E.",
+    "root_cause": "Not set up.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes/frontend_static_review.md (FE-21)"
+    ],
+    "impact": "Contract drift undetected.",
+    "recommended_fix": "openapi-typescript in CI; Playwright suite for 10 core journeys.",
+    "dependencies": "",
+    "effort_hours": 32,
+    "acceptance_criteria": "CI fails on contract drift; E2E covers core journeys.",
+    "regression_tests": "Contract + E2E tests.",
+    "source_refs": [
+      "FE-21"
+    ]
+  },
+  {
+    "id": "AUD-032",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Time-zone handling: counselling default time in UTC in a local input; server-rendered times unlabelled",
+    "component": "Frontend",
+    "files": [
+      "frontend/components/CounsellingSessionForm.tsx:61-63"
+    ],
+    "current_behavior": "Default off by +5:30 in IST.",
+    "expected_behavior": "Local or explicit zone.",
+    "root_cause": "Defaulting with toISOString().",
+    "reproduction": "Open new counselling session in IST.",
+    "evidence": [
+      "working-notes/frontend_static_review.md (FE-08)"
+    ],
+    "impact": "Wrong session times.",
+    "recommended_fix": "Use local formatting; label zones.",
+    "dependencies": "",
+    "effort_hours": 3,
+    "acceptance_criteria": "Default equals local now.",
+    "regression_tests": "Component test with TZ.",
+    "source_refs": [
+      "FE-08"
+    ]
+  },
+  {
+    "id": "AUD-033",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Patient/doctor pickers silently capped at 100 with no search",
+    "component": "Frontend",
+    "files": [
+      "frontend/components/AppointmentForm.tsx",
+      "frontend/app/dashboard/encounters/new"
+    ],
+    "current_behavior": "Patient #101 cannot be selected.",
+    "expected_behavior": "Searchable async picker.",
+    "root_cause": "limit=100 single fetch.",
+    "reproduction": "Create 101 patients.",
+    "evidence": [
+      "working-notes/frontend_static_review.md (FE-10)"
+    ],
+    "impact": "Feature breaks at small scale.",
+    "recommended_fix": "Typeahead search endpoint usage.",
+    "dependencies": "",
+    "effort_hours": 6,
+    "acceptance_criteria": "Any patient selectable.",
+    "regression_tests": "Component test.",
+    "source_refs": [
+      "FE-10"
+    ]
+  },
+  {
+    "id": "AUD-034",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "TEST-GAP",
+    "title": "Type checking covers 4 files; whole backend has 316 mypy errors in 85 files",
+    "component": "Code quality",
+    "files": [
+      "backend/pyproject.toml [tool.mypy]"
+    ],
+    "current_behavior": "Configured gate passes (4 files); `mypy app` reports 316 errors (108 type-arg, 60 no-untyped-def, 43 arg-type, 25 attr-defined…).",
+    "expected_behavior": "Strict typing for the whole package.",
+    "root_cause": "Incremental adoption stalled.",
+    "reproduction": "mypy app --ignore-missing-imports",
+    "evidence": [
+      "evidence/backend-mypy-wholeapp.log"
+    ],
+    "impact": "Latent type bugs (e.g. Result.rowcount attr errors).",
+    "recommended_fix": "Ratchet: expand files list per module; fix attr-defined/arg-type first.",
+    "dependencies": "",
+    "effort_hours": 40,
+    "acceptance_criteria": "mypy app clean in CI.",
+    "regression_tests": "mypy gate.",
+    "source_refs": [
+      "Auditor runtime"
+    ]
+  },
+  {
+    "id": "AUD-036",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "MISSING",
+    "title": "Container images carry 108 HIGH advisories under a time-boxed engineering risk acceptance",
+    "component": "Dependency security",
+    "files": [
+      "docs/stage-2/DEPENDENCY_RISK_ACCEPTANCE.json",
+      "backend/Dockerfile",
+      "frontend/Dockerfile"
+    ],
+    "current_behavior": "Prior hosted scan: 316 backend + 54 frontend advisory instances, 108 HIGH, 0 CRITICAL, accepted for synthetic engineering only until 2026-12-22. npm audit: 0 (re-verified). pip-audit not re-run in this audit (tool absent).",
+    "expected_behavior": "No unremediated HIGH in production images.",
+    "root_cause": "Base image/OS/Python package lag.",
+    "reproduction": "trivy image mediflow-api:ci",
+    "evidence": [
+      "reports/stage-2-engineering-gates/STAGE_2_FINAL_VERIFICATION.md §6"
+    ],
+    "impact": "Production security blocker; acceptance expires.",
+    "recommended_fix": "Rebuild on current bases, upgrade torch/transformers stack, re-scan, shrink image.",
+    "dependencies": "",
+    "effort_hours": 24,
+    "acceptance_criteria": "0 HIGH/CRITICAL in release images.",
+    "regression_tests": "Trivy gate without risk ledger for production profile.",
+    "source_refs": [
+      "Stage 2 evidence"
+    ]
+  },
+  {
+    "id": "AUD-039",
+    "severity": "P2",
+    "confidence": "RC",
+    "type": "BUG",
+    "title": "Database hardening gaps: TRUNCATE bypasses append-only audit; app connects as owner; 27 unindexed FKs",
+    "component": "Database",
+    "files": [
+      "backend/alembic/versions/*audit*",
+      "backend/app/models/audit_event.py:42"
+    ],
+    "current_behavior": "UPDATE/DELETE on audit_events blocked by trigger (verified) but TRUNCATE succeeded (rolled back); 27 foreign keys lack an index (e.g. audit_events.actor_id); runtime role owns tables.",
+    "expected_behavior": "Least-privilege roles; TRUNCATE revoked/triggered; FK indexes.",
+    "root_cause": "Single owner role design.",
+    "reproduction": "TRUNCATE audit_events as app role.",
+    "evidence": [
+      "live DB probe (07 report)"
+    ],
+    "impact": "Audit tampering by app role; slow cascades/joins.",
+    "recommended_fix": "Separate migration/app roles; REVOKE TRUNCATE; BEFORE TRUNCATE trigger; add indexes.",
+    "dependencies": "",
+    "effort_hours": 10,
+    "acceptance_criteria": "App role cannot TRUNCATE/ALTER; FK index check passes.",
+    "regression_tests": "DB policy tests.",
+    "source_refs": [
+      "BE-29"
+    ]
+  },
+  {
+    "id": "AUD-042",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Proposal rationale not safety-checked; safety/unknown-kind failures surface as HTTP 500; silent evidence truncation",
+    "component": "AI proposals / summaries",
+    "files": [
+      "backend/app/services/clinical_proposal_generator.py:87",
+      "backend/app/services/pre_visit_summary_generator.py:82",
+      "backend/app/services/proposal_validation.py"
+    ],
+    "current_behavior": "Rationale text bypasses the assertion lexicon; violations → 500; evidence payloads cut mid-text without a marker.",
+    "expected_behavior": "Typed 422/503; rationale validated; truncation marked.",
+    "root_cause": "Validation only on 'action'.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes (AI-10, AI-11, AI-12)"
+    ],
+    "impact": "Unsafe text or opaque failures.",
+    "recommended_fix": "Validate rationale; map errors; explicit truncation notes.",
+    "dependencies": "",
+    "effort_hours": 10,
+    "acceptance_criteria": "Unsafe rationale rejected; no 500s.",
+    "regression_tests": "Generator tests.",
+    "source_refs": [
+      "AI-10",
+      "AI-11",
+      "AI-12"
+    ]
+  },
+  {
+    "id": "AUD-049",
+    "severity": "P2",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Proposal-generation contract not implemented (encounter_limit ignored, encounter_id not scoping evidence)",
+    "component": "AI proposals",
+    "files": [
+      "backend/app/services/clinical_proposal_service.py",
+      "backend/app/schemas/clinical_proposal.py:401-411"
+    ],
+    "current_behavior": "Request fields documented but ignored.",
+    "expected_behavior": "Honour or remove fields.",
+    "root_cause": "Partial implementation.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes (BE-12)"
+    ],
+    "impact": "Unbounded evidence; misleading API.",
+    "recommended_fix": "Implement scoping/limits.",
+    "dependencies": "",
+    "effort_hours": 4,
+    "acceptance_criteria": "Fields change evidence set.",
+    "regression_tests": "Service tests.",
+    "source_refs": [
+      "BE-12"
+    ]
+  },
+  {
+    "id": "AUD-035",
+    "severity": "P3",
+    "confidence": "RC",
+    "type": "ENHANCEMENT",
+    "title": "Documentation sprawl and drift (≈108k lines of reports/docs vs ≈63k lines of application code)",
+    "component": "Documentation",
+    "files": [
+      "README.md",
+      "*_REPORT.md (root)",
+      "reports/**",
+      "docs/**"
+    ],
+    "current_behavior": "60+ root-level status reports from prior phases; README mixes historical phase narratives with current state; percentages and PASS claims refer to specific commits; canonical environment is Linux but dev host is Windows.",
+    "expected_behavior": "One current README, ADRs, runbook; historical reports archived.",
+    "root_cause": "Agent-generated evidence accumulation.",
+    "reproduction": "—",
+    "evidence": [
+      "evidence/../machine-readable/audit_coverage_summary.json"
+    ],
+    "impact": "Onboarding cost; contradictory claims.",
+    "recommended_fix": "Archive historical reports under docs/history; single source of status.",
+    "dependencies": "",
+    "effort_hours": 16,
+    "acceptance_criteria": "README describes current system only.",
+    "regression_tests": "Docs link check.",
+    "source_refs": [
+      "Auditor"
+    ]
+  },
+  {
+    "id": "AUD-037",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "DESIGN-GAP",
+    "title": "Scope drift and dead paths: billing shipped though out of scope; MCP gateway unused; graph workflow_action node still a mock",
+    "component": "Architecture",
+    "files": [
+      "backend/app/services/billing_service.py",
+      "backend/app/mcp/**",
+      "backend/app/orchestration/mocks.py:93"
+    ],
+    "current_behavior": "Billing (PRGD §32.2 out of scope) is a full module; MCP gateway has no production caller; LangGraph workflow_action node is MockWorkflowActionService (the real Action API is separate).",
+    "expected_behavior": "Scope decision recorded; dead code removed or wired.",
+    "root_cause": "Feature accretion.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes/ai_rag_static_review.md (AI-16)",
+      "UI text: 'The graph's mock node never writes clinical rows'"
+    ],
+    "impact": "Maintenance burden; confusing architecture.",
+    "recommended_fix": "Decide scope (ADR); remove/flag unused modules.",
+    "dependencies": "",
+    "effort_hours": 8,
+    "acceptance_criteria": "No mock nodes in production graph.",
+    "regression_tests": "—",
+    "source_refs": [
+      "AI-16"
+    ]
+  },
+  {
+    "id": "AUD-040",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Idempotency keys not scoped to caller and retained forever with PHI responses; GET endpoints write",
+    "component": "API",
+    "files": [
+      "backend/app/services/idempotency_service.py",
+      "backend/app/models/idempotency_key.py"
+    ],
+    "current_behavior": "Keys unique per (key, endpoint) only; response bodies stored indefinitely.",
+    "expected_behavior": "Scope by user; TTL purge.",
+    "root_cause": "Design omission.",
+    "reproduction": "Reuse another user's key.",
+    "evidence": [
+      "working-notes/backend_core_static_review.md (BE-14, BE-17)"
+    ],
+    "impact": "Cross-user replay edge cases; PHI retention.",
+    "recommended_fix": "Add user_id to key scope; TTL job.",
+    "dependencies": "",
+    "effort_hours": 6,
+    "acceptance_criteria": "Keys scoped and purged after 24 h.",
+    "regression_tests": "Tests.",
+    "source_refs": [
+      "BE-14",
+      "BE-17"
+    ]
+  },
+  {
+    "id": "AUD-041",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "ENHANCEMENT",
+    "title": "Auth hardening: no aud/iss, no server-side revocation/logout, no per-account lockout",
+    "component": "Authentication",
+    "files": [
+      "backend/app/security/jwt.py",
+      "frontend/app/api/auth/logout"
+    ],
+    "current_behavior": "JWT HS256 30-min tokens; logout clears cookie only.",
+    "expected_behavior": "Revocable sessions, aud/iss, lockout.",
+    "root_cause": "MVP scope.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes (BE-21, FE-17)"
+    ],
+    "impact": "Stolen tokens valid until expiry.",
+    "recommended_fix": "Token versioning/denylist; adopt IdP (NFR-006).",
+    "dependencies": "AUD-038",
+    "effort_hours": 12,
+    "acceptance_criteria": "Logout invalidates token.",
+    "regression_tests": "Auth tests.",
+    "source_refs": [
+      "BE-21",
+      "FE-17"
+    ]
+  },
+  {
+    "id": "AUD-043",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "ENHANCEMENT",
+    "title": "UX/accessibility gaps: no confirmations on irreversible actions, focus bugs, no loading UI",
+    "component": "Frontend (NFR-009)",
+    "files": [
+      "frontend/components/proposals/DecisionDialog.tsx",
+      "frontend/app/**/page.tsx"
+    ],
+    "current_behavior": "Finalize/void/abandon without confirmation; dialog focus lands on disabled button; no loading.tsx. Browser check: inputs labelled, no horizontal overflow at 768 px.",
+    "expected_behavior": "WCAG 2.1 AA for core flows.",
+    "root_cause": "Not prioritised.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes/frontend_static_review.md (FE-15, FE-16, FE-18)"
+    ],
+    "impact": "Accidental irreversible actions.",
+    "recommended_fix": "Confirm dialogs, focus management, axe-core CI.",
+    "dependencies": "",
+    "effort_hours": 12,
+    "acceptance_criteria": "axe-core: 0 serious violations.",
+    "regression_tests": "a11y tests.",
+    "source_refs": [
+      "FE-15",
+      "FE-16",
+      "FE-18"
+    ]
+  },
+  {
+    "id": "AUD-044",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "ENHANCEMENT",
+    "title": "N+1 and duplicate reads (patient names per row, /users/me twice per navigation, history queries)",
+    "component": "Performance",
+    "files": [
+      "frontend/lib/patient-names.ts",
+      "backend/app/services/patient_history_service.py"
+    ],
+    "current_behavior": "Per-row fetches and repeated reads.",
+    "expected_behavior": "Batched reads.",
+    "root_cause": "Convenience implementation.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes (FE-19, BE-27)"
+    ],
+    "impact": "Latency grows with list size.",
+    "recommended_fix": "Batch endpoints/joins; request-scoped cache.",
+    "dependencies": "",
+    "effort_hours": 8,
+    "acceptance_criteria": "Constant query count per page.",
+    "regression_tests": "Query-count tests.",
+    "source_refs": [
+      "FE-19",
+      "BE-27"
+    ]
+  },
+  {
+    "id": "AUD-045",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Record lifecycle inconsistencies: documents editable after encounter closure; PATCH patient full-replace; edit ownership inconsistent",
+    "component": "Domain rules",
+    "files": [
+      "backend/app/services/clinical_document_service.py",
+      "backend/app/api/v1/endpoints/patients.py"
+    ],
+    "current_behavior": "See BE-22/23/26.",
+    "expected_behavior": "Consistent lifecycle rules.",
+    "root_cause": "Per-module evolution.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes/backend_core_static_review.md"
+    ],
+    "impact": "Data quality.",
+    "recommended_fix": "Lifecycle guards; PATCH semantics.",
+    "dependencies": "",
+    "effort_hours": 12,
+    "acceptance_criteria": "Rules tested.",
+    "regression_tests": "Service tests.",
+    "source_refs": [
+      "BE-22",
+      "BE-23",
+      "BE-26"
+    ]
+  },
+  {
+    "id": "AUD-046",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "ENHANCEMENT",
+    "title": "Maintainability hot spots: god classes (886/734 lines), 1,349-line assertion lexicon, 17.7k-line evaluation package",
+    "component": "Code quality",
+    "files": [
+      "backend/app/services/patient_intake_service.py",
+      "backend/app/services/workflow_orchestration_service.py",
+      "backend/app/llm/fact_assertion.py",
+      "backend/app/evaluation/"
+    ],
+    "current_behavior": "Large modules with mixed responsibilities; evaluation code larger than the AI runtime.",
+    "expected_behavior": "Cohesive modules < 500 lines.",
+    "root_cause": "Incremental accretion.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes (BE-28, AI-24)"
+    ],
+    "impact": "Change risk.",
+    "recommended_fix": "Extract use-case services; split lexicon data from code.",
+    "dependencies": "AUD-034",
+    "effort_hours": 40,
+    "acceptance_criteria": "No module > 600 lines in services/llm.",
+    "regression_tests": "Existing tests.",
+    "source_refs": [
+      "BE-28",
+      "AI-24"
+    ]
+  },
+  {
+    "id": "AUD-047",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Production startup coupled to test-safety logic (hard-coded protected test port 5543) and needs DDL privileges",
+    "component": "Backend startup",
+    "files": [
+      "backend/app/db/safety.py",
+      "backend/app/db/startup.py",
+      "backend/app/orchestration/runtime.py"
+    ],
+    "current_behavior": "Runtime code references developer-machine ports; checkpoint setup at startup requires DDL.",
+    "expected_behavior": "Startup with least privilege; environment-agnostic code.",
+    "root_cause": "Local safety rails embedded in app.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes (BE-24)"
+    ],
+    "impact": "Deployment friction.",
+    "recommended_fix": "Move safety rails to test harness; run checkpoint migrations as a job.",
+    "dependencies": "AUD-039",
+    "effort_hours": 8,
+    "acceptance_criteria": "App starts with DML-only role.",
+    "regression_tests": "Startup test.",
+    "source_refs": [
+      "BE-24"
+    ]
+  },
+  {
+    "id": "AUD-048",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "BUG",
+    "title": "Intake flow inconsistencies (duplicate data entry; doctor-facing intake routes unreachable)",
+    "component": "Intake",
+    "files": [
+      "frontend/components/PatientIntakeWorkflow.tsx",
+      "backend/app/api/v1/endpoints/patient_intake.py"
+    ],
+    "current_behavior": "Same data asked twice; intake routes admin-only in practice.",
+    "expected_behavior": "Single-entry flow.",
+    "root_cause": "Two intake designs coexist.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes (BE-25, FE-14)"
+    ],
+    "impact": "Staff friction.",
+    "recommended_fix": "Unify manual and interview intake.",
+    "dependencies": "",
+    "effort_hours": 12,
+    "acceptance_criteria": "Each datum asked once.",
+    "regression_tests": "E2E test.",
+    "source_refs": [
+      "BE-25",
+      "FE-14"
+    ]
+  },
+  {
+    "id": "AUD-050",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "ENHANCEMENT",
+    "title": "Optimistic concurrency missing on several mutable aggregates; free-text PHI in append-only audit metadata",
+    "component": "Data integrity / privacy",
+    "files": [
+      "backend/app/models/*.py",
+      "backend/app/services/audit_service.py"
+    ],
+    "current_behavior": "Lost-update risk on some entities; PHI copied into immutable audit metadata cannot be erased.",
+    "expected_behavior": "Version columns; audit stores references not free text.",
+    "root_cause": "Design omission.",
+    "reproduction": "—",
+    "evidence": [
+      "working-notes (BE-16, BE-18)"
+    ],
+    "impact": "Lost updates; retention/erasure conflicts.",
+    "recommended_fix": "Add version columns; minimise audit payloads.",
+    "dependencies": "",
+    "effort_hours": 12,
+    "acceptance_criteria": "Concurrent PATCH returns 409.",
+    "regression_tests": "Tests.",
+    "source_refs": [
+      "BE-16",
+      "BE-18"
+    ]
+  },
+  {
+    "id": "AUD-051",
+    "severity": "P3",
+    "confidence": "CC",
+    "type": "ENHANCEMENT",
+    "title": "AI provenance incomplete and misc AI design issues (proposals lack model id; model chooses document_type; read path may create indexes)",
+    "component": "AI governance",
+    "files": [
+      "backend/app/services/clinical_proposal_generator.py",
+      "backend/app/rag/runtime.py"
+    ],
+    "current_behavior": "Live proposal proposer.llm_model=null; see AI-13, AI-19, AI-20, AI-21, AI-22.",
+    "expected_behavior": "Full provenance on every AI artefact.",
+    "root_cause": "Partial metadata plumbing.",
+    "reproduction": "—",
+    "evidence": [
+      "evidence/live/probe-b-results.json (B7)",
+      "working-notes/ai_rag_static_review.md"
+    ],
+    "impact": "Weak model governance.",
+    "recommended_fix": "Record provider/model/prompt hash on all outputs.",
+    "dependencies": "",
+    "effort_hours": 10,
+    "acceptance_criteria": "Every AI artefact has model + prompt version.",
+    "regression_tests": "Tests.",
+    "source_refs": [
+      "AI-13",
+      "AI-19",
+      "AI-20",
+      "AI-21",
+      "AI-22"
+    ]
+  }
+]

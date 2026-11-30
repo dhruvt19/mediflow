@@ -10,8 +10,10 @@ request that was rejected before execution.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
 from app.dependencies.idempotency import get_idempotency_key
@@ -39,8 +41,8 @@ def execute_workflow_action(
     action_service: WorkflowActionService = Depends(get_workflow_action_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         execution = action_service.execute(workflow_id, payload, current_user=current_user)
         return status.HTTP_200_OK, execution_public(execution).model_dump(mode="json")
 

@@ -1,0 +1,883 @@
+{
+  "endpoints": [
+    {
+      "file": "app\\api\\v1\\endpoints\\appointments.py",
+      "handler": "create_appointment",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\appointments.py",
+      "handler": "list_appointments",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\appointments.py",
+      "handler": "get_appointment",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\appointments.py",
+      "handler": "update_appointment_status",
+      "methods": [
+        "PATCH"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\audit_events.py",
+      "handler": "list_audit_events",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\auth.py",
+      "handler": "register",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": []
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\auth.py",
+      "handler": "login",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": []
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\billing.py",
+      "handler": "create_invoice",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\billing.py",
+      "handler": "list_invoices",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\billing.py",
+      "handler": "get_invoice",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\billing.py",
+      "handler": "list_invoice_lines",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\billing.py",
+      "handler": "list_invoice_payments",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\billing.py",
+      "handler": "issue_invoice",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\billing.py",
+      "handler": "void_invoice",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\billing.py",
+      "handler": "post_payment",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "create_clinical_document",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_doctor"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "list_clinical_documents",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "list_clinical_documents_scoped",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "get_clinical_document",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "update_clinical_document",
+      "methods": [
+        "PATCH"
+      ],
+      "role_guards": [
+        "require_doctor"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "submit_clinical_document",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_doctor"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "finalize_clinical_document",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_doctor"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "reject_clinical_document",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_doctor"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_documents.py",
+      "handler": "reopen_clinical_document",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_doctor"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_proposals.py",
+      "handler": "generate_proposals",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_proposals.py",
+      "handler": "decide_on_proposal",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_proposals.py",
+      "handler": "get_proposal",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_proposals.py",
+      "handler": "list_proposal_decisions",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\clinical_proposals.py",
+      "handler": "list_proposals",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\communication_drafts.py",
+      "handler": "list_communication_drafts",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\communication_drafts.py",
+      "handler": "get_communication_draft",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\counselling_sessions.py",
+      "handler": "record_counselling_session",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\counselling_sessions.py",
+      "handler": "list_counselling_sessions",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\counselling_sessions.py",
+      "handler": "get_counselling_session",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\counselling_sessions.py",
+      "handler": "update_counselling_session",
+      "methods": [
+        "PATCH"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\encounters.py",
+      "handler": "create_encounter",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\encounters.py",
+      "handler": "list_encounters",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\encounters.py",
+      "handler": "get_encounter",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\encounters.py",
+      "handler": "get_encounter_workflow",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\encounters.py",
+      "handler": "update_encounter_status",
+      "methods": [
+        "PATCH"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\health.py",
+      "handler": "usage_readiness",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": []
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\health.py",
+      "handler": "process_metrics",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": []
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\health.py",
+      "handler": "health_check",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": []
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\intake_records.py",
+      "handler": "create_intake_record",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\intake_records.py",
+      "handler": "list_intake_records",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\intake_records.py",
+      "handler": "get_intake_record",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\intake_records.py",
+      "handler": "update_intake_record",
+      "methods": [
+        "PATCH"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\knowledge.py",
+      "handler": "knowledge_health",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": []
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\knowledge.py",
+      "handler": "retrieve_knowledge",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\medication_records.py",
+      "handler": "record_medication",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\medication_records.py",
+      "handler": "list_medications",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\medication_records.py",
+      "handler": "get_medication",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\medication_records.py",
+      "handler": "update_medication",
+      "methods": [
+        "PATCH"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_files.py",
+      "handler": "upload_patient_file",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_files.py",
+      "handler": "list_patient_files",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_files.py",
+      "handler": "get_patient_file",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_files.py",
+      "handler": "download_patient_file",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_files.py",
+      "handler": "delete_patient_file",
+      "methods": [
+        "DELETE"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "identify_patient",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "start_intake",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "get_intake_state",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "submit_demographics",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "submit_symptoms",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "request_next_question",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "submit_answer",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "decline_question",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "get_patient_history",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "transfer_intake_to_encounter",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "complete_intake",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_intake.py",
+      "handler": "abandon_intake",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_tasks.py",
+      "handler": "list_patient_tasks",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patient_tasks.py",
+      "handler": "get_patient_task",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patients.py",
+      "handler": "create_patient",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patients.py",
+      "handler": "list_patients",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patients.py",
+      "handler": "get_patient",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\patients.py",
+      "handler": "update_patient",
+      "methods": [
+        "PATCH"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\pre_visit_summaries.py",
+      "handler": "create_pre_visit_summary",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\pre_visit_summaries.py",
+      "handler": "get_pre_visit_summary",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\pre_visit_summaries.py",
+      "handler": "list_pre_visit_summaries",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\protected.py",
+      "handler": "doctor_ping",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_doctor"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\protected.py",
+      "handler": "admin_ping",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\users.py",
+      "handler": "read_current_user",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "get_current_user"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\users.py",
+      "handler": "list_users",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_admin"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\workflow_actions.py",
+      "handler": "execute_workflow_action",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\workflow_actions.py",
+      "handler": "list_workflow_actions",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\workflows.py",
+      "handler": "start_workflow",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\workflows.py",
+      "handler": "get_workflow",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\workflows.py",
+      "handler": "list_workflow_revisions",
+      "methods": [
+        "GET"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    },
+    {
+      "file": "app\\api\\v1\\endpoints\\workflows.py",
+      "handler": "resume_workflow",
+      "methods": [
+        "POST"
+      ],
+      "role_guards": [
+        "require_any_role"
+      ]
+    }
+  ],
+  "interpolated_sql_text_calls": []
+}

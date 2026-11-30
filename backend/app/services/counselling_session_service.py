@@ -21,13 +21,14 @@ import uuid
 
 from sqlalchemy.orm import Session
 
+from app.core.access_audit import note_access_denied
 from app.core.exceptions import (
     CounsellingSessionNotFoundError,
     InvalidCounsellingDataError,
     PermissionDeniedError,
 )
 from app.models.counselling_session import CounsellingSession
-from app.models.enums import AuditAction, CounsellingCategory, UserRole
+from app.models.enums import AuditAction, CounsellingCategory
 from app.models.user import User
 from app.repositories.counselling_session_repository import CounsellingSessionRepository
 from app.schemas.counselling_session import (
@@ -35,7 +36,9 @@ from app.schemas.counselling_session import (
     CounsellingSessionUpdate,
 )
 from app.services.audit_service import AuditService
+from app.services.optimistic_concurrency import require_expected_version, versioned_write
 from app.services.patient_access import PatientAccessService
+from app.services.record_ownership import may_edit_clinical_record
 from app.services.reference_validation import ReferenceValidator
 
 
@@ -90,7 +93,7 @@ class CounsellingSessionService:
     ) -> CounsellingSession:
         self._access.require_read(payload.patient_id, current_user=current_user)
         self._references.require_encounter_for_patient(
-            payload.encounter_id, patient_id=payload.patient_id
+            payload.encounter_id, patient_id=payload.patient_id, linked_by=current_user
         )
         self._references.require_active_user(payload.counsellor_id)
         validate_follow_up(payload.follow_up_required, payload.follow_up_notes)
@@ -132,6 +135,7 @@ class CounsellingSessionService:
         current_user: User,
     ) -> CounsellingSession:
         counselling_session = self._get_editable(session_id, current_user=current_user)
+        require_expected_version(counselling_session, payload.version)
         changes = payload.populated_fields()
         if not changes:
             return counselling_session
@@ -159,7 +163,8 @@ class CounsellingSessionService:
         if changes.get("counsellor_id") is not None:
             self._references.require_active_user(changes["counsellor_id"])
 
-        updated = self._sessions.update(counselling_session, changes)
+        with versioned_write():
+            updated = self._sessions.update(counselling_session, changes)
         self._audit.record(
             actor_id=current_user.id,
             action=AuditAction.COUNSELLING_SESSION_UPDATED.value,
@@ -188,11 +193,17 @@ class CounsellingSessionService:
 
     def _get_visible(self, session_id: uuid.UUID, *, current_user: User) -> CounsellingSession:
         counselling_session = self._sessions.get_by_id(session_id)
-        if counselling_session is None or not self._access.may_read(
-            counselling_session.patient_id, current_user=current_user
-        ):
+        if counselling_session is None:
+            raise CounsellingSessionNotFoundError()
+        if not self._access.may_read(counselling_session.patient_id, current_user=current_user):
             # Same shape as "does not exist": never confirm that an
-            # unauthorized id names a real session.
+            # unauthorized id names a real session. Audited (AUD-007).
+            note_access_denied(
+                actor_id=current_user.id,
+                action=AuditAction.COUNSELLING_SESSION_ACCESS_DENIED,
+                entity_type="counselling_session",
+                entity_id=counselling_session.id,
+            )
             raise CounsellingSessionNotFoundError()
         return counselling_session
 
@@ -206,9 +217,8 @@ class CounsellingSessionService:
         """
 
         counselling_session = self._get_visible(session_id, current_user=current_user)
-        if (
-            current_user.role is not UserRole.ADMIN
-            and counselling_session.recorded_by_id != current_user.id
+        if not may_edit_clinical_record(
+            current_user, recorded_by_id=counselling_session.recorded_by_id
         ):
             raise PermissionDeniedError(
                 "Only the clinician who recorded this session, or an admin, may change it."

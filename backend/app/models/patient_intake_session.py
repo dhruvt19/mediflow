@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Uuid, func
 from sqlalchemy.dialects.postgresql import JSONB
@@ -54,9 +55,9 @@ class PatientIntakeSession(Base):
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
     #: Known/missing information, questions asked, answers and the current
     #: question. Never conversational memory: always this structure.
-    state: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    state: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
     correlation_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
 

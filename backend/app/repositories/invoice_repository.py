@@ -29,7 +29,10 @@ class InvoiceRepository:
         if for_update:
             # Must be the statement's last modifier: FOR UPDATE cannot follow a
             # LIMIT/OFFSET in PostgreSQL.
-            statement = statement.with_for_update()
+            # populate_existing: once the lock is granted, refresh an instance
+            # this session already holds with the row as committed by whoever
+            # held the lock before us, instead of keeping stale attributes.
+            statement = statement.with_for_update().execution_options(populate_existing=True)
         return self._session.execute(statement).scalars().first()
 
     def create(

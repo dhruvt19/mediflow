@@ -3,16 +3,23 @@
 Prose is grounded one claim (sentence) at a time: a claim that fails its own
 check is withheld without discarding independently verified neighbours, and
 every withheld claim and rejected citation is reported for review.
+
+The system-written protocol section lives in :mod:`app.llm.protocol_references`
+and plain-text rendering in :mod:`app.llm.draft_rendering`; both are
+re-exported here, so this module remains the entry point.
 """
 
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.observability import observed
 from app.llm.citation_grounding import CitationGroundingValidator
+from app.llm.citation_snapshot import snapshot_cited_passages
+from app.llm.draft_rendering import render_draft_content
 from app.llm.fact_assertion import (
     FactClassification,
     FactEvidence,
@@ -25,14 +32,29 @@ from app.llm.patient_grounding import (
     patient_record_evidence,
     record_conflicts,
 )
+from app.llm.protocol_references import PROTOCOL_SECTION, protocol_reference_section
 from app.llm.schemas import (
     ClaimedFactOutput,
     DocumentationDraftOutput,
     DraftSectionOutput,
     FieldProvenance,
 )
+from app.llm.sentences import split_claims
 from app.models.enums import ClinicalDocumentType
 from app.orchestration.state import KnowledgeRetrievalResult, RecordsRetrievalResult
+
+__all__ = [
+    "PROTOCOL_SECTION",
+    "GroundingReport",
+    "allowed_chunk_ids",
+    "allowed_patient_source_ids",
+    "claim_fingerprint",
+    "claimed_fact_is_grounded",
+    "ground_documentation_draft",
+    "protocol_reference_section",
+    "record_fact_corpus",
+    "render_draft_content",
+]
 
 _SOAP_SECTIONS = ("subjective", "objective", "assessment", "plan")
 _JUDGMENT_SECTIONS = {"assessment", "plan"}
@@ -96,38 +118,6 @@ class GroundingReport:
         }
 
 
-def split_claims(text: str) -> list[str]:
-    """Split prose into sentences, never on a decimal point or a semicolon.
-
-    Semicolon-joined clauses stay one claim, so a compound entry such as an
-    agent and its denial is judged (and withheld) as a unit.
-    """
-    claims: list[str] = []
-    start = 0
-    index = 0
-    length = len(text)
-    while index < length:
-        char = text[index]
-        is_decimal = (
-            char == "."
-            and 0 < index < length - 1
-            and text[index - 1].isdigit()
-            and text[index + 1].isdigit()
-        )
-        if char == "\n" or (char in ".!?" and not is_decimal):
-            end = index + 1
-            while end < length and text[end] in ".!?\"')]":
-                end += 1
-            if text[start:end].strip():
-                claims.append(text[start:end].strip())
-            start = index = end
-            continue
-        index += 1
-    if text[start:].strip():
-        claims.append(text[start:].strip())
-    return claims
-
-
 def allowed_chunk_ids(knowledge: KnowledgeRetrievalResult | None) -> set[str]:
     if not knowledge:
         return set()
@@ -156,9 +146,9 @@ def record_fact_corpus(records: RecordsRetrievalResult | None) -> str:
     if not records:
         return ""
     parts: list[str] = []
-    patient = records.get("patient_context") or {}
-    encounter = records.get("encounter_context") or {}
-    intake = records.get("intake_context") or {}
+    patient: Mapping[str, Any] = records.get("patient_context") or {}
+    encounter: Mapping[str, Any] = records.get("encounter_context") or {}
+    intake: Mapping[str, Any] = records.get("intake_context") or {}
     for value in (
         patient.get("first_name"),
         patient.get("last_name"),
@@ -202,13 +192,18 @@ def ground_documentation_draft(
         for item in draft.sections
     ]
     sections = _ensure_soap_sections(sections, draft.document_type)
+    protocols = protocol_reference_section(knowledge)
+    if protocols is not None:
+        # Only the system writes this section; a model-written one is dropped.
+        sections = [item for item in sections if item.name != PROTOCOL_SECTION]
+        sections.append(protocols)
     # A fact survives grounding only when the authorized evidence positively
     # establishes it. A contradicted or unverifiable fact is dropped: keeping it
     # would let a negated record be restated as a positive finding.
     facts = [
         fact.model_dump(mode="json")
         for fact in draft.claimed_facts
-        if _fact_is_groundable(fact, evidence)
+        if claimed_fact_is_grounded(fact, evidence)
     ]
 
     missing = [item for item in draft.missing_information if item.strip()]
@@ -262,6 +257,10 @@ def ground_documentation_draft(
         "claimed_facts": facts,
         "prompt_version": None,
         "grounding_report": report.as_dict(),
+        # What each citation pointed at, frozen with the draft (AUD-021).
+        "cited_passages": snapshot_cited_passages(
+            (cid for section in sections for cid in section.citation_ids), knowledge
+        ),
     }
 
 
@@ -307,6 +306,9 @@ def _ground_prose_section(  # pylint: disable=too-many-arguments,too-many-positi
     knowledge_section = provenance is FieldProvenance.KNOWLEDGE_EVIDENCE
     cited = bool(section.citation_ids) or knowledge_section
     claims = split_claims(section.text)
+    if not cited:
+        # A multi-sentence record entry restated in full is judged as one unit.
+        claims = _merge_verbatim_runs(claims, patient_validator)
     if not claims:
         if provenance is FieldProvenance.PATIENT_RECORD and not sources:
             provenance = FieldProvenance.UNAVAILABLE
@@ -357,13 +359,37 @@ def _ground_prose_section(  # pylint: disable=too-many-arguments,too-many-positi
             text=_CITATION_FALLBACK if citation_failed else _RECORD_FALLBACK,
             provenance=FieldProvenance.INSUFFICIENT_EVIDENCE,
         )
+    # Keep the model's line layout ("Label: value" per line) when dropping claims.
+    separator = "\n" if "\n" in section.text.strip() else " "
     return DraftSectionOutput(
         name=name,
-        text=section.text if len(kept) == len(claims) else " ".join(kept),
+        text=section.text if len(kept) == len(claims) else separator.join(kept),
         provenance=provenance,
         citation_ids=citations if citation_backed else [],
         patient_source_ids=sources,
     )
+
+
+def _merge_verbatim_runs(
+    claims: list[str],
+    patient_validator: PatientRecordGroundingValidator,
+) -> list[str]:
+    """Join consecutive sentences that together copy one whole record entry.
+
+    The longest run wins. A run that does not copy a whole entry is left as
+    separate sentences, so every other claim is still judged on its own.
+    """
+    merged: list[str] = []
+    index = 0
+    while index < len(claims):
+        end = index + 1
+        for stop in range(len(claims), index + 1, -1):
+            if patient_validator.restates_record(" ".join(claims[index:stop])):
+                end = stop
+                break
+        merged.append(" ".join(claims[index:end]))
+        index = end
+    return merged
 
 
 def _ground_judgment_section(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -412,7 +438,9 @@ def _ground_judgment_section(  # pylint: disable=too-many-arguments,too-many-pos
         not trusted_fallback
         and text.strip()
         and needs_patient_support
-        and not patient_validator.supports(text, section.patient_source_ids)
+        # Judgment sections never keep text on a verbatim match: a restated
+        # record entry must not read as the model's own assessment or plan.
+        and not patient_validator.supports(text, section.patient_source_ids, verbatim=False)
     ):
         text = _RECORD_FALLBACK
         provenance = FieldProvenance.INSUFFICIENT_EVIDENCE
@@ -472,36 +500,4 @@ def claimed_fact_is_grounded(fact: ClaimedFactOutput, evidence: FactEvidence) ->
     fact survives only when the evidence positively establishes it.
     """
 
-    return _fact_is_groundable(fact, evidence)
-
-
-def _fact_is_groundable(fact: ClaimedFactOutput, evidence: FactEvidence) -> bool:
     return classify_fact(fact, evidence).verdict is FactVerdict.SUPPORTED
-
-
-def render_draft_content(
-    document_type: ClinicalDocumentType,
-    sections: list[DraftSectionOutput],
-    missing: list[str],
-    document_insufficient: bool,
-) -> str:
-    lines = [f"Document type: {document_type.value}", ""]
-    if document_insufficient:
-        lines.append(
-            "INSUFFICIENT EVIDENCE: this draft is incomplete and requires clinician review."
-        )
-        lines.append("")
-    for section in sections:
-        heading = section.name.replace("_", " ").title()
-        lines.append(f"{heading} [{section.provenance.value}]")
-        body = section.text.strip() or "(no content)"
-        lines.append(body)
-        if section.citation_ids:
-            lines.append("Citations: " + ", ".join(section.citation_ids))
-        if section.patient_source_ids:
-            lines.append("Record sources: " + ", ".join(section.patient_source_ids))
-        lines.append("")
-    if missing:
-        lines.append("Missing / clinician-required: " + ", ".join(missing))
-    rendered = "\n".join(lines).strip()
-    return rendered or "Draft generated with insufficient evidence. Clinician review required."

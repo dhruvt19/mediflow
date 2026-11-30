@@ -21,7 +21,7 @@ from app.schemas.appointment import AppointmentCreate, AppointmentPublic
 from app.services.appointment_service import AppointmentService
 from app.services.idempotency_service import IdempotencyService, compute_request_fingerprint
 from tests.conftest import auth_header
-from tests.helpers import create_appointment, create_patient
+from tests.helpers import create_appointment, create_encounter, create_patient
 from tests.raw_factories import make_patient, make_user
 
 # --- create / validation -----------------------------------------------------
@@ -38,6 +38,46 @@ def test_admin_can_create_appointment(
 
     assert body["status"] == "scheduled"
     assert body["patient_id"] == patient["id"]
+
+
+def test_appointment_visit_must_belong_to_the_same_patient(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    """AUD-013: a foreign visit was accepted (201) and a missing one was a 500."""
+
+    headers = auth_header(admin_user)
+    patient = create_patient(client, headers)
+    other = create_patient(client, headers)
+    own_visit = create_encounter(
+        client, headers, patient_id=patient["id"], assigned_doctor_id=str(doctor_user.id)
+    )
+    foreign_visit = create_encounter(
+        client, headers, patient_id=other["id"], assigned_doctor_id=str(doctor_user.id)
+    )
+    start = datetime.now(UTC) + timedelta(days=3)
+
+    def _post(encounter_id: str, offset_hours: int) -> object:
+        slot = start + timedelta(hours=offset_hours)
+        return client.post(
+            "/api/v1/appointments",
+            json={
+                "patient_id": patient["id"],
+                "doctor_id": str(doctor_user.id),
+                "encounter_id": encounter_id,
+                "scheduled_start": slot.isoformat(),
+                "scheduled_end": (slot + timedelta(minutes=30)).isoformat(),
+                "reason": "Follow-up",
+            },
+            headers=headers,
+        )
+
+    for bad in (foreign_visit["id"], str(uuid.uuid4())):
+        response = _post(bad, 0)
+        assert response.status_code == 400, response.text
+        assert response.json()["error_code"] == "invalid_encounter_reference"
+    created = _post(own_visit["id"], 1)
+    assert created.status_code == 201, created.text
+    assert created.json()["encounter_id"] == own_visit["id"]
 
 
 def test_doctor_cannot_create_appointment(
@@ -362,6 +402,7 @@ def test_doctor_cannot_retrieve_another_doctors_appointment_idor(
 
     register_response = client.post(
         "/api/v1/auth/register",
+        headers=auth_header(admin_user),
         json={
             "email": f"doctor.b.{uuid.uuid4().hex[:8]}@mediflow.example.com",
             "password": "AnotherStrongPass1",

@@ -15,7 +15,7 @@ from app.llm.citation_grounding import CitationGroundingValidator
 from app.llm.fact_assertion import FactVerdict, VerdictReason
 from app.llm.fake import FakeLlmClient
 from app.llm.grounding import ground_documentation_draft
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import DocumentationDraftOutput, DraftSectionOutput, FieldProvenance
 from app.orchestration.state import KnowledgeRetrievalResult, WorkflowState
 from app.services.documentation_agent import DocumentationAgent
@@ -243,7 +243,7 @@ def test_uncited_matching_passage_cannot_support_unrelated_citation() -> None:
 
 @pytest.mark.parametrize("provenance", list(FieldProvenance))
 @pytest.mark.parametrize(
-    "prompt_version", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
+    "prompt_version", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION]
 )
 def test_model_cannot_bypass_section_validation_by_omitting_facts_or_relabelling(
     provenance: FieldProvenance, prompt_version: str
@@ -254,7 +254,7 @@ def test_model_cannot_bypass_section_validation_by_omitting_facts_or_relabelling
     assert draft.claimed_facts == []
     client = FakeLlmClient(responses={prompt_version: draft.model_dump_json()})
     state = WorkflowState(knowledge_context=_knowledge("Hand hygiene uses soap."))
-    if prompt_version == PROMPT_DOCUMENTATION_REVISION_V2:
+    if prompt_version == PROMPT_DOCUMENTATION_REVISION:
         state["reviewer_feedback"] = "Keep the unsupported diagnosis."
     result = DocumentationAgent(client).generate(state)
     assert section.text not in result["content"]

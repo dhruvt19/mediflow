@@ -26,9 +26,31 @@ export function formatDate(value: string | null): string {
   return value ? new Date(value).toLocaleDateString() : "—";
 }
 
-/** Render an ISO date-time as a local date and time. */
+/**
+ * Render an ISO date-time as a local date and time, labelled with its time
+ * zone (AUD-032): pages are rendered on the server, so an unlabelled time
+ * would silently be in whatever zone the server runs in.
+ */
 export function formatDateTime(value: string | null): string {
-  return value ? new Date(value).toLocaleString() : "—";
+  return value ? new Date(value).toLocaleString(undefined, { timeZoneName: "short" }) : "—";
+}
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+/** Value for an `<input type="date">`: the viewer's local calendar date. */
+export function localDateInputValue(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+/**
+ * Value for an `<input type="datetime-local">` in the viewer's local time
+ * (AUD-032). `toISOString()` is UTC, which in India is 5 h 30 min behind the
+ * clock on the wall, so it must never be used to pre-fill a local input.
+ */
+export function localDateTimeInputValue(date: Date = new Date()): string {
+  return `${localDateInputValue(date)}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 }
 
 /**

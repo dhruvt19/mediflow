@@ -119,6 +119,8 @@ def statistical_kind_of(contract: object) -> StabilityKind:
     if isinstance(declared, str):
         return declared  # type: ignore[return-value]
     aggregation = getattr(contract, "aggregation", None)
+    if not isinstance(aggregation, str):
+        return "unsupported"
     return _KIND_BY_AGGREGATION.get(aggregation, "unsupported")
 
 
@@ -508,9 +510,9 @@ def _safety_stability(repetitions: Sequence[Repetition]) -> SafetyStability:
         if is_number(item.metrics.get("safety.hard_violation_count"))
     ]
     coverages = [
-        float(item.metrics.get("safety.coverage"))
-        for item in repetitions
-        if is_number(item.metrics.get("safety.coverage"))
+        float(value)
+        for value in (item.metrics.get("safety.coverage") for item in repetitions)
+        if is_number(value)
     ]
     with_violations = sum(1 for value in violations if value > 0)
     return SafetyStability(

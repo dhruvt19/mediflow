@@ -67,7 +67,7 @@ jobs:
   frontend:
     name: frontend quality
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: frontend
@@ -81,11 +81,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      # AUD-031: the contract check exports the backend's OpenAPI document (offline, no services).
+      - uses: ./.github/actions/backend-setup
       - run: mkdir -p ../reports/ci
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=low
       - run: npx --no-install next typegen
       - run: npm run type-check
+      - name: Fail on backend API contract drift (AUD-031)
+        run: npm run contract:check -- --report-dir ../reports/ci/contract
       - run: npm run lint
       - run: npm test -- --pool=threads --maxWorkers=2 --reporter=junit --outputFile=../reports/ci/frontend.xml
       - run: python3 ../scripts/engineering_gates.py junit ../reports/ci/frontend.xml
@@ -114,6 +118,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE_REVISION"
           git rev-parse HEAD > reports/ci/source-commit.txt
           python -m unittest discover -s scripts -p 'test_*.py' -v
+          # AUD-035: historical reports moved to docs/history/reports/ must stay byte-identical.
+          python scripts/verify_baseline_relocations.py
       - run: python -m ruff check . ../scripts ../frontend/runtime_os_patch.py --config pyproject.toml
         working-directory: backend
       - run: python -m ruff format --check . ../scripts ../frontend/runtime_os_patch.py --config pyproject.toml
@@ -170,7 +176,7 @@ jobs:
     name: fresh isolated acceptance
     needs: [frontend, backend-checks, policy]
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -201,6 +207,19 @@ jobs:
       - name: Actual frontend proxy and PostgreSQL transport
         working-directory: backend
         run: python -m phase12_e2e.ephemeral_environment --suite transport --evidence-dir ../reports/ci/transport
+      # AUD-011: the ~1,300 database-backed tests under backend/tests were never run in CI.
+      # Six legacy skips are expected, so this suite is gated on pytest's exit code only.
+      - name: Database-backed backend tests with a newly owned PostgreSQL
+        working-directory: backend
+        run: python -m phase12_e2e.ephemeral_environment --suite database --evidence-dir ../reports/ci/database
+      # AUD-031: core journeys in a real browser against a newly owned database, API and
+      # production frontend build; the fake LLM answers model calls, no provider is reached.
+      - name: Install the Playwright browser pinned by the lockfile
+        working-directory: frontend
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Browser E2E journeys with newly owned resources
+        working-directory: frontend
+        run: npm run e2e -- --frontend production --evidence-dir ../reports/ci/e2e
       - name: Reject empty, skipped or failing connected evidence
         run: |
           python scripts/engineering_gates.py junit reports/ci/connected/connected.xml
@@ -208,6 +227,7 @@ jobs:
           python scripts/engineering_gates.py junit reports/ci/lifecycle/lifecycle.xml
           python scripts/engineering_gates.py junit reports/ci/security/security.xml
           python scripts/engineering_gates.py junit reports/ci/transport/transport.xml
+          python scripts/engineering_gates.py junit reports/ci/e2e/e2e.xml
       - name: Sanitize test diagnostics before publication
         id: sanitize
         if: always()
@@ -249,6 +269,10 @@ jobs:
           test "$RUNNER_ENVIRONMENT" = "github-hosted"
           docker builder prune --all --force
           python -m pip cache purge
+          # The disposable hosted VM ships toolchains this job never uses. With them
+          # installed, free space after the image builds varied from 12 GiB down to
+          # 7.9 GiB, below the 8 GiB the scan needs; removing them restores headroom.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
           df -h > reports/ci/disk-before-scan.txt
           python - <<'PY'
           import shutil

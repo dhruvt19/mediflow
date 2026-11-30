@@ -6,7 +6,7 @@ import pytest
 
 from app.core.config import get_settings
 from app.llm.client import OpenAICompatibleLlmClient, create_llm_client
-from app.llm.prompts import PROMPT_KNOWLEDGE_QUERY_V1
+from app.llm.prompts import PROMPT_KNOWLEDGE_QUERY
 from app.llm.schemas import KnowledgeQueryOutput
 from app.llm.structured import complete_structured
 from app.llm.types import LlmRequest
@@ -26,7 +26,7 @@ def test_live_openai_compatible_knowledge_query() -> None:
         client,
         LlmRequest(
             agent_name="knowledge_retrieval",
-            prompt_version=PROMPT_KNOWLEDGE_QUERY_V1,
+            prompt_version=PROMPT_KNOWLEDGE_QUERY,
             system_prompt='Return JSON {"query": "..."} only.',
             user_prompt='<<<BEGIN_DATA type="intake">>>{"chief_complaint": "fever"}<<<END_DATA>>>',
         ),

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import (
     DDL,
@@ -107,7 +108,7 @@ class ProposalDecision(Base):
     #: exists because ``current proposal != necessarily the proposal the
     #: clinician saw``: the proposal row can advance after this decision, and
     #: history must not change with it.
-    proposal_snapshot: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    proposal_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
 
     decided_by: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True

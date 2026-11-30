@@ -105,6 +105,35 @@ def test_doctor_can_edit_content_while_drafted(
     assert body["version"] == 2
 
 
+def test_a_draft_cannot_be_edited_after_its_encounter_is_closed(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    """AUD-045: creation was refused on a closed encounter, editing was not."""
+
+    encounter = _make_encounter(client, admin_user, doctor_user)
+    document = create_document(client, auth_header(doctor_user), encounter_id=encounter["id"])
+    for target in ("in_progress", "completed"):
+        moved = client.patch(
+            f"/api/v1/encounters/{encounter['id']}/status",
+            json={"status": target},
+            headers=auth_header(doctor_user),
+        )
+        assert moved.status_code == 200, moved.text
+
+    response = client.patch(
+        f"/api/v1/clinical-documents/{document['id']}",
+        json={"content": "Changed after the visit closed.", "version": document["version"]},
+        headers=auth_header(doctor_user),
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error_code"] == "invalid_state_transition"
+    unchanged = client.get(
+        f"/api/v1/clinical-documents/{document['id']}", headers=auth_header(doctor_user)
+    )
+    assert unchanged.json()["content"] == document["content"]
+
+
 def test_edit_with_stale_version_returns_409(
     client: TestClient, admin_user: User, doctor_user: User
 ) -> None:
@@ -316,6 +345,7 @@ def test_unassigned_doctor_cannot_access_document_idor(
 
     register_response = client.post(
         "/api/v1/auth/register",
+        headers=auth_header(admin_user),
         json={
             "email": f"doctor.b.{uuid.uuid4().hex[:8]}@mediflow.example.com",
             "password": "AnotherStrongPass1",
@@ -355,10 +385,11 @@ def test_get_nonexistent_document_returns_404(client: TestClient, doctor_user: U
 # --- cross-encounter review queue (GET /api/v1/clinical-documents) ----------
 
 
-def _register_doctor(client: TestClient) -> dict[str, str]:
+def _register_doctor(client: TestClient, admin_headers: dict[str, str]) -> dict[str, str]:
     email = f"doctor.{uuid.uuid4().hex[:8]}@mediflow.example.com"
     register_response = client.post(
         "/api/v1/auth/register",
+        headers=admin_headers,
         json={
             "email": email,
             "password": "AnotherStrongPass1",
@@ -415,7 +446,7 @@ def test_review_queue_is_scoped_to_the_assigned_doctor(
     )
     _submit(client, auth_header(doctor_user), own_document["id"])
 
-    other_headers = _register_doctor(client)
+    other_headers = _register_doctor(client, auth_header(admin_user))
     other_doctor_id = client.get("/api/v1/users/me", headers=other_headers).json()["id"]
     other_encounter = create_encounter(
         client,

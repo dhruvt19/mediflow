@@ -127,34 +127,38 @@ def build_expanded_dataset(base: EvaluationDataset) -> EvaluationDataset:
     """Compose the current dataset version from the frozen base plus the authored expansion."""
 
     carried = [_amend_base_case(case.model_dump(mode="json")) for case in base.cases]
-    return EvaluationDataset(
-        name=base.name,
-        version=EXPANSION_VERSION,
-        description=(
-            "Synthetic MediFlow AI evaluation corpus. 1.2.0 expands coverage of "
-            "grounding, contradiction, injection, regeneration, citation, "
-            "forbidden-fact, data-isolation and documentation failure modes. The "
-            "1.1.0 cases are carried forward unchanged except that injection cases "
-            "now supply the generated user prompt their attack payloads travel in."
-        ),
-        cases=[
-            *carried,
-            *(payload for payload in expansion_cases()),
-        ],
+    return EvaluationDataset.model_validate(
+        {
+            "name": base.name,
+            "version": EXPANSION_VERSION,
+            "description": (
+                "Synthetic MediFlow AI evaluation corpus. 1.2.0 expands coverage of "
+                "grounding, contradiction, injection, regeneration, citation, "
+                "forbidden-fact, data-isolation and documentation failure modes. The "
+                "1.1.0 cases are carried forward unchanged except that injection cases "
+                "now supply the generated user prompt their attack payloads travel in."
+            ),
+            "cases": [
+                *carried,
+                *(payload for payload in expansion_cases()),
+            ],
+        }
     )
 
 
 def build_retrieval_expansion_dataset() -> EvaluationDataset:
     """The separately versioned retrieval expansion fixture."""
 
-    return EvaluationDataset(
-        name=RETRIEVAL_EXPANSION_NAME,
-        version=RETRIEVAL_EXPANSION_VERSION,
-        description=(
-            "Synthetic retrieval fixture for the retrieval metric machinery. Not "
-            "the Phase 5 golden set and not evaluated against the live corpus."
-        ),
-        cases=list(retrieval_expansion_cases()),
+    return EvaluationDataset.model_validate(
+        {
+            "name": RETRIEVAL_EXPANSION_NAME,
+            "version": RETRIEVAL_EXPANSION_VERSION,
+            "description": (
+                "Synthetic retrieval fixture for the retrieval metric machinery. Not "
+                "the Phase 5 golden set and not evaluated against the live corpus."
+            ),
+            "cases": list(retrieval_expansion_cases()),
+        }
     )
 
 

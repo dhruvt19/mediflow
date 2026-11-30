@@ -1,0 +1,11 @@
+# Local operator files that must never be committed (AUD-038).
+compose/production.env
+compose/*.env
+!compose/production.env.example
+terraform/**/.terraform/
+terraform/**/*.tfstate
+terraform/**/*.tfstate.*
+terraform/**/*.tfplan
+terraform/**/terraform.tfvars
+terraform/**/backend.hcl
+terraform/**/crash.log

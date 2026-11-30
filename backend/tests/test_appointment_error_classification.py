@@ -89,7 +89,39 @@ def test_exclusion_constraint_is_appointment_overlap(
     session.close()
 
 
-def test_unrelated_integrity_error_is_not_appointment_overlap(raw_session_factory) -> None:
+def test_a_missing_encounter_is_rejected_before_the_database(raw_session_factory) -> None:
+    """AUD-013: a missing visit is a 400 now, not a foreign-key 500."""
+
+    from app.core.exceptions import InvalidEncounterReferenceError
+
+    session = raw_session_factory()
+    doctor = make_user(session, role=UserRole.DOCTOR)
+    patient = make_patient(session, created_by_id=doctor.id)
+    start, end = _slot()
+    with pytest.raises(InvalidEncounterReferenceError):
+        AppointmentService(session).create_appointment(
+            _payload(
+                patient_id=patient.id,
+                doctor_id=doctor.id,
+                start=start,
+                end=end,
+                encounter_id=uuid.uuid4(),
+            ),
+            current_user=doctor,
+        )
+    session.rollback()
+    session.close()
+
+
+def test_unrelated_integrity_error_is_not_appointment_overlap(
+    raw_session_factory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The AUD-013 pre-check now rejects a missing visit first. The database-level
+    # classification still matters (e.g. a visit deleted between check and insert),
+    # so this exercises the foreign-key path with the pre-check bypassed.
+    from app.services import appointment_service
+
+    monkeypatch.setattr(appointment_service, "require_patient_encounter", lambda *a, **k: None)
     session = raw_session_factory()
     doctor = make_user(session, role=UserRole.DOCTOR)
     patient = make_patient(session, created_by_id=doctor.id)

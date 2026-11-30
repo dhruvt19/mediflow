@@ -1,0 +1,16 @@
+flowchart TD
+  N0["Start: authorize encounter/intake"]
+  N1["Validate intake"]
+  N2["Retrieve records and knowledge"]
+  N3["Generate / validate / ground draft"]
+  N4["Pause for review"]
+  N5["Approve: save accepted draft"]
+  N6["Reject: terminate workflow"]
+  N7["Mock graph action and completion"]
+  N0 --> N1
+  N1 -->|"valid"| N2
+  N2 --> N3
+  N3 --> N4
+  N4 -->|"approve"| N5
+  N4 -->|"reject"| N6
+  N5 --> N7

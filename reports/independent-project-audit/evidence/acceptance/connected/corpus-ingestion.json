@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "report": {
+    "corpus_version": "1.0.0",
+    "document_count": 20,
+    "chunk_count": 43,
+    "qdrant_upserted": 43,
+    "elasticsearch_upserted": 43,
+    "qdrant_ok": true,
+    "elasticsearch_ok": true,
+    "partial_failure": false,
+    "errors": []
+  },
+  "model_substitutes": false
+}

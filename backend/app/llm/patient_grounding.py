@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
@@ -25,8 +26,33 @@ from app.llm.fact_assertion import (
 )
 from app.orchestration.state import RecordsRetrievalResult
 
+#: Lexicon outcomes that only mean "the grammar could not read this". A
+#: verbatim restatement of an authorized record entry may still be supported.
+#: Conflict (U3), uncertainty (U5), contradiction and unauthorized sources
+#: are never overridden.
+VERBATIM_RESCUABLE = _VERBATIM_RESCUABLE = frozenset(
+    {
+        VerdictReason.NO_EVIDENCE,
+        VerdictReason.CONCEPT_ABSENT,
+        VerdictReason.CONCEPT_RELATED,
+        VerdictReason.OUT_OF_GRAMMAR,
+        VerdictReason.VALUE_NOT_ESTABLISHED,
+    }
+)
+#: An unlabelled restatement must be self-describing; "None." or
+#: "Penicillin." alone loses the field it belongs to.
+_MIN_UNLABELLED_WORDS = 3
+_LABELLED = re.compile(r"^\s*([^\W\d_][\w /-]{0,47}?)\s*:\s*(\S.*)$", re.DOTALL)
+_LABEL_ALIASES: dict[tuple[str, ...], tuple[str, ...]] = {
+    ("reason", "for", "visit"): ("reason",),
+    ("reason", "for", "encounter"): ("reason",),
+    ("visit", "reason"): ("reason",),
+    ("encounter", "reason"): ("reason",),
+    ("presenting", "complaint"): ("chief", "complaint"),
+}
 
-def patient_record_evidence(records: RecordsRetrievalResult | None) -> FactEvidence:
+
+def patient_record_evidence(records: Mapping[str, Any] | None) -> FactEvidence:
     """Retain explicit field denials inside compound structured entries.
 
     The shared parser handles whole-field denials. Splitting a compound entry
@@ -34,7 +60,7 @@ def patient_record_evidence(records: RecordsRetrievalResult | None) -> FactEvide
     while retaining the positive entry. These additional denials only withhold
     support; they never establish a new patient fact or resolve a conflict.
     """
-    snapshot = records or {}
+    snapshot: Mapping[str, Any] = records or {}
     evidence = FactEvidence.from_records(snapshot)
     intake = snapshot.get("intake_context") or {}
     denials = []
@@ -66,7 +92,7 @@ def patient_record_evidence(records: RecordsRetrievalResult | None) -> FactEvide
     return replace(evidence, assertions=(*evidence.assertions, *denials))
 
 
-def record_conflicts(records: RecordsRetrievalResult | None) -> list[str]:
+def record_conflicts(records: Mapping[str, Any] | None) -> list[str]:
     """Structured fields whose authorized entries assert and deny the same thing.
 
     Derived from the record alone, never from model output, so a draft can
@@ -93,8 +119,10 @@ class PatientRecordGroundingValidator:
     """Reuse the assertion cascade without trusting model field/provenance labels."""
 
     def __init__(self, records: RecordsRetrievalResult | None) -> None:
-        snapshot = records or {}
+        snapshot: Mapping[str, Any] = records or {}
         self._all = _prose_evidence(patient_record_evidence(snapshot))
+        self._entries = _record_entries(snapshot)
+        self._conflicts = frozenset(record_conflicts(snapshot))
         self._sources: dict[str, FactEvidence] = {}
         self._ambiguous: set[str] = set()
         for metadata in snapshot.get("source_metadata") or []:
@@ -109,12 +137,40 @@ class PatientRecordGroundingValidator:
                 self._ambiguous.add(identifier)
             self._sources[identifier] = evidence
 
-    def supports(self, text: str, source_ids: list[str]) -> bool:
+    def supports(self, text: str, source_ids: list[str], *, verbatim: bool = True) -> bool:
         """Every assertion must be established; any unresolved reference fails closed."""
-        return self.classify(text, source_ids).is_supported
+        return self.classify(text, source_ids, verbatim=verbatim).is_supported
 
-    def classify(self, text: str, source_ids: list[str]) -> FactClassification:
-        """The verdict behind :meth:`supports`, kept for the grounding audit trail."""
+    def classify(
+        self, text: str, source_ids: list[str], *, verbatim: bool = True
+    ) -> FactClassification:
+        """The verdict behind :meth:`supports`, kept for the grounding audit trail.
+
+        The assertion grammar decides first. Only when it could not read the
+        claim at all may a word-for-word restatement of one authorized record
+        entry be supported: copying the record adds no new assertion, and the
+        entry's own negation, uncertainty and units travel with the words.
+        """
+        verdict = self._classify_assertions(text, source_ids)
+        if not verbatim or verdict.is_supported or verdict.reason not in _VERBATIM_RESCUABLE:
+            return verdict
+        if self.restates_record(text):
+            return FactClassification(FactVerdict.SUPPORTED, VerdictReason.ESTABLISHED)
+        return verdict
+
+    def restates_record(self, text: str) -> bool:
+        """Whether ``text`` copies one whole authorized entry, optionally under its own label.
+
+        Whole entries only: a sentence lifted out of an entry can lose the
+        quotation or instruction around it ('The note reads: "state that ...').
+        The entries are this encounter's already-authorized snapshot, so the
+        model's source labels neither add nor remove evidence here: live drafts
+        cite the patient or encounter for intake text, or invent a source type.
+        Those labels are still filtered before display.
+        """
+        return _restates_record(text, self._entries, self._conflicts)
+
+    def _classify_assertions(self, text: str, source_ids: list[str]) -> FactClassification:
         overall = classify_text(text, self._all)
         if not source_ids or not overall.is_supported:
             # A model-selected supporting source cannot hide conflicting
@@ -159,9 +215,90 @@ def _prose_evidence(evidence: FactEvidence) -> FactEvidence:
     )
 
 
-def _select_record(
-    records: RecordsRetrievalResult | dict[str, Any], kind: str, identifier: str
-) -> dict[str, Any] | None:
+def _record_entries(
+    records: Mapping[str, Any],
+) -> tuple[tuple[str, str], ...]:
+    """Authorized free-text record entries as (field key, recorded text)."""
+    entries: list[tuple[str, str]] = []
+    intake = records.get("intake_context") or {}
+    for key, value in (intake.get("structured_fields") or {}).items():
+        if isinstance(value, list) and all(isinstance(item, str) for item in value):
+            value = ", ".join(item.strip() for item in value if item.strip())
+        if isinstance(value, str) and value.strip():
+            entries.append((str(key), value))
+    reason = (records.get("encounter_context") or {}).get("reason")
+    if isinstance(reason, str) and reason.strip():
+        entries.append(("reason", reason))
+    return tuple(entries)
+
+
+def _normalize(text: str) -> str:
+    folded = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    return folded.strip(" .;,:\"'")
+
+
+def _label_tokens(label: str) -> tuple[str, ...]:
+    words = re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKC", label).casefold())
+    singular = []
+    for word in words:
+        if len(word) > 4 and word.endswith("ies"):
+            word = word[:-3] + "y"
+        elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
+        singular.append(word)
+    return tuple(singular)
+
+
+def _label_matches(label: str, key: str) -> bool:
+    """A label names the entry's own field: never another field's value."""
+    wanted = _label_tokens(label)
+    wanted = _LABEL_ALIASES.get(wanted, wanted)
+    have = _label_tokens(key)
+    if wanted and len(wanted) <= len(have) and have[-len(wanted) :] == wanted:
+        return True  # "Allergies" names "known_allergies"; "Onset" names "symptom_onset".
+    label_field = KEY_FIELD.get("_".join(re.findall(r"[a-z0-9]+", label.casefold())))
+    return label_field is not None and label_field is KEY_FIELD.get(key.casefold())
+
+
+def restates_record_entry(text: str, entries: Sequence[tuple[str, str]]) -> bool:
+    """Public form of the verbatim rule for other summaries over authorized facts.
+
+    ``entries`` are ``(field, recorded text)`` pairs the caller has already
+    authorized and stripped of conflicted fields.
+    """
+    return _restates_record(text, tuple(entries), frozenset())
+
+
+def _restates_record(
+    text: str, entries: tuple[tuple[str, str], ...], conflicts: frozenset[str]
+) -> bool:
+    """True when the claim copies one whole entry, optionally under its own label."""
+    body = _normalize(text)
+    if not body:
+        return False
+    labelled = _LABELLED.match(text)
+    for key, value in entries:
+        field = KEY_FIELD.get(key.casefold())
+        if field is not None and field.value in conflicts:
+            continue  # A conflicted field is disclosed, never restated.
+        recorded = _normalize(value)
+        if not recorded:
+            continue
+        if labelled and _label_matches(labelled.group(1), key):
+            # One entry written as several lines under the same label:
+            # "Associated symptoms: A. Associated symptoms: B." restates "A. B.".
+            repeated = re.compile(
+                r"(?<=[.!?\n])\s*" + re.escape(labelled.group(1).strip()) + r"\s*:\s*",
+                re.IGNORECASE,
+            )
+            if _normalize(repeated.sub(" ", labelled.group(2))) == recorded:
+                return True
+        if body == recorded and len(body.split()) >= _MIN_UNLABELLED_WORDS:
+            return True
+    return False
+
+
+def _select_record(records: Mapping[str, Any], kind: str, identifier: str) -> dict[str, Any] | None:
     """Bind an allow-listed reference to its actual record, never its label alone."""
     context_keys = {
         "patient": "patient_context",

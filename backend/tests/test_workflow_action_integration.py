@@ -105,7 +105,8 @@ def test_action_requires_approval_and_does_not_replace_the_graph_mock(
     )
     assert approved.status_code == 200, approved.text
     snapshot = _shared_graph_runtime.get_state(workflow_id=uuid.UUID(workflow_id))
-    assert snapshot.values["workflow_action_result"]["mock"] is True
+    # AUD-037: the production node completes the workflow and runs nothing.
+    assert snapshot.values["workflow_action_result"]["mock"] is False
     assert snapshot.values["workflow_action_result"]["action_taken"] == "none"
 
     rejected_encounter = _ready_encounter(client, admin_user, doctor_user)
@@ -276,6 +277,15 @@ def test_follow_up_uses_the_encounter_doctor_and_reports_overlap_as_failed(
     assert failed.json()["status"] == "failed"
     assert failed.json()["error_code"] == "appointment_overlap"
     assert failed.json()["resource_id"] is None
+    # AUD-029: the conflict proposes free slots of the same length for this doctor.
+    alternatives = failed.json()["alternative_slots"]
+    assert 1 <= len(alternatives) <= 3
+    for slot in alternatives:
+        slot_start = datetime.fromisoformat(slot["scheduled_start"])
+        slot_end = datetime.fromisoformat(slot["scheduled_end"])
+        assert slot_end - slot_start == end - start
+        assert slot_start >= end or slot_end <= start  # never the booked slot
+    assert "Next free times" in failed.json()["error_message"]
     failed_execution = db_session.get(WorkflowActionExecution, uuid.UUID(failed.json()["id"]))
     assert failed_execution.input_metadata["correlation_id"] == correlation_id
 

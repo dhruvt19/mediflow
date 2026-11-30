@@ -1,0 +1,12 @@
+flowchart TD
+  N0["Staff login"]
+  N1["Patient and assigned encounter"]
+  N2["Typed/manual or progressive intake"]
+  N3["Source-aware draft and human review"]
+  N4["Accepted draft: separate document submission/finalization"]
+  N5["Optional explicit local action request"]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5

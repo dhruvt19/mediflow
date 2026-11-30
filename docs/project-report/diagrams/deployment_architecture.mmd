@@ -1,0 +1,14 @@
+flowchart TD
+  N0["Browser"]
+  N1["Frontend container"]
+  N2["Backend container: non-root API"]
+  N3["PostgreSQL container and named volume"]
+  N4["Qdrant and Elasticsearch containers/volumes"]
+  N5["Mounted attachment/traffic state"]
+  N6["External compatible provider (optional)"]
+  N0 -->|"HTTP/HTTPS boundary by environment"| N1
+  N1 -->|"internal backend URL"| N2
+  N2 -->|"SQL/checkpoints"| N3
+  N2 -->|"retrieval"| N4
+  N2 -->|"local state"| N5
+  N2 -->|"live calls require config"| N6

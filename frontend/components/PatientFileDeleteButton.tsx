@@ -1,9 +1,11 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { Button } from "@/components/ui/Button";
+import { confirmAction, notifySuccess } from "@/lib/alerts";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type { PatientFile } from "@/lib/types";
 
@@ -18,32 +20,30 @@ import type { PatientFile } from "@/lib/types";
 export function PatientFileDeleteButton({ file }: { file: PatientFile }) {
   const router = useRouter();
   const { mutate, loading, error } = useJsonMutation<PatientFile>();
-  const [confirming, setConfirming] = useState(false);
 
   async function handleDelete() {
+    const confirmed = await confirmAction({
+      title: "Remove this file?",
+      text: `“${file.original_filename}” will be permanently deleted from the patient record.`,
+      confirmLabel: "Remove file",
+      cancelLabel: "Keep file",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     const result = await mutate(`/api/patient-files/${file.id}`, "DELETE", {});
     if (result) {
+      void notifySuccess("File removed");
       router.refresh();
     }
   }
 
   return (
-    <div className="button-row">
+    <div className="button-row mt-0">
       <ErrorBanner message={error} />
-      {confirming ? (
-        <>
-          <button type="button" className="secondary" onClick={() => setConfirming(false)}>
-            Keep
-          </button>
-          <button type="button" disabled={loading} onClick={handleDelete}>
-            {loading ? "Removing..." : "Confirm removal"}
-          </button>
-        </>
-      ) : (
-        <button type="button" className="secondary" onClick={() => setConfirming(true)}>
-          Remove
-        </button>
-      )}
+      <Button variant="secondary" size="sm" disabled={loading} onClick={handleDelete}>
+        <Trash2 size={13} aria-hidden="true" />
+        {loading ? "Removing…" : "Remove"}
+      </Button>
     </div>
   );
 }

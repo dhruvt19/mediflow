@@ -38,10 +38,13 @@ def _ready_encounter(client: TestClient, admin_user: User, doctor_user: User) ->
     return encounter
 
 
-def _register_and_login(client: TestClient, *, role: str) -> dict[str, str]:
+def _register_and_login(
+    client: TestClient, admin_headers: dict[str, str], *, role: str
+) -> dict[str, str]:
     email = f"{role}.{uuid.uuid4().hex[:8]}@mediflow.example.com"
     register_response = client.post(
         "/api/v1/auth/register",
+        headers=admin_headers,
         json={
             "email": email,
             "password": "AnotherStrongPass1",
@@ -229,7 +232,7 @@ def test_get_workflow_by_encounter_is_scoped_for_doctors(
     )
     assert started.status_code == 201, started.text
 
-    other_doctor = _register_and_login(client, role="doctor")
+    other_doctor = _register_and_login(client, auth_header(admin_user), role="doctor")
     response = client.get(f"/api/v1/encounters/{encounter['id']}/workflow", headers=other_doctor)
 
     # Unassigned doctor: indistinguishable from "no such encounter" (404,
@@ -312,6 +315,48 @@ def test_resume_with_reject_terminates_the_workflow(
     body = response.json()
     assert body["status"] == "rejected"
     assert body["current_stage"] == "rejected"
+
+
+def test_only_the_assigned_doctor_may_reject_a_draft(
+    client: TestClient, admin_user: User, doctor_user: User
+) -> None:
+    """AUD-015: rejecting ends the clinical review, so an admin may not do it."""
+
+    encounter = _ready_encounter(client, admin_user, doctor_user)
+    start = client.post(
+        "/api/v1/workflows",
+        json={"encounter_id": encounter["id"]},
+        headers=auth_header(doctor_user),
+    ).json()
+    path = f"/api/v1/workflows/{start['workflow_id']}/resume"
+
+    denied = client.post(
+        path,
+        json={"decision": "reject", "rejection_reason": "Not a clinician decision."},
+        headers=auth_header(admin_user),
+    )
+    assert denied.status_code == 403, denied.text
+    assert denied.json()["error_code"] == "workflow_reject_not_allowed"
+    regenerate = client.post(
+        path,
+        json={"decision": "reject", "rejection_reason": "Try again.", "regenerate": True},
+        headers=auth_header(admin_user),
+    )
+    assert regenerate.status_code == 403
+    assert regenerate.json()["error_code"] == "workflow_regenerate_not_allowed"
+
+    still_waiting = client.get(
+        f"/api/v1/workflows/{start['workflow_id']}", headers=auth_header(doctor_user)
+    )
+    assert still_waiting.status_code == 200
+    assert still_waiting.json()["status"] == "waiting_for_human_review"
+    allowed = client.post(
+        path,
+        json={"decision": "reject", "rejection_reason": "Documentation insufficient."},
+        headers=auth_header(doctor_user),
+    )
+    assert allowed.status_code == 200
+    assert allowed.json()["status"] == "rejected"
 
 
 def test_reject_without_a_reason_is_rejected(
@@ -452,7 +497,7 @@ def test_unassigned_doctor_cannot_start_workflow_idor(
     client: TestClient, admin_user: User, doctor_user: User
 ) -> None:
     encounter = _ready_encounter(client, admin_user, doctor_user)
-    outsider_headers = _register_and_login(client, role="doctor")
+    outsider_headers = _register_and_login(client, auth_header(admin_user), role="doctor")
 
     response = client.post(
         "/api/v1/workflows", json={"encounter_id": encounter["id"]}, headers=outsider_headers
@@ -471,7 +516,7 @@ def test_unassigned_doctor_cannot_view_workflow_idor(
         json={"encounter_id": encounter["id"]},
         headers=auth_header(doctor_user),
     ).json()
-    outsider_headers = _register_and_login(client, role="doctor")
+    outsider_headers = _register_and_login(client, auth_header(admin_user), role="doctor")
 
     response = client.get(f"/api/v1/workflows/{start['workflow_id']}", headers=outsider_headers)
 
@@ -492,7 +537,7 @@ def test_unassigned_doctor_cannot_resume_workflow_idor(
         json={"encounter_id": encounter["id"]},
         headers=auth_header(doctor_user),
     ).json()
-    outsider_headers = _register_and_login(client, role="doctor")
+    outsider_headers = _register_and_login(client, auth_header(admin_user), role="doctor")
 
     response = client.post(
         f"/api/v1/workflows/{start['workflow_id']}/resume",

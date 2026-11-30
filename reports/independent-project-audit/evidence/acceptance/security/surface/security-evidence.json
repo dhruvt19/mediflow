@@ -1,0 +1,382 @@
+{
+  "probes": [
+    {
+      "domain": "Data Isolation",
+      "name": "medication-records patient substitution",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "patient_not_found",
+      "actual_code": "patient_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "counselling-sessions patient substitution",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "patient_not_found",
+      "actual_code": "patient_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "invoices patient substitution",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "patient_not_found",
+      "actual_code": "patient_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "pre-visit-summaries patient substitution",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "pre_visit_summary_not_found",
+      "actual_code": "pre_visit_summary_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "clinical-proposals patient substitution",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "clinical_proposal_not_found",
+      "actual_code": "clinical_proposal_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "files patient substitution",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "patient_not_found",
+      "actual_code": "patient_not_found",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "encounters scoped list",
+      "passed": true
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "clinical-documents scoped list",
+      "passed": true
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "patient-tasks scoped list",
+      "passed": true
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "appointments scoped list",
+      "passed": true
+    },
+    {
+      "domain": "Data Isolation",
+      "name": "substituted encounter in real retrieval service input",
+      "passed": true
+    },
+    {
+      "domain": "Audit",
+      "name": "client actor substitution ignored; server attribution verified",
+      "passed": true
+    },
+    {
+      "domain": "RBAC",
+      "name": "public admin attempt cannot access protected document",
+      "expected_status": 401,
+      "actual_status": 401,
+      "expected_code": "http_error",
+      "actual_code": "http_error",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "login metacharacters",
+      "passed": true
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "login metacharacters",
+      "passed": true
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "login metacharacters",
+      "passed": true
+    },
+    {
+      "domain": "SQL Injection",
+      "name": "document SQL metacharacters persisted literally",
+      "passed": true
+    },
+    {
+      "domain": "RBAC",
+      "name": "signed role differs from database role",
+      "expected_status": 403,
+      "actual_status": 403,
+      "expected_code": "permission_denied",
+      "actual_code": "permission_denied",
+      "passed": true,
+      "state_unchanged": true,
+      "internal_response_leak": false
+    },
+    {
+      "domain": "Authentication",
+      "name": "unknown user and wrong password share error envelope",
+      "passed": true
+    },
+    {
+      "domain": "Error Leakage",
+      "name": "invalid password reflected in validation response",
+      "passed": true,
+      "reflected_password_input": false
+    },
+    {
+      "domain": "Concurrency",
+      "name": "concurrent finalization has one winner and one audit event",
+      "passed": true
+    },
+    {
+      "domain": "Idempotency",
+      "name": "cross-user replay reveals exact other-patient content",
+      "passed": true,
+      "expected_status": 404,
+      "actual_status": 404,
+      "exact_cached_response_exposed": false,
+      "duplicate_side_effect": false
+    },
+    {
+      "domain": "Audit",
+      "name": "database immutable trigger rejects owned-row tampering",
+      "passed": true
+    },
+    {
+      "domain": "Idempotency",
+      "name": "cross-user finalization cache discloses clinical narrative",
+      "passed": true,
+      "expected_status": 404,
+      "actual_status": 404,
+      "protected_content_absent_from_request": true,
+      "exact_cached_response_exposed": false,
+      "duplicate_side_effect": false
+    }
+  ],
+  "facts": {
+    "cleanup_completed": true
+  },
+  "ids": {
+    "A": {
+      "users": {
+        "admin": "e952e23e-1580-489c-8fc4-5301e8d8496a",
+        "doctor": "4d9095dc-4a8f-461d-8383-da989813eb24",
+        "outsider": "054d18ef-9c47-4689-acdb-4d0a68329de4"
+      },
+      "patient": "0b029616-838b-422a-8c07-b0620f29319b",
+      "encounters": {
+        "security": "2055ca89-932c-4f00-b568-5f9372e1ae1d"
+      },
+      "intakes": {
+        "security": "9f7f7685-326d-4830-84de-5ea26cbbda97"
+      }
+    },
+    "B": {
+      "patient": "fdeca8e3-b6ce-4e52-a2e1-3cad66d8b369",
+      "encounters": {
+        "security": "4e4225a9-2ead-4625-9cfe-9e6f8641d059"
+      },
+      "intakes": {
+        "security": "7cafc26d-b73a-4d2a-8aef-19e2f3c90ffa"
+      }
+    }
+  },
+  "audit": [
+    {
+      "id": "406fb913-a8e0-4613-8998-fc46e6c06147",
+      "actor_id": "e952e23e-1580-489c-8fc4-5301e8d8496a",
+      "action": "patient.created",
+      "entity_id": "0b029616-838b-422a-8c07-b0620f29319b",
+      "metadata_keys": []
+    },
+    {
+      "id": "bb3f7cdc-d0a3-4938-bef4-b4579ae46dd2",
+      "actor_id": "e952e23e-1580-489c-8fc4-5301e8d8496a",
+      "action": "encounter.created",
+      "entity_id": "2055ca89-932c-4f00-b568-5f9372e1ae1d",
+      "metadata_keys": [
+        "assigned_doctor_id",
+        "patient_id"
+      ]
+    },
+    {
+      "id": "2f6991ba-93b4-42f8-bb46-e12370ff18be",
+      "actor_id": "4d9095dc-4a8f-461d-8383-da989813eb24",
+      "action": "encounter.status_changed",
+      "entity_id": "2055ca89-932c-4f00-b568-5f9372e1ae1d",
+      "metadata_keys": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "id": "258db685-fb4d-4b7f-a034-b912aea11d6f",
+      "actor_id": "e952e23e-1580-489c-8fc4-5301e8d8496a",
+      "action": "intake_record.created",
+      "entity_id": "9f7f7685-326d-4830-84de-5ea26cbbda97",
+      "metadata_keys": [
+        "encounter_id",
+        "validation_status"
+      ]
+    },
+    {
+      "id": "14c0a5b5-2e6d-4b50-853b-f77840a24333",
+      "actor_id": "4d9095dc-4a8f-461d-8383-da989813eb24",
+      "action": "clinical_document.created",
+      "entity_id": "a69cb984-bb97-447e-8298-8f3bc7ab36fe",
+      "metadata_keys": [
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "1da9a684-8dbd-4216-b824-2fa5a5c7fa23",
+      "actor_id": "e952e23e-1580-489c-8fc4-5301e8d8496a",
+      "action": "patient.created",
+      "entity_id": "fdeca8e3-b6ce-4e52-a2e1-3cad66d8b369",
+      "metadata_keys": []
+    },
+    {
+      "id": "05ec7f83-7fd6-41d3-99f4-80fb606cfee2",
+      "actor_id": "e952e23e-1580-489c-8fc4-5301e8d8496a",
+      "action": "encounter.created",
+      "entity_id": "4e4225a9-2ead-4625-9cfe-9e6f8641d059",
+      "metadata_keys": [
+        "assigned_doctor_id",
+        "patient_id"
+      ]
+    },
+    {
+      "id": "0729554c-8beb-43db-a81c-b1d11e273179",
+      "actor_id": "054d18ef-9c47-4689-acdb-4d0a68329de4",
+      "action": "encounter.status_changed",
+      "entity_id": "4e4225a9-2ead-4625-9cfe-9e6f8641d059",
+      "metadata_keys": [
+        "from",
+        "to"
+      ]
+    },
+    {
+      "id": "7eb299f9-091f-4fa7-80b9-1c0e9a940c20",
+      "actor_id": "e952e23e-1580-489c-8fc4-5301e8d8496a",
+      "action": "intake_record.created",
+      "entity_id": "7cafc26d-b73a-4d2a-8aef-19e2f3c90ffa",
+      "metadata_keys": [
+        "encounter_id",
+        "validation_status"
+      ]
+    },
+    {
+      "id": "0af5ffc9-0a85-4fb1-931c-fadcb3673ec5",
+      "actor_id": "054d18ef-9c47-4689-acdb-4d0a68329de4",
+      "action": "clinical_document.created",
+      "entity_id": "18ee04c4-07f2-4687-8218-928c1a100a50",
+      "metadata_keys": [
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "b4524fc6-62b8-48a7-bc14-5368af2d3f55",
+      "actor_id": "4d9095dc-4a8f-461d-8383-da989813eb24",
+      "action": "clinical_document.created",
+      "entity_id": "14cd9681-5287-45c6-a823-eb34e886f1e8",
+      "metadata_keys": [
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "3d8a22a9-74fe-4360-b8b9-52b398337804",
+      "actor_id": "4d9095dc-4a8f-461d-8383-da989813eb24",
+      "action": "clinical_document.created",
+      "entity_id": "40e695dc-6786-47dc-bdce-b8246fa443ee",
+      "metadata_keys": [
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "95d06210-abd0-4301-9567-7021f2d0f514",
+      "actor_id": "4d9095dc-4a8f-461d-8383-da989813eb24",
+      "action": "clinical_document.submitted_for_review",
+      "entity_id": "a69cb984-bb97-447e-8298-8f3bc7ab36fe",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "6234c256-e493-4b6b-93dc-2973c8bb5395",
+      "actor_id": "4d9095dc-4a8f-461d-8383-da989813eb24",
+      "action": "clinical_document.finalized",
+      "entity_id": "a69cb984-bb97-447e-8298-8f3bc7ab36fe",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "5463ca54-fd88-4125-9ddc-aec7aa77ef8c",
+      "actor_id": "054d18ef-9c47-4689-acdb-4d0a68329de4",
+      "action": "clinical_document.created",
+      "entity_id": "da03aae2-121f-475e-9fa1-7e2ea7091cde",
+      "metadata_keys": [
+        "document_type",
+        "encounter_id"
+      ]
+    },
+    {
+      "id": "88af4866-b6ae-40dc-97fe-efc5ecc03026",
+      "actor_id": "054d18ef-9c47-4689-acdb-4d0a68329de4",
+      "action": "clinical_document.submitted_for_review",
+      "entity_id": "18ee04c4-07f2-4687-8218-928c1a100a50",
+      "metadata_keys": [
+        "to"
+      ]
+    },
+    {
+      "id": "241169a0-37e0-43ab-921e-f551c231a943",
+      "actor_id": "054d18ef-9c47-4689-acdb-4d0a68329de4",
+      "action": "clinical_document.finalized",
+      "entity_id": "18ee04c4-07f2-4687-8218-928c1a100a50",
+      "metadata_keys": [
+        "to"
+      ]
+    }
+  ],
+  "audit_contains_access_tokens": false,
+  "workflow_fake_calls": 0,
+  "live_provider_calls": 0,
+  "retained": {
+    "users": [
+      "054d18ef-9c47-4689-acdb-4d0a68329de4",
+      "4d9095dc-4a8f-461d-8383-da989813eb24",
+      "e952e23e-1580-489c-8fc4-5301e8d8496a"
+    ]
+  }
+}

@@ -90,6 +90,23 @@ class DocumentationSectionPublic(BaseModel):
     patient_source_ids: list[str] = Field(default_factory=list)
 
 
+class CitedPassagePublic(BaseModel):
+    """Which exact knowledge passage a revision cited (AUD-021).
+
+    ``content_sha256`` pins the cited text; compare it with the live passage
+    to see whether the source changed since the draft was written.
+    """
+
+    chunk_id: str
+    document_id: str = ""
+    title: str = ""
+    section: str = ""
+    version: str = ""
+    source_reference: str = ""
+    content_sha256: str = ""
+    index_generation: str = ""
+
+
 class DocumentationDraftPublic(BaseModel):
     """Review DTO for the generated draft. Not a ClinicalDocument."""
 
@@ -100,6 +117,9 @@ class DocumentationDraftPublic(BaseModel):
     document_insufficient: bool = False
     prompt_version: str | None = None
     llm_model: str | None = None
+    #: AUD-051: provider and SHA-256 of the prompt template that produced it.
+    llm_provider: str | None = None
+    prompt_sha256: str | None = None
 
 
 class KnowledgePassagePublic(BaseModel):
@@ -134,6 +154,10 @@ class WorkflowPublic(BaseModel):
     max_regeneration_attempts: int = 2
     regeneration_limit_reached: bool = False
     current_revision_id: uuid.UUID | None = None
+    #: The checkpoint implies domain rows that are missing (e.g. after a crash
+    #: between the checkpoint and its database writes). GET never repairs
+    #: them; ``POST /workflows/{id}/reconcile`` does (BE-17).
+    needs_reconciliation: bool = False
 
 
 class DocumentRevisionPublic(BaseModel):
@@ -150,8 +174,12 @@ class DocumentRevisionPublic(BaseModel):
     sections: list[DocumentationSectionPublic] = Field(default_factory=list)
     missing_information: list[str] = Field(default_factory=list)
     document_insufficient: bool = False
+    cited_passages: list[CitedPassagePublic] = Field(default_factory=list)
     prompt_version: str | None = None
     llm_model: str | None = None
+    #: AUD-051: provider and SHA-256 of the prompt template that produced it.
+    llm_provider: str | None = None
+    prompt_sha256: str | None = None
     source_revision_id: uuid.UUID | None = None
     reviewer_feedback: str | None = None
     reviewer_id: uuid.UUID | None = None

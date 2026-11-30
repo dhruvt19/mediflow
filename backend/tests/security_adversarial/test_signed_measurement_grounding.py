@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from app.llm.fact_assertion import analyze_text
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import FieldProvenance
 from tests.security_adversarial.test_knowledge_patient_remediation import (
     _assert_withheld,
@@ -53,9 +53,7 @@ def test_numeric_substrings_in_words_or_malformed_tokens_are_not_measurements(to
 
 @pytest.mark.parametrize("value", ["-3.2", "+3.2", "-3.20", "-1", "+1"])
 @pytest.mark.parametrize("suffix", [".", ",", ";"])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_matching_knowledge_does_not_verify_signed_measurements(
     value: str, suffix: str, prompt: str
 ) -> None:
@@ -77,9 +75,7 @@ def test_matching_knowledge_does_not_verify_signed_measurements(
 
 @pytest.mark.parametrize("value", ["-3.2", "+3.2", "-3.20"])
 @pytest.mark.parametrize("unit", ["mmol/l", "mmol/L", "mEq/L"])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_authorized_signed_measurement_preserves_prose_claims_and_unit(
     value: str, unit: str, prompt: str
 ) -> None:

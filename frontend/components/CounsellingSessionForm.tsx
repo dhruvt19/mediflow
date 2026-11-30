@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { localDateTimeInputValue } from "@/lib/format";
 import { useJsonMutation } from "@/lib/use-json-mutation";
 import type {
   CounsellingCategory,
@@ -58,9 +59,8 @@ export function CounsellingSessionForm({
   const [topic, setTopic] = useState("");
   const [category, setCategory] = useState<CounsellingCategory>("medication");
   const [format, setFormat] = useState<CounsellingFormat>("in_person");
-  const [sessionDate, setSessionDate] = useState(
-    new Date().toISOString().slice(0, 16) as string
-  );
+  // Local wall-clock time, not UTC (AUD-032).
+  const [sessionDate, setSessionDate] = useState(() => localDateTimeInputValue());
   const [duration, setDuration] = useState("");
   const [counsellorId, setCounsellorId] = useState(currentUserId);
   const [summary, setSummary] = useState("");

@@ -1,0 +1,613 @@
+[
+  {
+    "task_id": "T-00.1",
+    "stage": 0,
+    "priority": "P1",
+    "description": "Freeze audit baseline and record scope decisions (billing, MCP, FR-005 finalize semantics, roles)",
+    "related_issues": [
+      "AUD-035",
+      "AUD-037"
+    ],
+    "files": [
+      "RELEASE_SCOPE.md",
+      "ARCHITECTURE_DECISIONS.md"
+    ],
+    "prerequisites": "-",
+    "approach": "Owner signs ADRs for open scope items; archive historical reports under docs/history.",
+    "expected_outcome": "Single authoritative scope",
+    "effort_person_days": 2,
+    "acceptance_criteria": "ADRs merged; README current",
+    "required_tests": "Docs link check"
+  },
+  {
+    "task_id": "T-00.2",
+    "stage": 0,
+    "priority": "P1",
+    "description": "Bring all backend tests into CI (legacy-db suite) and fix the two orphaned/invalid tests",
+    "related_issues": [
+      "AUD-011"
+    ],
+    "files": [
+      "backend/phase12_e2e/ephemeral_environment.py",
+      ".github/workflows/ci.yml",
+      "backend/tests/test_traffic_integration.py"
+    ],
+    "prerequisites": "-",
+    "approach": "Add suite 'legacy' running tests/ with conftest under an owned receipt; engine-bound factory in race test; move instruction test to connected suite; meta-test for unselected files.",
+    "expected_outcome": "Every test runs in CI",
+    "effort_person_days": 2,
+    "acceptance_criteria": "CI executes ≈2,950 backend tests, 0 unselected",
+    "required_tests": "Meta-test"
+  },
+  {
+    "task_id": "T-01.1",
+    "stage": 1,
+    "priority": "P0",
+    "description": "Fix grounding claim segmentation and stop withholding record-supported statements",
+    "related_issues": [
+      "AUD-001"
+    ],
+    "files": [
+      "backend/app/llm/grounding.py",
+      "backend/app/llm/fact_assertion.py"
+    ],
+    "prerequisites": "T-00.2",
+    "approach": "Abbreviation-aware segmentation or model-emitted claim spans; whole-sentence withholding; replay tests from captured raw outputs.",
+    "expected_outcome": "Drafts retain supported facts",
+    "effort_person_days": 5,
+    "acceptance_criteria": "≥95% supported-fact retention on 30-case set; 0 truncated tokens",
+    "required_tests": "Unit + replay + E2E"
+  },
+  {
+    "task_id": "T-01.2",
+    "stage": 1,
+    "priority": "P1",
+    "description": "Expire uncertain provider leases; readiness reports degraded AI capacity",
+    "related_issues": [
+      "AUD-004"
+    ],
+    "files": [
+      "backend/app/core/traffic.py",
+      "backend/app/llm/client.py",
+      "backend/app/api/v1/endpoints/health.py"
+    ],
+    "prerequisites": "-",
+    "approach": "Lease TTL applies to uncertain leases; ConnectError terminal; /ready 200 with ai_capacity.",
+    "expected_outcome": "No permanent lockout",
+    "effort_person_days": 2,
+    "acceptance_criteria": "Forced timeout recovers ≤ lease_seconds",
+    "required_tests": "Fake-clock tests"
+  },
+  {
+    "task_id": "T-01.3",
+    "stage": 1,
+    "priority": "P1",
+    "description": "Retry/backoff with Retry-After and consistent 503 mapping on start/resume",
+    "related_issues": [
+      "AUD-005"
+    ],
+    "files": [
+      "backend/app/llm/structured.py",
+      "backend/app/services/workflow_orchestration_service.py"
+    ],
+    "prerequisites": "T-01.2",
+    "approach": "Exponential backoff + jitter, honour Retry-After, circuit breaker, typed errors.",
+    "expected_outcome": "Resilient AI path",
+    "effort_person_days": 2,
+    "acceptance_criteria": "429×2 then 200 succeeds",
+    "required_tests": "Mock-transport tests"
+  },
+  {
+    "task_id": "T-01.4",
+    "stage": 1,
+    "priority": "P1",
+    "description": "Close public registration; admin invite flow; password policy",
+    "related_issues": [
+      "AUD-006"
+    ],
+    "files": [
+      "backend/app/api/v1/endpoints/auth.py",
+      "backend/app/services/auth_service.py"
+    ],
+    "prerequisites": "-",
+    "approach": "Admin-only user creation endpoint + UI; common-password check.",
+    "expected_outcome": "No anonymous accounts",
+    "effort_person_days": 1.5,
+    "acceptance_criteria": "Unauthenticated register 401/404",
+    "required_tests": "API tests"
+  },
+  {
+    "task_id": "T-01.5",
+    "stage": 1,
+    "priority": "P1",
+    "description": "Forward client IP from BFF and configure trusted proxies; per-account lockout; fail-closed APP_ENV default",
+    "related_issues": [
+      "AUD-009",
+      "AUD-025"
+    ],
+    "files": [
+      "frontend/app/api/auth/login/route.ts",
+      "backend/app/core/traffic_middleware.py"
+    ],
+    "prerequisites": "-",
+    "approach": "X-Forwarded-For from BFF; TRAFFIC_TRUSTED_PROXIES; lockout table.",
+    "expected_outcome": "Per-user throttling",
+    "effort_person_days": 1,
+    "acceptance_criteria": "Client A cannot lock out B; unset APP_ENV refuses default secret",
+    "required_tests": "Integration + config tests"
+  },
+  {
+    "task_id": "T-02.1",
+    "stage": 2,
+    "priority": "P1",
+    "description": "Make retrieved protocols part of the draft with validated citations",
+    "related_issues": [
+      "AUD-002"
+    ],
+    "files": [
+      "backend/app/llm/prompts.py",
+      "backend/app/llm/schemas.py",
+      "backend/app/llm/citation_grounding.py",
+      "frontend/components/workflow/*"
+    ],
+    "prerequisites": "T-01.1, T-02.2",
+    "approach": "Add non-diagnostic 'Protocol guidance' section requiring citation_ids from retrieved set; render citations.",
+    "expected_outcome": "FR-003/FR-004 acceptance",
+    "effort_person_days": 6,
+    "acceptance_criteria": "≥90% on-topic drafts cite ≥1 retrieved chunk",
+    "required_tests": "Citation tests + live eval"
+  },
+  {
+    "task_id": "T-02.2",
+    "stage": 2,
+    "priority": "P1",
+    "description": "Calibrated relevance threshold and explicit 'no guideline found' path",
+    "related_issues": [
+      "AUD-003"
+    ],
+    "files": [
+      "backend/app/rag/hybrid.py"
+    ],
+    "prerequisites": "T-03.1",
+    "approach": "Threshold on rerank score; negative set calibration; UI message.",
+    "expected_outcome": "Negative queries handled",
+    "effort_person_days": 2.5,
+    "acceptance_criteria": "≥95% negatives evidence_found=false",
+    "required_tests": "Negative retrieval tests"
+  },
+  {
+    "task_id": "T-02.3",
+    "stage": 2,
+    "priority": "P1",
+    "description": "Complete the audit trail (denials, reads, downloads, AI executions, export, correct from-state)",
+    "related_issues": [
+      "AUD-007"
+    ],
+    "files": [
+      "backend/app/services/*",
+      "backend/app/api/v1/endpoints/audit_events.py"
+    ],
+    "prerequisites": "T-00.2",
+    "approach": "Committed read audits; denial events; AI execution events; CSV/JSON export.",
+    "expected_outcome": "FR-008 met",
+    "effort_person_days": 4,
+    "acceptance_criteria": "Every qualifying event audited once",
+    "required_tests": "Per-event integration tests"
+  },
+  {
+    "task_id": "T-02.4",
+    "stage": 2,
+    "priority": "P1",
+    "description": "Ground pre-visit summary narrative strictly on verified claims",
+    "related_issues": [
+      "AUD-010"
+    ],
+    "files": [
+      "backend/app/services/pre_visit_summary_service.py",
+      "frontend/components/pre-visit/SummaryNarrative.tsx"
+    ],
+    "prerequisites": "T-01.1",
+    "approach": "Narrative built from verified claims; reconcile gaps; wording.",
+    "expected_outcome": "Consistent summaries",
+    "effort_person_days": 2,
+    "acceptance_criteria": "No displayed dropped claim",
+    "required_tests": "Service tests"
+  },
+  {
+    "task_id": "T-02.5",
+    "stage": 2,
+    "priority": "P2",
+    "description": "FR-006 alternative slot proposal on conflict",
+    "related_issues": [
+      "AUD-029"
+    ],
+    "files": [
+      "backend/app/services/workflow_action_service.py"
+    ],
+    "prerequisites": "-",
+    "approach": "Next-free-slot search for doctor.",
+    "expected_outcome": "FR-006 met",
+    "effort_person_days": 1,
+    "acceptance_criteria": "Alternatives returned",
+    "required_tests": "API tests"
+  },
+  {
+    "task_id": "T-02.6",
+    "stage": 2,
+    "priority": "P2",
+    "description": "Authorization & integrity fixes (clinical decisions role, encounter ownership, void lock, header validation, cross-patient pages)",
+    "related_issues": [
+      "AUD-012",
+      "AUD-013",
+      "AUD-014",
+      "AUD-015",
+      "AUD-016",
+      "AUD-024"
+    ],
+    "files": [
+      "backend/app/services/*",
+      "frontend/app/dashboard/patients/**"
+    ],
+    "prerequisites": "T-00.2",
+    "approach": "Role+assignment checks; ownership validation; FOR UPDATE; header validation; notFound().",
+    "expected_outcome": "Integrity holds",
+    "effort_person_days": 5,
+    "acceptance_criteria": "All listed repros fail safely",
+    "required_tests": "API/page tests"
+  },
+  {
+    "task_id": "T-03.1",
+    "stage": 3,
+    "priority": "P1",
+    "description": "Model-in-the-loop evaluation: replay corpus, negatives, injection set, version-bump lint",
+    "related_issues": [
+      "AUD-023",
+      "AUD-020"
+    ],
+    "files": [
+      "backend/app/evaluation/**",
+      "backend/data/**"
+    ],
+    "prerequisites": "T-01.1",
+    "approach": "Capture live outputs; replay in CI; add 30+ negatives and 20+ injections; prompt hash check.",
+    "expected_outcome": "Quality regressions caught",
+    "effort_person_days": 8,
+    "acceptance_criteria": "Eval gate fails on AUD-001 regression",
+    "required_tests": "Replay eval"
+  },
+  {
+    "task_id": "T-03.2",
+    "stage": 3,
+    "priority": "P1",
+    "description": "PHI minimisation for provider prompts",
+    "related_issues": [
+      "AUD-008"
+    ],
+    "files": [
+      "backend/app/services/documentation_agent.py",
+      "backend/app/services/knowledge_retrieval_agent.py"
+    ],
+    "prerequisites": "-",
+    "approach": "Field allow-list; remove direct identifiers; data manifest per call.",
+    "expected_outcome": "Minimised prompts",
+    "effort_person_days": 3,
+    "acceptance_criteria": "Snapshots contain no identifiers",
+    "required_tests": "Prompt tests"
+  },
+  {
+    "task_id": "T-03.3",
+    "stage": 3,
+    "priority": "P2",
+    "description": "Prompt delimiter hardening and intake extraction field guard",
+    "related_issues": [
+      "AUD-020",
+      "AUD-022"
+    ],
+    "files": [
+      "backend/app/llm/prompts.py",
+      "backend/app/services/intake_questioning.py"
+    ],
+    "prerequisites": "T-03.1",
+    "approach": "JSON-encoded data blocks; per-field updates.",
+    "expected_outcome": "Injection resistance",
+    "effort_person_days": 2,
+    "acceptance_criteria": "0 delimiter leaks on adversarial set",
+    "required_tests": "Injection tests"
+  },
+  {
+    "task_id": "T-03.4",
+    "stage": 3,
+    "priority": "P2",
+    "description": "Versioned atomic knowledge ingestion with reproducible citations",
+    "related_issues": [
+      "AUD-021"
+    ],
+    "files": [
+      "backend/app/rag/ingestion.py",
+      "backend/app/rag/ids.py"
+    ],
+    "prerequisites": "-",
+    "approach": "Alias swap; content hashes; snapshot cited text.",
+    "expected_outcome": "Consistent KB",
+    "effort_person_days": 4,
+    "acceptance_criteria": "No stale versions retrievable",
+    "required_tests": "Ingestion tests"
+  },
+  {
+    "task_id": "T-03.5",
+    "stage": 3,
+    "priority": "P2",
+    "description": "Proposal/summary safety & error mapping; provenance completeness",
+    "related_issues": [
+      "AUD-042",
+      "AUD-049",
+      "AUD-051"
+    ],
+    "files": [
+      "backend/app/services/clinical_proposal_*",
+      "backend/app/services/pre_visit_summary_*"
+    ],
+    "prerequisites": "T-01.3",
+    "approach": "Validate rationale; typed errors; record model ids; truncation markers.",
+    "expected_outcome": "Safer AI artefacts",
+    "effort_person_days": 3,
+    "acceptance_criteria": "No 500s; provenance complete",
+    "required_tests": "Generator tests"
+  },
+  {
+    "task_id": "T-04.1",
+    "stage": 4,
+    "priority": "P2",
+    "description": "Database hardening: least-privilege roles, TRUNCATE guard, FK indexes, checkpoint migration job",
+    "related_issues": [
+      "AUD-039",
+      "AUD-047"
+    ],
+    "files": [
+      "backend/alembic/versions/*",
+      "backend/app/db/*"
+    ],
+    "prerequisites": "-",
+    "approach": "Migration role vs app role; REVOKE TRUNCATE; indexes; startup without DDL.",
+    "expected_outcome": "Hardened DB",
+    "effort_person_days": 3,
+    "acceptance_criteria": "App role cannot TRUNCATE; FK index check passes",
+    "required_tests": "DB policy tests"
+  },
+  {
+    "task_id": "T-04.2",
+    "stage": 4,
+    "priority": "P2",
+    "description": "Move LLM calls out of DB transactions; atomic checkpoint+domain persistence",
+    "related_issues": [
+      "AUD-026"
+    ],
+    "files": [
+      "backend/app/services/workflow_orchestration_service.py"
+    ],
+    "prerequisites": "T-01.3",
+    "approach": "Generate outside tx; persist via idempotent step/outbox.",
+    "expected_outcome": "No long transactions",
+    "effort_person_days": 4,
+    "acceptance_criteria": "No tx spans provider call",
+    "required_tests": "Concurrency tests"
+  },
+  {
+    "task_id": "T-04.3",
+    "stage": 4,
+    "priority": "P3",
+    "description": "Idempotency scoping/TTL, optimistic concurrency, audit payload minimisation, lifecycle guards",
+    "related_issues": [
+      "AUD-040",
+      "AUD-045",
+      "AUD-050"
+    ],
+    "files": [
+      "backend/app/services/*",
+      "backend/app/models/*"
+    ],
+    "prerequisites": "T-00.2",
+    "approach": "User-scoped keys + purge; version columns; references not free text.",
+    "expected_outcome": "Integrity/privacy",
+    "effort_person_days": 4,
+    "acceptance_criteria": "Tests pass",
+    "required_tests": "Service tests"
+  },
+  {
+    "task_id": "T-05.1",
+    "stage": 5,
+    "priority": "P2",
+    "description": "Typing ratchet to whole backend; refactor god classes; split lexicon data",
+    "related_issues": [
+      "AUD-034",
+      "AUD-046"
+    ],
+    "files": [
+      "backend/app/**"
+    ],
+    "prerequisites": "T-00.2",
+    "approach": "Per-module strict mypy; extract use cases.",
+    "expected_outcome": "Maintainable codebase",
+    "effort_person_days": 10,
+    "acceptance_criteria": "mypy app clean; no module >600 lines",
+    "required_tests": "mypy gate"
+  },
+  {
+    "task_id": "T-05.2",
+    "stage": 5,
+    "priority": "P3",
+    "description": "Documentation consolidation",
+    "related_issues": [
+      "AUD-035"
+    ],
+    "files": [
+      "README.md",
+      "docs/**",
+      "reports/**"
+    ],
+    "prerequisites": "T-00.1",
+    "approach": "Current README/architecture/runbook; history archive.",
+    "expected_outcome": "Accurate docs",
+    "effort_person_days": 2,
+    "acceptance_criteria": "Docs match runtime",
+    "required_tests": "Link check"
+  },
+  {
+    "task_id": "T-06.1",
+    "stage": 6,
+    "priority": "P2",
+    "description": "Frontend security headers, CSRF/Origin checks, upload magic-byte validation, body limits",
+    "related_issues": [
+      "AUD-017",
+      "AUD-018",
+      "AUD-019"
+    ],
+    "files": [
+      "frontend/next.config.mjs",
+      "frontend/lib/api-proxy.ts",
+      "backend/app/api/v1/endpoints/patient_files.py"
+    ],
+    "prerequisites": "-",
+    "approach": "CSP/XFO/nosniff/HSTS; Origin middleware; sniffing; ASGI body limit.",
+    "expected_outcome": "Hardened surface",
+    "effort_person_days": 3,
+    "acceptance_criteria": "Header scan + CSRF tests pass",
+    "required_tests": "Security tests"
+  },
+  {
+    "task_id": "T-06.2",
+    "stage": 6,
+    "priority": "P2",
+    "description": "Contract-generated TS types + Playwright E2E for 10 core journeys + axe-core",
+    "related_issues": [
+      "AUD-031",
+      "AUD-043",
+      "AUD-030"
+    ],
+    "files": [
+      "frontend/**"
+    ],
+    "prerequisites": "T-02.*",
+    "approach": "openapi-typescript; Playwright; error states.",
+    "expected_outcome": "UI regressions caught",
+    "effort_person_days": 6,
+    "acceptance_criteria": "E2E green in CI",
+    "required_tests": "E2E"
+  },
+  {
+    "task_id": "T-06.3",
+    "stage": 6,
+    "priority": "P2",
+    "description": "Dependency/image remediation to zero HIGH for production profile",
+    "related_issues": [
+      "AUD-036"
+    ],
+    "files": [
+      "backend/Dockerfile",
+      "frontend/Dockerfile",
+      "backend/constraints-*.txt"
+    ],
+    "prerequisites": "-",
+    "approach": "Upgrade base images and ML stack; rescan.",
+    "expected_outcome": "Clean images",
+    "effort_person_days": 3,
+    "acceptance_criteria": "0 HIGH/CRITICAL",
+    "required_tests": "Trivy gate"
+  },
+  {
+    "task_id": "T-06.4",
+    "stage": 6,
+    "priority": "P3",
+    "description": "Frontend correctness fixes (timezone, pickers, confirmations, N+1)",
+    "related_issues": [
+      "AUD-032",
+      "AUD-033",
+      "AUD-044",
+      "AUD-048"
+    ],
+    "files": [
+      "frontend/components/**"
+    ],
+    "prerequisites": "-",
+    "approach": "Local time, search pickers, confirm dialogs, batching.",
+    "expected_outcome": "Better UX",
+    "effort_person_days": 4,
+    "acceptance_criteria": "Component tests pass",
+    "required_tests": "Component tests"
+  },
+  {
+    "task_id": "T-07.1",
+    "stage": 7,
+    "priority": "P1",
+    "description": "Production platform: IaC, managed Postgres with PITR, managed search/vector, TLS, Cognito OIDC+MFA",
+    "related_issues": [
+      "AUD-038",
+      "AUD-041"
+    ],
+    "files": [
+      "infra/ (new)"
+    ],
+    "prerequisites": "T-06.3",
+    "approach": "Terraform/CDK on AWS ap-south-1 per reference architecture.",
+    "expected_outcome": "Deployable staging",
+    "effort_person_days": 25,
+    "acceptance_criteria": "Staging passes NFR-003/005/006/013/014 checks + restore drill",
+    "required_tests": "Infra tests, DR drill"
+  },
+  {
+    "task_id": "T-07.2",
+    "stage": 7,
+    "priority": "P1",
+    "description": "Observability: OTel traces/metrics, safe structured logs, dashboards, alerts",
+    "related_issues": [
+      "AUD-028"
+    ],
+    "files": [
+      "backend/app/core/logging.py",
+      "backend/app/core/observability.py"
+    ],
+    "prerequisites": "T-07.1",
+    "approach": "Allow-listed log fields; provider status; SLO alerts.",
+    "expected_outcome": "Diagnosable system",
+    "effort_person_days": 5,
+    "acceptance_criteria": "Provider 429 visible on dashboard",
+    "required_tests": "Logging tests"
+  },
+  {
+    "task_id": "T-07.3",
+    "stage": 7,
+    "priority": "P1",
+    "description": "Performance: model-serving worker, async I/O, caching, Redis/Postgres quota store; load tests",
+    "related_issues": [
+      "AUD-027"
+    ],
+    "files": [
+      "backend/app/rag/*",
+      "backend/app/core/traffic.py"
+    ],
+    "prerequisites": "T-04.2",
+    "approach": "Separate embedding/rerank service with batching; horizontal API workers.",
+    "expected_outcome": "NFR-001 under load",
+    "effort_person_days": 10,
+    "acceptance_criteria": "p95 ≤2 s at 50 concurrent retrievals",
+    "required_tests": "k6/Locust in CI"
+  },
+  {
+    "task_id": "T-08.1",
+    "stage": 8,
+    "priority": "P1",
+    "description": "Release validation: full E2E, recomputed scorecard, security review, clinical UAT",
+    "related_issues": [
+      "all"
+    ],
+    "files": [
+      "reports/"
+    ],
+    "prerequisites": "Stages 1-7",
+    "approach": "Independent re-audit; qualified clinical reviewer sign-off.",
+    "expected_outcome": "Release decision",
+    "effort_person_days": 8,
+    "acceptance_criteria": "All P0/P1 closed; conjunctive release criteria met",
+    "required_tests": "Full regression"
+  }
+]

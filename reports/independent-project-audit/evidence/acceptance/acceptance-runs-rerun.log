@@ -1,0 +1,112 @@
+===== suite=connected start=2026-11-26T17:51:34+05:30 =====
+............................                                             [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+app\core\exceptions.py:744
+  C:\Users\USER\Downloads\Mediflow\backend\app\core\exceptions.py:744: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    class PatientFileTooLargeError(AppError):
+
+phase12_e2e/test_connected.py::test_connected_positive_workflow_and_authorization
+  C:\Users\USER\Downloads\Mediflow\backend\app\rag\runtime.py:59: UserWarning: Api key is used with an insecure connection.
+    qdrant_client = QdrantClient(
+
+phase12_e2e/test_connected.py::test_connected_positive_workflow_and_authorization
+  C:\Users\USER\Downloads\Mediflow\backend\app\rag\runtime.py:104: UserWarning: Api key is used with an insecure connection.
+    ingestion_qdrant_client = QdrantClient(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+28 passed, 4 warnings in 77.98s (0:01:17)
+.....                                                                    [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+app\core\exceptions.py:744
+  C:\Users\USER\Downloads\Mediflow\backend\app\core\exceptions.py:744: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    class PatientFileTooLargeError(AppError):
+
+tests\test_rag_integration.py:47
+tests\test_rag_integration.py:47
+tests/test_rag_integration.py::test_real_ingest_idempotent_and_retrieve
+tests/test_rag_integration.py::test_concurrent_retrieval_is_isolated
+tests/test_rag_integration.py::test_unavailable_elasticsearch_fails_loudly
+tests/test_knowledge_agent_rag_integration.py::test_real_qdrant_elasticsearch_knowledge_reaches_documentation_draft
+  C:\Users\USER\Downloads\Mediflow\backend\tests\test_rag_integration.py:47: UserWarning: Api key is used with an insecure connection.
+    return QdrantClient(
+
+tests/test_rag_integration.py::test_real_ingest_idempotent_and_retrieve
+tests/test_rag_integration.py::test_concurrent_retrieval_is_isolated
+tests/test_rag_integration.py::test_unavailable_elasticsearch_fails_loudly
+tests/test_knowledge_agent_rag_integration.py::test_real_qdrant_elasticsearch_knowledge_reaches_documentation_draft
+  C:\Users\USER\Downloads\Mediflow\backend\tests\test_rag_integration.py:62: UserWarning: Api key is used with an insecure connection.
+    operator = QdrantClient(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 12 warnings in 21.13s
+===== suite=connected EXIT=0 DURATION=367s =====
+===== suite=lifecycle start=2026-11-26T17:57:41+05:30 =====
+.......................                                                  [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+phase12_e2e/test_lifecycle.py::test_real_api_commits_are_visible_and_cleanup_is_explicitly_scoped
+  C:\Users\USER\Downloads\Mediflow\backend\app\core\exceptions.py:744: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    class PatientFileTooLargeError(AppError):
+
+phase12_e2e/test_lifecycle.py::test_real_api_commits_are_visible_and_cleanup_is_explicitly_scoped
+phase12_e2e/test_lifecycle.py::test_cleanup_preserves_audit_and_removes_only_owned_business_records
+phase12_e2e/test_lifecycle.py::test_connected_client_retains_real_auth_dependencies
+  C:\Users\USER\Downloads\Mediflow\backend\app\rag\runtime.py:59: UserWarning: Api key is used with an insecure connection.
+    qdrant_client = QdrantClient(
+
+phase12_e2e/test_lifecycle.py::test_real_api_commits_are_visible_and_cleanup_is_explicitly_scoped
+phase12_e2e/test_lifecycle.py::test_cleanup_preserves_audit_and_removes_only_owned_business_records
+phase12_e2e/test_lifecycle.py::test_connected_client_retains_real_auth_dependencies
+  C:\Users\USER\Downloads\Mediflow\backend\app\rag\runtime.py:104: UserWarning: Api key is used with an insecure connection.
+    ingestion_qdrant_client = QdrantClient(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 8 warnings in 17.50s
+===== suite=lifecycle EXIT=0 DURATION=200s =====
+===== suite=security start=2026-11-26T18:01:01+05:30 =====
+........................................................................ [ 36%]
+........................................................................ [ 72%]
+.......................................................                  [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+app\core\exceptions.py:744
+  C:\Users\USER\Downloads\Mediflow\backend\app\core\exceptions.py:744: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    class PatientFileTooLargeError(AppError):
+
+phase12_e2e/test_security_api.py::test_authentication_rejects_invalid_credentials[missing]
+  C:\Users\USER\Downloads\Mediflow\backend\app\rag\runtime.py:59: UserWarning: Api key is used with an insecure connection.
+    qdrant_client = QdrantClient(
+
+phase12_e2e/test_security_api.py::test_authentication_rejects_invalid_credentials[missing]
+  C:\Users\USER\Downloads\Mediflow\backend\app\rag\runtime.py:104: UserWarning: Api key is used with an insecure connection.
+    ingestion_qdrant_client = QdrantClient(
+
+phase12_e2e/test_security_api.py::test_workflow_boundary_rejections[invalid_decision]
+phase12_e2e/test_security_api.py::test_bounded_validation[/api/v1/knowledge/retrieve-payload0]
+phase12_e2e/test_security_api.py::test_bounded_validation[/api/v1/knowledge/retrieve-payload1]
+phase12_e2e/test_security_api.py::test_bounded_validation[/api/v1/knowledge/retrieve-payload2]
+phase12_e2e/test_security_api.py::test_bounded_validation[/api/v1/knowledge/retrieve-payload3]
+phase12_e2e/test_security_api.py::test_bounded_validation[/api/v1/patients?limit=101-None]
+phase12_e2e/test_security_api.py::test_bounded_validation[/api/v1/patients?offset=-1-None]
+phase12_e2e/test_security_api.py::test_bounded_validation[/api/v1/encounters/' OR '1'='1-None]
+phase12_e2e/test_security_surface.py::test_validation_response_does_not_echo_password
+  C:\Users\USER\Downloads\Mediflow\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:59: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    response = await handler(conn, exc)  # type: ignore[arg-type]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+199 passed, 13 warnings in 133.44s (0:02:13)
+===== suite=security EXIT=0 DURATION=302s =====

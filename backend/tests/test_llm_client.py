@@ -27,7 +27,7 @@ from app.llm.client import (
     create_llm_client,
 )
 from app.llm.fake import FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_KNOWLEDGE_QUERY_V1
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_KNOWLEDGE_QUERY
 from app.llm.structured import complete_structured
 from app.llm.types import LlmRequest
 
@@ -55,7 +55,7 @@ class _Tiny(BaseModel):
 def _request() -> LlmRequest:
     return LlmRequest(
         agent_name="test",
-        prompt_version=PROMPT_KNOWLEDGE_QUERY_V1,
+        prompt_version=PROMPT_KNOWLEDGE_QUERY,
         system_prompt="sys",
         user_prompt="user",
         workflow_id="wf-1",
@@ -65,7 +65,7 @@ def _request() -> LlmRequest:
 def test_fake_llm_returns_versioned_defaults() -> None:
     client = FakeLlmClient()
     result = client.complete(_request())
-    assert result.prompt_version == PROMPT_KNOWLEDGE_QUERY_V1
+    assert result.prompt_version == PROMPT_KNOWLEDGE_QUERY
     assert json.loads(result.content)["query"]
     assert result.model == "fake-llm"
 
@@ -73,7 +73,19 @@ def test_fake_llm_returns_versioned_defaults() -> None:
 def test_fake_llm_prompt_version_is_knowledge_query_v1() -> None:
     client = FakeLlmClient()
     client.complete(_request())
-    assert client.calls[0].prompt_version == PROMPT_KNOWLEDGE_QUERY_V1
+    assert client.calls[0].prompt_version == PROMPT_KNOWLEDGE_QUERY
+
+
+def test_structured_call_supplies_output_contract_without_changing_source_request() -> None:
+    client = FakeLlmClient()
+    request = _request()
+    complete_structured(client, request, _Tiny)
+    sent = client.calls[0]
+    assert '"query"' in sent.system_prompt
+    assert '"minLength": 3' in sent.system_prompt
+    assert sent.user_prompt == request.user_prompt
+    assert sent.prompt_version == request.prompt_version
+    assert request.system_prompt == "sys"
 
 
 def test_unconfigured_client_fails_explicitly() -> None:
@@ -211,14 +223,14 @@ def test_structured_retry_exhaustion() -> None:
 
 def test_malformed_json_retries_then_fails() -> None:
     client = FakeLlmClient()
-    client.queue(PROMPT_KNOWLEDGE_QUERY_V1, "not-json", "still-bad", "nope")
+    client.queue(PROMPT_KNOWLEDGE_QUERY, "not-json", "still-bad", "nope")
     with pytest.raises(LlmSchemaError):
         complete_structured(client, _request(), _Tiny, max_attempts=3)
     assert len(client.calls) == 3
 
 
 def test_schema_validation_failure() -> None:
-    client = FakeLlmClient(responses={PROMPT_KNOWLEDGE_QUERY_V1: '{"query": "x"}'})
+    client = FakeLlmClient(responses={PROMPT_KNOWLEDGE_QUERY: '{"query": "x"}'})
     with pytest.raises(LlmSchemaError):
         complete_structured(client, _request(), _Tiny, max_attempts=1)
 
@@ -314,7 +326,7 @@ def test_opencode_session_is_stable_and_groq_headers_stay_unchanged(
     first = _request()
     second = LlmRequest(
         agent_name="test",
-        prompt_version=PROMPT_KNOWLEDGE_QUERY_V1,
+        prompt_version=PROMPT_KNOWLEDGE_QUERY,
         system_prompt="sys",
         user_prompt="again",
         workflow_id=first.workflow_id,
@@ -390,11 +402,11 @@ def test_documentation_default_uses_prompt_version() -> None:
     result = client.complete(
         LlmRequest(
             agent_name="documentation",
-            prompt_version=PROMPT_DOCUMENTATION_DRAFT_V2,
+            prompt_version=PROMPT_DOCUMENTATION_DRAFT,
             system_prompt="s",
             user_prompt="u",
         )
     )
     body = json.loads(result.content)
     assert body["document_type"] == "soap_note"
-    assert result.prompt_version == PROMPT_DOCUMENTATION_DRAFT_V2
+    assert result.prompt_version == PROMPT_DOCUMENTATION_DRAFT

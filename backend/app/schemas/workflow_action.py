@@ -101,6 +101,13 @@ WorkflowActionExecuteRequest = Annotated[
 ]
 
 
+class AlternativeSlot(BaseModel):
+    """A free slot suggested after a conflicting follow-up (AUD-029)."""
+
+    scheduled_start: datetime
+    scheduled_end: datetime
+
+
 class WorkflowActionExecutionPublic(BaseModel):
     """Action outcome. Clinical free text stays on the resource, not here."""
 
@@ -114,6 +121,7 @@ class WorkflowActionExecutionPublic(BaseModel):
     resource_id: uuid.UUID | None = None
     error_code: str | None = None
     error_message: str | None = None
+    alternative_slots: list[AlternativeSlot] = Field(default_factory=list)
     created_at: datetime
     started_at: datetime | None = None
     completed_at: datetime | None = None
@@ -134,6 +142,10 @@ def execution_public(execution: WorkflowActionExecution) -> WorkflowActionExecut
         resource_id=resource_id,
         error_code=execution.error_code,
         error_message=execution.error_message,
+        alternative_slots=[
+            AlternativeSlot.model_validate(item)
+            for item in execution.result_metadata.get("alternative_slots") or []
+        ],
         created_at=execution.created_at,
         started_at=execution.started_at,
         completed_at=execution.completed_at,

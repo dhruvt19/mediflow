@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 
@@ -755,7 +756,7 @@ def _annotate(
     )
 
 
-def _prompt_version(grounded: dict[str, Any], calls: list[LlmRequest]) -> str:
+def _prompt_version(grounded: Mapping[str, Any], calls: list[LlmRequest]) -> str:
     recorded = grounded.get("prompt_version")
     if isinstance(recorded, str) and recorded.strip():
         return recorded

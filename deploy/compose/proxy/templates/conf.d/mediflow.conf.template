@@ -1,0 +1,105 @@
+# Rendered by the nginx image entrypoint (envsubst, MEDIFLOW_* only) into
+# /tmp/conf.d/mediflow.conf. Every other "$name" below is an nginx variable.
+
+# --- Plain HTTP: container healthcheck, then redirect everything ------------
+server {
+    listen 8080 default_server;
+    server_name _;
+
+    location = /healthz {
+        access_log off;
+        allow 127.0.0.1;
+        deny all;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # A fixed target, never $host: the redirect cannot be pointed elsewhere
+    # with a forged Host header.
+    location / {
+        return 301 https://${MEDIFLOW_PUBLIC_HOSTNAME}$request_uri;
+    }
+}
+
+# --- HTTPS for unknown names: refuse the TLS handshake ----------------------
+server {
+    listen 8443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+
+# --- HTTPS for the public name ----------------------------------------------
+server {
+    listen 8443 ssl;
+    http2 on;
+    server_name ${MEDIFLOW_PUBLIC_HOSTNAME};
+
+    # Mounted read-only from MEDIFLOW_TLS_CERT_DIR on the host. Renewal is out
+    # of band; after replacing the files run `nginx -s reload` in the container.
+    ssl_certificate /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+
+    # The frontend also sends HSTS behind HTTPS; keep exactly one header.
+    proxy_hide_header Strict-Transport-Security;
+    proxy_hide_header X-Powered-By;
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+
+    limit_conn mediflow_conn 50;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    # The edge overwrites (never appends to) X-Forwarded-For, so a client
+    # cannot plant addresses. The BFF forwards it; the API trusts it only
+    # from the frontend's fixed address (TRAFFIC_TRUSTED_PROXIES).
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Request-ID $request_id;
+
+    proxy_connect_timeout 5s;
+    proxy_send_timeout 60s;
+    proxy_read_timeout 60s;
+    proxy_buffers 16 16k;
+    proxy_busy_buffers_size 64k;
+    proxy_next_upstream error timeout;
+    proxy_next_upstream_tries 2;
+
+    # Hashed, immutable build assets.
+    location /_next/static/ {
+        gzip on;
+        gzip_types text/css application/javascript image/svg+xml;
+        proxy_pass http://mediflow_frontend;
+    }
+
+    location = /api/auth/login {
+        limit_req zone=mediflow_login burst=5 nodelay;
+        client_max_body_size 16k;
+        proxy_pass http://mediflow_frontend;
+    }
+
+    # Patient file uploads (BFF route POST /api/patients/{id}/files):
+    # 25 MiB file ceiling plus multipart overhead, streamed, long deadline.
+    location ~ ^/api/patients/[^/]+/files$ {
+        limit_req zone=mediflow_api burst=40 nodelay;
+        client_max_body_size 27m;
+        client_body_timeout 120s;
+        proxy_request_buffering off;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+        proxy_pass http://mediflow_frontend;
+    }
+
+    # BFF API routes. AI-backed mutations run up to the BFF's 240 s deadline
+    # (BACKEND_MUTATION_TIMEOUT_MS), so the proxy waits slightly longer.
+    location /api/ {
+        limit_req zone=mediflow_api burst=40 nodelay;
+        proxy_read_timeout 255s;
+        proxy_pass http://mediflow_frontend;
+    }
+
+    location / {
+        proxy_pass http://mediflow_frontend;
+    }
+}

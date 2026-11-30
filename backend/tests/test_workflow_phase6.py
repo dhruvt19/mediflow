@@ -173,6 +173,7 @@ def test_unauthorized_doctor_cannot_approve_another_encounter(
     started = _start(client, doctor_user, encounter["id"])
     other = client.post(
         "/api/v1/auth/register",
+        headers=auth_header(admin_user),
         json={
             "email": f"other.{uuid.uuid4().hex[:8]}@mediflow.example.com",
             "password": "AnotherStrongPass1",
@@ -295,11 +296,25 @@ def test_compensating_persist_after_graph_completes_without_row(
     ).json()
     assert listed_before["total"] == 0
 
+    # BE-17: a read reports the gap but never writes.
     fetched = client.get(
         f"/api/v1/workflows/{started['workflow_id']}", headers=auth_header(doctor_user)
     )
     assert fetched.status_code == 200, fetched.text
-    body = fetched.json()
+    assert fetched.json()["needs_reconciliation"] is True
+    assert fetched.json()["clinical_document_id"] is None
+    still_none = client.get(
+        f"/api/v1/encounters/{encounter['id']}/clinical-documents",
+        headers=auth_header(doctor_user),
+    ).json()
+    assert still_none["total"] == 0
+
+    # The explicit, idempotent repair creates the missing document once.
+    reconciled = client.post(
+        f"/api/v1/workflows/{started['workflow_id']}/reconcile", headers=auth_header(doctor_user)
+    )
+    assert reconciled.status_code == 200, reconciled.text
+    body = reconciled.json()
     assert body["clinical_document_id"] is not None
     listed = client.get(
         f"/api/v1/encounters/{encounter['id']}/clinical-documents",
@@ -308,10 +323,15 @@ def test_compensating_persist_after_graph_completes_without_row(
     assert listed["total"] == 1
     assert listed["items"][0]["status"] == "drafted"
 
+    again = client.post(
+        f"/api/v1/workflows/{started['workflow_id']}/reconcile", headers=auth_header(doctor_user)
+    ).json()
+    assert again["clinical_document_id"] == body["clinical_document_id"]
     fetched_again = client.get(
         f"/api/v1/workflows/{started['workflow_id']}", headers=auth_header(doctor_user)
     ).json()
     assert fetched_again["clinical_document_id"] == body["clinical_document_id"]
+    assert fetched_again["needs_reconciliation"] is False
     listed_again = client.get(
         f"/api/v1/encounters/{encounter['id']}/clinical-documents",
         headers=auth_header(doctor_user),

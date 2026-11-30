@@ -8,7 +8,7 @@ import pytest
 
 from app.core.exceptions import KnowledgeBackendUnavailableError, LlmTimeoutError
 from app.llm.fake import FakeLlmClient
-from app.llm.prompts import PROMPT_KNOWLEDGE_QUERY_V1
+from app.llm.prompts import PROMPT_KNOWLEDGE_QUERY
 from app.orchestration.state import WorkflowState
 from app.rag.models import RankedPassage, RetrievalMetadata, RetrievalResult
 from app.services.knowledge_retrieval_agent import (
@@ -64,7 +64,7 @@ def test_knowledge_agent_empty_retrieval_is_explicit() -> None:
     assert result["mock"] is False
     assert result["evidence_found"] is False
     assert result["passages"] == []
-    assert result["prompt_version"] == PROMPT_KNOWLEDGE_QUERY_V1
+    assert result["prompt_version"] == PROMPT_KNOWLEDGE_QUERY
     assert result["query"]
 
 

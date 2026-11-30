@@ -1,0 +1,10 @@
+== scripts unittest ==
+----------------------------------------------------------------------
+Ran 36 tests in 0.661s
+
+OK
+PASS: operator provisioned collection; anonymous denied and scoped query access verified
+PASS: operator provisioned collection; anonymous denied and scoped query access verified
+== pylint baseline ==
+{"status": "PASS", "diagnostics": 73, "existing_debt_is_zero": false}
+EXIT=0

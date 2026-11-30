@@ -56,7 +56,7 @@ def test_audit_event_and_domain_mutation_roll_back_together(raw_session_factory)
         action=AuditAction.PATIENT_CREATED.value,
         entity_type="patient",
         entity_id=patient.id,
-        metadata={"last_name": patient.last_name},
+        metadata={"fields_updated": ["last_name"]},
     )
     patient_id = patient.id
 

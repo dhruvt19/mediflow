@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from app.llm.fact_assertion import analyze_text
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import FieldProvenance
 from tests.security_adversarial.test_knowledge_patient_remediation import (
     _assert_withheld,
@@ -47,9 +47,7 @@ def test_grouped_measurement_remains_out_of_grammar(text: str) -> None:
 
 
 @pytest.mark.parametrize("suffix", ["", ".", ",", ";", "!", "?", "．"])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_matching_knowledge_cannot_verify_punctuated_measurement(suffix: str, prompt: str) -> None:
     text = f"Headache; WBC 99.9{suffix}"
     result = _generate(
@@ -87,9 +85,7 @@ def test_labels_and_source_associations_do_not_change_measurement_domain(
 
 
 @pytest.mark.parametrize("value", ["7.2", "7.20", "13.1 g/dL"])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_authorized_measurement_preserves_value_and_precision(value: str, prompt: str) -> None:
     claim = f"WBC {value}"
     text = claim + "."

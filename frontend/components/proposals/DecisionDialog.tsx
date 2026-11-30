@@ -127,7 +127,10 @@ export function DecisionDialog({
 
       <div className="button-row">
         <button
-          ref={firstFieldRef as React.RefObject<HTMLButtonElement>}
+          // Only "Accept" has no field to type in. When a reason or a
+          // modification is needed this button starts disabled, so focusing it
+          // left keyboard users nowhere (AUD-043); the textarea gets focus.
+          ref={mode === "accepted" ? (firstFieldRef as React.RefObject<HTMLButtonElement>) : undefined}
           type="button"
           onClick={handleSubmit}
           disabled={!canSubmit}

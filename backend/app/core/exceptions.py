@@ -2,7 +2,7 @@
 
 Business/domain code should raise one of the exceptions defined here instead
 of a raw ``HTTPException`` or a generic ``Exception``. Handlers registered by
-:func:`register_exception_handlers` translate every raised exception —
+:func:`app.core.exception_handlers.register_exception_handlers` translate every raised exception —
 whether ours, FastAPI's own validation errors, or anything unexpected — into
 the single consistent error envelope described in the project specification:
 ``{ error_code, message, correlation_id }``.
@@ -10,20 +10,16 @@ the single consistent error envelope described in the project specification:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from starlette import status
-from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import get_logger
-from app.core.validation_errors import safe_validation_details
-from app.schemas.common import ErrorResponse
 
 logger = get_logger(__name__)
 
 if TYPE_CHECKING:
-    from fastapi import FastAPI
-    from starlette.requests import Request
+    pass
 
 
 class AppError(Exception):
@@ -480,6 +476,65 @@ class WorkflowApproveNotAllowedError(AppError):
         super().__init__(message)
 
 
+class ProposalOutputRejectedError(AppError):
+    """The model's proposals failed the safety or structure checks (AUD-042).
+
+    The whole generation is discarded and nothing is saved; a retry is safe.
+    """
+
+    status_code = status.HTTP_502_BAD_GATEWAY
+    error_code = "proposal_output_rejected"
+
+    def __init__(
+        self,
+        message: str = (
+            "The AI suggestions did not pass the safety checks, so none were saved. "
+            "Please try again."
+        ),
+    ) -> None:
+        super().__init__(message)
+
+
+class InvalidIdempotencyKeyError(AppError):
+    """An Idempotency-Key that is too long or contains unsafe characters (AUD-016)."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    error_code = "invalid_idempotency_key"
+
+    def __init__(
+        self,
+        message: str = (
+            "Idempotency-Key must be 1-128 characters of letters, digits, '.', '_', ':' or '-'."
+        ),
+    ) -> None:
+        super().__init__(message)
+
+
+class ClinicalProposalDecisionNotAllowedError(AppError):
+    """Only a clinician may decide a clinical proposal (AUD-015)."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    error_code = "clinical_proposal_decision_not_allowed"
+
+    def __init__(
+        self, message: str = "Only a doctor caring for this patient may decide this proposal."
+    ) -> None:
+        super().__init__(message)
+
+
+class WorkflowRejectNotAllowedError(AppError):
+    """Only the assigned doctor may reject (close) an AI-generated draft (AUD-015)."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    error_code = "workflow_reject_not_allowed"
+
+    def __init__(
+        self,
+        message: str = "Only the assigned doctor may reject this workflow draft.",
+    ) -> None:
+        super().__init__(message)
+
+
 class WorkflowRegenerateNotAllowedError(AppError):
     """Only the assigned doctor may request bounded regeneration."""
 
@@ -629,9 +684,14 @@ class LlmRateLimitError(LlmProviderError):
     error_code = "llm_rate_limited"
 
     def __init__(
-        self, message: str = "The language model provider rate-limited the request."
+        self,
+        message: str = "The AI provider is busy (rate limit). Please try again in a minute.",
+        *,
+        retry_after: int | None = None,
     ) -> None:
         super().__init__(message)
+        if retry_after is not None:
+            self.retry_after = retry_after
 
 
 class LlmSchemaError(LlmProviderError):
@@ -718,6 +778,16 @@ class InvalidMedicationDataError(AppError):
     error_code = "invalid_medication_data"
 
     def __init__(self, message: str = "The provided medication data is invalid.") -> None:
+        super().__init__(message)
+
+
+class InvalidPatientDataError(AppError):
+    """Patient data that is syntactically valid but not allowed (e.g. clearing a required field)."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    error_code = "invalid_patient_data"
+
+    def __init__(self, message: str = "The provided patient data is invalid.") -> None:
         super().__init__(message)
 
 
@@ -844,87 +914,3 @@ class CounsellingSessionNotFoundError(AppError):
 
     def __init__(self, message: str = "Counselling session not found.") -> None:
         super().__init__(message)
-
-
-def _correlation_id_from(request: Request) -> str:
-    return cast(str, getattr(request.state, "correlation_id", "unknown"))
-
-
-def register_exception_handlers(app: FastAPI) -> None:
-    """Register all exception handlers on the given FastAPI application."""
-
-    from fastapi.exceptions import RequestValidationError
-    from fastapi.responses import JSONResponse
-
-    @app.exception_handler(AppError)
-    async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
-        from app.core.observability import error_category
-
-        request.state.error_category = error_category(exc)
-        return JSONResponse(
-            headers={"Retry-After": str(exc.retry_after), "Cache-Control": "no-store"}
-            if hasattr(exc, "retry_after")
-            else None,
-            status_code=exc.status_code,
-            content=ErrorResponse(
-                error_code=exc.error_code,
-                message=exc.message,
-                correlation_id=_correlation_id_from(request),
-            ).model_dump(),
-        )
-
-    @app.exception_handler(RequestValidationError)
-    async def handle_validation_error(
-        request: Request, exc: RequestValidationError
-    ) -> JSONResponse:
-        sanitized_errors = safe_validation_details(list(exc.errors()), exc.body)
-        request.state.error_category = "validation"
-        return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content=ErrorResponse(
-                error_code="validation_error",
-                message="The request contains invalid data.",
-                correlation_id=_correlation_id_from(request),
-                details=sanitized_errors,
-            ).model_dump(),
-        )
-
-    @app.exception_handler(StarletteHTTPException)
-    async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
-        return JSONResponse(
-            status_code=exc.status_code,
-            content=ErrorResponse(
-                error_code="http_error",
-                message=str(exc.detail),
-                correlation_id=_correlation_id_from(request),
-            ).model_dump(),
-        )
-
-    @app.exception_handler(Exception)
-    async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
-        # Emit safe diagnostics once; lower observed boundaries may already
-        # have recorded this failure. Never serialize an exception chain.
-        correlation_id = _correlation_id_from(request)
-        chain: BaseException | None = exc
-        logged = False
-        while chain is not None:
-            logged = logged or getattr(chain, "_telemetry_logged", False)
-            chain = chain.__cause__
-        if not logged:
-            logger.error(
-                "Unhandled exception",
-                extra={
-                    "event": "request.unexpected_error",
-                    "correlation_id": correlation_id,
-                    "error_type": type(exc).__name__,
-                    "error_category": "internal",
-                },
-            )
-        return JSONResponse(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content=ErrorResponse(
-                error_code="internal_server_error",
-                message="An unexpected error occurred.",
-                correlation_id=correlation_id,
-            ).model_dump(),
-        )

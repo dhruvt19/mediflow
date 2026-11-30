@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.models.user import User
 from tests.conftest import auth_header
-from tests.helpers import create_encounter, create_patient, unique_str
+from tests.helpers import create_encounter, create_patient, current_version, unique_str
 
 # --- create -----------------------------------------------------------------
 
@@ -180,11 +180,16 @@ def test_admin_can_update_patient(client: TestClient, admin_user: User) -> None:
     response = client.patch(
         f"/api/v1/patients/{patient['id']}",
         json={
-            "first_name": "Janet",
-            "last_name": patient["last_name"],
-            "date_of_birth": patient["date_of_birth"],
-            "sex": patient["sex"],
-            "phone_number": "+1-555-9999",
+            **{
+                "first_name": "Janet",
+                "last_name": patient["last_name"],
+                "date_of_birth": patient["date_of_birth"],
+                "sex": patient["sex"],
+                "phone_number": "+1-555-9999",
+            },
+            "version": current_version(
+                client, f"/api/v1/patients/{patient['id']}", auth_header(admin_user)
+            ),
         },
         headers=auth_header(admin_user),
     )
@@ -203,11 +208,16 @@ def test_doctor_cannot_update_patient(
     response = client.patch(
         f"/api/v1/patients/{patient['id']}",
         json={
-            "first_name": "Janet",
-            "last_name": patient["last_name"],
-            "date_of_birth": patient["date_of_birth"],
-            "sex": patient["sex"],
-            "phone_number": "+1-555-9999",
+            **{
+                "first_name": "Janet",
+                "last_name": patient["last_name"],
+                "date_of_birth": patient["date_of_birth"],
+                "sex": patient["sex"],
+                "phone_number": "+1-555-9999",
+            },
+            "version": current_version(
+                client, f"/api/v1/patients/{patient['id']}", auth_header(doctor_user)
+            ),
         },
         headers=auth_header(doctor_user),
     )

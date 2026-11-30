@@ -1,0 +1,27 @@
+# blackbox_exporter modules for MediFlow probes (AUD-038).
+
+modules:
+  # Internal plain-HTTP probes on the compose networks.
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      follow_redirects: false
+      preferred_ip_protocol: ip4
+      fail_if_body_matches_regexp: []
+
+  # The public HTTPS endpoint: must be TLS 1.2+ with a valid chain.
+  https_public:
+    prober: http
+    timeout: 10s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      follow_redirects: false
+      fail_if_not_ssl: true
+      preferred_ip_protocol: ip4
+      tls_config:
+        insecure_skip_verify: false
+        min_version: TLS12

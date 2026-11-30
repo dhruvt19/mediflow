@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from importlib import import_module
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import BinaryIO, Literal
+from typing import IO, BinaryIO, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -80,7 +80,9 @@ class StorageManifest(StoredModel):
 
 class StoredCheck(CheckOutcome):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
-    evidence_refs: tuple[str, ...] = ()
+    # A frozen stored copy keeps an immutable tuple where the live outcome
+    # has a list; pydantic validates the narrower field type on load.
+    evidence_refs: tuple[str, ...] = ()  # type: ignore[assignment]
 
 
 class OutcomeRow(StoredModel):
@@ -189,7 +191,7 @@ def _decode(line: bytes) -> dict[str, object]:
         raise StorageError("Invalid storage record") from exc
 
 
-def _sync_write(stream: BinaryIO, data: bytes) -> None:
+def _sync_write(stream: IO[bytes], data: bytes) -> None:
     if stream.write(data) != len(data):
         raise StorageError("Incomplete storage write")
     stream.flush()
@@ -396,7 +398,7 @@ class CaseOutcomeStore:
             raise StorageError("Invalid durable evidence; manual review required") from exc
         return store
 
-    def _read_progress(self) -> tuple[str, int, bool]:
+    def _read_progress(self) -> tuple[str | None, int, bool]:
         if self.read_manifest(self.directory) != self.manifest:
             raise StorageError("Frozen manifest mismatch or corruption")
         if self.manifest.schema_version != 2:

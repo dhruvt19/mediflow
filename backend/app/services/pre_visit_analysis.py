@@ -16,12 +16,17 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 
 from app.llm.fact_assertion import (
+    FactClassification,
     FactEvidence,
     FactVerdict,
+    VerdictReason,
     analyze_claim,
     classify_fact,
+    classify_text,
 )
+from app.llm.patient_grounding import VERBATIM_RESCUABLE, restates_record_entry
 from app.llm.schemas import ClaimedFactField
+from app.llm.sentences import split_claims
 from app.schemas.patient_intake import (
     HistoricalFact,
     HistoricalFactStatus,
@@ -48,6 +53,16 @@ SEMANTIC_GROUPS: Mapping[str, frozenset[str]] = {
 
 _DEFAULT_GROUP = "other"
 
+#: Other names a recorded group may be stated under. The claim schema has no
+#: diagnosis category, so a model files a documented diagnosis as "history"
+#: (both Claude Opus 5.5 and Sonnet 5 did on 28 Nov). Such a claim or narrative
+#: line still has to copy the recorded value exactly and is never accepted for a
+#: conflicted group - this is narrower than the "other" category, which may name
+#: any group.
+ALSO_STATED_AS: Mapping[str, frozenset[str]] = {
+    "documented_diagnoses": frozenset({"history"}),
+}
+
 
 def semantic_group(field: str) -> str:
     """The clinical concept a field name belongs to."""
@@ -59,16 +74,23 @@ def semantic_group(field: str) -> str:
     return folded or _DEFAULT_GROUP
 
 
-def _value_key(value: str) -> str:
+def _value_key(value: object) -> str:
     """Canonical form of a fact value, for "is this the same value?".
 
     Whitespace- and case-insensitive so ``metformin 500 mg`` and
-    ``metformin 500mg`` compare equal while ``X`` and ``Y`` do not. Deliberately
-    conservative: when in doubt two values are treated as *different*, which can
-    only surface a conflict, never hide one.
+    ``metformin 500mg`` compare equal while ``X`` and ``Y`` do not. Closing
+    punctuation does not change what was recorded either: the patient's
+    "No known allergies." is the claim "No known allergies". Deliberately
+    conservative otherwise: when in doubt two values are treated as
+    *different*, which can only surface a conflict, never hide one.
+
+    This is the single comparison key for both conflict detection and claim
+    matching. (A second, slightly different ``_value_key`` defined further down
+    this module on 27 Nov silently replaced this one at import time and made
+    ``500 mg`` and ``500mg`` a conflict; the two are now one function.)
     """
 
-    return "".join(value.split()).casefold()
+    return "".join(str(value).split()).rstrip(".;!").casefold()
 
 
 def _claim_source(fact: HistoricalFact) -> ClaimSource:
@@ -209,6 +231,28 @@ class InformationGapAnalyzer:
         return tuple(gaps)
 
 
+def _copies_recorded_fact(
+    classification: FactClassification,
+    claim: object,
+    fact: HistoricalFact | None,
+    conflicted: set[str],
+) -> bool:
+    """A grammar-unreadable claim whose value is exactly an authorized, unconflicted fact."""
+    if classification.verdict is FactVerdict.SUPPORTED:
+        return False
+    if classification.reason not in VERBATIM_RESCUABLE or fact is None:
+        return False
+    group = semantic_group(fact.field)
+    claim_field = getattr(claim, "field", ClaimedFactField.OTHER)
+    claim_group = semantic_group(str(getattr(claim_field, "value", claim_field)))
+    same_field = (
+        claim_field is ClaimedFactField.OTHER
+        or claim_group == group
+        or claim_group in ALSO_STATED_AS.get(group, frozenset())
+    )
+    return same_field and group not in conflicted
+
+
 class SummaryClaimValidator:
     """Decides which generated claims may be presented as clinical fact.
 
@@ -224,19 +268,31 @@ class SummaryClaimValidator:
         *,
         evidence: FactEvidence,
         facts: Sequence[HistoricalFact] = (),
+        conflicted_fields: Sequence[str] = (),
     ) -> tuple[tuple[SummaryClaim, ...], tuple[SummaryClaim, ...]]:
-        """Return ``(supported, dropped)`` for the supplied claims."""
+        """Return ``(supported, dropped)`` for the supplied claims.
+
+        A claim the assertion grammar cannot read is still supported when its
+        value is exactly an authorized fact of the same field (AUD-010: the
+        recorded "Penicillin (rash)" was dropped as unverifiable). Conflicted
+        fields, contradictions and unauthorized sources are never rescued.
+        """
 
         by_value: dict[str, HistoricalFact] = {}
         for fact in facts:
-            by_value.setdefault(fact.value.strip().casefold(), fact)
+            by_value.setdefault(_value_key(fact.value), fact)
+        conflicted = {semantic_group(item) for item in conflicted_fields}
 
         supported: list[SummaryClaim] = []
         dropped: list[SummaryClaim] = []
         for claim in claims:
             classification = classify_fact(claim, evidence)
             value = str(getattr(claim, "value", ""))
-            fact = by_value.get(value.strip().casefold())
+            recorded = by_value.get(_value_key(value))
+            if _copies_recorded_fact(classification, claim, recorded, conflicted):
+                classification = FactClassification(
+                    FactVerdict.SUPPORTED, VerdictReason.ESTABLISHED
+                )
             summary_claim = SummaryClaim(
                 field=getattr(claim, "field", ClaimedFactField.OTHER),
                 value=value,
@@ -244,14 +300,51 @@ class SummaryClaimValidator:
                 verdict=classification.verdict,
                 verdict_reason=classification.reason,
                 evidence_refs=self._refs_for(claim, evidence),
-                provenance=(_claim_source(fact),) if fact is not None else (),
-                status=fact.status if fact is not None else HistoricalFactStatus.UNKNOWN,
+                provenance=(_claim_source(recorded),) if recorded is not None else (),
+                status=recorded.status if recorded is not None else HistoricalFactStatus.UNKNOWN,
             )
             if classification.verdict is FactVerdict.SUPPORTED:
                 supported.append(summary_claim)
             else:
                 dropped.append(summary_claim)
         return tuple(supported), tuple(dropped)
+
+    @staticmethod
+    def ground_narrative(
+        text: str,
+        *,
+        evidence: FactEvidence,
+        facts: Sequence[HistoricalFact],
+        conflicted_fields: Sequence[str] = (),
+    ) -> tuple[str, int]:
+        """Keep only narrative sentences the record supports (AUD-010).
+
+        The narrative used to be shown exactly as generated, so it could state
+        what the claim list had just rejected. A sentence survives when the
+        assertion cascade supports it or it restates one whole authorized fact
+        (optionally under its own field label). Returns ``(kept_text, withheld)``.
+        """
+
+        conflicted = {semantic_group(item) for item in conflicted_fields}
+        entries: list[tuple[str, str]] = []
+        for fact in facts:
+            group = semantic_group(fact.field)
+            if group in conflicted:
+                continue
+            entries.append((fact.field, fact.value))
+            # "History: <recorded diagnosis>" restates the same entry (see ALSO_STATED_AS).
+            entries.extend((label, fact.value) for label in sorted(ALSO_STATED_AS.get(group, ())))
+        kept: list[str] = []
+        withheld = 0
+        for sentence in split_claims(text):
+            if classify_text(sentence, evidence).is_supported or restates_record_entry(
+                sentence, entries
+            ):
+                kept.append(sentence)
+            else:
+                withheld += 1
+        separator = "\n" if "\n" in text.strip() else " "
+        return separator.join(kept), withheld
 
     @staticmethod
     def _refs_for(claim: object, evidence: FactEvidence) -> tuple[str, ...]:

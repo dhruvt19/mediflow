@@ -146,7 +146,7 @@ def test_new_patient_without_demographics_is_not_created(
 
 
 def test_returning_patient_workflow_end_to_end(
-    client: TestClient, admin_user: User, doctor_user: User
+    client: TestClient, admin_user: User, doctor_user: User, db_session
 ) -> None:
     created = create_patient(client, auth_header(admin_user), **DEMOGRAPHICS)
     create_encounter(
@@ -176,6 +176,20 @@ def test_returning_patient_workflow_end_to_end(
     history = client.get(f"{BASE}/{session_id}/history", headers=headers)
     assert history.status_code == 200, history.text
     assert history.json()["patient_id"] == created["id"]
+    # AUD-007 follow-up: the history read is now committed, not silently dropped.
+    from sqlalchemy import select
+
+    from app.models.audit_event import AuditEvent
+    from app.models.enums import AuditAction
+
+    db_session.rollback()
+    accessed = db_session.scalars(
+        select(AuditEvent).where(
+            AuditEvent.action == AuditAction.PATIENT_HISTORY_ACCESSED.value,
+            AuditEvent.entity_id == uuid.UUID(created["id"]),
+        )
+    ).all()
+    assert len(accessed) == 1
 
     symptoms = client.post(f"{BASE}/{session_id}/symptoms", json=SYMPTOMS, headers=headers)
     assert symptoms.status_code == 200, symptoms.text

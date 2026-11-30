@@ -1,0 +1,3603 @@
+[
+  {
+    "name": "appointments",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "doctor_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "scheduled_start",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "scheduled_end",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "reason",
+        "type": "VARCHAR(1000)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "action_execution_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": true,
+        "index": false,
+        "foreign_keys": [
+          "workflow_action_executions.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_appointments_doctor_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ExcludeConstraint",
+        "name": "ex_appointments_doctor_time_overlap",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_appointments_action_execution_id",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_appointments_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_appointments",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_appointments_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_appointments_action_execution_id",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_appointments_appointment_status",
+        "sql": "appointments.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_appointments_created_by_id_users",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_appointments_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_appointments_doctor_id",
+        "columns": [
+          "doctor_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "audit_events",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "actor_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "action",
+        "type": "VARCHAR(100)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "entity_type",
+        "type": "VARCHAR(50)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "entity_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "outcome",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "event_metadata",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_audit_events",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_audit_events_audit_outcome",
+        "sql": "audit_events.outcome IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_audit_events_actor_id_users",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_audit_events_action",
+        "columns": [
+          "action"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_audit_events_entity_id",
+        "columns": [
+          "entity_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_audit_events_created_at",
+        "columns": [
+          "created_at"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_audit_events_entity_type",
+        "columns": [
+          "entity_type"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "clinical_documents",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "document_type",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "content",
+        "type": "VARCHAR",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "rejection_reason",
+        "type": "VARCHAR(2000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "authored_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "reviewed_by_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_clinical_documents_authored_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_clinical_documents_clinical_document_status",
+        "sql": "clinical_documents.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_clinical_documents_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_clinical_documents",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_clinical_documents_clinical_document_type",
+        "sql": "clinical_documents.document_type IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_clinical_documents_reviewed_by_id_users",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_clinical_documents_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "clinical_proposals",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "kind",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "action",
+        "type": "VARCHAR(1000)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "rationale",
+        "type": "VARCHAR(2000)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "grounding_verdict",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "grounding_reason",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "evidence",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "evidence_refs",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "conflicts",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "information_gaps",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "proposer",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "correlation_id",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_clinical_proposals_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_clinical_proposals_clinical_proposal_kind",
+        "sql": "kind IN ('review_medication_list','confirm_missing_information','reconcile_conflicting_records','confirm_during_visit','other_workflow_review')"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_clinical_proposals_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_clinical_proposals",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_clinical_proposals_clinical_proposal_grounding_verdict",
+        "sql": "grounding_verdict IN ('supported','contradicted','unverifiable','unsupported')"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_clinical_proposals_clinical_proposal_version_positive",
+        "sql": "version >= 1"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_clinical_proposals_clinical_proposal_status",
+        "sql": "status IN ('proposed','accepted','modified','rejected')"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_clinical_proposals_created_by_id_users",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_clinical_proposals_correlation_id",
+        "columns": [
+          "correlation_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_clinical_proposals_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_clinical_proposals_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "communication_drafts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "workflow_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "action_execution_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": true,
+        "index": false,
+        "foreign_keys": [
+          "workflow_action_executions.id"
+        ]
+      },
+      {
+        "name": "communication_type",
+        "type": "VARCHAR(40)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "subject",
+        "type": "VARCHAR(200)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "body",
+        "type": "VARCHAR(8000)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "CheckConstraint",
+        "name": "ck_communication_drafts_communication_draft_type",
+        "sql": "communication_drafts.communication_type IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_communication_drafts_created_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_communication_drafts_communication_draft_status",
+        "sql": "communication_drafts.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_communication_drafts_action_execution_id",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_communication_drafts_action_execution_id",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_communication_drafts_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_communication_drafts",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_communication_drafts_encounter_id_encounters",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_communication_drafts_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_communication_drafts_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_communication_drafts_workflow_id",
+        "columns": [
+          "workflow_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "counselling_sessions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "topic",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "category",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "format",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "session_date",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "duration_minutes",
+        "type": "INTEGER",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "counsellor_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "summary",
+        "type": "VARCHAR(4000)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "understanding",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "materials_provided",
+        "type": "VARCHAR(1000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "follow_up_required",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "follow_up_notes",
+        "type": "VARCHAR(2000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "recorded_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_counselling_sessions",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_counselling_sessions_counselling_category",
+        "sql": "counselling_sessions.category IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_counselling_sessions_counselling_format",
+        "sql": "counselling_sessions.format IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_counselling_sessions_counsellor_id_users",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_counselling_sessions_counselling_sessions_duration_positive",
+        "sql": "duration_minutes > 0"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_counselling_sessions_counselling_outcome",
+        "sql": "counselling_sessions.understanding IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_counselling_sessions_recorded_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_counselling_sessions_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_counselling_sessions_patient_id_patients",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_counselling_sessions_patient_id_session_date",
+        "columns": [
+          "patient_id",
+          "session_date"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_counselling_sessions_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "document_revisions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "workflow_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "clinical_document_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": true,
+        "index": false,
+        "foreign_keys": [
+          "clinical_documents.id"
+        ]
+      },
+      {
+        "name": "version_number",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "generation_attempt",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "content",
+        "type": "VARCHAR",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "structured_payload",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "prompt_version",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "llm_model",
+        "type": "VARCHAR(200)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "source_revision_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "document_revisions.id"
+        ]
+      },
+      {
+        "name": "reviewer_feedback",
+        "type": "VARCHAR(2000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "reviewer_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_document_revisions_clinical_document_id_clinical_documents",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_document_revisions_generation_attempt_nonnegative",
+        "sql": "generation_attempt >= 0"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_document_revisions_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_document_revisions",
+        "sql": ""
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_document_revisions_clinical_document_id",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_document_revisions_reviewer_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_document_revisions_source_revision_id_document_revisions",
+        "sql": ""
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_document_revisions_workflow_id_version_number",
+        "sql": ""
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_document_revisions_workflow_id_generation_attempt",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_document_revisions_version_number_positive",
+        "sql": "version_number >= 1"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_document_revisions_workflow_id",
+        "columns": [
+          "workflow_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_document_revisions_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "encounters",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "assigned_doctor_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "reason",
+        "type": "VARCHAR(1000)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "CheckConstraint",
+        "name": "ck_encounters_encounter_status",
+        "sql": "encounters.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_encounters_created_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_encounters_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_encounters",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_encounters_assigned_doctor_id_users",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_encounters_assigned_doctor_id",
+        "columns": [
+          "assigned_doctor_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_encounters_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "idempotency_keys",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "idempotency_key",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "endpoint",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "request_fingerprint",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "response_status_code",
+        "type": "INTEGER",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "response_body",
+        "type": "JSONB",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_idempotency_keys",
+        "sql": ""
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_idempotency_keys_key_endpoint",
+        "sql": ""
+      }
+    ],
+    "indexes": []
+  },
+  {
+    "name": "intake_records",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "structured_fields",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "validation_status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "recorded_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_intake_records_recorded_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_intake_records_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_intake_records_intake_validation_status",
+        "sql": "intake_records.validation_status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_intake_records",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_intake_records_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "invoice_lines",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "invoice_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "invoices.id"
+        ]
+      },
+      {
+        "name": "description",
+        "type": "VARCHAR(500)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "unit_price_minor",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "line_total_minor",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoice_lines_invoice_lines_unit_price_nonnegative",
+        "sql": "unit_price_minor >= 0"
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_invoice_lines",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoice_lines_invoice_lines_line_total_nonnegative",
+        "sql": "line_total_minor >= 0"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_invoice_lines_invoice_id_invoices",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoice_lines_invoice_lines_quantity_positive",
+        "sql": "quantity >= 1"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoice_lines_invoice_lines_total_matches_quantity_price",
+        "sql": "line_total_minor = quantity * unit_price_minor"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_invoice_lines_invoice_id",
+        "columns": [
+          "invoice_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "invoices",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "sequence_number",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": true,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "issue_date",
+        "type": "DATE",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "due_date",
+        "type": "DATE",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "currency",
+        "type": "VARCHAR(3)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "subtotal_minor",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "tax_minor",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "total_minor",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "amount_paid_minor",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "notes",
+        "type": "VARCHAR(2000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_invoices_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoices_invoices_total_matches_parts",
+        "sql": "total_minor = subtotal_minor + tax_minor"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoices_invoice_status",
+        "sql": "invoices.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_invoices_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoices_invoices_amount_paid_nonnegative",
+        "sql": "amount_paid_minor >= 0"
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_invoices",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_invoices_created_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoices_invoices_tax_nonnegative",
+        "sql": "tax_minor >= 0"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoices_invoices_amount_paid_within_total",
+        "sql": "amount_paid_minor <= total_minor"
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_invoices_sequence_number",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoices_invoices_total_nonnegative",
+        "sql": "total_minor >= 0"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_invoices_invoices_subtotal_nonnegative",
+        "sql": "subtotal_minor >= 0"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_invoices_patient_id_status",
+        "columns": [
+          "patient_id",
+          "status"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_invoices_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "medication_records",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "strength",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "dose",
+        "type": "VARCHAR(255)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "route",
+        "type": "VARCHAR(50)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "frequency",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "indication",
+        "type": "VARCHAR(500)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "start_date",
+        "type": "DATE",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "end_date",
+        "type": "DATE",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "prescribed_by_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "notes",
+        "type": "VARCHAR(2000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_medication_records",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_medication_records_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_medication_records_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_medication_records_medication_records_date_range",
+        "sql": "end_date IS NULL OR start_date IS NULL OR end_date >= start_date"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_medication_records_medication_status",
+        "sql": "medication_records.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_medication_records_prescribed_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_medication_records_created_by_id_users",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_medication_records_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_medication_records_patient_id_status",
+        "columns": [
+          "patient_id",
+          "status"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "patient_files",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "category",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "original_filename",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "stored_filename",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": true,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "content_type",
+        "type": "VARCHAR(100)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "size_bytes",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "sha256",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "description",
+        "type": "VARCHAR(1000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "uploaded_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_files_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_files_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_patient_files_stored_filename",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_patient_files",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_patient_files_patient_file_category",
+        "sql": "patient_files.category IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_files_uploaded_by_id_users",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_patient_files_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_patient_files_sha256",
+        "columns": [
+          "sha256"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "patient_intake_sessions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "state",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "correlation_id",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_intake_sessions_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_patient_intake_sessions_patient_intake_session_status",
+        "sql": "patient_intake_sessions.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_intake_sessions_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_intake_sessions_created_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_patient_intake_sessions",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_patient_intake_sessions_correlation_id",
+        "columns": [
+          "correlation_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_patient_intake_sessions_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_patient_intake_sessions_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "patient_tasks",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "workflow_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "action_execution_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": true,
+        "index": false,
+        "foreign_keys": [
+          "workflow_action_executions.id"
+        ]
+      },
+      {
+        "name": "title",
+        "type": "VARCHAR(200)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "description",
+        "type": "VARCHAR(4000)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "due_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "CheckConstraint",
+        "name": "ck_patient_tasks_patient_task_status",
+        "sql": "patient_tasks.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_tasks_created_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_tasks_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_patient_tasks",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_tasks_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_patient_tasks_action_execution_id",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patient_tasks_action_execution_id",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_patient_tasks_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_patient_tasks_workflow_id",
+        "columns": [
+          "workflow_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_patient_tasks_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "patients",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "first_name",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "last_name",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "date_of_birth",
+        "type": "DATE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "sex",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "phone_number",
+        "type": "VARCHAR(30)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "email",
+        "type": "VARCHAR(255)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "address",
+        "type": "VARCHAR(500)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_patients",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_patients_created_by_id_users",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_patients_last_name",
+        "columns": [
+          "last_name"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "payments",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "invoice_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "invoices.id"
+        ]
+      },
+      {
+        "name": "amount_minor",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "method",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "reference",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "paid_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "recorded_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "CheckConstraint",
+        "name": "ck_payments_payments_amount_positive",
+        "sql": "amount_minor > 0"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_payments_payment_method",
+        "sql": "payments.method IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_payments",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_payments_recorded_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_payments_invoice_id_invoices",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_payments_invoice_id",
+        "columns": [
+          "invoice_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "pre_visit_summaries",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "generation_status",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "payload",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "prompt_version",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "assertion_lexicon_version",
+        "type": "VARCHAR(32)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "correlation_id",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_pre_visit_summaries",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_pre_visit_summaries_created_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_pre_visit_summaries_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_pre_visit_summaries_patient_id_patients",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_pre_visit_summaries_correlation_id",
+        "columns": [
+          "correlation_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_pre_visit_summaries_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_pre_visit_summaries_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "proposal_decisions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "proposal_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "clinical_proposals.id"
+        ]
+      },
+      {
+        "name": "proposal_version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "decision",
+        "type": "VARCHAR(32)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "decision_reason",
+        "type": "VARCHAR(2000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "modification",
+        "type": "VARCHAR(1000)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "proposal_snapshot",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "decided_by",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "decided_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "correlation_id",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_proposal_decisions_proposal_id_clinical_proposals",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_proposal_decisions_proposal_decision_version_positive",
+        "sql": "proposal_version >= 1"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_proposal_decisions_decided_by_users",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_proposal_decisions_proposal_decision_rejection_reason_required",
+        "sql": "decision <> 'rejected' OR (decision_reason IS NOT NULL AND btrim(decision_reason) <> '')"
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_proposal_decisions",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_proposal_decisions_proposal_decision_modification_matches_decision",
+        "sql": "(decision = 'modified') = (modification IS NOT NULL)"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_proposal_decisions_proposal_decision_value",
+        "sql": "decision IN ('accepted','modified','rejected')"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_proposal_decisions_proposal_decision_reason_only_for_rejection",
+        "sql": "decision <> 'accepted' OR (decision_reason IS NULL OR btrim(decision_reason) = '')"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_proposal_decisions_proposal_id",
+        "columns": [
+          "proposal_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_proposal_decisions_decided_by",
+        "columns": [
+          "decided_by"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_proposal_decisions_correlation_id",
+        "columns": [
+          "correlation_id"
+        ],
+        "unique": false
+      }
+    ]
+  },
+  {
+    "name": "users",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "email",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": true,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "password_hash",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "full_name",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "role",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "is_active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_users",
+        "sql": ""
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_users_user_role",
+        "sql": "users.role IN (__[POSTCOMPILE_param_1])"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_users_email",
+        "columns": [
+          "email"
+        ],
+        "unique": true
+      }
+    ]
+  },
+  {
+    "name": "workflow_action_executions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "workflow_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": []
+      },
+      {
+        "name": "encounter_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "encounters.id"
+        ]
+      },
+      {
+        "name": "patient_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": true,
+        "foreign_keys": [
+          "patients.id"
+        ]
+      },
+      {
+        "name": "action_type",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "idempotency_key",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "input_metadata",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "result_metadata",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "error_code",
+        "type": "VARCHAR(64)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "error_message",
+        "type": "VARCHAR(500)",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "created_by_id",
+        "type": "UUID",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": [
+          "users.id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "started_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      },
+      {
+        "name": "completed_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "index": false,
+        "foreign_keys": []
+      }
+    ],
+    "constraints": [
+      {
+        "type": "CheckConstraint",
+        "name": "ck_workflow_action_executions_workflow_action_type",
+        "sql": "workflow_action_executions.action_type IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "CheckConstraint",
+        "name": "ck_workflow_action_executions_workflow_action_status",
+        "sql": "workflow_action_executions.status IN (__[POSTCOMPILE_param_1])"
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_workflow_action_executions_encounter_id_encounters",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_workflow_action_executions_created_by_id_users",
+        "sql": ""
+      },
+      {
+        "type": "UniqueConstraint",
+        "name": "uq_workflow_action_executions_logical_action",
+        "sql": ""
+      },
+      {
+        "type": "ForeignKeyConstraint",
+        "name": "fk_workflow_action_executions_patient_id_patients",
+        "sql": ""
+      },
+      {
+        "type": "PrimaryKeyConstraint",
+        "name": "pk_workflow_action_executions",
+        "sql": ""
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_workflow_action_executions_patient_id",
+        "columns": [
+          "patient_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_workflow_action_executions_workflow_id",
+        "columns": [
+          "workflow_id"
+        ],
+        "unique": false
+      },
+      {
+        "name": "ix_workflow_action_executions_encounter_id",
+        "columns": [
+          "encounter_id"
+        ],
+        "unique": false
+      }
+    ]
+  }
+]

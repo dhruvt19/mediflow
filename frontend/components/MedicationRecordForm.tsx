@@ -65,7 +65,8 @@ export function MedicationRecordForm({
     const result = await mutate(
       isEdit ? `/api/medication-records/${record?.id}` : "/api/medication-records",
       isEdit ? "PATCH" : "POST",
-      isEdit ? payload : { patient_id: patientId, ...payload }
+      // Edits name the version they were made against (AUD-050).
+      isEdit ? { ...payload, version: record?.version } : { patient_id: patientId, ...payload }
     );
 
     if (result) {

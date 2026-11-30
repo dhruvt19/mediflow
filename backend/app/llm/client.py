@@ -7,12 +7,10 @@ Retries are applied by :func:`app.llm.structured.complete_structured`, not here.
 from __future__ import annotations
 
 import json
+import sys
 import tomllib
 import uuid
-from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 from functools import lru_cache
-from math import ceil
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -37,7 +35,10 @@ from app.core.traffic import (
     get_traffic_controls,
     provider_actor,
 )
+from app.llm.anthropic_client import AnthropicLlmClient
 from app.llm.fake import FakeLlmClient
+from app.llm.http_retry import optional_int as _optional_int
+from app.llm.http_retry import retry_after_seconds as _retry_after_seconds
 from app.llm.output_contract import groq_response_format
 from app.llm.types import LlmRequest, LlmResult, LlmUsage
 
@@ -55,6 +56,7 @@ class UnconfiguredLlmClient:
 
     def __init__(self, *, model_name: str) -> None:
         self.model_name = model_name
+        self.provider_name = "unconfigured"
 
     def complete(self, request: LlmRequest) -> LlmResult:
         raise LlmNotConfiguredError()
@@ -75,10 +77,12 @@ class OpenAICompatibleLlmClient:
         opencode_routing: bool = False,
         controls: TrafficControls | None = None,
         settings: Settings | None = None,
+        provider_name: str = "openai_compatible",
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
         self.model_name = model
+        self.provider_name = provider_name
         self._timeout = timeout_seconds
         self._temperature = temperature
         self._http = http_client
@@ -150,13 +154,15 @@ class OpenAICompatibleLlmClient:
         finally:
             try:
                 if controls is not None and lease is not None:
-                    controls.finish_provider(lease, terminal=terminal)
+                    controls.finish_provider(lease, terminal=terminal or _connection_never_opened())
             finally:
                 if owns_client:
                     client.close()
 
         if response.status_code == 429:
-            raise LlmRateLimitError()
+            raise LlmRateLimitError(
+                retry_after=_retry_after_seconds(response.headers.get("Retry-After"))
+            )
         if response.status_code == 503:
             raise LlmUnavailableError(
                 retry_after=_retry_after_seconds(response.headers.get("Retry-After"))
@@ -220,26 +226,20 @@ class OpenAICompatibleLlmClient:
         return session
 
 
-def _retry_after_seconds(value: str | None) -> int | None:
-    """Parse bounded HTTP delay/date metadata without exposing provider bodies."""
-    if value is None or len(value) > 128:
-        return None
-    value = value.strip()
-    if value.isascii() and value.isdigit():
-        return int(value)
-    try:
-        instant = parsedate_to_datetime(value)
-        if instant.tzinfo is None:
-            return None
-        return max(0, ceil((instant - datetime.now(UTC)).total_seconds()))
-    except (ValueError, TypeError, OverflowError):
-        return None
+def _connection_never_opened() -> bool:
+    """Whether the error in flight is a connection that was never established.
 
-
-def _optional_int(value: object) -> int | None:
-    if isinstance(value, int) and not isinstance(value, bool):
-        return value
-    return None
+    Called from ``finally`` while the attempt's exception propagates. A failed
+    connect or TLS handshake means the provider never received the request, so
+    its outcome is known and the concurrency slot is released (AUD-004). A
+    timeout or error after sending stays uncertain.
+    """
+    error: BaseException | None = sys.exc_info()[1]
+    while error is not None:
+        if isinstance(error, httpx.ConnectError | httpx.ConnectTimeout):
+            return True
+        error = error.__cause__
+    return False
 
 
 def create_llm_client(settings: Settings | None = None) -> LlmClient:
@@ -250,6 +250,14 @@ def create_llm_client(settings: Settings | None = None) -> LlmClient:
         return FakeLlmClient(model_name=settings.llm_model)
     if not (settings.llm_api_key or "").strip():
         return UnconfiguredLlmClient(model_name=settings.llm_model)
+    if settings.llm_provider.strip().casefold() in {"anthropic", "claude"}:
+        return AnthropicLlmClient(
+            base_url=settings.llm_base_url,
+            api_key=settings.llm_api_key,
+            model=settings.llm_model,
+            timeout_seconds=settings.llm_timeout_seconds,
+            settings=settings,
+        )
     return OpenAICompatibleLlmClient(
         base_url=settings.llm_base_url,
         api_key=settings.llm_api_key,
@@ -258,6 +266,7 @@ def create_llm_client(settings: Settings | None = None) -> LlmClient:
         temperature=settings.llm_temperature,
         opencode_routing=_is_opencode(settings),
         settings=settings,
+        provider_name=settings.llm_provider.strip().casefold(),
     )
 
 

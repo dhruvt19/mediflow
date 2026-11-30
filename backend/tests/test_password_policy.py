@@ -1,4 +1,8 @@
-"""MF-43: bcrypt 72-byte boundary policy for every password entry point.
+"""MF-43 and AUD-006: password policy for every password entry point.
+
+MF-43 is the bcrypt 72-byte boundary. AUD-006 adds administrator-only
+account creation and the strength rules for new passwords, which login never
+applies.
 
 These tests need no database. Repositories are replaced with mocks so that the
 real schema, service, hashing, endpoint, and error-handling code run together.
@@ -20,15 +24,20 @@ from pydantic import ValidationError
 
 from app import provision_admin
 from app.api.v1.endpoints.auth import router
-from app.core.exceptions import register_exception_handlers
+from app.core.exception_handlers import register_exception_handlers
+from app.core.exceptions import PermissionDeniedError
 from app.core.middleware import correlation_id_middleware
+from app.dependencies.auth import get_current_user
 from app.dependencies.services import get_auth_service
 from app.models.enums import UserRole
 from app.models.user import User
 from app.schemas.user import UserCreate
 from app.security.password import (
+    COMMON_PASSWORDS,
     PASSWORD_MAX_BYTES,
+    PASSWORD_MIN_CHARACTERS,
     PasswordPolicyError,
+    check_new_password,
     encode_password,
     hash_password,
     verify_password,
@@ -37,6 +46,15 @@ from app.services.auth_service import AuthService
 
 PREFIX_72 = "Synthetic-prefix-" + "p" * 55
 assert len(PREFIX_72.encode("utf-8")) == PASSWORD_MAX_BYTES
+
+# New passwords that also meet the AUD-006 strength rules, at exact byte sizes.
+POLICY_WITHIN_LIMIT = [
+    ("ascii-72-bytes", "a1" * 36, 72),
+    ("two-byte-72-bytes", "é" * 35 + "1a", 72),
+    ("three-byte-72-bytes", "€" * 23 + "1ab", 72),
+    ("four-byte-72-bytes", "\U0001f600" * 17 + "1abc", 72),
+    ("cjk-10-chars-minimum", "病" * 9 + "1", 28),
+]
 
 # (label, password, UTF-8 byte length). Character counts differ from byte counts.
 WITHIN_LIMIT = [
@@ -204,17 +222,19 @@ def test_malformed_hashes_fail_closed_without_raising(stored: str) -> None:
 # --- Schema ------------------------------------------------------------------
 
 
-def _user_payload(password: str) -> dict[str, str]:
+def _user_payload(password: str, **changes: str) -> dict[str, str]:
     return {
         "email": "synthetic@example.com",
         "password": password,
         "full_name": "Synthetic",
         "role": "doctor",
+        **changes,
     }
 
 
-@pytest.mark.parametrize(("label", "password", "byte_length"), WITHIN_LIMIT)
+@pytest.mark.parametrize(("label", "password", "byte_length"), POLICY_WITHIN_LIMIT)
 def test_schema_accepts_passwords_within_limit(label: str, password: str, byte_length: int) -> None:
+    assert len(password.encode("utf-8")) == byte_length, label
     assert UserCreate.model_validate(_user_payload(password)).password == password
 
 
@@ -226,20 +246,102 @@ def test_schema_rejects_passwords_over_limit_without_echoing_them(
         UserCreate.model_validate(_user_payload(password))
     (error,) = excinfo.value.errors()
     assert error["loc"] == ("password",) and error["type"] == "password_policy"
+    assert f"at most {PASSWORD_MAX_BYTES} bytes" in error["msg"]
     assert password not in str(excinfo.value)
 
 
 def test_schema_minimum_counts_characters_not_bytes() -> None:
+    assert PASSWORD_MIN_CHARACTERS == 10
+    nine_characters = "\U0001f600" * 7 + "a1"  # 30 bytes, still too short
     with pytest.raises(ValidationError):
-        UserCreate.model_validate(_user_payload("\U0001f600" * 7))
-    assert UserCreate.model_validate(_user_payload("\U0001f600" * 8))
+        UserCreate.model_validate(_user_payload(nine_characters))
+    assert UserCreate.model_validate(_user_payload("\U0001f600" * 8 + "a1"))
+
+
+# --- AUD-006: strength rules for new passwords -------------------------------
+
+
+@pytest.mark.parametrize(
+    ("password", "email", "reason"),
+    [
+        ("passw0rd", "synthetic@example.com", "at least 10 characters"),
+        ("Abc12345", "synthetic@example.com", "at least 10 characters"),
+        ("abcdefghijkl", "synthetic@example.com", "one letter and one digit"),
+        ("Correct-Horse-Battery", "synthetic@example.com", "one letter and one digit"),
+        ("123456789012", "synthetic@example.com", "one letter and one digit"),
+        ("1234-5678-90!", "synthetic@example.com", "one letter and one digit"),
+        ("password123", "synthetic@example.com", "too common"),
+        ("PassWord123", "synthetic@example.com", "too common"),
+        ("PASSWORD1234", "synthetic@example.com", "too common"),
+        ("MediFlow2026", "synthetic@example.com", "too common"),
+        ("Qwerty123", "synthetic@example.com", "at least 10 characters"),
+        ("qwertyuiop1", "synthetic@example.com", "too common"),
+        ("xx-JaneDoe-42-yy", "janedoe@example.com", "email address"),
+        ("x-jane.doe-42", "Jane.Doe@example.com", "email address"),
+        ("Synthetic-77-only", "synthetic@example.com", "email address"),
+    ],
+)
+def test_weak_new_passwords_are_rejected_without_echoing_them(
+    password: str, email: str, reason: str
+) -> None:
+    with pytest.raises(PasswordPolicyError) as direct:
+        check_new_password(password, email=email)
+    assert password not in str(direct.value)
+    with pytest.raises(ValidationError) as excinfo:
+        UserCreate.model_validate(_user_payload(password, email=email))
+    (error,) = excinfo.value.errors()
+    assert error["loc"] == ("password",)
+    assert reason in error["msg"] and password not in str(excinfo.value)
+
+
+@pytest.mark.parametrize(
+    ("password", "email"),
+    [
+        ("Correct-Horse-Battery-1", "synthetic@example.com"),
+        ("AnotherStrongPass1", "doctor.b.1234abcd@mediflow.example.com"),
+        ("StrongPassw0rd!x", "admin@example.com"),
+        # A one- or two-character local part is not used as a substring rule.
+        ("Synthetic-jo-77", "jo@example.com"),
+        # Letters and digits from any script count.
+        ("\u75c5\u75c5\u75c5\u75c5\u75c5\u75c5\u75c5\u75c5\u75c5\u0663", "synthetic@example.com"),
+    ],
+)
+def test_strong_new_passwords_are_accepted(password: str, email: str) -> None:
+    check_new_password(password, email=email)
+    assert UserCreate.model_validate(_user_payload(password, email=email)).password == password
+
+
+def test_common_password_list_is_compared_case_insensitively() -> None:
+    assert COMMON_PASSWORDS and all(entry == entry.casefold() for entry in COMMON_PASSWORDS)
+    for entry in sorted(COMMON_PASSWORDS):
+        with pytest.raises(PasswordPolicyError):
+            check_new_password(entry.upper(), email="synthetic@example.com")
+
+
+def test_email_rule_skips_an_invalid_email_and_reports_only_that_field() -> None:
+    with pytest.raises(ValidationError) as excinfo:
+        UserCreate.model_validate(_user_payload("Synthetic-77-only", email="synthetic"))
+    assert [error["loc"] for error in excinfo.value.errors()] == [("email",)]
 
 
 # --- HTTP registration and login ---------------------------------------------
 
 
+def _account(role: UserRole, *, is_active: bool = True) -> User:
+    return User(
+        id=uuid.uuid4(),
+        email=f"synthetic.{role.value}@example.com",
+        password_hash="unused",
+        full_name=f"Synthetic {role.value}",
+        role=role,
+        is_active=is_active,
+        created_at=datetime.now(UTC),
+    )
+
+
 @pytest.fixture
-def auth_boundary(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, Mock]:
+def auth_app(monkeypatch: pytest.MonkeyPatch) -> tuple[FastAPI, Mock]:
+    """The real auth router with mocked persistence and no caller identity."""
     repository = Mock()
 
     def create_user(**fields):
@@ -247,6 +349,9 @@ def auth_boundary(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, Mock]:
 
     repository.create.side_effect = create_user
     repository.get_by_email.return_value = None
+    # Lockout bookkeeping (AUD-041) is covered in test_auth_session_revocation;
+    # here a failed sign-in simply does not lock the account.
+    repository.register_failed_login.return_value = None
     monkeypatch.setattr("app.services.auth_service.UserRepository", lambda session: repository)
     service = AuthService(Mock())
     app = FastAPI()
@@ -254,16 +359,98 @@ def auth_boundary(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, Mock]:
     app.middleware("http")(correlation_id_middleware)
     app.include_router(router, prefix="/api/v1")
     app.dependency_overrides[get_auth_service] = lambda: service
+    return app, repository
+
+
+@pytest.fixture
+def auth_boundary(auth_app: tuple[FastAPI, Mock]) -> tuple[TestClient, Mock]:
+    """Requests authenticated as an active administrator.
+
+    Only ``get_current_user`` is replaced; the real ``require_admin`` role
+    check still runs.
+    """
+    app, repository = auth_app
+    admin = _account(UserRole.ADMIN)
+    app.dependency_overrides[get_current_user] = lambda: admin
     return TestClient(app, raise_server_exceptions=False), repository
 
 
-@pytest.mark.parametrize("password", ["a" * 72, "\u00e9" * 36, "\U0001f600" * 18])
-def test_registration_accepts_limit_and_stores_a_verifiable_hash(
-    auth_boundary: tuple[TestClient, Mock], password: str
+@pytest.mark.parametrize("password", ["a1" * 36, "Correct-Horse-Battery-1", "password"])
+def test_registration_without_a_token_is_unauthorized_before_validation(
+    auth_app: tuple[FastAPI, Mock], password: str
+) -> None:
+    app, repository = auth_app
+    client = TestClient(app, raise_server_exceptions=False)
+    response = client.post("/api/v1/auth/register", json=_user_payload(password))
+    assert response.status_code == 401
+    assert "password" not in response.text.lower()
+    repository.create.assert_not_called()
+
+
+@pytest.mark.parametrize("password", ["Correct-Horse-Battery-1", "password"])
+def test_registration_by_a_doctor_is_forbidden_before_validation(
+    auth_app: tuple[FastAPI, Mock], password: str
+) -> None:
+    app, repository = auth_app
+    doctor = _account(UserRole.DOCTOR)
+    app.dependency_overrides[get_current_user] = lambda: doctor
+    client = TestClient(app, raise_server_exceptions=False)
+    for role in ("doctor", "admin"):
+        response = client.post("/api/v1/auth/register", json=_user_payload(password, role=role))
+        assert response.status_code == 403
+        assert response.json()["error_code"] == "permission_denied"
+    repository.create.assert_not_called()
+
+
+@pytest.mark.parametrize("role", [UserRole.DOCTOR, UserRole.ADMIN])
+def test_administrator_creates_doctor_and_admin_accounts(
+    auth_boundary: tuple[TestClient, Mock], role: UserRole
+) -> None:
+    client, repository = auth_boundary
+    password = "Correct-Horse-Battery-1"
+    response = client.post("/api/v1/auth/register", json=_user_payload(password, role=role.value))
+    assert response.status_code == 201
+    body = response.json()
+    assert set(body) == {"id", "email", "full_name", "role", "is_active", "created_at"}
+    assert body["role"] == role.value and body["is_active"] is True
+    stored = repository.create.call_args.kwargs
+    assert stored["role"] is role and verify_password(password, stored["password_hash"])
+    assert password not in response.text
+
+
+@pytest.mark.parametrize("password", ["Abcdefgh1", "Welcome1234", "abcdefghijkl", "Synthetic-1"])
+def test_administrator_registration_applies_the_new_password_policy(
+    auth_boundary: tuple[TestClient, Mock], password: str, caplog: pytest.LogCaptureFixture
 ) -> None:
     client, repository = auth_boundary
     response = client.post("/api/v1/auth/register", json=_user_payload(password))
-    assert response.status_code == 201
+    assert response.status_code == 422
+    (detail,) = (d for d in response.json()["details"] if d["loc"][-1] == "password")
+    assert "input" not in detail
+    assert password not in response.text + caplog.text
+    repository.create.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "creator", [_account(UserRole.DOCTOR), _account(UserRole.ADMIN, is_active=False)]
+)
+def test_service_creates_accounts_only_for_an_active_administrator(creator: User) -> None:
+    service = AuthService(Mock())
+    service._users = Mock()
+    payload = UserCreate.model_validate(_user_payload("Correct-Horse-Battery-1"))
+    with pytest.raises(PermissionDeniedError):
+        service.create_user(payload, created_by=creator)
+    service._users.create.assert_not_called()
+    service._session.commit.assert_not_called()
+
+
+@pytest.mark.parametrize(("label", "password", "byte_length"), POLICY_WITHIN_LIMIT)
+def test_registration_accepts_limit_and_stores_a_verifiable_hash(
+    auth_boundary: tuple[TestClient, Mock], label: str, password: str, byte_length: int
+) -> None:
+    client, repository = auth_boundary
+    response = client.post("/api/v1/auth/register", json=_user_payload(password))
+    assert response.status_code == 201, label
     stored = repository.create.call_args.kwargs["password_hash"]
     assert verify_password(password, stored) and password not in response.text
 
@@ -310,6 +497,24 @@ def test_login_accepts_correct_password_at_limit(
     assert response.status_code == 200 and response.json()["token_type"] == "bearer"
     wrong = _login(client, password[:-1] + "b")
     assert wrong.status_code == 401 and wrong.json()["error_code"] == "invalid_credentials"
+
+
+@pytest.mark.parametrize(
+    "password",
+    ["password", "Abcdefgh", "abcdefghijkl", "12345678", "password123", "synthetic.doctor-1"],
+)
+def test_login_never_applies_the_new_password_policy(
+    auth_app: tuple[FastAPI, Mock], password: str
+) -> None:
+    """Accounts created under the earlier eight-character rule keep signing in."""
+    with pytest.raises(PasswordPolicyError):
+        check_new_password(password, email="synthetic.doctor@example.com")
+    app, repository = auth_app
+    client = TestClient(app, raise_server_exceptions=False)
+    repository.get_by_email.return_value = _stored_user(_legacy_hash(password.encode("utf-8")))
+    response = _login(client, password)
+    assert response.status_code == 200 and response.json()["token_type"] == "bearer"
+    assert _login(client, password + "x").status_code == 401
 
 
 @pytest.mark.parametrize(
@@ -360,7 +565,8 @@ def provisioning(monkeypatch: pytest.MonkeyPatch):
 
 def test_provisioning_accepts_limit_and_assigns_admin(provisioning, capsys) -> None:
     run, repository, _ = provisioning
-    password = "\u20ac" * 24
+    password = "\u20ac" * 23 + "1ab"
+    assert len(password.encode("utf-8")) == PASSWORD_MAX_BYTES
     run(password)
     stored = repository.create.call_args.kwargs
     assert stored["role"] is UserRole.ADMIN
@@ -379,5 +585,27 @@ def test_provisioning_rejects_over_limit_before_opening_a_session(
     captured = capsys.readouterr()
     assert f"at most {PASSWORD_MAX_BYTES} bytes" in captured.err
     assert password not in captured.out + captured.err
+    session_factory.assert_not_called()
+    repository.create.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("password", "reason"),
+    [
+        ("Abcdefgh1", "at least 10 characters"),
+        ("Welcome1234", "too common"),
+        ("no-digits-here", "one letter and one digit"),
+        ("x-admin-2026-x", "email address"),
+    ],
+)
+def test_provisioning_applies_the_new_password_policy(
+    provisioning, capsys, password: str, reason: str
+) -> None:
+    run, repository, session_factory = provisioning
+    with pytest.raises(SystemExit) as excinfo:
+        run(password)
+    assert excinfo.value.code == 2
+    captured = capsys.readouterr()
+    assert reason in captured.err and password not in captured.out + captured.err
     session_factory.assert_not_called()
     repository.create.assert_not_called()

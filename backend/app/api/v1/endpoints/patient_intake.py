@@ -2,11 +2,15 @@
 
 RBAC follows the project's established patient-privacy model: **patient
 identification and patient creation/update are administrative capabilities**
-(same boundary as ``PatientService.create_patient`` / ``list_patients``), so
-``/identify``, ``POST /`` and ``/{sessionId}/demographics`` require an admin.
-Everything else is open to any authenticated role and is scoped to the intake
-session the caller started (admins may resume any). The patient id a caller
-supplies is never trusted without matching it against identity resolution.
+(same boundary as ``PatientService.create_patient`` / ``list_patients``).
+
+The interview is a front-desk workflow, so **every route requires an admin**
+(AUD-048). The interview routes used to accept any role, but a session can
+only be started by an admin and is scoped to its creator, so those doctor
+permissions could never be exercised - dead permission surface. Doctors
+receive the interview's results through the visit (intake record, pre-visit
+summary), not through these routes. The patient id a caller supplies is never
+trusted without matching it against identity resolution.
 
 Every mutation runs through ``IdempotencyService`` so the idempotency
 placeholder, the domain mutation and the audit events commit - or roll back -
@@ -18,12 +22,16 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session
 
 from app.api.v1.idempotency_helper import run_idempotent
+from app.dependencies.db import get_db
 from app.dependencies.idempotency import get_idempotency_key
-from app.dependencies.rbac import require_admin, require_any_role
+from app.dependencies.rbac import require_admin
 from app.dependencies.services import get_idempotency_service, get_patient_intake_service
 from app.models.user import User
 from app.schemas.patient_intake import (
@@ -68,8 +76,8 @@ def start_intake(
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         view = intake_service.start_session(
             payload,
             current_user=current_user,
@@ -91,7 +99,7 @@ def start_intake(
 @router.get("/{session_id}", response_model=IntakeStateView)
 def get_intake_state(
     session_id: uuid.UUID,
-    current_user: User = Depends(require_any_role),
+    current_user: User = Depends(require_admin),
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
 ) -> IntakeStateView:
     return intake_service.get_state(session_id, current_user=current_user)
@@ -105,8 +113,8 @@ def submit_demographics(
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         view = intake_service.collect_demographics(session_id, payload, current_user=current_user)
         return status.HTTP_200_OK, IntakeStateView.model_validate(view).model_dump(mode="json")
 
@@ -124,12 +132,12 @@ def submit_demographics(
 def submit_symptoms(
     session_id: uuid.UUID,
     payload: SymptomIntake,
-    current_user: User = Depends(require_any_role),
+    current_user: User = Depends(require_admin),
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         view = intake_service.record_symptoms(session_id, payload, current_user=current_user)
         return status.HTTP_200_OK, IntakeStateView.model_validate(view).model_dump(mode="json")
 
@@ -146,12 +154,12 @@ def submit_symptoms(
 @router.post("/{session_id}/next-question", response_model=IntakeStateView)
 def request_next_question(
     session_id: uuid.UUID,
-    current_user: User = Depends(require_any_role),
+    current_user: User = Depends(require_admin),
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         view = intake_service.next_question(session_id, current_user=current_user)
         return status.HTTP_200_OK, IntakeStateView.model_validate(view).model_dump(mode="json")
 
@@ -169,12 +177,12 @@ def request_next_question(
 def submit_answer(
     session_id: uuid.UUID,
     payload: IntakeAnswerRequest,
-    current_user: User = Depends(require_any_role),
+    current_user: User = Depends(require_admin),
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         view = intake_service.submit_answer(session_id, payload.answer, current_user=current_user)
         return status.HTTP_200_OK, IntakeStateView.model_validate(view).model_dump(mode="json")
 
@@ -192,12 +200,12 @@ def submit_answer(
 def decline_question(
     session_id: uuid.UUID,
     payload: IntakeDeclineRequest,
-    current_user: User = Depends(require_any_role),
+    current_user: User = Depends(require_admin),
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         view = intake_service.decline_question(
             session_id, payload.decline, current_user=current_user
         )
@@ -216,8 +224,9 @@ def decline_question(
 @router.get("/{session_id}/history", response_model=PatientHistory)
 def get_patient_history(
     session_id: uuid.UUID,
-    current_user: User = Depends(require_any_role),
+    current_user: User = Depends(require_admin),
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
+    db: Session = Depends(get_db),
     encounter_limit: int = Query(default=DEFAULT_ENCOUNTER_LIMIT, ge=1, le=MAX_ENCOUNTER_LIMIT),
     created_from: datetime | None = Query(default=None),
     created_to: datetime | None = Query(default=None),
@@ -229,13 +238,17 @@ def get_patient_history(
     always tell a complete history from a bounded one.
     """
 
-    return intake_service.get_history(
+    history = intake_service.get_history(
         session_id,
         current_user=current_user,
         encounter_limit=encounter_limit,
         created_from=created_from,
         created_to=created_to,
     )
+    # The service records the history access; without this commit the read was
+    # never kept (AUD-007 follow-up). Same request-scoped session.
+    db.commit()
+    return history
 
 
 @router.post(
@@ -249,14 +262,14 @@ def transfer_intake_to_encounter(
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
+) -> JSONResponse:
     """Explicitly copy a completed interview into encounter intake.
 
     Completing the interview never creates an IntakeRecord. This request is
     the only supported transfer path.
     """
 
-    def _operation() -> tuple[int, dict]:
+    def _operation() -> tuple[int, dict[str, Any]]:
         result = intake_service.transfer_to_encounter(
             session_id, payload.encounter_id, current_user=current_user
         )
@@ -275,12 +288,12 @@ def transfer_intake_to_encounter(
 @router.post("/{session_id}/complete", response_model=IntakeStateView)
 def complete_intake(
     session_id: uuid.UUID,
-    current_user: User = Depends(require_any_role),
+    current_user: User = Depends(require_admin),
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         view = intake_service.complete(session_id, current_user=current_user)
         return status.HTTP_200_OK, IntakeStateView.model_validate(view).model_dump(mode="json")
 
@@ -297,12 +310,12 @@ def complete_intake(
 @router.post("/{session_id}/abandon", response_model=IntakeStateView)
 def abandon_intake(
     session_id: uuid.UUID,
-    current_user: User = Depends(require_any_role),
+    current_user: User = Depends(require_admin),
     intake_service: PatientIntakeService = Depends(get_patient_intake_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         view = intake_service.abandon(session_id, current_user=current_user)
         return status.HTTP_200_OK, IntakeStateView.model_validate(view).model_dump(mode="json")
 

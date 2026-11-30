@@ -4,7 +4,7 @@ can pick an active doctor when creating an encounter or appointment)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from app.dependencies.auth import get_current_user
 from app.dependencies.rbac import require_admin
@@ -28,6 +28,7 @@ def read_current_user(current_user: User = Depends(get_current_user)) -> UserPub
 @router.get("", response_model=Page[UserPublic])
 def list_users(  # require_admin guard, unread  # pylint: disable=unused-argument
     role: UserRole | None = None,
+    search: str | None = Query(default=None, min_length=1, max_length=100),
     pagination: PaginationParams = Depends(pagination_params),
     current_user: User = Depends(require_admin),
     user_service: UserService = Depends(get_user_service),
@@ -36,7 +37,7 @@ def list_users(  # require_admin guard, unread  # pylint: disable=unused-argumen
     doctor-selection dropdown when creating an encounter or appointment."""
 
     items, total = user_service.list_users(
-        limit=pagination.limit, offset=pagination.offset, role=role
+        limit=pagination.limit, offset=pagination.offset, role=role, search=search
     )
     return Page(
         items=[UserPublic.model_validate(item) for item in items],

@@ -1,0 +1,3 @@
+[
+  "tests/test_traffic_integration.py::test_traffic_postgres_replay_concurrent_duplicates_and_budget_rollback"
+]

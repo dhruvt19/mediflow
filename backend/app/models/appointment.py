@@ -61,7 +61,7 @@ class Appointment(Base):
         Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
     encounter_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True, index=True
     )
     scheduled_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     scheduled_end: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -70,7 +70,7 @@ class Appointment(Base):
     )
     reason: Mapped[str] = mapped_column(String(1000), nullable=False)
     created_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
     # Set only when the workflow action engine creates the row. Null for
     # appointments created through the existing scheduling API. Unique so

@@ -7,6 +7,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 import { backendFetch, readBackendJson } from "@/lib/backend";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
@@ -34,7 +35,7 @@ export async function getSessionToken(): Promise<string | undefined> {
  * token — the frontend never trusts the token's contents on its own, the
  * backend remains the single source of truth for authentication state.
  */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+async function fetchCurrentUser(): Promise<CurrentUser | null> {
   const token = await getSessionToken();
   if (!token) {
     return null;
@@ -63,3 +64,12 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   }
   return user as CurrentUser;
 }
+
+/**
+ * The current user, fetched at most once per server request (AUD-044).
+ *
+ * The dashboard layout and the page both need the user; without the cache
+ * every navigation asked the backend for `/users/me` twice. React's `cache`
+ * is scoped to one request, so a session is never shared across requests.
+ */
+export const getCurrentUser = cache(fetchCurrentUser);

@@ -36,7 +36,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 
 from app.api.v1.endpoints import workflows
-from app.core.exceptions import ClinicalDocumentNotFoundError, register_exception_handlers
+from app.core.exception_handlers import register_exception_handlers
+from app.core.exceptions import ClinicalDocumentNotFoundError
 from app.core.middleware import correlation_id_middleware
 from app.dependencies.db import get_db
 from app.dependencies.orchestration import get_workflow_orchestration_service
@@ -128,14 +129,20 @@ class FakeIdempotencyRepository:
         self._session = session
         self._faults = faults
 
-    def get(self, *, idempotency_key: str, endpoint: str):
-        return self._session.get("idempotency", (idempotency_key, endpoint))
+    def get(self, *, idempotency_key: str, endpoint: str, caller_id=None):
+        return self._session.get("idempotency", (idempotency_key, endpoint, caller_id))
 
-    def create_placeholder(self, *, idempotency_key: str, endpoint: str, request_fingerprint: str):
-        if self.get(idempotency_key=idempotency_key, endpoint=endpoint) is not None:
+    def delete_expired_key(self, **_kwargs) -> int:
+        """Retention is not part of the transaction-fault scenarios."""
+        return 0
+
+    def create_placeholder(
+        self, *, idempotency_key: str, endpoint: str, request_fingerprint: str, caller_id=None
+    ):
+        if self.get(idempotency_key=idempotency_key, endpoint=endpoint, caller_id=caller_id):
             raise IntegrityError("INSERT INTO idempotency_keys", {}, Exception("duplicate key"))
         record = SimpleNamespace(
-            key=(idempotency_key, endpoint),
+            key=(idempotency_key, endpoint, caller_id),
             request_fingerprint=request_fingerprint,
             response_status_code=None,
             response_body=None,
@@ -187,6 +194,8 @@ class FakeRevisions:
             structured_payload={"document_type": "soap_note"},
             prompt_version=None,
             llm_model=None,
+            llm_provider=None,  # mirrors DocumentRevision (AUD-051 provenance columns)
+            prompt_sha256=None,
             clinical_document_id=None,
         )
         self._session.put("revision", record.id, record)
@@ -196,6 +205,18 @@ class FakeRevisions:
         linked = copy(revision)
         linked.clinical_document_id = document_id
         self._session.put("revision", revision.id, linked)
+
+
+class FakeReviewDecisions:
+    """Review decisions (AUD-050) recorded in the fake transaction."""
+
+    def __init__(self, session: FakeSession) -> None:
+        self._session = session
+
+    def record(self, **fields):
+        row = SimpleNamespace(id=uuid.uuid4(), **fields)
+        self._session.put("review_decision", row.id, row)
+        return row
 
 
 class FakeDocuments:
@@ -246,6 +267,10 @@ class FakeRuntime:
 
     def for_session(self, session):
         return FakeRuntime(self.database, session=session, root=self.root)
+
+    def prepare_generation(self, state):
+        """AUD-026 seam: this fake generates inside ``start`` (counted there)."""
+        return {}
 
     def _get(self, workflow_id):
         return deepcopy(
@@ -332,6 +357,7 @@ class Harness:
             status=EncounterStatus.IN_PROGRESS,
             assigned_doctor_id=self.doctor.id,
         )
+        self.intake = SimpleNamespace(id=uuid.uuid4())
         self.workflow_id = compute_workflow_id(self.encounter.id)
         self.resume_endpoint = f"POST /api/v1/workflows/{self.workflow_id}/resume"
 
@@ -371,13 +397,13 @@ class Harness:
                 get_scoped_encounter=lambda encounter_id, *, current_user: self.encounter
             )
             service._intake_records = SimpleNamespace(  # type: ignore[assignment]
-                list_for_encounter=lambda encounter_id, *, limit, offset: (
-                    [SimpleNamespace(id=uuid.uuid4())],
-                    1,
-                )
+                # A real intake record keeps its id across reads; preparation
+                # (AUD-026) and the transaction must see the same record.
+                list_for_encounter=lambda encounter_id, *, limit, offset: ([self.intake], 1)
             )
             service._audit = FakeAudit(db, self.faults)  # type: ignore[assignment]
             service._revisions = FakeRevisions(db)  # type: ignore[assignment]
+            service._review_decisions = FakeReviewDecisions(db)  # type: ignore[assignment]
             service._clinical_documents = FakeDocuments(db, self.faults)  # type: ignore[assignment]
             return service
 
@@ -411,8 +437,9 @@ class Harness:
     def audit_actions(self) -> list[str]:
         return [event.action for event in self.committed("audit")]
 
-    def idempotency_row(self, key: str, endpoint: str):
-        return self.database.committed["idempotency"].get((key, endpoint))
+    def idempotency_row(self, key: str, endpoint: str, caller_id=None):
+        # Rows are scoped to the caller (AUD-040); this harness's service has none.
+        return self.database.committed["idempotency"].get((key, endpoint, caller_id))
 
     def empty_reservations(self) -> list:
         return [row for row in self.committed("idempotency") if row.response_status_code is None]
@@ -465,10 +492,17 @@ def test_resume_stores_its_replay_response_in_the_single_commit(payload) -> None
     assert row.response_body == response.json()
     assert harness.empty_reservations() == []
 
+    generations_before_replay = harness.runtime.generations
     replay = harness.resume("r1", **payload)
     assert replay.status_code == 200
     assert replay.json() == response.json()
-    assert harness.sessions[-1].events == ["rollback"]
+    if payload.get("regenerate"):
+        # AUD-026: a regeneration replay is answered from the stored response
+        # before anything is reserved (and before any model call).
+        assert harness.sessions[-1].events == []
+        assert harness.runtime.generations == generations_before_replay
+    else:
+        assert harness.sessions[-1].events == ["rollback"]
 
 
 @RESUMES

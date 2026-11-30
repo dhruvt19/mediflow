@@ -130,3 +130,21 @@ def shared_admin() -> User:
         finally:
             session.close()
     return _SHARED_ADMIN["user"]  # type: ignore[return-value]
+
+
+def shared_doctor() -> User:
+    """One committed doctor shared by every real-committing test (AUD-015).
+
+    Clinical proposal decisions require a clinician; like ``shared_admin`` this
+    is created once so no undeletable per-test user rows accumulate.
+    """
+
+    if "doctor" not in _SHARED_ADMIN:
+        session = TestingSessionLocal()
+        try:
+            from tests.raw_factories import make_user
+
+            _SHARED_ADMIN["doctor"] = make_user(session, role=UserRole.DOCTOR)
+        finally:
+            session.close()
+    return _SHARED_ADMIN["doctor"]  # type: ignore[return-value]

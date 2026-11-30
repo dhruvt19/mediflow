@@ -11,6 +11,7 @@ reading a decision must never depend on the mutable proposal row.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -32,7 +33,7 @@ class ProposalDecisionRepository:
         decision: str,
         decision_reason: str | None,
         modification: str | None,
-        proposal_snapshot: dict,
+        proposal_snapshot: dict[str, Any],
         decided_by: uuid.UUID,
         decided_at: object,
         correlation_id: str | None,
@@ -45,7 +46,7 @@ class ProposalDecisionRepository:
             modification=modification,
             proposal_snapshot=proposal_snapshot,
             decided_by=decided_by,
-            decided_at=decided_at,  # type: ignore[arg-type]
+            decided_at=decided_at,
             correlation_id=correlation_id,
         )
         self._session.add(record)

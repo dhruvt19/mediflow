@@ -20,19 +20,29 @@ interface SummaryNarrativeProps {
  */
 export function SummaryNarrative({ summary }: SummaryNarrativeProps) {
   const { narrative, sections, claims, dropped_claims, generation_status } = summary.payload;
+  const withheld = summary.payload.withheld_narrative_sentences ?? 0;
   const hasNarrative = narrative !== null && narrative.trim().length > 0;
+  // The model wrote a narrative, but the grounding check withheld all of it:
+  // a safety outcome, not an outage, so it is not labelled "unavailable".
+  const allWithheld = !hasNarrative && generation_status === "generated" && withheld > 0;
 
   return (
     <section aria-labelledby="ai-summary-heading">
       <h3 id="ai-summary-heading">
-        {hasNarrative ? "AI pre-visit summary" : "AI narrative unavailable"}
+        {hasNarrative
+          ? "AI pre-visit summary"
+          : allWithheld
+            ? "AI narrative withheld"
+            : "AI narrative unavailable"}
       </h3>
 
       {!hasNarrative && (
         <p className="muted">
           {generation_status === "degraded"
             ? "The AI narrative could not be generated for this summary. The retrieved patient history and evidence are shown below - review the source information directly."
-            : "No AI narrative was produced for this summary. Review the recorded information below."}
+            : allWithheld
+              ? "None of the generated narrative could be matched exactly to the patient record, so none of it is shown. The recorded information below is complete - review it directly."
+              : "No AI narrative was produced for this summary. Review the recorded information below."}
         </p>
       )}
 
@@ -44,6 +54,13 @@ export function SummaryNarrative({ summary }: SummaryNarrativeProps) {
           </p>
           <p>{narrative}</p>
         </>
+      )}
+
+      {withheld > 0 && (
+        <p className="field-hint">
+          {withheld} generated {withheld === 1 ? "sentence was" : "sentences were"} withheld because
+          the patient record does not support {withheld === 1 ? "it" : "them"}.
+        </p>
       )}
 
       {sections.length > 0 && (

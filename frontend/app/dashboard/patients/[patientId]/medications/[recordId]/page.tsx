@@ -7,6 +7,7 @@ import { PatientSectionNav } from "@/components/PatientSectionNav";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { belongsToPatient } from "@/lib/record-ownership";
 import { getCurrentUser } from "@/lib/session";
 import type { MedicationRecord, Patient } from "@/lib/types";
 
@@ -39,6 +40,7 @@ export default async function MedicationRecordPage({
 
   const patient = patientResult.data;
   const record = recordResult.data;
+  if (!belongsToPatient(record, patient)) notFound();
 
   return (
     <main className="page">

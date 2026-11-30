@@ -22,6 +22,11 @@ from phase12_e2e.ephemeral_rag import EphemeralRag, ephemeral_port
 
 ROOT = Path(__file__).resolve().parents[1]
 PURPOSE = "stage2-ephemeral"
+ORPHANED_SECURITY_TEST = "tests/security_adversarial/test_instruction_workflow.py"
+#: Known test-harness defects excluded from the database suite, each with its reason.
+#: Empty: the one entry (the traffic replay race test, AUD-011) now races two real
+#: connections with a committed user and runs again.
+DATABASE_SUITE_DESELECT: tuple[str, ...] = ()
 POSTGRES_IMAGE = "postgres@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685"
 
 
@@ -129,7 +134,9 @@ class EphemeralEnvironment:
             + self.environment["POSTGRES_PASSWORD"]
             + f"@127.0.0.1:{port}/mediflow_stage2_test"
         )
-        self.environment.update(DATABASE_URL=url, TEST_DATABASE_URL=url)
+        # Schema tools must target this throwaway database too, never a
+        # MIGRATION_DATABASE_URL left in a developer's .env (AUD-039).
+        self.environment.update(DATABASE_URL=url, TEST_DATABASE_URL=url, MIGRATION_DATABASE_URL=url)
         import psycopg
 
         dsn = url.replace("postgresql+psycopg:", "postgresql:", 1)
@@ -205,11 +212,16 @@ class EphemeralEnvironment:
             "from phase12_e2e.acceptance_setup import AcceptanceEnvironment; "
             "AcceptanceEnvironment().seed_baseline()"
         )
-        environment = dict(self.environment, DATABASE_URL=config.routed_url)
+        environment = dict(
+            self.environment,
+            DATABASE_URL=config.routed_url,
+            MIGRATION_DATABASE_URL=config.routed_url,
+        )
         subprocess.run(
             [sys.executable, "-c", seed], cwd=ROOT, env=environment, check=True, timeout=60
         )
         self.environment["DATABASE_URL"] = config.routed_url
+        self.environment["MIGRATION_DATABASE_URL"] = config.routed_url
 
     def initialize_rag(self) -> None:
         """Use fresh authenticated services and checked public model artifacts."""
@@ -279,9 +291,13 @@ class EphemeralEnvironment:
                 "phase12_e2e/test_p0_unit.py",
                 "phase12_e2e/test_security_ai.py",
                 "phase12_e2e/test_security_surface.py",
+                # Needs these fixtures and RAG; it was in no selection (AUD-011).
+                ORPHANED_SECURITY_TEST,
             ],
             "transport": ["tests/test_mf25_transport_integration.py"],
         }
+        if suite == "database":
+            return self._run_database_suite(selections)
         result = subprocess.run(
             [
                 sys.executable,
@@ -336,6 +352,41 @@ class EphemeralEnvironment:
         )
         return result.returncode or plumbing.returncode
 
+    def _run_database_suite(self, selections: dict[str, list[str]]) -> int:
+        """Every database-backed test under tests/ that no other selection runs (AUD-011).
+
+        These ~1,300 tests use the tests/ conftest lifecycle (create_all/drop_all)
+        against this owned database and were previously never executed in CI.
+        """
+        manifest = json.loads((ROOT / "offline-tests.json").read_text(encoding="utf-8"))
+        claimed = set(manifest["files"]) | {item for files in selections.values() for item in files}
+        files = sorted(
+            path.relative_to(ROOT).as_posix()
+            for path in (ROOT / "tests").rglob("test_*.py")
+            if path.relative_to(ROOT).as_posix() not in claimed
+        )
+        deselect = [arg for item in DATABASE_SUITE_DESELECT for arg in ("--deselect", item)]
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-p",
+                "no:cacheprovider",
+                "-q",
+                "-ra",
+                "--tb=short",
+                f"--junitxml={self.evidence / 'database.xml'}",
+                *deselect,
+                *files,
+            ],
+            cwd=ROOT,
+            env=self.environment,
+            check=False,
+            timeout=3600,
+        )
+        return result.returncode
+
     def cleanup(self) -> None:
         """Remove only this newly created tmpfs container after identity verification."""
         try:
@@ -375,12 +426,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument(
-        "--suite", choices=("lifecycle", "connected", "security", "transport"), default="connected"
+        "--suite",
+        choices=("lifecycle", "connected", "security", "transport", "database"),
+        default="connected",
     )
     args = parser.parse_args()
     environment = EphemeralEnvironment(args.evidence_dir)
     try:
         environment.create()
+        if args.suite == "database":
+            # tests/conftest creates and drops its own schema on this database.
+            return environment.run(args.suite)
         environment.phase = "owned database migrations/checkpoint setup"
         environment.initialize()
         if args.suite != "transport":

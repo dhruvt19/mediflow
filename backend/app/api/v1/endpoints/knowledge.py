@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Request
 
 from app.core.exceptions import KnowledgeBackendUnavailableError
+from app.dependencies.metrics_access import is_metrics_reader
 from app.dependencies.rbac import require_any_role
 from app.models.user import User
 from app.rag.runtime import RagRuntime
@@ -20,7 +21,7 @@ router = APIRouter(prefix="/knowledge", tags=["knowledge"])
 
 
 def get_rag_runtime(request: Request) -> RagRuntime:
-    runtime = getattr(request.app.state, "rag_runtime", None)
+    runtime: RagRuntime | None = getattr(request.app.state, "rag_runtime", None)
     if runtime is None:
         raise KnowledgeBackendUnavailableError("The knowledge retrieval runtime is not available.")
     return runtime
@@ -35,8 +36,14 @@ def get_knowledge_service(
 @router.get("/health", response_model=KnowledgeHealthResponse)
 def knowledge_health(
     runtime: RagRuntime = Depends(get_rag_runtime),
+    operator: bool = Depends(is_metrics_reader),
 ) -> KnowledgeHealthResponse:
-    """Qdrant/Elasticsearch health. Independent of ``GET /api/v1/health``."""
+    """Qdrant/Elasticsearch health. Independent of ``GET /api/v1/health``.
+
+    Everyone gets the overall ``ok``/``degraded`` status (probes rely on it);
+    per-backend detail is only for the metrics scraper or an administrator
+    (AUD-028), since it describes the infrastructure.
+    """
 
     backends = [
         KnowledgeBackendHealthPublic(
@@ -49,7 +56,7 @@ def knowledge_health(
         for item in runtime.health()
     ]
     status = "ok" if all(item.reachable for item in backends) else "degraded"
-    return KnowledgeHealthResponse(status=status, backends=backends)
+    return KnowledgeHealthResponse(status=status, backends=backends if operator else [])
 
 
 @router.post("/retrieve", response_model=KnowledgeRetrieveResponse)

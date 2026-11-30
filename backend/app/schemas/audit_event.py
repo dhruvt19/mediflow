@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
@@ -23,5 +24,5 @@ class AuditEventPublic(BaseModel):
     entity_type: str
     entity_id: uuid.UUID
     outcome: AuditOutcome
-    event_metadata: dict
+    event_metadata: dict[Any, Any]
     created_at: datetime

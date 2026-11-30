@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -31,7 +32,7 @@ class AuditEventRepository:
         entity_type: str,
         entity_id: uuid.UUID,
         outcome: AuditOutcome = AuditOutcome.SUCCESS,
-        event_metadata: dict | None = None,
+        event_metadata: dict[str, Any] | None = None,
     ) -> AuditEvent:
         """Insert an audit event using the caller's existing session.
 
@@ -52,6 +53,17 @@ class AuditEventRepository:
         self._session.add(event)
         self._session.flush()
         return event
+
+    def create_many(self, events: list[AuditEvent]) -> list[AuditEvent]:
+        """Insert several events with a single flush (AUD-044).
+
+        SQLAlchemy batches the INSERTs, so recording one event per row of a
+        page costs one round trip instead of one per row.
+        """
+
+        self._session.add_all(events)
+        self._session.flush()
+        return events
 
     def get_by_id(self, event_id: uuid.UUID) -> AuditEvent | None:
         return self._session.get(AuditEvent, event_id)

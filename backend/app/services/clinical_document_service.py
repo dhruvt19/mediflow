@@ -22,9 +22,11 @@ import uuid
 
 from sqlalchemy.orm import Session
 
+from app.core.access_audit import note_access_denied
 from app.core.exceptions import (
     ClinicalDocumentNotFoundError,
     ConcurrentModificationError,
+    EncounterNotFoundError,
     InvalidStateTransitionError,
     RejectionReasonRequiredError,
 )
@@ -47,6 +49,11 @@ _ALLOWED_TRANSITIONS: dict[ClinicalDocumentStatus, set[ClinicalDocumentStatus]] 
     ClinicalDocumentStatus.REJECTED: {ClinicalDocumentStatus.DRAFTED},
     ClinicalDocumentStatus.FINALIZED: set(),
 }
+
+#: Transitions still allowed after the encounter is completed or cancelled.
+_CLOSED_ENCOUNTER_TRANSITIONS = frozenset(
+    {ClinicalDocumentStatus.FINALIZED, ClinicalDocumentStatus.REJECTED}
+)
 
 _TRANSITION_AUDIT_ACTIONS: dict[ClinicalDocumentStatus, AuditAction] = {
     ClinicalDocumentStatus.PENDING_REVIEW: AuditAction.CLINICAL_DOCUMENT_SUBMITTED,
@@ -117,7 +124,18 @@ class ClinicalDocumentService:
         # Enforces the same doctor-assignment scoping via the parent
         # encounter; raises the same NotFound error for both "doesn't
         # exist" and "not yours" cases.
-        self._encounters.get_scoped_encounter(document.encounter_id, current_user=current_user)
+        try:
+            self._encounters.get_scoped_encounter(document.encounter_id, current_user=current_user)
+        except EncounterNotFoundError:
+            # The document exists, so this is an out-of-scope denial; audit it
+            # against the document the caller asked for (AUD-007).
+            note_access_denied(
+                actor_id=current_user.id,
+                action=AuditAction.CLINICAL_DOCUMENT_ACCESS_DENIED,
+                entity_type="clinical_document",
+                entity_id=document.id,
+            )
+            raise
         return document
 
     def get_document_for_encounter(
@@ -177,6 +195,15 @@ class ClinicalDocumentService:
         document = self.get_document(document_id, current_user=current_user)
         if document.status is not ClinicalDocumentStatus.DRAFTED:
             raise InvalidStateTransitionError("A document can only be edited while drafted.")
+        encounter = self._encounters.get_scoped_encounter(
+            document.encounter_id, current_user=current_user
+        )
+        if encounter.status not in ACTIVE_ENCOUNTER_STATUSES:
+            # AUD-045: creation was already refused on a closed encounter, but a
+            # draft stayed editable after the visit was completed or cancelled.
+            raise InvalidStateTransitionError(
+                "A document cannot be edited after its encounter is completed or cancelled."
+            )
 
         updated_ok = self._documents.update_content(
             document, content=payload.content, expected_version=payload.version
@@ -267,6 +294,21 @@ class ClinicalDocumentService:
                 f"Cannot transition clinical document from '{document.status.value}' to "
                 f"'{new_status.value}'."
             )
+        encounter = self._encounters.get_scoped_encounter(
+            document.encounter_id, current_user=current_user
+        )
+        if (
+            encounter.status not in ACTIVE_ENCOUNTER_STATUSES
+            and new_status not in _CLOSED_ENCOUNTER_TRANSITIONS
+        ):
+            # AUD-045 (BE-26): once the visit is completed or cancelled the only
+            # document work left is to conclude a review already in progress -
+            # finalize or reject a pending document. Submitting new drafts or
+            # reopening rejected ones would reopen a closed visit's record.
+            raise InvalidStateTransitionError(
+                "Only a document already pending review can be finalized or rejected "
+                "after its encounter is completed or cancelled."
+            )
 
         # Reopening clears any prior rejection reason; every other
         # transition leaves it untouched unless it's the rejection itself.
@@ -295,7 +337,10 @@ class ClinicalDocumentService:
         audit_action = _TRANSITION_AUDIT_ACTIONS[new_status]
         metadata: dict[str, object] = {"to": new_status.value}
         if rejection_reason:
-            metadata["rejection_reason"] = rejection_reason
+            # The reason is clinical free text: it stays on the document row,
+            # where it can be corrected; the append-only audit row only
+            # records that one was given (AUD-050).
+            metadata["reason_present"] = True
 
         self._audit.record(
             actor_id=current_user.id,

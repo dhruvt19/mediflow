@@ -169,6 +169,8 @@ class KnowledgePassageState(TypedDict, total=False):
     fusion_score: float
     rerank_score: float | None
     final_rank: int
+    content_sha256: str
+    index_generation: str
 
 
 class KnowledgeRetrievalResult(TypedDict, total=False):
@@ -207,6 +209,19 @@ class GroundingReportState(TypedDict, total=False):
     record_conflicts: list[str]
 
 
+class CitedPassageState(TypedDict):
+    """Provenance of a cited knowledge passage, kept with each revision (AUD-021)."""
+
+    chunk_id: str
+    document_id: str
+    title: str
+    section: str
+    version: str
+    source_reference: str
+    content_sha256: str
+    index_generation: str
+
+
 class DocumentationResult(TypedDict, total=False):
     """Documentation Agent structured draft (Phase 6). Lives in LangGraph
     state until the assigned doctor approves, at which point
@@ -224,18 +239,21 @@ class DocumentationResult(TypedDict, total=False):
     claimed_facts: list[DocumentationClaimState]
     prompt_version: str | None
     llm_model: str | None
+    llm_provider: str | None
+    prompt_sha256: str | None
     generation_attempt: int
     grounding_report: GroundingReportState
+    cited_passages: list[CitedPassageState]
 
 
 class WorkflowActionResult(TypedDict):
     """Result stored by the graph's workflow-action node.
 
-    Phase 8 keeps this node as the Phase 3 mock (``mock: True``,
-    ``action_taken: none``). Real actions are executed by
+    In production the node is ``ApprovalCompletionService`` (``mock: False``,
+    ``action_taken: none``, AUD-037). Real actions are executed by
     ``WorkflowActionService`` on an explicit request after approval, and
     their durable outcome lives in PostgreSQL, not in this checkpoint
-    payload.
+    payload. Checkpoints written before AUD-037 carry ``mock: True``.
     """
 
     mock: bool

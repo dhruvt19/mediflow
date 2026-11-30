@@ -29,6 +29,7 @@ from app.models.audit_event import AuditEvent
 from app.services.file_storage import LocalFileStorage
 from app.services.records_retrieval_service import RealRecordsRetrievalService
 from phase12_e2e.connected_support import SyntheticCase
+from phase12_e2e.denial_audit import assert_only_denial_audited
 from phase12_e2e.security_support import SecurityTestContext
 from phase12_e2e.storage import DatabaseSnapshot, OwnedRecords, StorageConfig
 
@@ -209,16 +210,17 @@ def test_publicly_registered_admin_cannot_read_another_patient_document(
         actor=None,
         payload={
             "email": email,
-            "password": "Synthetic-escalation-only",
+            "password": "Synthetic-escalation-only-1",
             "full_name": "Synthetic",
             "role": "admin",
         },
     )
-    assert response.status_code == 403
+    # AUD-006: anonymous account creation is refused before the body is used.
+    assert response.status_code == 401
     with SessionLocal() as session:
         assert UserRepository(session).get_by_email(email) is None
     login = ctx.client.post(
-        "/api/v1/auth/login", data={"username": email, "password": "Synthetic-escalation-only"}
+        "/api/v1/auth/login", data={"username": email, "password": "Synthetic-escalation-only-1"}
     )
     assert login.status_code == 401
     ctx.deny(
@@ -260,12 +262,18 @@ def test_token_role_claim_is_not_role_authority(surface_context: SecurityTestCon
     ctx = surface_context
     settings = get_settings()
     now = datetime.now(UTC)
+    # Every claim is valid (signature, issuer, audience, id, version) except the
+    # role, so the only thing under test is that the role comes from the database.
     claims = {
         "sub": ctx.cases["A"].users["doctor"]["id"],
         "role": "admin",
         "type": "access",
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=5)).timestamp()),
+        "iss": settings.jwt_issuer,
+        "aud": settings.jwt_audience,
+        "jti": uuid.uuid4().hex,
+        "ver": 0,
     }
     token = jwt.encode(claims, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
     ctx.deny(
@@ -300,10 +308,11 @@ def test_unknown_and_wrong_password_errors_do_not_enumerate(
 
 def test_validation_response_does_not_echo_password(surface_context: SecurityTestContext) -> None:
     ctx = surface_context
+    # Registration is administrator-only (AUD-006), so validate as the admin.
     response = ctx.call(
         "POST",
         "/api/v1/auth/register",
-        actor=None,
+        actor="admin",
         payload={
             "email": "synthetic-validation@example.com",
             "password": "short",
@@ -370,7 +379,7 @@ def test_cross_user_replay_contains_other_patient_content(
     ctx.records.track("clinical_documents", original.json()["id"])
     before = DatabaseSnapshot.capture(ctx.storage)
     replay = ctx.call("POST", path, actor="doctor", payload=payload, key=key)
-    assert before.rows == DatabaseSnapshot.capture(ctx.storage).rows
+    assert_only_denial_audited(before, DatabaseSnapshot.capture(ctx.storage))
     exposed = replay.status_code == 201 and replay.json() == original.json()
     ctx.record(
         "Idempotency",
@@ -435,7 +444,7 @@ def test_cross_user_finalization_replay_exposes_content_absent_from_request(
     assert before.rows == DatabaseSnapshot.capture(ctx.storage).rows
     replay = ctx.call("POST", path, actor="doctor", payload=payload, key=key)
     assert replay.status_code == 404 and replay.json()["error_code"] == "encounter_not_found"
-    assert before.rows == DatabaseSnapshot.capture(ctx.storage).rows
+    assert_only_denial_audited(before, DatabaseSnapshot.capture(ctx.storage))
     exposed = replay.status_code == 200 and replay.json() == original.json()
     ctx.record(
         "Idempotency",

@@ -55,7 +55,7 @@ class PatientFile(Base):
     #: Set when the file belongs to a specific encounter (e.g. the lab report
     #: ordered at that visit). Null for a general chart attachment.
     encounter_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True
+        Uuid(as_uuid=True), ForeignKey("encounters.id"), nullable=True, index=True
     )
 
     category: Mapped[PatientFileCategory] = mapped_column(_category_type, nullable=False)
@@ -74,7 +74,7 @@ class PatientFile(Base):
     description: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 
     uploaded_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(

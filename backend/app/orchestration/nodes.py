@@ -30,6 +30,7 @@ accident".
 from __future__ import annotations
 
 import uuid
+from typing import Any, Protocol
 
 from langgraph.types import interrupt
 
@@ -43,6 +44,7 @@ from app.orchestration.contracts import (
     RecordsRetrievalService,
     WorkflowActionService,
 )
+from app.orchestration.preparation import is_prepared
 from app.orchestration.state import (
     HumanReviewRequest,
     ReviewDecision,
@@ -52,11 +54,18 @@ from app.orchestration.state import (
 
 logger = get_logger(__name__)
 
+
+class _Node(Protocol):
+    """A graph node: reads the workflow state, returns the keys it updates."""
+
+    def __call__(self, state: WorkflowState) -> dict[str, Any]: ...
+
+
 _INTAKE_NOT_FOUND_ERROR = "intake_record_not_found"
 
 
 @observed("node.intake")
-def intake_node(state: WorkflowState) -> dict:
+def intake_node(state: WorkflowState) -> dict[str, Any]:
     """Validate that the intake record referenced at workflow-start time
     still exists and belongs to the expected encounter.
 
@@ -92,12 +101,17 @@ def route_after_intake(state: WorkflowState) -> str:
     return "failed" if state.get("error") else "ok"
 
 
-def build_records_retrieval_node(service: RecordsRetrievalService):
+def build_records_retrieval_node(service: RecordsRetrievalService) -> _Node:
     """Factory for the Records Retrieval node (Phase 4 — real PostgreSQL)."""
 
     @observed("node.records")
-    def _node(state: WorkflowState) -> dict:
-        result = service.retrieve(state)
+    def _node(state: WorkflowState) -> dict[str, Any]:
+        # Prepared before the transaction opened (AUD-026): do not redo it.
+        result = (
+            state["records_context"]
+            if is_prepared(state, "records_context")
+            else (service.retrieve(state))
+        )
         return {
             "records_context": result,
             "current_stage": WorkflowStage.KNOWLEDGE_RETRIEVAL.value,
@@ -106,18 +120,23 @@ def build_records_retrieval_node(service: RecordsRetrievalService):
     return _node
 
 
-def build_knowledge_retrieval_node(service: KnowledgeRetrievalService):
+def build_knowledge_retrieval_node(service: KnowledgeRetrievalService) -> _Node:
     """Factory for the Knowledge Retrieval node (Phase 6 — LLM + Hybrid RAG)."""
 
     @observed("node.knowledge")
-    def _node(state: WorkflowState) -> dict:
-        result = service.retrieve(state)
+    def _node(state: WorkflowState) -> dict[str, Any]:
+        # Prepared before the transaction opened (AUD-026): no second model call.
+        result = (
+            state["knowledge_context"]
+            if is_prepared(state, "knowledge_context")
+            else service.retrieve(state)
+        )
         return {"knowledge_context": result, "current_stage": WorkflowStage.DOCUMENTATION.value}
 
     return _node
 
 
-def build_documentation_node(service: DocumentationService):
+def build_documentation_node(service: DocumentationService) -> _Node:
     """Factory for the Documentation node (Phase 6 — LLM structured draft).
 
     This node never touches the ``clinical_documents`` table. Persistence
@@ -126,8 +145,13 @@ def build_documentation_node(service: DocumentationService):
     """
 
     @observed("node.documentation")
-    def _node(state: WorkflowState) -> dict:
-        result = service.generate(state)
+    def _node(state: WorkflowState) -> dict[str, Any]:
+        # Prepared before the transaction opened (AUD-026): no second model call.
+        result = (
+            state["documentation_context"]
+            if is_prepared(state, "documentation_context")
+            else service.generate(state)
+        )
         return {
             "documentation_context": result,
             "current_stage": WorkflowStage.HUMAN_REVIEW.value,
@@ -136,7 +160,7 @@ def build_documentation_node(service: DocumentationService):
     return _node
 
 
-def human_review_node(state: WorkflowState) -> dict:
+def human_review_node(state: WorkflowState) -> dict[str, Any]:
     """Pause the graph for human review via a genuine LangGraph interrupt
     (spec Section 12.5 — the most important part of Phase 3).
 
@@ -183,15 +207,16 @@ def route_after_human_review(state: WorkflowState) -> str:
     return "approved"
 
 
-def build_workflow_action_node(service: WorkflowActionService):
+def build_workflow_action_node(service: WorkflowActionService) -> _Node:
     """Factory for the Workflow Action node.
 
-    Phase 8 leaves this node on the mock service. Real actions are not
-    selected or executed here.
+    In production this is ``ApprovalCompletionService`` (AUD-037): approval
+    completes the workflow and no action runs automatically. Real actions are
+    chosen by the clinician and executed by the Workflow Action API.
     """
 
     @observed("node.action")
-    def _node(state: WorkflowState) -> dict:
+    def _node(state: WorkflowState) -> dict[str, Any]:
         result = service.execute(state)
         return {"workflow_action_result": result, "current_stage": WorkflowStage.COMPLETED.value}
 

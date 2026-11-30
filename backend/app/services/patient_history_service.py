@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
+from typing import cast
 
 from sqlalchemy.orm import Session
 
@@ -31,6 +32,7 @@ from app.repositories.clinical_document_repository import ClinicalDocumentReposi
 from app.repositories.encounter_repository import EncounterRepository
 from app.repositories.intake_record_repository import IntakeRecordRepository
 from app.repositories.patient_repository import PatientRepository
+from app.schemas.patient import Sex
 from app.schemas.patient_intake import (
     HistoricalFact,
     HistoricalFactSourceKind,
@@ -113,10 +115,15 @@ class PatientHistoryService:
 
         items: list[PatientHistoryItem] = []
         raw_facts: list[HistoricalFact] = []
+        # Two queries for the whole history instead of four per encounter (AUD-044).
+        encounter_ids = [encounter.id for encounter in encounters]
+        latest_intakes = self._intakes.latest_for_encounters(encounter_ids)
+        recent_documents = self._documents.recent_for_encounters(
+            encounter_ids, per_encounter=DOCUMENT_LIMIT_PER_ENCOUNTER
+        )
 
         for encounter in encounters:
-            intakes, _total = self._intakes.list_for_encounter(encounter.id, limit=1, offset=0)
-            latest_intake = intakes[0] if intakes else None
+            latest_intake = latest_intakes.get(encounter.id)
             fields = dict(latest_intake.structured_fields) if latest_intake is not None else {}
             if latest_intake is not None:
                 for _group, keys in _FIELD_GROUPS:
@@ -135,9 +142,7 @@ class PatientHistoryService:
                                 )
                             )
 
-            documents, document_total = self._documents.list_for_encounter(
-                encounter.id, limit=DOCUMENT_LIMIT_PER_ENCOUNTER, offset=0
-            )
+            documents, document_total = recent_documents.get(encounter.id, ([], 0))
             finalized = [
                 document
                 for document in documents
@@ -170,7 +175,8 @@ class PatientHistoryService:
                 first_name=patient.first_name,
                 last_name=patient.last_name,
                 date_of_birth=patient.date_of_birth,
-                sex=patient.sex,
+                # Validated against ``Sex`` by the summary model itself.
+                sex=cast(Sex, patient.sex),
             ),
             prior_encounters=tuple(items),
             medications=grouped.get("medications", ()),

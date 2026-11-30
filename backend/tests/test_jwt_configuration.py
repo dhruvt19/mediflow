@@ -142,3 +142,77 @@ def test_application_factory_rejects_insecure_production_configuration(
             create_app()
     finally:
         get_settings.cache_clear()
+
+
+# --- AUD-025: no silent fail-open when APP_ENV is unset ----------------------
+
+
+def test_unset_app_env_refuses_the_default_signing_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    with pytest.raises(ValidationError) as raised:
+        Settings(_env_file=None)
+    assert "app_env" in str(raised.value)
+    assert "insecure-development-only-secret" not in str(raised.value)
+
+
+def test_unset_app_env_with_a_configured_secret_still_starts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("APP_ENV", raising=False)
+    settings = Settings(_env_file=None, jwt_secret_key=secrets.token_urlsafe(48))
+    assert settings.app_env.value == "development"
+
+
+@pytest.mark.parametrize("environment", ["development", "test"])
+def test_an_explicit_development_environment_keeps_the_synthetic_default(
+    monkeypatch: pytest.MonkeyPatch, environment: str
+) -> None:
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    monkeypatch.setenv("APP_ENV", environment)
+    assert Settings(_env_file=None).app_env.value == environment
+
+
+def test_provider_key_never_appears_in_settings_repr() -> None:
+    settings = Settings(_env_file=None, app_env="test", llm_api_key="synthetic-provider-key-123")
+    assert "synthetic-provider-key-123" not in repr(settings)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("http://localhost:3000", ["http://localhost:3000"]),
+        (
+            "http://localhost:3000, http://127.0.0.1:3000",
+            ["http://localhost:3000", "http://127.0.0.1:3000"],
+        ),
+        (
+            '["http://localhost:3000","http://127.0.0.1:3000"]',
+            ["http://localhost:3000", "http://127.0.0.1:3000"],
+        ),
+        ("https://mediflow.example.org", ["https://mediflow.example.org"]),
+    ],
+)
+def test_cors_origins_accept_comma_and_json_lists(raw: str, expected: list[str]) -> None:
+    assert (
+        Settings(_env_file=None, app_env="test", backend_cors_origins=raw).backend_cors_origins
+        == expected
+    )
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "*",
+        "http://localhost:3000/",
+        "localhost:3000",
+        "http://*.example.org",
+        "ftp://x.org",
+        '["*"]',
+    ],
+)
+def test_cors_origins_reject_wildcards_and_malformed_values(raw: str) -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, app_env="test", backend_cors_origins=raw)

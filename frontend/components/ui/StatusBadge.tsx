@@ -97,7 +97,8 @@ export function StatusBadge({
   className?: string;
 }) {
   const spec = specFor(status);
-  const label = spec.label ?? status.replace(/_/g, " ");
+  const raw = spec.label ?? status.replace(/_/g, " ");
+  const label = raw.charAt(0).toUpperCase() + raw.slice(1);
   return (
     <span className={cx("status", `status-${spec.tone}`, className)}>
       {label}

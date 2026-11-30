@@ -30,6 +30,31 @@ def test_structured_fields_map_chief_concern_and_plan_answers() -> None:
     }
 
 
+def test_every_answered_interview_field_reaches_the_visit() -> None:
+    fields = PatientIntakeService._structured_fields_from_session(
+        {
+            "known_information": {
+                "symptom_intake": {"chief_concern": "Shaky and sweaty"},
+                "symptom_onset": "It started this morning around 7 am.",
+                "symptom_duration": " About two hours. ",
+                "associated_symptoms": ["dizziness", "racing heart"],
+                "known_allergies": "No known allergies.",
+                "current_medications": "Insulin glargine 20 units at night.",
+                "patient_concerns": "",
+                "unrelated_field": "never copied",
+            }
+        }
+    )
+    assert fields == {
+        "chief_complaint": "Shaky and sweaty",
+        "symptom_onset": "It started this morning around 7 am.",
+        "symptom_duration": "About two hours.",
+        "associated_symptoms": "dizziness, racing heart",
+        "allergies": "No known allergies.",
+        "current_medications": "Insulin glargine 20 units at night.",
+    }
+
+
 def test_doctor_cannot_transfer() -> None:
     service = PatientIntakeService.__new__(PatientIntakeService)
     doctor = SimpleNamespace(id=uuid.uuid4(), role=UserRole.DOCTOR)

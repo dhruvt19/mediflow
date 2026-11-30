@@ -22,17 +22,22 @@ def proof(character: str = "a") -> TerminalEvidence:
     )
 
 
-def test_ttl_alone_and_missing_evidence_never_release(tmp_path: Path) -> None:
+def test_missing_evidence_never_reconciles_and_ttl_only_frees_capacity(tmp_path: Path) -> None:
     control = fresh_controls(settings(tmp_path / "quota", provider_concurrency=1))
     lease = control.reserve_provider("actor")
+    with pytest.raises(TrafficRejected):
+        control.reserve_provider("another")
     control.clock = lambda: 90000
     before = counts(control)
     with pytest.raises(ValueError):
         control.reconcile(lease, provider_confirmed_terminal=True)
     assert counts(control) == before
-    assert not control.readiness()
+    # AUD-004: after its window the lease stops holding the slot, but it is not
+    # reconciled, deleted or refunded by time alone.
+    assert control.status()[0]["lease_id"] == lease
+    assert control.reserve_provider("another")
     with pytest.raises(TrafficRejected):
-        control.reserve_provider("another")
+        control.reserve_provider("third")
 
 
 def test_reconciliation_archives_original_and_preserves_all_counters(tmp_path: Path) -> None:
@@ -68,7 +73,7 @@ def test_status_is_read_only_and_never_prunes_expired_counters(tmp_path: Path) -
     before = control.path.read_bytes()
     control.clock = lambda: 90000
     assert control.status()[0]["expired"]
-    assert not control.readiness()
+    assert control.readiness()  # An expired lease no longer holds capacity (AUD-004).
     assert control.path.read_bytes() == before
 
 

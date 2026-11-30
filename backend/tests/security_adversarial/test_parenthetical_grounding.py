@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from app.llm.grounding import ground_documentation_draft
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import DocumentationDraftOutput
 from tests.security_adversarial.test_knowledge_patient_remediation import (
     _assert_withheld,
@@ -35,9 +35,7 @@ from tests.security_adversarial.test_knowledge_patient_remediation import (
         "WBC 99.9)",
     ],
 )
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_grouped_content_is_withheld_in_draft_and_revision(suffix: str, prompt: str) -> None:
     text = f"The patient reports headache {suffix}."
     result = _generate(text, fields={"chief_complaint": "Headache"}, knowledge=text, prompt=prompt)
@@ -71,9 +69,7 @@ def test_provenance_cannot_verify_grouped_prose_or_parallel_claims(
     assert "clinical_judgment" in result["missing_information"]
 
 
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_authorized_laboratory_value_remains_renderable(prompt: str) -> None:
     text = "WBC 7.2."
     fact = {"field": "labs", "value": "WBC 7.2", "source_id": "intake_record:intake-1"}

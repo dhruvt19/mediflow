@@ -1,0 +1,196 @@
+===== $ npm ci --ignore-scripts =====
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 434 packages, and audited 435 packages in 4m
+
+159 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+===== EXIT=0 DURATION=235s =====
+===== $ npm audit --audit-level=low =====
+found 0 vulnerabilities
+===== EXIT=0 DURATION=15s =====
+===== $ npx --no-install next typegen =====
+Generating route types...
+✓ Types generated successfully
+===== EXIT=0 DURATION=13s =====
+===== $ npm run type-check =====
+
+> mediflow-frontend@0.1.0 type-check
+> tsc --noEmit
+
+===== EXIT=0 DURATION=18s =====
+===== $ npm run lint =====
+
+> mediflow-frontend@0.1.0 lint
+> eslint .
+
+===== EXIT=0 DURATION=42s =====
+===== $ npm test -- --pool=threads --maxWorkers=2 --reporter=default --reporter=junit --outputFile.junit=../reports/independent-project-audit/evidence/frontend-junit.xml =====
+
+> mediflow-frontend@0.1.0 test
+> vitest run --pool=threads --maxWorkers=2 --reporter=default --reporter=junit --outputFile.junit=../reports/independent-project-audit/evidence/frontend-junit.xml
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.5 C:/Users/USER/Downloads/Mediflow/frontend
+
+ ✓ tests/invoice-create-form.test.tsx (22 tests) 1964ms
+   ✓ InvoiceCreateForm (5)
+     ✓ converts a typed price to exact integer minor units 629ms
+ ✓ tests/direct-fetch-idempotency.test.tsx (30 tests) 6654ms
+   ✓ clinical proposal decision (5)
+     ✓ restores rejection text after an uncertain outcome so an unchanged retry replays 1647ms
+     ✓ retries a committed decision with a lost response under the same key, with one record 547ms
+     ✓ sends a changed decision under a new key and keeps the version check 502ms
+     ✓ uses a new key for the next decision after a confirmed one 600ms
+ ✓ tests/clinical-proposals.test.tsx (20 tests) 1652ms
+   ✓ rendering (10)
+     ✓ renders immutable decision history 339ms
+ ✓ tests/counselling-session-form.test.tsx (6 tests) 1300ms
+   ✓ CounsellingSessionForm (6)
+     ✓ records what was discussed and what was observed 649ms
+ ✓ tests/pre-visit-copilot.test.tsx (14 tests) 1289ms
+   ✓ generation (2)
+     ✓ sends exactly one request for repeated clicks and shows the returned summary 585ms
+ ✓ tests/login-transport.test.tsx (5 tests) 1357ms
+   ✓ sign-in transport behavior (5)
+     ✓ shows a service failure rather than blaming credentials on a network failure 733ms
+ ✓ tests/medication-record-form.test.tsx (6 tests) 831ms
+   ✓ MedicationRecordForm (6)
+     ✓ submits only the name when nothing else is filled in 393ms
+ ✓ tests/idempotent-submission.test.tsx (44 tests) 844ms
+ ✓ tests/intake-visit-picker.test.tsx (4 tests) 1242ms
+   ✓ completed interview visit selection (4)
+     ✓ preselects the only active visit and submits its ID without manual entry 828ms
+ ✓ tests/transport.test.ts (12 tests) 215ms
+ ✓ tests/transport-consumers.test.ts (21 tests) 156ms
+ ✓ tests/quota-proxy.test.ts (5 tests) 80ms
+ ✓ tests/format.test.ts (24 tests) 56ms
+
+ Test Files  13 passed (13)
+      Tests  213 passed (213)
+   Start at  17:41:27
+   Duration  72.56s (environment 65%, import 14%, tests 14%, transform 6%)
+
+    Isolate  13 workers spawned · ~7.20s startup each (spawn + environment, per file)
+             at least ~39.62s faster with isolate: false — reuses workers across files instead of one per file
+
+JUNIT report written to C:/Users/USER/Downloads/Mediflow/reports/independent-project-audit/evidence/frontend-junit.xml
+===== EXIT=0 DURATION=79s =====
+===== $ npm run build =====
+
+> mediflow-frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.mjs took 54ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.2s
+  Running TypeScript ...
+  Finished TypeScript in 11.1s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/29) ...
+  Generating static pages using 7 workers (7/29) 
+  Generating static pages using 7 workers (14/29) 
+  Generating static pages using 7 workers (21/29) 
+✓ Generating static pages using 7 workers (29/29) in 1176ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /api/appointments
+├ ƒ /api/appointments/[appointmentId]/status
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/clinical-documents/[documentId]
+├ ƒ /api/clinical-documents/[documentId]/finalize
+├ ƒ /api/clinical-documents/[documentId]/reject
+├ ƒ /api/clinical-documents/[documentId]/reopen
+├ ƒ /api/clinical-documents/[documentId]/submit
+├ ƒ /api/clinical-proposals
+├ ƒ /api/clinical-proposals/[proposalId]
+├ ƒ /api/clinical-proposals/[proposalId]/decision
+├ ƒ /api/clinical-proposals/[proposalId]/decisions
+├ ƒ /api/counselling-sessions
+├ ƒ /api/counselling-sessions/[sessionId]
+├ ƒ /api/encounters
+├ ƒ /api/encounters/[encounterId]/clinical-documents
+├ ƒ /api/encounters/[encounterId]/intake-records
+├ ƒ /api/encounters/[encounterId]/intake-records/[intakeId]
+├ ƒ /api/encounters/[encounterId]/status
+├ ƒ /api/invoices
+├ ƒ /api/invoices/[invoiceId]/issue
+├ ƒ /api/invoices/[invoiceId]/payments
+├ ƒ /api/invoices/[invoiceId]/void
+├ ƒ /api/medication-records
+├ ƒ /api/medication-records/[recordId]
+├ ƒ /api/patient-files/[fileId]
+├ ƒ /api/patient-files/[fileId]/content
+├ ƒ /api/patient-intake
+├ ƒ /api/patient-intake/[sessionId]
+├ ƒ /api/patient-intake/[sessionId]/abandon
+├ ƒ /api/patient-intake/[sessionId]/answers
+├ ƒ /api/patient-intake/[sessionId]/complete
+├ ƒ /api/patient-intake/[sessionId]/decline
+├ ƒ /api/patient-intake/[sessionId]/demographics
+├ ƒ /api/patient-intake/[sessionId]/history
+├ ƒ /api/patient-intake/[sessionId]/next-question
+├ ƒ /api/patient-intake/[sessionId]/symptoms
+├ ƒ /api/patient-intake/[sessionId]/transfer-to-encounter
+├ ƒ /api/patient-intake/identify
+├ ƒ /api/patients
+├ ƒ /api/patients/[patientId]
+├ ƒ /api/patients/[patientId]/files
+├ ƒ /api/pre-visit-summaries
+├ ƒ /api/pre-visit-summaries/[summaryId]
+├ ƒ /api/protected/admin
+├ ƒ /api/protected/doctor
+├ ƒ /api/workflows
+├ ƒ /api/workflows/[workflowId]/actions
+├ ƒ /api/workflows/[workflowId]/resume
+├ ƒ /dashboard
+├ ƒ /dashboard/appointments
+├ ƒ /dashboard/appointments/[appointmentId]
+├ ƒ /dashboard/appointments/new
+├ ƒ /dashboard/audit
+├ ƒ /dashboard/documents
+├ ƒ /dashboard/documents/[documentId]
+├ ƒ /dashboard/encounters
+├ ƒ /dashboard/encounters/[encounterId]
+├ ƒ /dashboard/encounters/[encounterId]/documents/new
+├ ƒ /dashboard/encounters/[encounterId]/intake/[intakeId]/edit
+├ ƒ /dashboard/encounters/[encounterId]/intake/new
+├ ƒ /dashboard/encounters/new
+├ ƒ /dashboard/intake
+├ ƒ /dashboard/intake/[sessionId]
+├ ƒ /dashboard/patients
+├ ƒ /dashboard/patients/[patientId]
+├ ƒ /dashboard/patients/[patientId]/billing
+├ ƒ /dashboard/patients/[patientId]/billing/[invoiceId]
+├ ƒ /dashboard/patients/[patientId]/billing/new
+├ ƒ /dashboard/patients/[patientId]/counselling
+├ ƒ /dashboard/patients/[patientId]/counselling/[sessionId]
+├ ƒ /dashboard/patients/[patientId]/counselling/new
+├ ƒ /dashboard/patients/[patientId]/edit
+├ ƒ /dashboard/patients/[patientId]/files
+├ ƒ /dashboard/patients/[patientId]/medications
+├ ƒ /dashboard/patients/[patientId]/medications/[recordId]
+├ ƒ /dashboard/patients/[patientId]/medications/new
+├ ƒ /dashboard/patients/new
+└ ○ /login
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+===== EXIT=0 DURATION=38s =====
+97810247a8f1d59ce7aedddbeca88c63 *package-lock.json

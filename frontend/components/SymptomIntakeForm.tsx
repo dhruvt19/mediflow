@@ -9,6 +9,8 @@ import type { IntakeStateView, SymptomIntake, SymptomReport } from "@/lib/types"
 interface SymptomIntakeFormProps {
   sessionId: string;
   onSubmitted: (view: IntakeStateView) => void;
+  /** The reason for visit given at the identify step (AUD-048). */
+  initialChiefConcern?: string | null;
 }
 
 interface SymptomDraft {
@@ -36,10 +38,14 @@ const EMPTY_SYMPTOM: SymptomDraft = {
  * nothing else: any field the patient did not state is sent as `null`, never
  * inferred from the rest of the description.
  */
-export function SymptomIntakeForm({ sessionId, onSubmitted }: SymptomIntakeFormProps) {
+export function SymptomIntakeForm({
+  sessionId,
+  onSubmitted,
+  initialChiefConcern,
+}: SymptomIntakeFormProps) {
   const { mutate, loading, error } = useJsonMutation<IntakeStateView>();
 
-  const [chiefConcern, setChiefConcern] = useState("");
+  const [chiefConcern, setChiefConcern] = useState(initialChiefConcern ?? "");
   const [symptoms, setSymptoms] = useState<SymptomDraft[]>([{ ...EMPTY_SYMPTOM }]);
 
   function update(index: number, patch: Partial<SymptomDraft>) {

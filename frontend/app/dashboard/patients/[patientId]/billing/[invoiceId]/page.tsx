@@ -8,6 +8,7 @@ import { RecordPaymentForm } from "@/components/RecordPaymentForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { formatDateTime, formatDate, formatMoney } from "@/lib/format";
+import { belongsToPatient } from "@/lib/record-ownership";
 import { getCurrentUser } from "@/lib/session";
 import type {
   Invoice,
@@ -46,11 +47,28 @@ export default async function InvoiceDetailPage({
 
   const patient = patientResult.data;
   const invoice = invoiceResult.data;
+  if (!belongsToPatient(invoice, patient)) notFound();
 
-  const [linesResult, paymentsResult] = await Promise.all([
-    apiGet<ApiPage<InvoiceLine>>(`/api/v1/invoices/${invoice.id}/lines`, { limit: 200 }),
+  const [firstLinesResult, paymentsResult] = await Promise.all([
+    apiGet<ApiPage<InvoiceLine>>(`/api/v1/invoices/${invoice.id}/lines`, { limit: 100 }),
     apiGet<ApiPage<Payment>>(`/api/v1/invoices/${invoice.id}/payments`, { limit: 100 }),
   ]);
+  let linesResult = firstLinesResult;
+  if (firstLinesResult.ok && firstLinesResult.data && firstLinesResult.data.total > 100) {
+    const remainingLinesResult = await apiGet<ApiPage<InvoiceLine>>(
+      `/api/v1/invoices/${invoice.id}/lines`,
+      { limit: 100, offset: 100 },
+    );
+    linesResult = remainingLinesResult.ok && remainingLinesResult.data
+      ? {
+          ...firstLinesResult,
+          data: {
+            ...firstLinesResult.data,
+            items: [...firstLinesResult.data.items, ...remainingLinesResult.data.items],
+          },
+        }
+      : remainingLinesResult;
+  }
 
   const isPayable = invoice.status === "issued" || invoice.status === "partially_paid";
 

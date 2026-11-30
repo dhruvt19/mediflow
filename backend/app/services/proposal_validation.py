@@ -103,6 +103,29 @@ _PROHIBITED_ACTION_PATTERNS = (
     "the correct value",
 )
 
+#: Directives and conclusions a rationale may never contain (AUD-042). Narrower
+#: than the action patterns on purpose: citing "500 mg" or "therapy" from the
+#: record is evidence, telling someone to prescribe it is not.
+_DIRECTIVE_RATIONALE_PATTERNS = (
+    "diagnose",
+    "prescribe",
+    "the patient should",
+    "patient should ",
+    "you should",
+    "should start",
+    "should stop",
+    "should be started",
+    "should be stopped",
+    "start taking",
+    "stop taking",
+    "likely has",
+    "probably has",
+    "risk score",
+    "prognosis",
+    "modify the record",
+    "update the patient",
+)
+
 #: The kind of context each proposal kind must be grounded in. A proposal
 #: cannot be supported by evidence of the wrong shape - "review the conflicting
 #: medication entries" needs an actual conflict to review.
@@ -338,3 +361,15 @@ class ProposalSafetyValidator:
         if len(rationale) > MAX_RATIONALE_LENGTH:
             raise ProposalSafetyError("a proposal rationale exceeds the maximum length")
         return rationale
+
+    @staticmethod
+    def rationale_is_safe(rationale: str) -> bool:
+        """False when the rationale issues a clinical directive or conclusion (AUD-042).
+
+        A rationale may cite recorded evidence ("metformin 500 mg recorded"), so the
+        broad action patterns would reject almost every honest one. It must not,
+        however, diagnose, prescribe or tell anyone what the patient should do.
+        """
+
+        folded = rationale.casefold()
+        return not any(fragment in folded for fragment in _DIRECTIVE_RATIONALE_PATTERNS)

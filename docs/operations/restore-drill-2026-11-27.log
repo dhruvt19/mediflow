@@ -1,0 +1,136 @@
+MediFlow AUD-038 backup/restore rehearsal  2026-11-27T18:01:49Z
+repository head commit: 616edc4  (working tree may carry uncommitted work)
+
+== 1. Throwaway source database ==
+container mediflow-aud038-rehearsal-15cc63-source on 127.0.0.1:54682 (postgres (PostgreSQL) 16.15); uid 70, read-only rootfs, cap-drop ALL, no-new-privileges, data checksums
+
+== 2. Deploy steps (owner login, MIGRATION_DATABASE_URL) ==
+$ alembic upgrade head  -> exit 0 (7.8 s)
+  INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+  INFO  [alembic.runtime.migration] Will assume transactional DDL.
+  INFO  [alembic.runtime.migration] Running upgrade  -> d892ee483d67, create users table
+  INFO  [alembic.runtime.migration] Running upgrade d892ee483d67 -> ede1e2f1315a, create patients table
+  INFO  [alembic.runtime.migration] Running upgrade ede1e2f1315a -> 05f428eb011a, create encounters table
+  INFO  [alembic.runtime.migration] Running upgrade 05f428eb011a -> 80ae1f3c3521, create intake_records table
+  INFO  [alembic.runtime.migration] Running upgrade 80ae1f3c3521 -> c216a8f0e74d, create clinical_documents table
+  INFO  [alembic.runtime.migration] Running upgrade c216a8f0e74d -> 832786e756df, create appointments table
+  INFO  [alembic.runtime.migration] Running upgrade 832786e756df -> 27a2751926f7, create audit_events table
+  INFO  [alembic.runtime.migration] Running upgrade 27a2751926f7 -> b3037e7178dc, create idempotency_keys table
+  INFO  [alembic.runtime.migration] Running upgrade b3037e7178dc -> e4f7a91c2b08, create document_revisions table
+  INFO  [alembic.runtime.migration] Running upgrade e4f7a91c2b08 -> f3b7c1a84e20, create workflow action tables
+  INFO  [alembic.runtime.migration] Running upgrade f3b7c1a84e20 -> b7c9e2d4a11a, Phase 11A: patient intake sessions.
+  INFO  [alembic.runtime.migration] Running upgrade b7c9e2d4a11a -> c8d0f3e5b21b, Phase 11A hardening: optimistic concurrency for patient intake sessions.
+  INFO  [alembic.runtime.migration] Running upgrade c8d0f3e5b21b -> d9e1f4b6c31c, Phase 11B: pre-visit summaries.
+  INFO  [alembic.runtime.migration] Running upgrade d9e1f4b6c31c -> e1a2b3c4d51c, Phase 11C-2: clinical proposals and their immutable decision history.
+  INFO  [alembic.runtime.migration] Running upgrade e1a2b3c4d51c -> f2a3b4c5d62c, Phase 11C-9: decision reason is only valid for a rejection.
+  INFO  [alembic.runtime.migration] Running upgrade f2a3b4c5d62c -> 9d4f2a71c0b3, create medication_records table
+  INFO  [alembic.runtime.migration] Running upgrade 9d4f2a71c0b3 -> 3e8b5c1d9a47, create patient_files table
+  INFO  [alembic.runtime.migration] Running upgrade 3e8b5c1d9a47 -> 7c2d9e4a1b68, create billing tables (invoices, invoice_lines, payments)
+  INFO  [alembic.runtime.migration] Running upgrade 7c2d9e4a1b68 -> 5a1f8c3b7d29, create counselling_sessions table
+  INFO  [alembic.runtime.migration] Running upgrade 5a1f8c3b7d29 -> b7e2c9d4a1f0, auth hardening: session revocation and per-account lockout (AUD-041)
+  INFO  [alembic.runtime.migration] Running upgrade b7e2c9d4a1f0 -> c4a9e2f71b3d, database hardening: TRUNCATE guard on append-only tables, FK indexes (AUD-039)
+  INFO  [alembic.runtime.migration] Running upgrade c4a9e2f71b3d -> d5b1f8a3c260, scope idempotency keys to the caller and index them for purging (AUD-040)
+  INFO  [alembic.runtime.migration] Running upgrade d5b1f8a3c260 -> e8c2a5d917f4, optimistic concurrency on editable records; review decisions as domain rows (AUD-050)
+  INFO  [alembic.runtime.migration] Running upgrade e8c2a5d917f4 -> f3d6b8e2a915, knowledge index generations: atomic re-ingestion switch (AUD-021)
+$ python -m app.db.setup_checkpoints  -> exit 0 (5.5 s)
+  {"event": "checkpoint.schema.setup", "database_target": "127.0.0.1:54682/mediflow", "version_before": null, "version_after": 9, "expected": 9}
+$ python -m app.db.provision_roles --role mediflow_app  -> exit 0 (3.8 s)
+  {"event": "database.roles.provisioned", "database_target": "127.0.0.1:54682/mediflow", "password": "from environment", "role": "mediflow_app", "database": "mediflow", "schema": "public", "tables_granted": 30, "append_only_tables": ["audit_events", "pre_visit_summaries", "proposal_decisions"]}
+$ python deploy/compose/bin/provision_backup_role.py --role mediflow_backup  -> exit 0 (3.1 s)
+  {"event": "database.backup_role.provisioned", "database_target": "127.0.0.1:54682/mediflow", "role": "mediflow_backup", "database": "mediflow", "reads_all_data": true}
+
+== 3. Synthetic rows (as the least-privilege API login) and privileges ==
+  users=2
+  patients=3
+backup login write refused as expected: psql:<stdin>:1: ERROR:  cannot execute INSERT in a read-only transaction
+API login DDL refused as expected: psql:<stdin>:1: ERROR:  must be owner of table patients
+
+== 4. Scheduled-backup script, run three times (retention check) ==
+api-data volume: 2 synthetic patient attachments written
+$ backup.sh --once (1) -> exit 0
+  {"event":"backup.started","file":"mediflow-20261127T180233Z.dump"}
+  {"event":"backup.completed","file":"mediflow-20261127T180233Z.dump","bytes":129689,"duration_seconds":0,"toc_entries":301}
+$ backup.sh --once (2) -> exit 0
+  {"event":"backup.started","file":"mediflow-20261127T180238Z.dump"}
+  {"event":"backup.completed","file":"mediflow-20261127T180238Z.dump","bytes":129689,"duration_seconds":1,"toc_entries":301}
+wrote one synthetic patient as mediflow_app; live source now patients=4
+$ backup.sh --once (3) -> exit 0
+  {"event":"backup.started","file":"mediflow-20261127T180250Z.dump"}
+  {"event":"backup.completed","file":"mediflow-20261127T180250Z.dump","bytes":129714,"duration_seconds":1,"toc_entries":301}
+  {"event":"backup.pruned","file":"mediflow-20261127T180233Z.dump"}
+wrote one synthetic patient as mediflow_app; live source now patients=5
+backups volume after the third run:
+    total 272
+    -rw-------    1 postgres postgres    129689 Nov 27 18:02 mediflow-20261127T180238Z.dump
+    -rw-------    1 postgres postgres       202 Nov 27 18:02 mediflow-20261127T180238Z.files.tar.gz
+    -rw-------    1 postgres postgres      1496 Nov 27 18:02 mediflow-20261127T180238Z.manifest.json
+    -rw-------    1 postgres postgres    129714 Nov 27 18:02 mediflow-20261127T180250Z.dump
+    -rw-------    1 postgres postgres       202 Nov 27 18:02 mediflow-20261127T180250Z.files.tar.gz
+    -rw-------    1 postgres postgres      1496 Nov 27 18:02 mediflow-20261127T180250Z.manifest.json
+    
+    # HELP mediflow_backup_last_success_timestamp_seconds Unix time of the last verified backup.
+    # TYPE mediflow_backup_last_success_timestamp_seconds gauge
+    mediflow_backup_last_success_timestamp_seconds{database="mediflow"} 1795802571
+    # HELP mediflow_backup_last_run_success Whether the most recent backup run succeeded (1) or failed (0).
+    # TYPE mediflow_backup_last_run_success gauge
+    mediflow_backup_last_run_success{database="mediflow"} 1
+    # HELP mediflow_backup_last_run_timestamp_seconds Unix time the most recent backup run ended.
+    # TYPE mediflow_backup_last_run_timestamp_seconds gauge
+    mediflow_backup_last_run_timestamp_seconds{database="mediflow"} 1795802571
+    # HELP mediflow_backup_last_duration_seconds Duration of the most recent backup run.
+    # TYPE mediflow_backup_last_duration_seconds gauge
+    mediflow_backup_last_duration_seconds{database="mediflow"} 1
+    # HELP mediflow_backup_last_size_bytes Size of the most recent successful dump.
+    # TYPE mediflow_backup_last_size_bytes gauge
+    mediflow_backup_last_size_bytes{database="mediflow"} 129714
+    # HELP mediflow_backup_retained_count Number of complete backups currently retained.
+    # TYPE mediflow_backup_retained_count gauge
+    mediflow_backup_retained_count{database="mediflow"} 2
+retention: oldest (aged 30 days) pruned, newest 2 kept - as configured
+$ backup.sh --check -> exit 0 (0 = fresh backup present)
+
+== 5. Copy the retained backups off the volume (as an operator would) ==
+  mediflow-20261127T180238Z.dump  129689 bytes
+  mediflow-20261127T180238Z.files.tar.gz  202 bytes
+  mediflow-20261127T180238Z.manifest.json  1496 bytes
+  mediflow-20261127T180250Z.dump  129714 bytes
+  mediflow-20261127T180250Z.files.tar.gz  202 bytes
+  mediflow-20261127T180250Z.manifest.json  1496 bytes
+newest manifest: mediflow-20261127T180250Z.manifest.json
+  alembic_version ['f3d6b8e2a915'], 30 tables, toc_entries 301, consistency: row counts and dump taken from one exported snapshot
+  non-empty tables at backup time: alembic_version=1, checkpoint_migrations=10, patients=4, users=2
+  newest backup holds the patient written before it (4) and not the one written after it (live source has 5)
+
+== 6. Restore drill: scripts/ops/restore_drill.py ==
+$ python scripts/ops/restore_drill.py --backup-dir <exported>
+MediFlow restore drill  started 2026-11-27T18:03:05Z
+backup        mediflow-20261127T180250Z.dump
+target        throwaway container mediflow-aud038-drill-20261127t180305-98df14 (postgres:16-alpine, 127.0.0.1:52475, database mediflow_restore_drill)
+backup age    15 s (data loss if the primary were lost now)
+phases (s)    checksum 0.02, container_start 3.77, server_ready 7.67, toc_list 0.70, files_archive 0.47, create_database 1.09, restore 2.17, verify 0.66
+[PASS] dump checksum matches manifest: sha256 6ff1bb72b7c0bac0..., 129714 bytes (manifest 129714 bytes)
+[PASS] pg_restore --list readable: 301 TOC entries (manifest 301)
+[PASS] patient files archive checksum and listing: mediflow-20261127T180250Z.files.tar.gz: 202 bytes, 2 files (manifest 202 bytes, 2 files), sha256 matches
+[PASS] pg_restore completed: single transaction, exit-on-error
+[PASS] alembic_version matches manifest and repository head: restored ['f3d6b8e2a915'], manifest ['f3d6b8e2a915'], repository head ['f3d6b8e2a915']
+[PASS] row counts match backup-time counts: 30 tables, 17 rows recorded at backup time; every count matches
+[PASS] RTO (database restore, start to verified): 16.55 s (target 14400 s)
+[PASS] throwaway container removed: yes
+RESULT: PASS
+{"backup_age_seconds": 15, "backup_file": "mediflow-20261127T180250Z.dump", "checks": {"alembic_version matches manifest and repository head": true, "dump checksum matches manifest": true, "patient files archive checksum and listing": true, "pg_restore --list readable": true, "pg_restore completed": true, "row counts match backup-time counts": true}, "container": "mediflow-aud038-drill-20261127t180305-98df14", "container_created": true, "container_removed": true, "error": null, "event": "restore_drill.finished", "phases_seconds": {"checksum": 0.02, "container_start": 3.77, "create_database": 1.09, "files_archive": 0.47, "restore": 2.17, "server_ready": 7.67, "toc_list": 0.7, "verify": 0.66}, "result": "pass", "rto_seconds": 16.55, "rto_target_seconds": 14400}
+(exit 0)
+
+== 7. Negative drills (must not pass) ==
+$ restore_drill.py --port 5544 -> exit 2: REFUSED: Port 5544 is protected; the drill never uses it.
+$ restore_drill.py on a dump with one flipped byte -> exit 1
+  [FAIL] dump checksum matches manifest: sha256 59ca207a419b890c..., 129714 bytes (manifest 129714 bytes)
+  [FAIL] drill error: The dump does not match its manifest; it was not restored.
+  RESULT: FAIL
+
+== 8. Cleanup ==
+containers named mediflow-aud038-* remaining: none
+volumes named mediflow-aud038-* remaining: none
+work directory (generated secrets) deleted: True
+
+== Result ==
+REHEARSAL: PASS

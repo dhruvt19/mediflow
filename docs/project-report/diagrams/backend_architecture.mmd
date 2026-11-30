@@ -1,0 +1,12 @@
+flowchart TD
+  N0["Middleware: correlation / payload / traffic / CORS"]
+  N1["Endpoint: request/response contracts"]
+  N2["Dependencies: active user, roles, DB, runtime"]
+  N3["Services: authorization and domain transitions"]
+  N4["Repositories / graph / RAG / LLM adapters"]
+  N5["Persistence / external bounded response"]
+  N0 --> N1
+  N2 -->|"inject"| N1
+  N1 --> N3
+  N3 --> N4
+  N4 --> N5

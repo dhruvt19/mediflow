@@ -27,11 +27,16 @@ unaffected.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 
+from sqlalchemy import exists, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.access_audit import note_access_denied
 from app.core.exceptions import PatientNotFoundError
-from app.models.enums import UserRole
+from app.models.appointment import Appointment
+from app.models.encounter import Encounter
+from app.models.enums import AppointmentStatus, AuditAction, UserRole
 from app.models.patient import Patient
 from app.models.user import User
 from app.repositories.appointment_repository import AppointmentRepository
@@ -43,6 +48,7 @@ class PatientAccessService:
     """Authorization for patient-scoped clinical reads."""
 
     def __init__(self, session: Session) -> None:
+        self._session = session
         self._patients = PatientRepository(session)
         self._encounters = EncounterRepository(session)
         self._appointments = AppointmentRepository(session)
@@ -67,9 +73,44 @@ class PatientAccessService:
         """
 
         patient = self._patients.get_by_id(patient_id)
-        if patient is None or not self.may_read(patient_id, current_user=current_user):
+        if patient is None:
+            raise PatientNotFoundError()
+        if not self.may_read(patient_id, current_user=current_user):
+            # Audited as an out-of-scope denial (AUD-007); the 404 is unchanged.
+            note_access_denied(
+                actor_id=current_user.id,
+                action=AuditAction.PATIENT_ACCESS_DENIED,
+                entity_type="patient",
+                entity_id=patient_id,
+            )
             raise PatientNotFoundError()
         return patient
+
+    def readable_patients(
+        self, patient_ids: Sequence[uuid.UUID], *, current_user: User
+    ) -> list[Patient]:
+        """The given patients this caller may read, in one query (AUD-044).
+
+        The same rule as :meth:`may_read`, expressed as SQL so a page of N
+        rows costs one query, not N access checks. Patients the caller may not
+        read are simply absent - indistinguishable from ids that do not exist.
+        """
+
+        if not patient_ids:
+            return []
+        statement = select(Patient).where(Patient.id.in_(patient_ids))
+        if current_user.role is not UserRole.ADMIN:
+            assigned = exists().where(
+                Encounter.patient_id == Patient.id,
+                Encounter.assigned_doctor_id == current_user.id,
+            )
+            booked = exists().where(
+                Appointment.patient_id == Patient.id,
+                Appointment.doctor_id == current_user.id,
+                Appointment.status != AppointmentStatus.CANCELLED,
+            )
+            statement = statement.where(or_(assigned, booked))
+        return list(self._session.scalars(statement.order_by(Patient.last_name, Patient.id)))
 
     def has_care_relationship(self, patient_id: uuid.UUID, *, doctor_id: uuid.UUID) -> bool:
         """True when this doctor has a documented relationship with the patient.

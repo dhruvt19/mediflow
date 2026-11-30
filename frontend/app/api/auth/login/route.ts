@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { backendFetch, readBackendJson } from "@/lib/backend";
-import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import { backendFetch, forwardedForHeaders, readBackendJson } from "@/lib/backend";
+import { setSessionCookie } from "@/lib/session-cookie";
 import { BackendTransportError } from "@/lib/transport-errors";
 import { transportFailureResponse, quotaResponseHeaders } from "@/lib/api-proxy";
-
-const SESSION_MAX_AGE_SECONDS = 60 * 30; // matches the backend's default access-token lifetime
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const payload = await request.json().catch(() => null);
@@ -30,7 +28,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const backendResponse = await backendFetch("/api/v1/auth/login", {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      // The browser's address lets the API throttle each client separately (AUD-009).
+      headers: { "Content-Type": "application/x-www-form-urlencoded", ...forwardedForHeaders(request.headers) },
       body: form.toString(),
       signal: request.signal,
       cache: "no-store",
@@ -48,13 +47,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (typeof body.access_token !== "string" || !body.access_token) throw new BackendTransportError("invalid_response");
     const response = NextResponse.json({ ok: true });
-    response.cookies.set(SESSION_COOKIE_NAME, body.access_token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: SESSION_MAX_AGE_SECONDS,
-    });
+    setSessionCookie(response, body.access_token);
     return response;
   } catch (error) {
     return transportFailureResponse(error);

@@ -109,7 +109,26 @@ export function ProgressiveQuestion({
         clinician; they do not give a diagnosis or recommend treatment.
       </p>
 
-      {question === null && (
+      {question === null && nextMutation.loading && (
+        <p role="status" aria-live="polite" className="muted">
+          Loading the next question…
+        </p>
+      )}
+
+      {/* AUD-030: a failed request is not "no further questions". */}
+      {question === null && !nextMutation.loading && nextMutation.error && (
+        <div>
+          <ErrorBanner message={`The next question could not be loaded: ${nextMutation.error}`} />
+          <p className="muted">
+            This does not mean the interview is complete. Answers already given are kept.
+          </p>
+          <button type="button" className="secondary" onClick={() => void requestNext()}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {question === null && !nextMutation.loading && !nextMutation.error && (
         <div>
           <p className="empty-state">
             There are no further questions right now.{" "}
@@ -129,6 +148,13 @@ export function ProgressiveQuestion({
       {question !== null && (
         <form className="form" onSubmit={handleAnswer}>
           <p className="question-prompt">{question.prompt}</p>
+          {state.unconfirmed_mentions?.[question.targets_field] && (
+            // AUD-022: a mention is a prompt to confirm, never a recorded answer.
+            <p className="field-hint">
+              Mentioned earlier (not yet confirmed):{" "}
+              {state.unconfirmed_mentions[question.targets_field]}
+            </p>
+          )}
           <label>
             Answer
             <textarea

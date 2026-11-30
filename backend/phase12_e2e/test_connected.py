@@ -19,7 +19,7 @@ from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.llm.citation_grounding import CitationGroundingValidator
 from app.llm.fake import FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT
 from app.llm.schemas import DocumentationDraftOutput
 from app.main import create_app
 from app.mcp.runtime import MediFlowMcpRuntime
@@ -132,12 +132,14 @@ def assert_connected_review(case: SyntheticCase, branch: str, workflow: dict) ->
     documentation = snapshot.values["documentation_context"]
     assert documentation["mock"] is False and documentation["llm_model"] == "phase12-fake-llm"
     assert documentation["generation_attempt"] == 0
-    assert {s["name"] for s in documentation["sections"]} == {
-        "subjective",
-        "objective",
-        "assessment",
-        "plan",
-    }
+    names = {s["name"] for s in documentation["sections"]}
+    assert names - {"relevant_protocols"} == {"subjective", "objective", "assessment", "plan"}
+    # AUD-002: any system-built protocol reference cites only chunks actually retrieved.
+    retrieved = {p["chunk_id"] for p in passages}
+    for section in documentation["sections"]:
+        if section["name"] == "relevant_protocols":
+            assert section["citation_ids"] and set(section["citation_ids"]) <= retrieved
+            assert section["provenance"] == "knowledge_evidence"
     raw = DocumentationDraftOutput.model_validate_json(scripted_draft(case.ids["intakes"][branch]))
     raw_objective = next(section for section in raw.sections if section.name == "objective")
     grounding = CitationGroundingValidator(knowledge).evaluate(raw_objective)
@@ -157,7 +159,7 @@ def assert_connected_review(case: SyntheticCase, branch: str, workflow: dict) ->
     call = next(
         c
         for c in case.llm.calls
-        if c.workflow_id == str(identifier) and c.prompt_version == PROMPT_DOCUMENTATION_DRAFT_V2
+        if c.workflow_id == str(identifier) and c.prompt_version == PROMPT_DOCUMENTATION_DRAFT
     )
     assert CHUNK in call.user_prompt and case.ids["intakes"][branch] in call.user_prompt
     with PostgresSaver.from_conn_string(case.storage.dsn) as reader:
@@ -194,6 +196,13 @@ def assert_connected_review(case: SyntheticCase, branch: str, workflow: dict) ->
     return snapshot.values
 
 
+def _is_access_audit(action: str) -> bool:
+    """Read, listing, download and denial events added by AUD-007."""
+    return action == "access.permission_denied" or action.endswith(
+        (".viewed", "_viewed", "_listed", ".access_denied", ".downloaded")
+    )
+
+
 def assert_audit(case: SyntheticCase, branch: str, expected: set[str]) -> None:
     workflow_id = case.ids["workflows"][branch]
     encounter_id = case.ids["encounters"][branch]
@@ -223,20 +232,29 @@ def assert_audit(case: SyntheticCase, branch: str, expected: set[str]) -> None:
         "chief_complaint",
         "description",
     }
+    case_users = {uuid.UUID(user["id"]) for user in case.users.values()}
     for row in rows:
         assert row.created_at is not None and row.actor_id is not None
-        expected_actor = (
-            "admin"
-            if row.entity_type in {"patient", "patient_intake_session", "intake_record"}
-            or row.action == "encounter.created"
-            else "doctor"
-        )
-        assert row.actor_id == uuid.UUID(case.users[expected_actor]["id"])
+        if _is_access_audit(row.action):
+            # AUD-007 read/denial events belong to whoever looked or was refused.
+            assert row.actor_id in case_users
+        else:
+            expected_actor = (
+                "admin"
+                if row.entity_type in {"patient", "patient_intake_session", "intake_record"}
+                or row.action == "encounter.created"
+                else "doctor"
+            )
+            assert row.actor_id == uuid.UUID(case.users[expected_actor]["id"])
         assert not (forbidden & {key.lower() for key in row.event_metadata})
         serialized = json.dumps(row.event_metadata)
         assert COMPLAINT not in serialized and TASK["description"] not in serialized
         assert all(token not in serialized for token in case.tokens.values())
-        if row.entity_type == "workflow" and str(row.entity_id) == workflow_id:
+        if (
+            row.entity_type == "workflow"
+            and str(row.entity_id) == workflow_id
+            and not _is_access_audit(row.action)
+        ):
             assert row.actor_id == uuid.UUID(case.users["doctor"]["id"])
             assert row.event_metadata["encounter_id"] == encounter_id
             assert row.event_metadata["correlation_id"] == f"phase12-{case.tag}-{branch}"

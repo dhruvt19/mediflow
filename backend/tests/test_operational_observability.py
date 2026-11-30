@@ -14,11 +14,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.core import observability as telemetry
+from app.core.exception_handlers import register_exception_handlers
 from app.core.exceptions import (
     IdempotencyKeyReusedError,
     KnowledgeBackendUnavailableError,
     LlmTimeoutError,
-    register_exception_handlers,
 )
 from app.core.logging import StructuredFormatter
 from app.core.middleware import correlation_id_middleware

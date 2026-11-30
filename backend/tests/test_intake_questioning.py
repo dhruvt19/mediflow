@@ -7,7 +7,10 @@ import pytest
 from app.core.exceptions import LlmProviderError
 from app.llm.types import LlmRequest, LlmResult, LlmUsage
 from app.services.intake_questioning import (
+    AnswerProvenance,
     DeterministicAnswerInterpreter,
+    FallbackAnswerInterpreter,
+    LlmAnswerInterpreter,
     QuestionPlanner,
     QuestionSelector,
     question_is_safe,
@@ -85,7 +88,75 @@ def test_answer_processing_records_only_what_was_stated() -> None:
     interpreter = DeterministicAnswerInterpreter()
     result = interpreter.interpret(field="symptom_onset", answer_text="  three days ago  ")
 
-    assert result == {"symptom_onset": "three days ago"}
+    assert (result.field, result.value) == ("symptom_onset", "three days ago")
+    assert result.provenance is AnswerProvenance.VERBATIM
+    assert dict(result.mentions) == {}
+
+
+@pytest.mark.parametrize(
+    "payload",
+    ["{}", '{"stated_value": null}', '{"stated_value": "   "}'],
+)
+def test_empty_llm_extraction_preserves_required_answer_and_completes_plan(payload: str) -> None:
+    interpreter = FallbackAnswerInterpreter(LlmAnswerInterpreter(_StubLlm(content=payload)))
+    planner = QuestionPlanner()
+    known: dict[str, object] = {}
+    asked: tuple[str, ...] = ()
+    while (question := planner.next_question(known=known, asked=asked)) is not None:
+        answer = f"Patient-reported answer for {question.targets_field}"
+        interpreted = interpreter.interpret(field=question.targets_field, answer_text=answer)
+        known[question.targets_field] = interpreted.value
+        assert known[question.targets_field] == answer
+        # AUD-022: the stored value is the patient's text, and labelled so.
+        assert interpreted.provenance is AnswerProvenance.VERBATIM
+        asked = (*asked, question.question_id)
+    assert planner.is_complete(known=known)
+
+
+def test_fallback_preserves_valid_llm_extraction() -> None:
+    interpreter = FallbackAnswerInterpreter(
+        LlmAnswerInterpreter(_StubLlm(content='{"stated_value": "three days ago"}'))
+    )
+    result = interpreter.interpret(field="symptom_onset", answer_text="It began three days ago.")
+    assert (result.field, result.value) == ("symptom_onset", "three days ago")
+    assert result.provenance is AnswerProvenance.EXTRACTED
+
+
+def test_mentions_of_other_fields_never_become_their_answers() -> None:
+    """AUD-022: answering one question does not answer another."""
+
+    payload = (
+        '{"stated_value": "three days ago", "additional_stated_facts": '
+        '{"known_allergies": "penicillin", "current_medications": "metformin", '
+        '"symptom_onset": "ignored duplicate", "status": "completed"}}'
+    )
+    interpreter = FallbackAnswerInterpreter(LlmAnswerInterpreter(_StubLlm(content=payload)))
+
+    result = interpreter.interpret(
+        field="symptom_onset",
+        answer_text="Three days ago. I take metformin and I'm allergic to penicillin.",
+    )
+
+    assert result.value == "three days ago"
+    assert dict(result.mentions) == {
+        "known_allergies": "penicillin",
+        "current_medications": "metformin",
+    }
+    planner = QuestionPlanner()
+    known = {"chief_concern": "headache", result.field: result.value}
+    missing = planner.missing_required(known=known)
+    assert "known_allergies" in missing, "a mention must not complete the allergy question"
+
+
+def test_unavailable_model_records_the_answer_verbatim_and_says_so() -> None:
+    interpreter = FallbackAnswerInterpreter(
+        LlmAnswerInterpreter(_StubLlm(error=LlmProviderError("provider down")))
+    )
+
+    result = interpreter.interpret(field="known_allergies", answer_text="  Penicillin, I think  ")
+
+    assert result.value == "Penicillin, I think"
+    assert result.provenance is AnswerProvenance.VERBATIM
 
 
 @pytest.mark.parametrize(

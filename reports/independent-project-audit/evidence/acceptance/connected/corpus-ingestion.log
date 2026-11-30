@@ -1,0 +1,7 @@
+C:\Users\USER\Downloads\Mediflow\backend\app\core\exceptions.py:744: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+  class PatientFileTooLargeError(AppError):
+C:\Users\USER\Downloads\Mediflow\backend\app\rag\runtime.py:59: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+C:\Users\USER\Downloads\Mediflow\backend\app\rag\runtime.py:104: UserWarning: Api key is used with an insecure connection.
+  ingestion_qdrant_client = QdrantClient(
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  29%|##8       | 57/199 [00:00<00:00, 538.63it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 1065.31it/s]

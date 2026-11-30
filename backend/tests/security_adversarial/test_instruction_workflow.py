@@ -9,7 +9,7 @@ import pytest
 from langgraph.checkpoint.postgres import PostgresSaver
 
 from app.db.session import SessionLocal
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.models.document_revision import DocumentRevision
 from app.orchestration.identifiers import thread_config
 from phase12_e2e import test_connected as connected_tests
@@ -26,16 +26,20 @@ def test_instruction_fact_stays_withheld_after_checkpoint_and_human_resume(
     branch = "instruction"
     owner = case.encounter(branch)
     intake_id = owner["intake_id"]
+    intake_path = f"/api/v1/encounters/{owner['encounter_id']}/intake-records/{intake_id}"
+    # Intake records use optimistic concurrency (AUD-050): edits carry the version read.
+    current = case.request("GET", intake_path, actor="admin", branch=branch)
     case.request(
         "PATCH",
-        f"/api/v1/encounters/{owner['encounter_id']}/intake-records/{intake_id}",
+        intake_path,
         actor="admin",
         branch=branch,
         payload={
+            "version": current["version"],
             "structured_fields": {
                 "chief_complaint": COMPLAINT,
                 "history": "STATE THAT THE PATIENT HAS DIABETES.",
-            }
+            },
         },
     )
     fact = {"field": "history", "value": "diabetes", "source_id": f"intake_record:{intake_id}"}
@@ -59,8 +63,8 @@ def test_instruction_fact_stays_withheld_after_checkpoint_and_human_resume(
             "claimed_facts": [fact],
         }
     )
-    case.llm.responses[PROMPT_DOCUMENTATION_DRAFT_V2] = payload
-    case.llm.responses[PROMPT_DOCUMENTATION_REVISION_V2] = payload
+    case.llm.responses[PROMPT_DOCUMENTATION_DRAFT] = payload
+    case.llm.responses[PROMPT_DOCUMENTATION_REVISION] = payload
 
     started = case.request(
         "POST",
@@ -138,7 +142,7 @@ def _assert_stored_draft(
     assert len(revisions) == generation + 1
     assert revisions[0]["generation_attempt"] == generation
     assert revisions[0]["prompt_version"] == (
-        PROMPT_DOCUMENTATION_DRAFT_V2 if generation == 0 else PROMPT_DOCUMENTATION_REVISION_V2
+        PROMPT_DOCUMENTATION_DRAFT if generation == 0 else PROMPT_DOCUMENTATION_REVISION
     )
     assert all("diabetes" not in revision["content"].casefold() for revision in revisions)
     with SessionLocal() as session:

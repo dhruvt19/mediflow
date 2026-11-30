@@ -286,6 +286,7 @@ def test_unassigned_doctor_cannot_regenerate_or_read_revisions(
     started = _start(client, doctor_user, encounter["id"])
     other = client.post(
         "/api/v1/auth/register",
+        headers=auth_header(admin_user),
         json={
             "email": f"other.{uuid.uuid4().hex[:8]}@mediflow.example.com",
             "password": "AnotherStrongPass1",

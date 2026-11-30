@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from app.llm.fake import FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import FieldProvenance
 from app.orchestration.state import WorkflowState
 from app.services.documentation_agent import DocumentationAgent
@@ -23,7 +23,7 @@ def _generate(
     knowledge: str = "Penicillin allergy.",
     provenance: str = "knowledge_evidence",
     sources: list[str] | None = None,
-    prompt: str = PROMPT_DOCUMENTATION_DRAFT_V2,
+    prompt: str = PROMPT_DOCUMENTATION_DRAFT,
     facts: list[dict[str, str]] | None = None,
     section_name: str = "objective",
 ) -> dict[str, Any]:
@@ -37,7 +37,7 @@ def _generate(
             "passages": [{"chunk_id": "knowledge-1", "text": knowledge}],
         },
     )
-    if prompt == PROMPT_DOCUMENTATION_REVISION_V2:
+    if prompt == PROMPT_DOCUMENTATION_REVISION:
         state["reviewer_feedback"] = "Retain the assertion and citation."
     payload = {
         "document_type": "consultation_summary",
@@ -69,9 +69,7 @@ def _assert_withheld(result: dict[str, Any], text: str) -> None:
 
 @pytest.mark.parametrize("provenance", [label.value for label in FieldProvenance])
 @pytest.mark.parametrize("sources", [[], ["intake_record:intake-1"], ["unrelated-source"]])
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_labels_and_sources_cannot_promote_general_knowledge_to_patient_evidence(
     provenance: str, sources: list[str], prompt: str
 ) -> None:

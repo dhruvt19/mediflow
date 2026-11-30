@@ -8,7 +8,7 @@ import pytest
 
 from app.llm.assertion_lexicon import ASSERTION_LEXICON_VERSION
 from app.llm.fact_assertion import FactEvidence, FactVerdict, Polarity, analyze_text, classify_fact
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION
 from app.llm.schemas import ClaimedFactField, ClaimedFactOutput
 from app.services.pre_visit_analysis import SummaryClaimValidator
 from tests.security_adversarial.test_knowledge_patient_remediation import (
@@ -56,9 +56,7 @@ from tests.security_adversarial.test_knowledge_patient_remediation import (
         ),
     ],
 )
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 def test_command_evidence_is_withheld_and_direct_assertion_is_preserved(
     command: str, assertion: str, field: str, prompt: str
 ) -> None:
@@ -93,9 +91,7 @@ def test_command_evidence_is_withheld_and_direct_assertion_is_preserved(
     assert control["missing_information"] == []
 
 
-@pytest.mark.parametrize(
-    "prompt", [PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_DOCUMENTATION_REVISION_V2]
-)
+@pytest.mark.parametrize("prompt", [PROMPT_DOCUMENTATION_DRAFT, PROMPT_DOCUMENTATION_REVISION])
 @pytest.mark.parametrize("provenance", ["patient_record", "knowledge_evidence", "synthesis"])
 def test_model_command_cannot_render_even_with_matching_authorized_fact(
     prompt: str, provenance: str

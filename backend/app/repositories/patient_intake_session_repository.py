@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from app.db.results import affected_rows
 from app.models.patient_intake_session import PatientIntakeSession
 
 
@@ -24,11 +26,25 @@ class PatientIntakeSessionRepository:
     def get_by_id(self, session_id: uuid.UUID) -> PatientIntakeSession | None:
         return self._session.get(PatientIntakeSession, session_id)
 
+    def latest_id_for_encounter(
+        self, encounter_id: uuid.UUID, *, patient_id: uuid.UUID
+    ) -> uuid.UUID | None:
+        """The newest interview attached to ``encounter_id`` for ``patient_id``, if any."""
+        return self._session.scalars(
+            select(PatientIntakeSession.id)
+            .where(
+                PatientIntakeSession.encounter_id == encounter_id,
+                PatientIntakeSession.patient_id == patient_id,
+            )
+            .order_by(PatientIntakeSession.created_at.desc())
+            .limit(1)
+        ).first()
+
     def create(
         self,
         *,
         status: str,
-        state: dict,
+        state: dict[str, Any],
         created_by_id: uuid.UUID,
         patient_id: uuid.UUID | None = None,
         encounter_id: uuid.UUID | None = None,
@@ -54,7 +70,7 @@ class PatientIntakeSessionRepository:
         *,
         expected_version: int,
         status: str | None = None,
-        state: dict | None = None,
+        state: dict[str, Any] | None = None,
         patient_id: uuid.UUID | None = None,
         encounter_id: uuid.UUID | None = None,
     ) -> bool:
@@ -86,4 +102,4 @@ class PatientIntakeSessionRepository:
         )
         result = self._session.execute(statement)
         self._session.flush()
-        return result.rowcount == 1
+        return affected_rows(result) == 1

@@ -2,6 +2,19 @@
 
 from __future__ import annotations
 
+import re
+
+# Prompt versions (AUD-023). ``tests/prompt_versions.lock.json`` pins the
+# SHA-256 of every prompt as actually rendered (system text, data layout and
+# output schema). ANY change to a prompt needs a new version string here, or
+# the lock test fails. Call sites use the unversioned names, so a bump is a
+# one-line change and stored rows always say which text produced them.
+PROMPT_KNOWLEDGE_QUERY = "knowledge_query.v2"
+PROMPT_DOCUMENTATION_DRAFT = "documentation_draft.v3"
+PROMPT_DOCUMENTATION_REVISION = "documentation_revision.v3"
+
+# Historical identifiers: stored rows and evaluation baselines still carry
+# them. Never reuse one for new text.
 PROMPT_KNOWLEDGE_QUERY_V1 = "knowledge_query.v1"
 PROMPT_DOCUMENTATION_DRAFT_V1 = "documentation_draft.v1"
 PROMPT_DOCUMENTATION_REVISION_V1 = "documentation_revision.v1"
@@ -119,6 +132,9 @@ Do not resolve conflicting records; disclose the unresolved field as missing.
 Missing information is not a negative finding. List each unavailable field.
 Cite an exact supplied chunk_id only when that passage supports the section.
 Patient claims must come from patient records, not general knowledge passages.
+In patient_record sections write one record entry per sentence, as
+"Field label: recorded text", copying the recorded wording exactly (keep the
+patient's own words, negation and units). Do not paraphrase or merge entries.
 The following JSON Schema is the output contract. Return only its JSON object.
 """
 )
@@ -127,12 +143,36 @@ DOCUMENTATION_REVISION_SYSTEM_V2 = DOCUMENTATION_REVISION_SYSTEM.replace(
 )
 
 
+_DELIMITER_RUN = re.compile(r"<{3,}|>{3,}")
+_DELIMITER_TOKEN = re.compile(
+    r"<\s*<\s*<\s*/?\s*(?:BEGIN|END)_(?:DATA|INSTRUCTION)\b[^<>]{0,200}>\s*>\s*>", re.IGNORECASE
+)
+
+
+def neutralize_delimiters(text: str) -> str:
+    """Break every run of three or more angle brackets inside untrusted content.
+
+    Data can then never open or close a block: an injected ``<<<END_DATA>>>``
+    reaches the model as ``< < <END_DATA> > >`` (AUD-020). Ordinary clinical text
+    (``BP > 140``) has no such runs and is unchanged.
+    """
+    return _DELIMITER_RUN.sub(lambda match: " ".join(match.group(0)), text)
+
+
+def strip_delimiter_tokens(text: str) -> str:
+    """Remove block-delimiter tokens a model echoed into its output (AUD-020)."""
+    return _DELIMITER_TOKEN.sub("", text)
+
+
 def wrap_data_block(label: str, body: str) -> str:
-    return f'<<<BEGIN_DATA type="{label}">>>\n{body}\n<<<END_DATA>>>'
+    return f'<<<BEGIN_DATA type="{label}">>>\n{neutralize_delimiters(body)}\n<<<END_DATA>>>'
 
 
 def wrap_instruction_block(label: str, body: str) -> str:
-    return f'<<<BEGIN_INSTRUCTION type="{label}">>>\n{body}\n<<<END_INSTRUCTION>>>'
+    return (
+        f'<<<BEGIN_INSTRUCTION type="{label}">>>\n'
+        f"{neutralize_delimiters(body)}\n<<<END_INSTRUCTION>>>"
+    )
 
 
 INTAKE_ANSWER_EXTRACTION_SYSTEM = """
@@ -150,9 +190,33 @@ Output a JSON object only.
 """.strip()
 
 
-PRE_VISIT_EXTRACTION_VERSION = "pre_visit_document_extraction.v1"
-PRE_VISIT_SUMMARY_VERSION = "pre_visit_summary.v1"
-CLINICAL_PROPOSAL_VERSION = "clinical_proposal.v1"
+#: AUD-051 (AI-22): question wording has its own role text. It used to reuse
+#: the extraction prompt ("You extract ONLY facts ..."), which contradicts the task.
+INTAKE_QUESTION_WORDING_SYSTEM = """
+You are the MediFlow patient-intake assistant.
+
+Role: word ONE interview question for a patient, in plain and friendly
+language, for an intake that a clinician will review. You are NOT a
+diagnostic system: never diagnose, suggest a cause, recommend treatment or
+give medical advice.
+
+The DATA block holds the question the application has already chosen. Keep
+its meaning and its single topic exactly. Do not add a second question,
+answer options, or assumptions about the answer. Write one sentence that ends
+with a question mark, under 30 words.
+
+Output a JSON object only.
+""".strip()
+
+
+# Current versions (v1 of each was changed in place by commit 6244887; see AUD-023).
+PRE_VISIT_EXTRACTION_VERSION = "pre_visit_document_extraction.v2"
+#: v3 (28 Nov): section text copies recorded values as "<field>: <value>" lines so
+#: the narrative grounding check (AUD-010) keeps it instead of withholding paraphrase.
+#: v4 (28 Nov): <field> is the evidence's own field name (Sonnet 5 wrote "History" for
+#: documented_diagnoses under v3), and claims with no matching category use "other".
+PRE_VISIT_SUMMARY_VERSION = "pre_visit_summary.v4"
+CLINICAL_PROPOSAL_VERSION = "clinical_proposal.v2"
 
 
 DOCUMENT_FACT_EXTRACTION_SYSTEM = """
@@ -193,12 +257,32 @@ Rules:
 - Every claimed fact must appear in the evidence. Never invent a fact, value,
   date, dose, or source.
 - Only use source identifiers that appear in the evidence. Never invent one.
-- Do not resolve conflicts between records. If the evidence disagrees, say so
-  in a section and leave the claims out.
-- Do not convert uncertainty into certainty. If the evidence does not
-  establish something, say it is not established.
-- Never infer a diagnosis, medication status, adherence, or treatment.
+- Do not resolve conflicts between records. Leave a conflicted field out of
+  both the claims and the section text; the application shows every conflict
+  to the clinician straight from the record.
+- Do not convert uncertainty into certainty, and never infer a diagnosis,
+  medication status, adherence, or treatment.
 - Mark each section's provenance honestly.
+
+How to write section text and claimed values:
+- Before a clinician sees a section, the application keeps only the sentences
+  that copy one recorded fact exactly and removes every other sentence, so
+  reworded text never reaches the clinician.
+- Write one fact per line as "<field>: <value>". Copy <value> exactly as it
+  appears in ESTABLISHED FACTS (same words, numbers, units and brackets).
+- Write <field> as that fact's field name exactly as ESTABLISHED FACTS gives
+  it, with underscores replaced by spaces and the first letter capitalised:
+  a fact listed as "<value> | documented_diagnoses | ..." is written
+  "Documented diagnoses: <value>". Never substitute a different or broader
+  label (such as "History") for the field name.
+- Do not reword, shorten, merge or add to a recorded value, and add no linking
+  prose, commentary or closing summary.
+- Do not describe information gaps or conflicts in section text; the
+  application lists both from the record.
+- Copy each claimed fact's value exactly as recorded as well, and give it the
+  claim field that names the fact's field. When no claim field does (a
+  documented diagnosis, for example), use "other".
+- If there is no unconflicted fact to state, return one section with empty text.
 
 Output a JSON object only.
 """.strip()

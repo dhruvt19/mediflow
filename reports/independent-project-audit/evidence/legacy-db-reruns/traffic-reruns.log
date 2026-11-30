@@ -1,0 +1,20 @@
+== traffic rerun 1 ==
+E   assert False
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/v1/mf05-probe-88a65f0aa49f4279b7f276201d08ce14 "HTTP/1.1 409 Conflict"
+1 failed, 2 warnings in 5.88s
+== traffic rerun 2 ==
+E   assert False
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/v1/mf05-probe-869119baf4fc4d929c18ceee99d3fa71 "HTTP/1.1 409 Conflict"
+1 failed, 2 warnings in 6.58s
+== traffic rerun 3 ==
+E   assert False
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/v1/mf05-probe-021efc3d21fc4d36a5660230cb246aaf "HTTP/1.1 409 Conflict"
+1 failed, 2 warnings in 4.99s
+== traffic rerun 4 ==
+E   assert False
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/v1/mf05-probe-e77a8560aa2b4b65a994731a2d8481de "HTTP/1.1 409 Conflict"
+1 failed, 2 warnings in 3.38s
+== traffic rerun 5 ==
+E   assert False
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/v1/mf05-probe-fffeb929bb3b4002936d496849b52231 "HTTP/1.1 409 Conflict"
+1 failed, 2 warnings in 3.29s

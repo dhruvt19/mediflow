@@ -17,6 +17,7 @@ from app.models.encounter import Encounter
 from app.models.idempotency_key import IdempotencyKey
 from app.models.intake_record import IntakeRecord
 from app.models.invoice import Invoice, InvoiceLine
+from app.models.knowledge_index_generation import KnowledgeIndexGeneration
 from app.models.medication_record import MedicationRecord
 from app.models.patient import Patient
 from app.models.patient_file import PatientFile
@@ -25,8 +26,10 @@ from app.models.patient_task import PatientTask
 from app.models.payment import Payment
 from app.models.pre_visit_summary import PreVisitSummary
 from app.models.proposal_decision import ProposalDecision
+from app.models.revoked_access_token import RevokedAccessToken
 from app.models.user import User
 from app.models.workflow_action_execution import WorkflowActionExecution
+from app.models.workflow_review_decision import WorkflowReviewDecision
 
 __all__ = [
     "Appointment",
@@ -41,6 +44,7 @@ __all__ = [
     "IntakeRecord",
     "Invoice",
     "InvoiceLine",
+    "KnowledgeIndexGeneration",
     "MedicationRecord",
     "Patient",
     "PatientFile",
@@ -49,6 +53,8 @@ __all__ = [
     "Payment",
     "PreVisitSummary",
     "ProposalDecision",
+    "RevokedAccessToken",
     "User",
     "WorkflowActionExecution",
+    "WorkflowReviewDecision",
 ]

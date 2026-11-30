@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -46,7 +47,7 @@ export default async function PatientDetailPage({
   const encounters = encountersResult.data?.items ?? [];
 
   return (
-    <div className="page-content">
+    <div className="page-content page-split">
       <PageHeader
         title={
           <>
@@ -61,6 +62,7 @@ export default async function PatientDetailPage({
                 href={`/dashboard/patients/${patient.id}/edit`}
                 className={buttonClasses({ variant: "secondary" })}
               >
+                <Pencil size={14} aria-hidden="true" />
                 Edit
               </Link>
               <Link
@@ -78,56 +80,61 @@ export default async function PatientDetailPage({
 
       <PatientSectionNav patientId={patient.id} current="overview" />
 
-      <section className="section">
-        <div className="section-head">
-          <h2>Contact</h2>
+      <div className="workspace-split split-aside-first">
+        <div className="workspace-col">
+          <section className="section">
+            <div className="section-head">
+              <h2>Contact</h2>
+            </div>
+            <div className="section-body">
+              <dl className="dl">
+                <dt>Phone</dt>
+                <dd>{patient.phone_number}</dd>
+                <dt>Email</dt>
+                <dd>{patient.email ?? "—"}</dd>
+                <dt>Address</dt>
+                <dd>{patient.address ?? "—"}</dd>
+              </dl>
+            </div>
+          </section>
         </div>
-        <div className="section-body">
-          <dl className="dl">
-            <dt>Phone</dt>
-            <dd>{patient.phone_number}</dd>
-            <dt>Email</dt>
-            <dd>{patient.email ?? "—"}</dd>
-            <dt>Address</dt>
-            <dd>{patient.address ?? "—"}</dd>
-          </dl>
+        <div className="workspace-col">
+          <section className="section fill">
+            <div className="section-head">
+              <h2>Encounters</h2>
+              {encountersResult.data && (
+                <span className="section-meta">{encountersResult.data.total} on record</span>
+              )}
+            </div>
+            <ErrorBanner message={encountersResult.error?.message ?? null} />
+            {encountersResult.data && encounters.length === 0 && (
+              <EmptyState
+                title="No encounters on record"
+                body="Encounters for this patient will appear here once scheduled."
+              />
+            )}
+            {encounters.length > 0 && (
+              <DataTable
+                label="Patient encounters"
+                columns={[
+                  { key: "reason", header: "Reason" },
+                  { key: "status", header: "Status" },
+                  { key: "created", header: "Created" },
+                ]}
+                rows={encounters}
+                rowKey={(encounter) => encounter.id}
+                renderRow={(encounter) => [
+                  <Link key="r" href={`/dashboard/encounters/${encounter.id}`}>
+                    {encounter.reason}
+                  </Link>,
+                  <StatusBadge key="s" status={encounter.status} />,
+                  formatDateTime(encounter.created_at),
+                ]}
+              />
+            )}
+          </section>
         </div>
-      </section>
-
-      <section className="section">
-        <div className="section-head">
-          <h2>Encounters</h2>
-          {encountersResult.data && (
-            <span className="section-meta">{encountersResult.data.total} on record</span>
-          )}
-        </div>
-        <ErrorBanner message={encountersResult.error?.message ?? null} />
-        {encountersResult.data && encounters.length === 0 && (
-          <EmptyState
-            title="No encounters on record"
-            body="Encounters for this patient will appear here once scheduled."
-          />
-        )}
-        {encounters.length > 0 && (
-          <DataTable
-            label="Patient encounters"
-            columns={[
-              { key: "reason", header: "Reason" },
-              { key: "status", header: "Status" },
-              { key: "created", header: "Created" },
-            ]}
-            rows={encounters}
-            rowKey={(encounter) => encounter.id}
-            renderRow={(encounter) => [
-              <Link key="r" href={`/dashboard/encounters/${encounter.id}`}>
-                {encounter.reason}
-              </Link>,
-              <StatusBadge key="s" status={encounter.status} />,
-              formatDateTime(encounter.created_at),
-            ]}
-          />
-        )}
-      </section>
+      </div>
     </div>
   );
 }

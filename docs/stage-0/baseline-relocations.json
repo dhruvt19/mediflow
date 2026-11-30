@@ -1,0 +1,197 @@
+{
+  "record": "Stage 0 baseline relocation (AUD-035)",
+  "date": "2026-11-28",
+  "approval": {
+    "by": "Project Owner (sole owner)",
+    "user_quote": "Yes, tidy it",
+    "asked": "Tidy the repository's front page: move the old reports out of the root and polish the README. The request stated that moving them needs a Stage 0 baseline amendment."
+  },
+  "rule": "Files are moved, never edited: each one keeps the SHA-256 that docs/stage-0/baseline-manifest.json pins for its original path. The Stage 0 contract (S0-RC-4), its manifests and its verifier are not changed, so scripts/verify_stage0_contract.py still lists these paths as removed from their original location; scripts/verify_baseline_relocations.py proves they are intact.",
+  "relocations": [
+    {
+      "from": "ERROR_AND_BUG_REPORT.md",
+      "to": "docs/history/reports/ERROR_AND_BUG_REPORT.md",
+      "sha256": "002068C12599D72ADBA252B9DE6EF908BE29874490790A9F1B1536A8FEA5343F"
+    },
+    {
+      "from": "FILE_BY_FILE_AUDIT.md",
+      "to": "docs/history/reports/FILE_BY_FILE_AUDIT.md",
+      "sha256": "E7C5241111E8995F504B9BF9490797B61C876AC3733358ECF3F7D218A6319D73"
+    },
+    {
+      "from": "GIT_CHANGE_AUDIT.md",
+      "to": "docs/history/reports/GIT_CHANGE_AUDIT.md",
+      "sha256": "5732A2FFC5B8EB2D41CD7221593A671F3B0E5FFD3AA2F284C05C15B3FC54FDCA"
+    },
+    {
+      "from": "NEXTJS_UPGRADE_REPORT.md",
+      "to": "docs/history/reports/NEXTJS_UPGRADE_REPORT.md",
+      "sha256": "BFB92212765982CFE3FA8252735C12291B02B76E2F78A7759C98753C15FE4A94"
+    },
+    {
+      "from": "PROJECT_AUDIT_REPORT.md",
+      "to": "docs/history/reports/PROJECT_AUDIT_REPORT.md",
+      "sha256": "CD3A373F03D97B7680B1260333D0B28EAC990465A244E11CF03E3B62845C955A"
+    },
+    {
+      "from": "PROJECT_COMPLETION_TRACKER.md",
+      "to": "docs/history/reports/PROJECT_COMPLETION_TRACKER.md",
+      "sha256": "CD1F8CA9CB6AB1419FE74B56DD5A49D40D198DA872F7DCA90D3FD67FC6C70073"
+    },
+    {
+      "from": "PROJECT_ROADMAP.md",
+      "to": "docs/history/reports/PROJECT_ROADMAP.md",
+      "sha256": "283548545DCD3679CD6C6C6A1E05AA302AFD0167B6C63437D2A07DD418AC85C5"
+    },
+    {
+      "from": "R10_VECTOR_INDEX_CITATION_REPORT.md",
+      "to": "docs/history/reports/R10_VECTOR_INDEX_CITATION_REPORT.md",
+      "sha256": "D9619ED168F15192E2737C8EC323A9285C5F0C515B200B5EE19C56B03D4B624D"
+    },
+    {
+      "from": "R11_AUTHENTICATION_SECURITY_REPORT.md",
+      "to": "docs/history/reports/R11_AUTHENTICATION_SECURITY_REPORT.md",
+      "sha256": "DBB5407F7E9DB8884C77FFE14AAD43683F00C78DBD51560E381448A1DF29353D"
+    },
+    {
+      "from": "R12_CODE_QUALITY_REPORT.md",
+      "to": "docs/history/reports/R12_CODE_QUALITY_REPORT.md",
+      "sha256": "578423E8678490711F12666B41F7FA50CBDAEF50F4C90552304059599B364FF9"
+    },
+    {
+      "from": "R13_MCP_ORCHESTRATION_BILLING_REPORT.md",
+      "to": "docs/history/reports/R13_MCP_ORCHESTRATION_BILLING_REPORT.md",
+      "sha256": "BFCDEE1C4B6D765C2E34A68D2CCD4BEF4404F4AFF7F635E4E76AB05F3D1388A6"
+    },
+    {
+      "from": "R14_ACCEPTANCE_RUNNER_REPORT.md",
+      "to": "docs/history/reports/R14_ACCEPTANCE_RUNNER_REPORT.md",
+      "sha256": "A216A031E4BD9BA5D22767203D4955774F5FD79E1AB24F9912849DE9D8A25208"
+    },
+    {
+      "from": "R16_CI_QUALITY_GATE_REPORT.md",
+      "to": "docs/history/reports/R16_CI_QUALITY_GATE_REPORT.md",
+      "sha256": "A868F0C04D3FC2204BE997C9CCA65AB3F353E00DE3E5D8463417991B1C58B0C4"
+    },
+    {
+      "from": "R17_CONTAINER_AND_SECRET_VALIDATION_REPORT.md",
+      "to": "docs/history/reports/R17_CONTAINER_AND_SECRET_VALIDATION_REPORT.md",
+      "sha256": "5E2D0C631D38383EA6CAD008E02B4C337F14AA244E5B0D3F543C1D9DE8753A40"
+    },
+    {
+      "from": "R18_ELASTICSEARCH_SECURITY_REPORT.md",
+      "to": "docs/history/reports/R18_ELASTICSEARCH_SECURITY_REPORT.md",
+      "sha256": "BFFC21E4B4E6F5C1BF10D74CDE5DBB7709B7681C10BC37B48A0A021C3E50B1EB"
+    },
+    {
+      "from": "R19_OBSERVABILITY_READINESS_REPORT.md",
+      "to": "docs/history/reports/R19_OBSERVABILITY_READINESS_REPORT.md",
+      "sha256": "5A5B796D1B7DBA15407C8DFFF3E61B39CE3CFEF595FD8BDC950490143CF4E875"
+    },
+    {
+      "from": "R5_API_DATABASE_STARTUP_REPORT.md",
+      "to": "docs/history/reports/R5_API_DATABASE_STARTUP_REPORT.md",
+      "sha256": "F05F3096DFF50165EAA87AC21A02E0ED7E8F208B5D2ACB98E721E4121D607EE1"
+    },
+    {
+      "from": "R6_SYNTHETIC_E2E_WORKFLOW_REPORT.md",
+      "to": "docs/history/reports/R6_SYNTHETIC_E2E_WORKFLOW_REPORT.md",
+      "sha256": "BB0F3AAAEB7BC3D7D20F1718D8E94D8C9BA8850FA3B26ABD4C31053239C5B50F"
+    },
+    {
+      "from": "R7_WORKFLOW_ACTION_SECURITY_REPORT.md",
+      "to": "docs/history/reports/R7_WORKFLOW_ACTION_SECURITY_REPORT.md",
+      "sha256": "9C7AA252709EFDA19D4D5C4A3F2381947F0AE1A9CA800035F5F9D374F0C6AF8F"
+    },
+    {
+      "from": "R8_INTERVIEW_INTAKE_TRANSFER_REPORT.md",
+      "to": "docs/history/reports/R8_INTERVIEW_INTAKE_TRANSFER_REPORT.md",
+      "sha256": "B98F63EE6295B52C263859BE0421A62B66012B86000F302560371F5923FAF5E5"
+    },
+    {
+      "from": "R9_GROUNDING_REGRESSION_REPORT.md",
+      "to": "docs/history/reports/R9_GROUNDING_REGRESSION_REPORT.md",
+      "sha256": "8073869A131FB8D531728A5BFDC23B360EE9D0050C3D01B6727C40FE653267E6"
+    },
+    {
+      "from": "STAGE1_CRITICAL_BLOCKERS_REPORT.md",
+      "to": "docs/history/reports/STAGE1_CRITICAL_BLOCKERS_REPORT.md",
+      "sha256": "6C7A3E62F6C32B34EC89FDD126A91315804B89B8B976D3EA21C11759E518F691"
+    },
+    {
+      "from": "STAGE1_REMEDIATION_TRACKER.md",
+      "to": "docs/history/reports/STAGE1_REMEDIATION_TRACKER.md",
+      "sha256": "C34400AD02400451FC1ED9FBD74DE4A14442CB0E8BC40076F024C6B0A9AA4AFE"
+    },
+    {
+      "from": "STAGE1_TEST_RESULTS.md",
+      "to": "docs/history/reports/STAGE1_TEST_RESULTS.md",
+      "sha256": "770EACDE24B68974E41EBCEEFAD69BCD544F3D90CC7583155EAFA2FA923A7FBB"
+    },
+    {
+      "from": "STAGE2_BASELINE_REPORT.md",
+      "to": "docs/history/reports/STAGE2_BASELINE_REPORT.md",
+      "sha256": "2AE4CD15A7088EBD7A964486DE515BFBDBB84D35F2234BC06C4938CDB4AAF400"
+    },
+    {
+      "from": "STAGE2_EXECUTIVE_SUMMARY.md",
+      "to": "docs/history/reports/STAGE2_EXECUTIVE_SUMMARY.md",
+      "sha256": "5A05DBC8CF20CC196A4110414F0AC22ED69DED65277E4EE7B721DDD23D307616"
+    },
+    {
+      "from": "STAGE2_REMAINING_WORK_TRACKER.md",
+      "to": "docs/history/reports/STAGE2_REMAINING_WORK_TRACKER.md",
+      "sha256": "2C4FF7BC8952EC58651EAA77324204EF8A1C1AB6DCC9499EACA54DE754DC7AB7"
+    },
+    {
+      "from": "STAGE2_TEST_EXECUTION_REPORT.md",
+      "to": "docs/history/reports/STAGE2_TEST_EXECUTION_REPORT.md",
+      "sha256": "2E02E49EF20DC348B4778B1CB6D412D0D0165C90EECEBDD7BB3BE8E20DDBDF6C"
+    },
+    {
+      "from": "STAGE3_BASELINE_REPORT.md",
+      "to": "docs/history/reports/STAGE3_BASELINE_REPORT.md",
+      "sha256": "11B7A8B4EC355F57E4B4109300366E068335E894FA42287E7A154DA7E1881F68"
+    },
+    {
+      "from": "STAGE3_EXECUTIVE_SUMMARY.md",
+      "to": "docs/history/reports/STAGE3_EXECUTIVE_SUMMARY.md",
+      "sha256": "CCB105F135633A755E468420424D42ACAE65C636B4B9BDD005F43B35BD38B23D"
+    },
+    {
+      "from": "STAGE3_REMEDIATION_TRACKER.md",
+      "to": "docs/history/reports/STAGE3_REMEDIATION_TRACKER.md",
+      "sha256": "1E932046CC6C712D4FABCBA23938994B3214FC25763F23E88D38E6FD2B29D8EC"
+    },
+    {
+      "from": "STAGE3_TEST_EXECUTION_REPORT.md",
+      "to": "docs/history/reports/STAGE3_TEST_EXECUTION_REPORT.md",
+      "sha256": "B272915BB63779AC07EFA15EC2A91CFE8D9E95D62087CCD3E6768A2155563497"
+    },
+    {
+      "from": "STAGE4_BASELINE_REPORT.md",
+      "to": "docs/history/reports/STAGE4_BASELINE_REPORT.md",
+      "sha256": "E20AA21D932934C6C8CB05333AA4E80BB453093BFB583D8F1E59C0A93DF9078E"
+    },
+    {
+      "from": "STAGE4_EXECUTIVE_SUMMARY.md",
+      "to": "docs/history/reports/STAGE4_EXECUTIVE_SUMMARY.md",
+      "sha256": "65BD1ADCC56E8AC800C9EEC083BBF4C739658CEDA96749046E47BBAA1076D49B"
+    },
+    {
+      "from": "STAGE4_REMEDIATION_TRACKER.md",
+      "to": "docs/history/reports/STAGE4_REMEDIATION_TRACKER.md",
+      "sha256": "6968FB9F00FAECD883D5643E25B9180CE3E6DE310F89CF961F12FE1E5A6A4101"
+    },
+    {
+      "from": "STAGE4_TEST_EXECUTION_REPORT.md",
+      "to": "docs/history/reports/STAGE4_TEST_EXECUTION_REPORT.md",
+      "sha256": "E1FC43709A2E396DB17B1E9D44641E40E5440F93F5D7BF6B8757932FDBDCF06E"
+    },
+    {
+      "from": "TEST_EXECUTION_REPORT.md",
+      "to": "docs/history/reports/TEST_EXECUTION_REPORT.md",
+      "sha256": "60729330F3525FB3F252D8A82F1C45D1A0E0897BBB920144D66FD4EAADAD7216"
+    }
+  ]
+}

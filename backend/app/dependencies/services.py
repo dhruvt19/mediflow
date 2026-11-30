@@ -4,14 +4,17 @@ classes themselves so ``app.services`` has no framework dependency."""
 
 from __future__ import annotations
 
+from datetime import timedelta
 from functools import lru_cache
 
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
+from app.dependencies.auth import get_current_user
 from app.dependencies.db import get_db
 from app.llm.client import create_llm_client
+from app.models.user import User
 from app.services.appointment_service import AppointmentService
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthService
@@ -44,8 +47,10 @@ from app.services.pre_visit_summary_service import PreVisitSummaryService
 from app.services.user_service import UserService
 
 
-def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
-    return AuthService(db)
+def get_auth_service(
+    db: Session = Depends(get_db), settings: Settings = Depends(get_settings)
+) -> AuthService:
+    return AuthService(db, settings)
 
 
 def get_patient_service(db: Session = Depends(get_db)) -> PatientService:
@@ -134,8 +139,22 @@ def get_audit_service(db: Session = Depends(get_db)) -> AuditService:
     return AuditService(db)
 
 
-def get_idempotency_service(db: Session = Depends(get_db)) -> IdempotencyService:
-    return IdempotencyService(db)
+def get_idempotency_service(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
+) -> IdempotencyService:
+    """Idempotency scoped to the request's user (AUD-040).
+
+    Every idempotent route is authenticated; FastAPI resolves
+    ``get_current_user`` once per request, so this adds no extra lookup.
+    """
+
+    return IdempotencyService(
+        db,
+        caller_id=current_user.id,
+        retention=timedelta(hours=settings.idempotency_retention_hours),
+    )
 
 
 def get_user_service(db: Session = Depends(get_db)) -> UserService:

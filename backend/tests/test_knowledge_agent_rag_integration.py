@@ -17,7 +17,7 @@ import pytest
 
 from app.llm.citation_grounding import CitationGroundingValidator
 from app.llm.fake import DEFAULT_DOCUMENTATION_DRAFT, FakeLlmClient
-from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT_V2, PROMPT_KNOWLEDGE_QUERY_V1
+from app.llm.prompts import PROMPT_DOCUMENTATION_DRAFT, PROMPT_KNOWLEDGE_QUERY
 from app.llm.schemas import DocumentationDraftOutput
 from app.orchestration.graph import GraphFactory
 from app.rag.embeddings import HashEmbeddingService
@@ -140,7 +140,7 @@ def test_real_qdrant_elasticsearch_knowledge_reaches_documentation_draft(
     )
     llm = FakeLlmClient(
         responses={
-            PROMPT_KNOWLEDGE_QUERY_V1: json.dumps(
+            PROMPT_KNOWLEDGE_QUERY: json.dumps(
                 {"query": "C. difficile contact isolation PPE soap water sporicidal"}
             )
         }
@@ -168,7 +168,7 @@ def test_real_qdrant_elasticsearch_knowledge_reaches_documentation_draft(
         "patient_source_ids": [],
     }
     documentation_llm = FakeLlmClient(
-        responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(draft_payload)}
+        responses={PROMPT_DOCUMENTATION_DRAFT: json.dumps(draft_payload)}
     )
     documentation = DocumentationAgent(documentation_llm).generate(state)
 
@@ -185,4 +185,9 @@ def test_real_qdrant_elasticsearch_knowledge_reaches_documentation_draft(
     assert documentation["mock"] is False
     assert documentation["document_insufficient"]
     assert raw_section.text not in documentation["content"]
-    assert chunk_id not in documentation["content"]
+    # The model's citation never certifies its own prose (SEC-003). The chunk is
+    # cited only by the system-built protocol reference section (AUD-002).
+    cited_by = {
+        item["name"] for item in documentation["sections"] if chunk_id in item["citation_ids"]
+    }
+    assert cited_by <= {"relevant_protocols"}

@@ -14,7 +14,8 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.core.config import Settings
-from app.core.exceptions import LlmUnavailableError, register_exception_handlers
+from app.core.exception_handlers import register_exception_handlers
+from app.core.exceptions import LlmUnavailableError
 from app.core.traffic import TrafficControls
 from app.llm.client import OpenAICompatibleLlmClient, _retry_after_seconds
 from app.llm.structured import complete_structured

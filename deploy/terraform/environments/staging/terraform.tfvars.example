@@ -1,0 +1,42 @@
+# MediFlow staging - PLACEHOLDERS ONLY. Copy to terraform.tfvars (never
+# commit it) and replace every change-me value. No secret belongs here:
+# generated secrets live in Secrets Manager, operator-managed ones are written
+# with `aws secretsmanager put-secret-value` after the first apply.
+
+environment = "staging"
+region      = "ap-south-1"
+dr_region   = "ap-south-2"
+
+domain_name     = "change-me.example.org"
+route53_zone_id = null # or "Zchange-me" to validate the certificate automatically
+
+# Images: push to the ECR repositories this configuration creates, then pin
+# the exact digests here (the module refuses anything not @sha256-pinned).
+api_image      = "change-me.dkr.ecr.ap-south-1.amazonaws.com/mediflow-staging/api:change-me@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+frontend_image = "change-me.dkr.ecr.ap-south-1.amazonaws.com/mediflow-staging/frontend:change-me@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+# Check `aws rds describe-db-engine-versions --engine postgres` for 16.x.
+db_engine_version = "16.change-me"
+db_instance_class = "db.m7g.large"
+
+llm_provider = "change-me"
+llm_base_url = "https://change-me.example.org"
+llm_model    = "change-me"
+
+# The search tier is not provisioned by this configuration; see
+# docs/operations/PRODUCTION_DEPLOYMENT.md ("Search tier").
+elasticsearch_url = "https://change-me.example.org:9200"
+qdrant_url        = "https://change-me.example.org:6333"
+enable_opensearch = false
+
+cognito_domain_prefix = "change-me-mediflow-staging"
+alarm_emails          = ["change-me@example.org"]
+
+enable_waf                      = true
+enable_cross_region_backup_copy = true
+single_nat_gateway              = true
+
+tags = {
+  Owner      = "change-me"
+  CostCentre = "change-me"
+}

@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
+from app.schemas.patient import Sex
 from app.schemas.resource_budgets import (
     MAX_INTAKE_LIST_ITEMS,
     validate_intake_fields,
@@ -25,7 +26,30 @@ from app.schemas.resource_budgets import (
 # 1. Patient identification
 # ---------------------------------------------------------------------------
 
-Sex = Literal["male", "female", "other", "unspecified"]
+
+class ExtractionProvenance(BaseModel):
+    """The model and exact prompt template that extracted an intake value (AUD-051)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    provider: str | None = None
+    model: str | None = None
+    prompt_version: str | None = None
+    prompt_sha256: str | None = None
+
+
+class AnswerProvenance(StrEnum):
+    """Where a recorded intake value came from (AUD-022).
+
+    Shown to the reviewer so a value the model extracted can be told apart
+    from the patient's own words recorded as typed.
+    """
+
+    #: The model read this value out of the answer (and nothing else).
+    EXTRACTED = "model_extracted"
+    #: The patient's answer, recorded verbatim because extraction was
+    #: unavailable or returned nothing for the asked field.
+    VERBATIM = "verbatim_answer"
 
 
 class PatientMatchStatus(str, Enum):
@@ -238,6 +262,13 @@ class IntakeState(BaseModel):
     skipped_questions: tuple[IntakeDecline, ...] = ()
     current_question: IntakeQuestion | None = None
     completion_status: IntakeCompletionStatus = IntakeCompletionStatus.IN_PROGRESS
+    #: Where each answered plan field's value came from (AUD-022).
+    field_provenance: dict[str, AnswerProvenance] = Field(default_factory=dict)
+    #: For values the model extracted: which provider/model and prompt (AUD-051).
+    field_generation: dict[str, ExtractionProvenance] = Field(default_factory=dict)
+    #: Other plan fields the patient mentioned while answering a different
+    #: question. Shown to the interviewer; they never mark a field answered.
+    unconfirmed_mentions: dict[str, str] = Field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
@@ -375,6 +406,24 @@ class IntakeStateView(BaseModel):
     demographics_review: DemographicsReview | None = None
     history: PatientHistory | None = None
     match: PatientMatchResult | None = None
+    #: What the interviewer already typed when identifying the patient, so the
+    #: demographics and symptom steps start filled in instead of asking for
+    #: the same details again (AUD-048). Values only pre-fill a form; nothing
+    #: is recorded until that step is submitted.
+    prefill: IntakePrefill | None = None
+
+
+class IntakePrefill(BaseModel):
+    """Details captured at the identify step, offered back to later steps."""
+
+    model_config = ConfigDict(frozen=True)
+
+    first_name: str | None = None
+    last_name: str | None = None
+    date_of_birth: date | None = None
+    phone_number: str | None = None
+    email: str | None = None
+    reason_for_visit: str | None = None
 
 
 class TransferIntakeToEncounterRequest(BaseModel):

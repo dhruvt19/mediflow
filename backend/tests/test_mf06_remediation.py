@@ -14,8 +14,8 @@ from app.llm.grounding import ground_documentation_draft
 from app.llm.json_parse import parse_json_object
 from app.llm.prompts import (
     DOCUMENTATION_DRAFT_SYSTEM,
-    PROMPT_DOCUMENTATION_DRAFT_V2,
-    PROMPT_DOCUMENTATION_REVISION_V2,
+    PROMPT_DOCUMENTATION_DRAFT,
+    PROMPT_DOCUMENTATION_REVISION,
 )
 from app.llm.schemas import DocumentationDraftOutput
 from app.services.documentation_agent import DocumentationAgent, build_documentation_request
@@ -26,7 +26,7 @@ def test_active_contract_matches_validator_and_has_no_pipe_enum(revision: bool) 
     state = {"reviewer_feedback": "Preserve supported facts."} if revision else {}
     request = build_documentation_request(state)
     assert request.prompt_version == (
-        PROMPT_DOCUMENTATION_REVISION_V2 if revision else PROMPT_DOCUMENTATION_DRAFT_V2
+        PROMPT_DOCUMENTATION_REVISION if revision else PROMPT_DOCUMENTATION_DRAFT
     )
     schema = json.loads(request.system_prompt.split("OUTPUT JSON SCHEMA:\n", 1)[1])
     assert schema == DocumentationDraftOutput.model_json_schema()
@@ -42,7 +42,7 @@ def test_active_contract_matches_validator_and_has_no_pipe_enum(revision: bool) 
 def test_invalid_provenance_is_retried_without_relaxing_validation(revision: bool) -> None:
     invalid = {"sections": [{"name": "subjective", "provenance": "patient_record|synthesis"}]}
     client = FakeLlmClient()
-    version = PROMPT_DOCUMENTATION_REVISION_V2 if revision else PROMPT_DOCUMENTATION_DRAFT_V2
+    version = PROMPT_DOCUMENTATION_REVISION if revision else PROMPT_DOCUMENTATION_DRAFT
     client.queue(version, json.dumps(invalid), json.dumps(DEFAULT_DOCUMENTATION_DRAFT))
     state = {"reviewer_feedback": "Preserve supported facts."} if revision else {}
     result = DocumentationAgent(client).generate(state)
@@ -55,7 +55,7 @@ def test_invalid_provenance_is_retried_without_relaxing_validation(revision: boo
 def test_invalid_provenance_exhausts_existing_three_attempt_bound(caplog) -> None:
     caplog.set_level("INFO", logger="app.llm.structured")
     invalid = {"sections": [{"name": "subjective", "provenance": "patient_record|synthesis"}]}
-    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT_V2: json.dumps(invalid)})
+    client = FakeLlmClient(responses={PROMPT_DOCUMENTATION_DRAFT: json.dumps(invalid)})
     with pytest.raises(LlmSchemaError):
         DocumentationAgent(client).generate({})
     assert len(client.calls) == 3

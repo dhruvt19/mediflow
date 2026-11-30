@@ -7,22 +7,28 @@ result sets are returned explicitly with ``evidence_found=False``.
 
 from __future__ import annotations
 
+import dataclasses
+import threading
 import time
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 from app.core.exceptions import KnowledgeBackendUnavailableError
 from app.core.logging import get_logger
 from app.core.observability import observed
 from app.rag.contracts import RerankerClient
+from app.rag.errors import KnowledgeEmbeddingModelMismatchError
 from app.rag.fusion import reciprocal_rank_fusion
 from app.rag.models import (
+    ActiveGeneration,
     DocumentChunk,
     RankedPassage,
     RetrievalFilters,
     RetrievalMetadata,
     RetrievalResult,
     RetrievalStrategy,
+    RetrievedCandidate,
 )
 from app.rag.query import normalize_query, validate_candidate_k, validate_top_k
 from app.rag.retrievers import LexicalRetriever, SemanticRetriever
@@ -33,6 +39,9 @@ MAX_TOP_K = 20
 MAX_CANDIDATE_K = 50
 
 FusedRow = tuple[DocumentChunk, float, dict[str, Any]]
+
+#: Reports the live generation with its embedding identity (AUD-021, AUD-051).
+GenerationSource = Callable[[], ActiveGeneration | None]
 
 
 class HybridRetriever:
@@ -48,6 +57,7 @@ class HybridRetriever:
         reranker: RerankerClient | None = None,
         rerank_candidates: int = 20,
         reranker_model: str | None = None,
+        min_rerank_score: float | None = None,
     ) -> None:
         self._semantic = semantic
         self._lexical = lexical
@@ -58,6 +68,21 @@ class HybridRetriever:
         self._reranker = reranker
         self._rerank_candidates = rerank_candidates
         self._reranker_model = reranker_model
+        self._min_rerank_score = min_rerank_score
+        #: The live ingestion generation (AUD-021); ``None`` = no filtering.
+        self._active_generation: GenerationSource | None = None
+        #: Legacy generations (no recorded model) already warned about, once each.
+        self._unverified_warned: set[str] = set()
+        self._warn_lock = threading.Lock()
+
+    def follow_generation(self, source: GenerationSource) -> None:
+        """Retrieve only from the generation ``source`` reports as live (AUD-021).
+
+        Before each retrieval the live generation's recorded embedding model is
+        checked against the model that embeds queries (AUD-051, AI-21).
+        """
+
+        self._active_generation = source
 
     def retrieve(
         self,
@@ -78,6 +103,12 @@ class HybridRetriever:
             maximum=MAX_CANDIDATE_K,
         )
         applied_filters = filters or RetrievalFilters()
+        live = self._active_generation() if self._active_generation else None
+        if live is not None:
+            self._require_compatible(live)
+            # Only the live generation is ever retrieved (AUD-021): retired or
+            # half-built generations stay invisible until deleted.
+            applied_filters = dataclasses.replace(applied_filters, index_generation=live.generation)
         request_id = retrieval_request_id or str(uuid.uuid4())
 
         semantic_hits = []
@@ -93,6 +124,7 @@ class HybridRetriever:
 
         fused = _fuse(strategy, semantic_hits, lexical_hits, rrf_k=self._rrf_k)
         reranked = False
+        below_threshold = 0
         if rerank and self._reranker is not None and fused and strategy == "hybrid":
             fused = _apply_rerank(
                 self._reranker,
@@ -101,6 +133,18 @@ class HybridRetriever:
                 candidate_count=self._rerank_candidates,
             )
             reranked = True
+            if self._min_rerank_score is not None:
+                # Relevance cut-off (AUD-003): fusion always returns *something*,
+                # so without it an off-topic query still reported evidence.
+                # Rows outside the rerank pool have no score and are not relevant.
+                kept = [
+                    row
+                    for row in fused
+                    if row[2].get("rerank_score") is not None
+                    and row[2]["rerank_score"] >= self._min_rerank_score
+                ]
+                below_threshold = len(fused) - len(kept)
+                fused = kept
 
         final_rows = fused[:top_k]
         passages = tuple(
@@ -125,6 +169,8 @@ class HybridRetriever:
             rrf_k=self._rrf_k,
             retrieval_request_id=request_id,
             latency_ms=latency_ms,
+            min_rerank_score=self._min_rerank_score if reranked else None,
+            below_threshold_count=below_threshold,
         )
         logger.info(
             "Knowledge retrieval completed (retrieval_request_id=%s, strategy=%s, "
@@ -143,9 +189,52 @@ class HybridRetriever:
         )
         return RetrievalResult(query=query, results=passages, retrieval_metadata=metadata)
 
+    def _require_compatible(self, live: ActiveGeneration) -> None:
+        """Refuse a live generation written by another embedding model (AUD-051, AI-21).
+
+        A different model maps text into a different vector space, so its
+        neighbours would be wrong even when the dimension matches. Every
+        strategy is refused, lexical included: the deployment is misconfigured
+        until the corpus is re-ingested with the configured model. A legacy
+        generation (no recorded model) is still served, with one warning.
+        """
+
+        model = self._semantic.embedding_model
+        dimension = self._semantic.embedding_dimension
+        if live.embedding_model is None:
+            with self._warn_lock:
+                first = live.generation not in self._unverified_warned
+                self._unverified_warned.add(live.generation)
+            if first:
+                logger.warning(
+                    "Live knowledge generation %s has no recorded embedding model; "
+                    "serving it unverified until the next ingestion",
+                    live.generation,
+                    extra={"event": "rag.generation.model_unrecorded", "model": model},
+                )
+            return
+        if live.embedding_model != model or (
+            live.embedding_dimension is not None and live.embedding_dimension != dimension
+        ):
+            logger.error(
+                "Live knowledge generation %s was embedded with %s (dim=%s); "
+                "the configured query model is %s (dim=%s)",
+                live.generation,
+                live.embedding_model,
+                live.embedding_dimension,
+                model,
+                dimension,
+                extra={"event": "rag.generation.model_mismatch", "model": model},
+            )
+            raise KnowledgeEmbeddingModelMismatchError()
+
 
 def _fuse(
-    strategy: RetrievalStrategy, semantic_hits, lexical_hits, *, rrf_k: int
+    strategy: RetrievalStrategy,
+    semantic_hits: list[RetrievedCandidate],
+    lexical_hits: list[RetrievedCandidate],
+    *,
+    rrf_k: int,
 ) -> list[FusedRow]:
     if strategy == "semantic":
         return [
@@ -227,16 +316,18 @@ def _to_passage(
         fusion_score=float(fusion_score),
         rerank_score=_maybe_float(extras.get("rerank_score")),
         final_rank=rank,
+        content_sha256=chunk.content_sha256,
+        index_generation=chunk.index_generation,
     )
 
 
-def _maybe_float(value: object) -> float | None:
+def _maybe_float(value: float | None) -> float | None:
     if value is None:
         return None
     return float(value)
 
 
-def _maybe_int(value: object) -> int | None:
+def _maybe_int(value: int | None) -> int | None:
     if value is None:
         return None
     return int(value)

@@ -13,14 +13,17 @@ need the encounter id in the URL.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
+from app.dependencies.access_audit import get_access_audit_service
 from app.dependencies.idempotency import get_idempotency_key
 from app.dependencies.rbac import require_any_role, require_doctor
 from app.dependencies.services import get_clinical_document_service, get_idempotency_service
-from app.models.enums import ClinicalDocumentStatus
+from app.models.enums import AuditAction, ClinicalDocumentStatus
 from app.models.user import User
 from app.schemas.clinical_document import (
     ClinicalDocumentCreate,
@@ -30,6 +33,7 @@ from app.schemas.clinical_document import (
     ClinicalDocumentUpdate,
 )
 from app.schemas.pagination import Page, PaginationParams, pagination_params
+from app.services.access_audit_service import AccessAuditService
 from app.services.clinical_document_service import ClinicalDocumentService
 from app.services.idempotency_service import IdempotencyService
 
@@ -47,8 +51,8 @@ def create_clinical_document(
     document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         document = document_service.create_document(
             encounter_id, payload, current_user=current_user
         )
@@ -73,9 +77,17 @@ def list_clinical_documents(
     pagination: PaginationParams = Depends(pagination_params),
     current_user: User = Depends(require_any_role),
     document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> Page[ClinicalDocumentPublic]:
     items, total = document_service.list_for_encounter(
         encounter_id, limit=pagination.limit, offset=pagination.offset, current_user=current_user
+    )
+    access_audit.record_list(
+        actor=current_user,
+        action=AuditAction.ENCOUNTER_CLINICAL_DOCUMENTS_LISTED,
+        entity_type="encounter",
+        entity_id=encounter_id,
+        result_count=len(items),
     )
     return Page(
         items=[ClinicalDocumentPublic.model_validate(item) for item in items],
@@ -119,8 +131,16 @@ def get_clinical_document(
     document_id: uuid.UUID,
     current_user: User = Depends(require_any_role),
     document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
+    access_audit: AccessAuditService = Depends(get_access_audit_service),
 ) -> ClinicalDocumentPublic:
     document = document_service.get_document(document_id, current_user=current_user)
+    access_audit.record_read(
+        actor=current_user,
+        action=AuditAction.CLINICAL_DOCUMENT_VIEWED,
+        entity_type="clinical_document",
+        entity_id=document.id,
+        metadata={"encounter_id": str(document.encounter_id)},
+    )
     return ClinicalDocumentPublic.model_validate(document)
 
 
@@ -132,8 +152,8 @@ def update_clinical_document(
     document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         document = document_service.update_content(document_id, payload, current_user=current_user)
         body = ClinicalDocumentPublic.model_validate(document).model_dump(mode="json")
         return status.HTTP_200_OK, body
@@ -156,8 +176,8 @@ def submit_clinical_document(
     document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         document = document_service.submit_for_review(
             document_id, payload.version, current_user=current_user
         )
@@ -182,8 +202,8 @@ def finalize_clinical_document(
     document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         document = document_service.finalize(
             document_id, payload.version, current_user=current_user
         )
@@ -208,8 +228,8 @@ def reject_clinical_document(
     document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         document = document_service.reject(
             document_id, payload.version, reason=payload.reason, current_user=current_user
         )
@@ -234,8 +254,8 @@ def reopen_clinical_document(
     document_service: ClinicalDocumentService = Depends(get_clinical_document_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         document = document_service.reopen(document_id, payload.version, current_user=current_user)
         body = ClinicalDocumentPublic.model_validate(document).model_dump(mode="json")
         return status.HTTP_200_OK, body

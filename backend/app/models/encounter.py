@@ -41,7 +41,7 @@ class Encounter(Base):
         Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
     created_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
     status: Mapped[EncounterStatus] = mapped_column(
         _status_type, nullable=False, default=EncounterStatus.SCHEDULED

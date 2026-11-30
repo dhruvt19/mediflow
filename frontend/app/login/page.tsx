@@ -1,85 +1,27 @@
-"use client";
+import { isSingleSignOnConfigured } from "@/lib/oidc/config";
+import { SSO_FAILED_QUERY } from "@/lib/oidc/responses";
+import { safeReturnPath } from "@/lib/oidc/return-path";
 
-import { clientFetch } from "@/lib/client-transport";
-import { BackendTransportError } from "@/lib/transport-errors";
-import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { LoginForm } from "./login-form";
+import { SSO_FAILED_MESSAGE } from "./messages";
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+type SearchParams = Record<string, string | string[] | undefined>;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitting(true);
-    setError(null);
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 
-    try {
-      const response = await clientFetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      }, true);
-
-      const body = await response.json().catch(() => null);
-      if (!response.ok) {
-        setError(body?.message ?? "Sign-in could not be confirmed. Try again later.");
-        return;
-      }
-
-      if (body?.ok !== true) {
-        setError("Sign-in could not be confirmed. Try again later.");
-        return;
-      }
-      router.push("/dashboard");
-      router.refresh();
-    } catch (error) {
-      if (!(error instanceof BackendTransportError)) throw error;
-      setError("The sign-in service could not be reached. Your session has not been cleared. Try again later.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  return (
-    <main className="page">
-      <h1>Sign in to MediFlow</h1>
-      <p>Use your doctor or administrator account.</p>
-
-      <form className="form" method="post" onSubmit={handleSubmit}>
-        <label>
-          Email
-          <input
-            type="email"
-            name="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
-
-        <label>
-          Password
-          <input
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
-
-        {error && <p role="alert" className="error">{error}</p>}
-
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-    </main>
-  );
+/**
+ * The sign-in page. A server component, so whether single sign-on is offered
+ * is decided from server-side configuration (`lib/oidc/config.ts`); no OIDC
+ * setting ever reaches the browser bundle.
+ */
+export default async function LoginPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const from = first(params.from);
+  const singleSignOnHref = isSingleSignOnConfigured()
+    ? `/api/auth/oidc/start${from ? `?from=${encodeURIComponent(safeReturnPath(from))}` : ""}`
+    : null;
+  const initialError = first(params.error) === SSO_FAILED_QUERY ? SSO_FAILED_MESSAGE : null;
+  return <LoginForm singleSignOnHref={singleSignOnHref} initialError={initialError} />;
 }

@@ -1,0 +1,9 @@
+{
+  "thread_id": "6f1b140d-3cde-51b0-829a-d327e3b1954d",
+  "writer_backend_pid": 80,
+  "reader_backend_pid": 81,
+  "writer_closed_before_read": true,
+  "checkpoint_id": "1f1e9953-1c71-657b-8001-2ad6ebfc7ceb",
+  "values_recovered": true,
+  "checkpoint_schema": "phase12_stage2_a7b1b02739490f54"
+}

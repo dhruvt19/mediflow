@@ -111,6 +111,18 @@ describe("generation states", () => {
     expect(screen.getByText("AI narrative unavailable")).toBeDefined();
     expect(screen.queryByText("AI pre-visit summary")).toBeNull();
   });
+
+  it("a fully withheld narrative is reported as withheld, not as an outage", () => {
+    render(
+      <SummaryNarrative
+        summary={summary({ narrative: null, withheld_narrative_sentences: 3 })}
+      />
+    );
+    expect(screen.getByText("AI narrative withheld")).toBeDefined();
+    expect(screen.queryByText("AI narrative unavailable")).toBeNull();
+    expect(screen.queryByText("AI pre-visit summary")).toBeNull();
+    expect(screen.getByText(/3 generated sentences were withheld/)).toBeDefined();
+  });
 });
 
 describe("evidence and provenance", () => {
@@ -269,8 +281,13 @@ describe("generation", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Generate summary/i }));
 
-    await screen.findByText(/No summary was created/);
+    await screen.findByText(/No summary is shown/);
     expect(screen.queryByText("AI pre-visit summary")).toBeNull();
+    // AUD-030: the backend's reason is kept, and the text does not promise
+    // that nothing was saved (a timed-out request may still have committed).
+    expect(screen.getByRole("alert").textContent).toContain("timed out");
+    expect(screen.getByText(/may still have been saved/)).toBeTruthy();
+    expect(screen.queryByText(/Nothing was saved/)).toBeNull();
   });
 });
 

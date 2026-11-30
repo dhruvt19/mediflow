@@ -63,7 +63,7 @@ class CommunicationDraft(Base):
         _status_type, nullable=False, default=CommunicationDraftStatus.DRAFT
     )
     created_by_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(

@@ -7,8 +7,10 @@ doctors have read-only access scoped to their own appointments.
 from __future__ import annotations
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 
 from app.api.v1.idempotency_helper import run_idempotent
 from app.dependencies.idempotency import get_idempotency_key
@@ -53,8 +55,8 @@ def create_appointment(
     appointment_service: AppointmentService = Depends(get_appointment_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         appointment = appointment_service.create_appointment(payload, current_user=current_user)
         body = AppointmentPublic.model_validate(appointment).model_dump(mode="json")
         return status.HTTP_201_CREATED, body
@@ -110,8 +112,8 @@ def update_appointment_status(
     appointment_service: AppointmentService = Depends(get_appointment_service),
     idempotency_service: IdempotencyService = Depends(get_idempotency_service),
     idempotency_key: str | None = Depends(get_idempotency_key),
-):
-    def _operation() -> tuple[int, dict]:
+) -> JSONResponse:
+    def _operation() -> tuple[int, dict[str, Any]]:
         appointment = appointment_service.transition_status(
             appointment_id, payload.status, current_user=current_user
         )

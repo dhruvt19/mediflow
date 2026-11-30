@@ -6,6 +6,7 @@ import { PatientSectionNav } from "@/components/PatientSectionNav";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { apiGet } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
+import { belongsToPatient } from "@/lib/record-ownership";
 import { getCurrentUser } from "@/lib/session";
 import type { CounsellingSession, Patient } from "@/lib/types";
 
@@ -40,6 +41,7 @@ export default async function CounsellingSessionPage({
 
   const patient = patientResult.data;
   const session = sessionResult.data;
+  if (!belongsToPatient(session, patient)) notFound();
 
   return (
     <main className="page">
