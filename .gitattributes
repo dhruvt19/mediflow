@@ -11,5 +11,8 @@ ARCHITECTURE_DECISIONS.md -text !eol
 STAGE_0_VERIFICATION_REPORT.md -text !eol
 scripts/verify_stage0_contract.py -text !eol
 scripts/test_stage0_contract.py -text !eol
+# Stage 0 originals relocated here are pinned by SHA-256 in
+# docs/stage-0/baseline-relocations.json; keep the pinned bytes on every OS.
+docs/history/reports/** -text !eol
 backend/data/evaluation/**/*.json text eol=lf
 docs/stage-2/SUPPLEMENTAL_VERIFICATION_PLAN.md text eol=lf
