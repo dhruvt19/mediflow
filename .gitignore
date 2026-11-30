@@ -17,7 +17,9 @@ backend/.env
 backend/.env.test
 frontend/.env
 frontend/.env.local
-secrets/
+# Anchored: only the top-level secrets folder. Unanchored, it also hid
+# deploy/terraform/modules/secrets/ (Terraform code, no secret values).
+/secrets/
 !.env.example
 !backend/.env.example
 !backend/.env.test.example
